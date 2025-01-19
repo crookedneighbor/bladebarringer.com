@@ -13,51 +13,52 @@ popularity: 16
 previousLink: /playlists/2023/sweet-tooth
 nextLink: /playlists/2023/run-the-credits
 buyLink: https://wasuremono.bandcamp.com/track/self-help-3
+# TODO 
+# No matter what you say
+# Your mind gets mixed up
+# No matter what you do
+# We'll try to fix ya
+# Well yeah are you ok?
+# What's in the picture?
+# Tell me, are you ok?
+# I'm gonna miss ya
+# We will find you
+# We will, we will work it out
+# Yeah we will find you
+# We will, we will work it out
+# Come on, come on, let's play
+# I wanna teach ya
+# A million miles away
+# I'll come to meet ya
+# Tell me are you ok?
+# I wanna reach out
+# (Yeah!)
+# But what I really wanna say is
+# I wanna help ya
+# We will find you
+# We will, we will work it out
+# Yeah we will find you
+# We will, we will work it out
+# Calling you from the other side
+# Don't feel sad 'cos you're on your own
+# All I really wanna say is
+# I wanna help ya
+# Calling you from the other side
+# Don't feel down 'cos you're not alone
+# All I really wanna say is
+# I wanna help ya
+# What I really wanna say is
+# What I really wanna say is
+# I wanna help ya
+# We will find you
+# We will, we will work it out
+# Yeah, we will find you
+# We will, we will work it out
+# Yeah we will find you
+# We will, we will work it out
+# Yeah we will find you
+# We will, we will work it out
 lines: [
-   { position: 0, words: "No matter what you say" },
-   { position: 0, words: "Your mind gets mixed up" },
-   { position: 0, words: "No matter what you do" },
-   { position: 0, words: "We'll try to fix ya" },
-   { position: 0, words: "Well yeah are you ok?" },
-   { position: 0, words: "What's in the picture?" },
-   { position: 0, words: "Tell me, are you ok?" },
-   { position: 0, words: "I'm gonna miss ya" },
-   { position: 0, words: "We will find you" },
-   { position: 0, words: "We will, we will work it out" },
-   { position: 0, words: "Yeah we will find you" },
-   { position: 0, words: "We will, we will work it out" },
-   { position: 0, words: "Come on, come on, let's play" },
-   { position: 0, words: "I wanna teach ya" },
-   { position: 0, words: "A million miles away" },
-   { position: 0, words: "I'll come to meet ya" },
-   { position: 0, words: "Tell me are you ok?" },
-   { position: 0, words: "I wanna reach out" },
-   { position: 0, words: "(Yeah!)" },
-   { position: 0, words: "But what I really wanna say is" },
-   { position: 0, words: "I wanna help ya" },
-   { position: 0, words: "We will find you" },
-   { position: 0, words: "We will, we will work it out" },
-   { position: 0, words: "Yeah we will find you" },
-   { position: 0, words: "We will, we will work it out" },
-   { position: 0, words: "Calling you from the other side" },
-   { position: 0, words: "Don't feel sad 'cos you're on your own" },
-   { position: 0, words: "All I really wanna say is" },
-   { position: 0, words: "I wanna help ya" },
-   { position: 0, words: "Calling you from the other side" },
-   { position: 0, words: "Don't feel down 'cos you're not alone" },
-   { position: 0, words: "All I really wanna say is" },
-   { position: 0, words: "I wanna help ya" },
-   { position: 0, words: "What I really wanna say is" },
-   { position: 0, words: "What I really wanna say is" },
-   { position: 0, words: "I wanna help ya" },
-   { position: 0, words: "We will find you" },
-   { position: 0, words: "We will, we will work it out" },
-   { position: 0, words: "Yeah, we will find you" },
-   { position: 0, words: "We will, we will work it out" },
-   { position: 0, words: "Yeah we will find you" },
-   { position: 0, words: "We will, we will work it out" },
-   { position: 0, words: "Yeah we will find you" },
-   { position: 0, words: "We will, we will work it out" }
 ]
 ---
 

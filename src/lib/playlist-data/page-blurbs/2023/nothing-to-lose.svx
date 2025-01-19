@@ -13,6 +13,42 @@ popularity: 40
 previousLink: /playlists/2023/heavy-heart
 nextLink: /playlists/2023/eye-on-the-bat
 buyLink: https://flooziesduo.bandcamp.com/track/nothing-to-lose-feat-gibbz-eric-benny-bloom
+# TODO
+# I’m feelin somethin
+# Come on take a ride every good night baby
+# You’ve got nothing to lose on the upside
+# There ain’t no shame in the get down
+# 
+# I’m feelin somethin
+# Come on take a ride every good night baby
+# You’ve got nothing to lose on the upside
+# There ain’t no shame in the get down
+# 
+# I’m feelin somethin
+# Come on take a ride every good night baby
+# You’ve got nothing to lose on the upside
+# There ain’t no shame in the get down
+# 
+# (instrumental)
+# 
+# There ain’t no shame in the get down (get down, get down, ...)
+# I’m feelin somethin (somethin, somethin,...)
+# Come on take a ride every good night baby (baby, baby, baby,...)
+# You’ve got nothing to lose on the upside (upside, upside, upside,...)
+# There ain’t no shame in the get down (get down, get down,...)
+# 
+# (instrumental)
+# 
+# Ahhhhhh [?] come up
+# And I ain’t comin home [?]
+# 
+# Ahhhhhh [?] come up
+# And you ain’t gonna stop the kid
+# And you ain’t gonna stop
+# Ain’t gonna stop
+# And you ain’t gonna stop, ain’t gonna stop
+# And you ain’t gonna stop, ain’t gonna stop
+# And you ain’t gonna stop
 lines: [
   
 ]
