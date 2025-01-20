@@ -49,4 +49,6 @@ lines: [
 ]
 ---
 
-TODO
+> Hey Ocean! bassist David Vertesi wrote "One in a Million" about the death of Vancouver producer Olivia Quan last year, and while the lyrics reflect on mortality, it's equally about the miracle that we get to be alive at all — sharing conversations and cigarettes with friends, humble lives playing out in strip malls and dive bars.
+> 
+> ~ [Exclaim](https://exclaim.ca/music/article/david_vertesi_one_in_a_million)
