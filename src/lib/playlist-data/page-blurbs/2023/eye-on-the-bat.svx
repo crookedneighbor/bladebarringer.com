@@ -12,7 +12,7 @@ yearReleased: 2023
 popularity: 44
 previousLink: /playlists/2023/nothing-to-lose
 nextLink: /playlists/2023/expert-in-a-dying-field
-buyLink: https://polyvinylrecords.bandcamp.com/track/palehound-eye-on-the-bat
+buyLink: https://palehound.bandcamp.com/track/eye-on-the-bat
 lines: [
    { position: 24530, words: "What causes you to tremble?" },
    { position: 30200, words: "No chill could shake your will of bone" },

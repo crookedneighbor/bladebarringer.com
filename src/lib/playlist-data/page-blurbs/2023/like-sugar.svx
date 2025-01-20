@@ -12,7 +12,7 @@ yearReleased: 2019
 popularity: 53
 previousLink: /playlists/2023/velodrome
 nextLink: /playlists/2023/this-is-my-fault
-buyLink: https://kataa.bandcamp.com/track/chaka-khan-like-sugar-kataa-edit
+buyLink: https://music.apple.com/us/song/like-sugar/1392081434
 lines: [
    { position: 13830, words: "Funky" },
    { position: 18180, words: "It's like su-" },

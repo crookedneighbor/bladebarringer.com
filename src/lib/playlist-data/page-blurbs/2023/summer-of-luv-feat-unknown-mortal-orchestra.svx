@@ -12,6 +12,7 @@ yearReleased: 2023
 popularity: 49
 previousLink: 
 nextLink: /playlists/2023/hatchet
+buyLink: https://music.apple.com/us/album/summer-of-luv-feat-unknown-mortal-orchestra/1674638741
 lines: [
    { position: 7270, words: "Kids at the Mercado on the East end" },
    { position: 13590, words: "Dusting off the subs to acid house" },

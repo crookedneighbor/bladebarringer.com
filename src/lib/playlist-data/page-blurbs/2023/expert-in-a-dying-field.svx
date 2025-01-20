@@ -12,7 +12,7 @@ yearReleased: 2022
 popularity: 45
 previousLink: /playlists/2023/eye-on-the-bat
 nextLink: /playlists/2023/velodrome
-buyLink: https://thebethsnz.bandcamp.com/album/expert-in-a-dying-field
+buyLink: https://thebethsnz.bandcamp.com/track/expert-in-a-dying-field
 lines: [
    { position: 14550, words: "Can we erase our history?" },
    { position: 17650, words: "Is it as easy as this?" },

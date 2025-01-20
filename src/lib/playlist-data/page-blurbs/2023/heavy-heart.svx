@@ -12,7 +12,7 @@ yearReleased: 2022
 popularity: 26
 previousLink: /playlists/2023/drop-stop-roll
 nextLink: /playlists/2023/nothing-to-lose
-buyLink: https://barteesstrange.bandcamp.com/album/heavy-heart
+buyLink: https://barteesstrange.bandcamp.com/track/heavy-heart-1
 lines: [
    { position: 15840, words: "There's reasons for heavy hearts" },
    { position: 20600, words: "" },

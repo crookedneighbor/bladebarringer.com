@@ -12,6 +12,7 @@ yearReleased: 2023
 popularity: 56
 previousLink: /playlists/2023/going-to-dallas
 nextLink: /playlists/2023/heavy-heart
+buyLink: https://music.apple.com/us/album/drop-stop-roll/1680883358
 lines: [
    { position: 9490, words: "Drop stop and rolling, baby" },
    { position: 11720, words: "Knock knocking on your door" },

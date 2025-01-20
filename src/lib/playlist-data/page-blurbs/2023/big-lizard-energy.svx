@@ -12,6 +12,7 @@ yearReleased: 2023
 popularity: 32
 previousLink: /playlists/2023/home
 nextLink: /playlists/2023/i-wish-it-was-me
+buyLink: https://music.apple.com/us/album/big-lizard-energy/1670135596
 # TODO
 # Think I got a problem
 # With proportions

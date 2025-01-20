@@ -12,6 +12,7 @@ yearReleased: 2023
 popularity: 6
 previousLink: /playlists/2023/bbq-artist
 nextLink: /playlists/2023/sweet-tooth
+buyLink: 'https://music.apple.com/us/album/one-in-a-million-feat-jordan-klassen-single/1709104503'
 # TODO
 # Underneath the blacktop
 # Two voices flickering in the dark
