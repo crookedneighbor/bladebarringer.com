@@ -4,6 +4,7 @@ import {
 	hasPlayerAchievement,
 	isComplete,
 	pageFor,
+	tally,
 	STORAGE_KEY,
 	TALLY_KEY,
 	parseEarned,
@@ -96,13 +97,13 @@ describe('achievements that take more than once', () => {
 	});
 
 	it('counts what a character does either way, with the player helping or not', () => {
-		const all = (byPlayer: boolean) =>
-			newlyEarned({ what: 'rainAll', character: 'Cloud', byPlayer }, [], ACHIEVEMENTS);
+		const nap = (byPlayer: boolean) =>
+			newlyEarned({ what: 'longNap', character: 'Uno', byPlayer }, [], ACHIEVEMENTS);
 
-		expect(all(true).map((achievement) => achievement.id)).toEqual(['cloud-rain-all']);
-		expect(all(false).map((achievement) => achievement.id)).toEqual(['cloud-rain-all']);
+		expect(nap(true).map((achievement) => achievement.id)).toEqual(['uno-long-nap']);
+		expect(nap(false).map((achievement) => achievement.id)).toEqual(['uno-long-nap']);
 		expect(
-			newlyEarned({ what: 'rainHalf', character: 'Cloud', byPlayer: true }, [], ACHIEVEMENTS)
+			newlyEarned({ what: 'rainAll', character: 'Cloud', byPlayer: true }, [], ACHIEVEMENTS)
 		).toEqual([]);
 	});
 
@@ -186,6 +187,29 @@ describe('the achievements book', () => {
 		expect(pageFor(PLAYER, ['drive-uno'], list)).toEqual({ found: [list[0]], hidden: 2 });
 		expect(pageFor('Uno', [], list)).toEqual({ found: [], hidden: 2 });
 		expect(pageFor('Pikuniku', [], list)).toEqual({ found: [], hidden: 0 });
+	});
+
+	it("leaves secret ones out until they're found, then shows them", () => {
+		const secret: Achievement = { ...list[4], id: 'secret', secret: true };
+		const withSecret = [...list, secret];
+
+		expect(pageFor(PLAYER, [], withSecret).hidden).toBe(pageFor(PLAYER, [], list).hidden);
+		expect(pageFor(PLAYER, ['secret'], withSecret).found).toEqual([secret]);
+		expect(tally(['drive-uno', 'secret'], withSecret)).toEqual({ found: 1, total: 5, secrets: 1 });
+	});
+
+	it('has secret achievements for emptying Blade and the cloud raining on every letter', () => {
+		const secrets = ACHIEVEMENTS.filter((achievement) => achievement.secret);
+
+		expect(secrets.map((achievement) => achievement.id)).toEqual(['empty-blade', 'cloud-rain-all']);
+	});
+
+	it("doesn't need the secret ones to have found them all", () => {
+		const others = ACHIEVEMENTS.filter(
+			(achievement) => achievement.what !== 'complete' && !achievement.secret
+		).map((achievement) => achievement.id);
+
+		expect(isComplete(others)).toBe(true);
 	});
 
 	it('stays a secret until the player has earned something', () => {

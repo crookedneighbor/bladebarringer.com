@@ -615,13 +615,12 @@
 		);
 	}
 
-	/** Every letter the cloud has rained on this visit, and those it did on its own, by letterKey */
-	let rainedOn: Record<string, true> = {};
+	/** Every letter the cloud has rained on on its own this visit, by letterKey */
 	let rainedOnAlone: Record<string, true> = {};
 
 	/**
 	 * Keep track of how much of the text the cloud has covered, for its
-	 * achievements: half the letters on its own, and every letter. Letters
+	 * achievements: half the letters, and every letter, on its own. Letters
 	 * lifted out of the text can't be rained on, so they don't need to be.
 	 */
 	function countRain(letter: Range) {
@@ -632,19 +631,18 @@
 		if (key === null) {
 			return;
 		}
-		const alone = controlled !== cloudIndex;
-		rainedOn[key] = true;
-		if (alone) {
-			rainedOnAlone[key] = true;
+		if (controlled === cloudIndex) {
+			return;
 		}
+		rainedOnAlone[key] = true;
 		const root = text;
 		const keys = letterKeys(root);
-		if (alone && Object.keys(rainedOnAlone).length * 2 >= keys.length) {
+		if (Object.keys(rainedOnAlone).length * 2 >= keys.length) {
 			achievements.record({ what: 'rainHalf', character: CLOUD_NAME, byPlayer: false });
 		}
 		const liftedOut = loose.map((piece) => letterKey(root, piece.letter));
-		if (keys.every((each) => rainedOn[each] || liftedOut.includes(each))) {
-			achievements.record({ what: 'rainAll', character: CLOUD_NAME, byPlayer: !alone });
+		if (keys.every((each) => rainedOnAlone[each] || liftedOut.includes(each))) {
+			achievements.record({ what: 'rainAll', character: CLOUD_NAME, byPlayer: false });
 		}
 	}
 

@@ -66,6 +66,11 @@ export type Achievement = {
 	size?: number;
 	/** How many times it has to happen, across visits; left out, once */
 	count?: number;
+	/**
+	 * Hard or hard to think of, so kept out of the book (and its count)
+	 * until it's found
+	 */
+	secret?: boolean;
 };
 
 /**
@@ -150,7 +155,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 		description: 'Took all the letters from Blade',
 		what: 'emptyWord',
 		target: 'Blade',
-		by: 'player'
+		by: 'player',
+		secret: true
 	},
 	{
 		id: 'cloud-rain',
@@ -172,10 +178,11 @@ export const ACHIEVEMENTS: Achievement[] = [
 	{
 		id: 'cloud-rain-all',
 		title: 'Monsoon season',
-		description: 'Rained on every letter',
+		description: 'Rained on every letter on its own',
 		what: 'rainAll',
 		character: 'Cloud',
-		by: 'either'
+		by: 'self',
+		secret: true
 	},
 	{
 		id: 'cloud-rain-friend',
@@ -285,12 +292,26 @@ export function progress(
 
 /**
  * Whether every achievement but the one for finding all the others has been
- * earned, so that one's earned too
+ * earned, so that one's earned too. Secret ones are extra, so not needed.
  */
 export function isComplete(earned: readonly string[], achievements: Achievement[] = ACHIEVEMENTS) {
 	return achievements.every(
-		(achievement) => achievement.what === 'complete' || earned.includes(achievement.id)
+		(achievement) =>
+			achievement.what === 'complete' || achievement.secret || earned.includes(achievement.id)
 	);
+}
+
+/**
+ * How many achievements have been found out of how many there are to find,
+ * leaving out secret ones, and how many secret ones have been found besides
+ */
+export function tally(earned: readonly string[], achievements: Achievement[] = ACHIEVEMENTS) {
+	const found = achievements.filter((achievement) => earned.includes(achievement.id));
+	return {
+		found: found.filter((achievement) => !achievement.secret).length,
+		total: achievements.filter((achievement) => !achievement.secret).length,
+		secrets: found.filter((achievement) => achievement.secret).length
+	};
 }
 
 /** Where in the browser's storage the earned achievements are kept */
@@ -350,7 +371,10 @@ export function ownerOf(achievement: Achievement): string {
 	return achievement.by === 'player' ? PLAYER : (achievement.character ?? PLAYER);
 }
 
-/** One page of the achievements book: what's been found, and how many are still to find */
+/**
+ * One page of the achievements book: what's been found, and how many are
+ * still to find. Secret ones aren't counted until they're found.
+ */
 export function pageFor(
 	owner: string,
 	earned: readonly string[],
@@ -358,7 +382,10 @@ export function pageFor(
 ): { found: Achievement[]; hidden: number } {
 	const theirs = achievements.filter((achievement) => ownerOf(achievement) === owner);
 	const found = theirs.filter((achievement) => earned.includes(achievement.id));
-	return { found, hidden: theirs.length - found.length };
+	const hidden = theirs.filter(
+		(achievement) => !achievement.secret && !earned.includes(achievement.id)
+	);
+	return { found, hidden: hidden.length };
 }
 
 /** Whether the player has earned anything yet: until then, achievements stay a secret */

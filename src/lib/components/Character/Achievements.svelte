@@ -9,7 +9,7 @@
 
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { ACHIEVEMENTS, PLAYER, hasPlayerAchievement, pageFor } from './achievements';
+	import { PLAYER, hasPlayerAchievement, pageFor, tally } from './achievements';
 	import type { AchievementTracker } from './achievementTracker.svelte';
 
 	let {
@@ -24,7 +24,14 @@
 
 	// One toast at a time: the next shows once this one's gone
 	let toast = $derived(tracker.toasts[0]);
-	let found = $derived(tracker.earned.length);
+	let count = $derived(tally(tracker.earned));
+	let summary = $derived.by(() => {
+		const { found, total, secrets } = count;
+		if (secrets === 0) {
+			return `${found} of ${total} found.`;
+		}
+		return `${found} of ${total} found, plus ${secrets} secret${secrets === 1 ? '' : 's'}.`;
+	});
 	// Achievements are a surprise: the book only turns up once the player's earned one
 	let revealed = $derived(hasPlayerAchievement(tracker.earned));
 	let tab = $state(0);
@@ -112,11 +119,11 @@
 		class="counter"
 		type="button"
 		aria-haspopup="dialog"
-		aria-label="Achievements: {found} of {ACHIEVEMENTS.length} found"
+		aria-label="Achievements: {count.found} of {count.total} found"
 		data-testid="achievement-counter"
 		onclick={() => (open = true)}
 	>
-		★ {found} / {ACHIEVEMENTS.length}
+		★ {count.found} / {count.total}
 	</button>
 {/if}
 
@@ -147,10 +154,17 @@
 				{:else}
 					<ul class="list">
 						{#each page.found as achievement, index (achievement.id)}
-							<li class="achievement" style:rotate="{index % 2 ? 1.5 : -2}deg">
+							<li
+								class="achievement"
+								class:secret={achievement.secret}
+								style:rotate="{index % 2 ? 1.5 : -2}deg"
+							>
 								<span class="badge" aria-hidden="true">★</span>
 								<strong>{achievement.title}</strong>
 								<span>{achievement.description}</span>
+								{#if achievement.secret}
+									<span class="secret-label">Secret</span>
+								{/if}
 							</li>
 						{/each}
 						{#each { length: page.hidden }, index (index)}
@@ -160,7 +174,7 @@
 				{/if}
 			</div>
 			<div class="footer">
-				<p class="summary">{found} of {ACHIEVEMENTS.length} found.</p>
+				<p class="summary">{summary}</p>
 				{#if confirming}
 					<div class="confirm" role="group" aria-label="Clear every achievement?">
 						<span>Clear them all?</span>
@@ -407,6 +421,26 @@
 	.badge {
 		font-size: 28px;
 		line-height: 1;
+	}
+
+	/* Secret ones, once found, stand out from the rest */
+	.secret {
+		background: var(--color-dream-navy);
+		color: var(--color-dream-cream);
+	}
+
+	.secret .badge {
+		color: var(--color-dream-mint);
+	}
+
+	.secret-label {
+		padding: 1px 6px;
+		border: 2px solid var(--color-dream-mint);
+		color: var(--color-dream-mint);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 	}
 
 	.missing {

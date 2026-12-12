@@ -30,16 +30,18 @@
 			<h1
 				bind:this={heading}
 				class="text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em]"
-			>	Hi, I'm <span data-pick>Blade</span>.<br /><br />
-	
-	My day job is <span data-pick>writing software</span> for a
-	<a class={linkClass} href="https://splice.com" data-ledge>music technology company</a>. In my spare time,
-	I help <span data-pick>Magic</span> players <a class={linkClass} href="https://github.com/scryfall" data-ledge>categorize artwork and cards</a> and make 
-	<a class={linkClass} href="https://bladebarringer.itch.io/" data-ledge>
-		very tiny games
-	</a>
-	with <span data-pick>friends</span>.<br/>
-	I love <a class={linkClass} href="https://bandcamp.com/crookedneighbor" data-ledge>music</a></h1>
+			>Hi, my name is <span data-pick>Blade</span>.<br /><br />
+
+During the day, I <span data-pick>write software</span> for a
+<a class={linkClass} href="https://splice.com" data-ledge>music technology company</a>. 
+In my spare time, I help <a class={linkClass} href="https://magic.wizards.com/" data-ledge>Magic</a> players
+<a class={linkClass} href="https://tagger.scryfall.com/" data-ledge>categorize artwork and cards</a>
+and make 
+<a class={linkClass} href="https://bladebarringer.itch.io/" data-ledge>
+	very tiny games
+</a>
+with my <span data-pick>friends</span>.<br/>
+Find me <a class={linkClass} href="https://bandcamp.com/crookedneighbor" data-ledge>listening to music</a>, reading <a class={linkClass} href="https://en.wikipedia.org/wiki/The_Unbeatable_Squirrel_Girl" data-ledge>The Unbeatable Squirrel Girl</a> or playing <a class={linkClass} href="https://deltarune.com/" data-ledge>Deltarune</a>.</h1>
 
 			<!-- The grass spans the window; the characters stay within the text column -->
 			<div class="relative h-8">
