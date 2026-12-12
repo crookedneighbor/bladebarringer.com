@@ -8,10 +8,12 @@ export const CLOUD_NAME = 'Cloud';
 /** Each cloud frame is 48×40, drawn at its native size */
 export const CLOUD_WIDTH = 48;
 export const CLOUD_HEIGHT = 40;
-export const CLOUD_FRAMES = 5;
+export const CLOUD_FRAMES = 6;
+/** The last frame: worn out from carrying someone, a little darker */
+const TIRED_FRAME = 5;
 /** The top and bottom rows of each frame's cloud, which shrinks as it squeezes out rain */
-export const CLOUD_TOPS = [2, 2, 5, 8, 8];
-export const CLOUD_BOTTOMS = [37, 37, 36, 34, 32];
+export const CLOUD_TOPS = [2, 2, 5, 8, 8, 2];
+export const CLOUD_BOTTOMS = [37, 37, 36, 34, 32, 37];
 /** The columns its edges are in, whichever way it faces */
 export const CLOUD_SIDES = { left: 4, right: 44 };
 
@@ -320,6 +322,44 @@ export function isSoaked(state: CloudState) {
 	return state.mode === 'rain' && state.wet >= SOAK_TIME;
 }
 
+/**
+ * How long the cloud can carry someone before it's too tired to rise, in
+ * seconds: at its steered speed, about two lines of text
+ */
+export const CARRY_STAMINA = 3;
+/** How fast it gets its strength back once it's put them down, against how fast it tires */
+const REST_RATE = 1;
+
+/**
+ * How much strength the cloud has left after `dt` seconds: it tires while
+ * carrying someone and gets its strength back while it isn't
+ */
+export function tire(stamina: number, carrying: boolean, dt: number) {
+	return carrying ? Math.max(0, stamina - dt) : Math.min(CARRY_STAMINA, stamina + dt * REST_RATE);
+}
+
+/** Whether it's too tired to rise any more */
+export function isTired(stamina: number) {
+	return stamina <= 0;
+}
+
+/** How long it can sink with someone on board before it has to let them go, in seconds */
+export const TIRED_HOLD_TIME = 5;
+
+/** How fast it sinks while it's too tired to hold someone up, in pixels per second */
+export const TIRED_SINK_SPEED = 16;
+/**
+ * How long it stays worn out once it's tired, in seconds, counting the time
+ * it spends sinking: it can't pick anyone up again until it's rested
+ */
+export const TIRED_REST_TIME = 10;
+
+/** Sink slowly under the weight of whoever it's carrying, down to the bottom of the sky */
+export function sink(state: CloudState, dt: number, sky: Sky): CloudState {
+	const y = Math.min(state.y + TIRED_SINK_SPEED * dt, limits(sky).maxY);
+	return { ...state, y, targetY: Math.max(state.targetY, y) };
+}
+
 export function isShowering(state: CloudState) {
 	return state.mode !== 'float';
 }
@@ -375,8 +415,11 @@ const MODE_FRAMES: Record<Exclude<CloudMode, 'float'>, number> = {
 };
 
 /** Which frame of the cloud sheet to show */
-export function cloudFrame(state: CloudState) {
+export function cloudFrame(state: CloudState, tired = false) {
 	if (state.mode === 'float') {
+		if (tired) {
+			return TIRED_FRAME;
+		}
 		return state.nextBlink <= 0 ? 1 : 0;
 	}
 	return MODE_FRAMES[state.mode];

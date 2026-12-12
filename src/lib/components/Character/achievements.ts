@@ -13,7 +13,8 @@ export type Happening = {
 	 * player stacked characters up, spelled a word with letters they moved, or
 	 * put a letter in someone else's spot; a character got up to the first
 	 * line; the player took control of someone asleep; someone slept a whole
-	 * minute; the cloud rained on someone; every other achievement was earned
+	 * minute; the cloud rained on someone; a tired cloud dropped someone; every
+	 * other achievement was earned
 	 */
 	what:
 		| 'control'
@@ -34,6 +35,7 @@ export type Happening = {
 		| 'wake'
 		| 'longNap'
 		| 'rainOn'
+		| 'droppedByCloud'
 		| 'complete';
 	/** Who it happened to, by name */
 	character: string;
@@ -140,6 +142,13 @@ export const ACHIEVEMENTS: Achievement[] = [
 		title: 'Rude awakening',
 		description: 'Took control of a sleeping character',
 		what: 'wake',
+		by: 'player'
+	},
+	{
+		id: 'dropped-by-cloud',
+		title: 'Dead weight',
+		description: 'Got dropped by a tired cloud',
+		what: 'droppedByCloud',
 		by: 'player'
 	},
 	{

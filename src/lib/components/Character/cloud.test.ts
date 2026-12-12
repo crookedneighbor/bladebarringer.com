@@ -18,7 +18,12 @@ import {
 	step,
 	wantsToRain,
 	type CloudKeys,
-	type CloudState
+	type CloudState,
+	CARRY_STAMINA,
+	isTired,
+	sink,
+	TIRED_SINK_SPEED,
+	tire
 } from './cloud';
 
 const sky = { width: 600, height: 300 };
@@ -113,6 +118,8 @@ describe('blinking', () => {
 	it('blinks briefly, now and then', () => {
 		expect(cloudFrame(makeCloud())).toBe(0);
 		expect(cloudFrame(makeCloud({ nextBlink: -0.05 }))).toBe(1);
+		// Worn out, it shows its tired face instead
+		expect(cloudFrame(makeCloud(), true)).toBe(5);
 	});
 
 	it('opens its eyes again and waits for the next blink', () => {
@@ -276,5 +283,30 @@ describe('chatting', () => {
 		}
 
 		expect(state).toMatchObject({ x: 300, y: 200, facing: 'left' });
+	});
+});
+
+describe('tiring while carrying someone', () => {
+	it('tires while carrying, until too tired to rise', () => {
+		let stamina = CARRY_STAMINA;
+		for (let t = 0; t < CARRY_STAMINA - 0.5; t += 0.1) {
+			stamina = tire(stamina, true, 0.1);
+		}
+		expect(isTired(stamina)).toBe(false);
+		stamina = tire(stamina, true, 1);
+		expect(stamina).toBe(0);
+		expect(isTired(stamina)).toBe(true);
+	});
+
+	it('sinks slowly while tired, but not out of the sky', () => {
+		const cloud = { ...createCloud(sky), y: 100, targetY: 100 };
+
+		expect(sink(cloud, 1, sky).y).toBe(100 + TIRED_SINK_SPEED);
+		expect(sink(cloud, 1000, sky).y).toBe(sink(cloud, 2000, sky).y);
+	});
+
+	it('gets its strength back once it puts them down, up to full', () => {
+		expect(isTired(tire(0, false, 0.1))).toBe(false);
+		expect(tire(0, false, 100)).toBe(CARRY_STAMINA);
 	});
 });

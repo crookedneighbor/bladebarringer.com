@@ -44,6 +44,12 @@
 		createCloud,
 		isShowering,
 		isSoaked,
+		isTired,
+		sink,
+		TIRED_HOLD_TIME,
+		TIRED_REST_TIME,
+		tire,
+		CARRY_STAMINA,
 		rainFrame,
 		rainHeight,
 		releaseCloud,
@@ -129,6 +135,17 @@
 	let width = $state(0);
 	let actors = $state<CharacterState[]>([]);
 	let cloud = $state<CloudState | null>(null);
+	/** How much longer the cloud can carry someone before it's too tired to rise, in seconds */
+	let stamina = CARRY_STAMINA;
+	/**
+	 * How long it's been sinking under someone's weight, in seconds: too long,
+	 * and it drops them
+	 */
+	let tiredFor = 0;
+	/** How much longer it's worn out, in seconds: it can't pick anyone up until it's rested */
+	let restLeft = $state(0);
+	/** Whether it's worn out, shown by its tired face */
+	let cloudTired = $derived(restLeft > 0);
 	/** The cloud's index wherever characters and the cloud are counted together */
 	let cloudIndex = $derived(characters.length);
 	// Who the user is steering, if anyone: a character's index, or cloudIndex
@@ -884,6 +901,10 @@
 			return undefined;
 		}
 		if (controlled === cloudIndex) {
+			// Worn out, it has to rest before it can carry anyone again
+			if (cloudTired) {
+				return undefined;
+			}
 			const own = platforms.find((platform) => platform.carrier === cloudIndex);
 			const below = own && actors.findIndex((state) => isRightAbove(state, own));
 			return below !== undefined && below !== -1 ? below : undefined;
@@ -1266,8 +1287,16 @@
 		const chat = conversation;
 		const seat = chat?.between.indexOf(cloudIndex) ?? -1;
 		const here = { x: next.x, y: next.y };
+		stamina = tire(stamina, isCarrying(cloudIndex), dt);
+		// Too tired to rise any more with someone on board: it sinks instead
+		const sinking = isCarrying(cloudIndex) && isTired(stamina);
+		if (sinking && tiredFor === 0) {
+			restLeft = TIRED_REST_TIME;
+		}
+		restLeft = Math.max(0, restLeft - dt);
 		if (controlled === cloudIndex) {
-			next = controlCloud(next, cloudHeld, dt, sky);
+			const keys = sinking ? { ...cloudHeld, up: false } : cloudHeld;
+			next = controlCloud(next, keys, dt, sky);
 		} else if (chat && hover && seat !== -1) {
 			next = approach(next, hover, chat.spots[1 - seat], dt, sky);
 		} else if (isCarrying(cloudIndex)) {
@@ -1284,7 +1313,29 @@
 				}
 			}
 		}
+		tiredFor = sinking ? tiredFor + dt : 0;
+		if (tiredFor >= TIRED_HOLD_TIME) {
+			dropFromCloud();
+		} else if (sinking) {
+			// Worn out, it sinks slowly under the weight of whoever it's carrying
+			next = sink(next, dt, sky);
+		}
 		cloud = isShowering(next) ? water(next) : next;
+	}
+
+	/** The cloud can't hold on any longer: whoever it's carrying drops off */
+	function dropFromCloud() {
+		actors = actors.map((state, index) => {
+			if (carrierOf(index) !== cloudIndex) {
+				return state;
+			}
+			achievements.record({
+				what: 'droppedByCloud',
+				character: nameOf(index),
+				byPlayer: controlled === cloudIndex || controlled === index
+			});
+			return dropThrough(state);
+		});
 	}
 
 	function startChats(dt: number) {
@@ -1443,6 +1494,7 @@
 				bind:this={cloudButton}
 				type="button"
 				class="character cloud"
+				class:tired={cloudTired}
 				data-testid="cloud"
 				data-mode={cloud.mode}
 				aria-pressed={pressed}
@@ -1472,9 +1524,13 @@
 				<span
 					class="cloud-sprite"
 					style:background-size="{CLOUD_FRAMES * CLOUD_WIDTH}px {CLOUD_HEIGHT}px"
-					style:background-position="{-cloudFrame(cloud) * CLOUD_WIDTH}px 0"
+					style:background-position="{-cloudFrame(cloud, cloudTired) * CLOUD_WIDTH}px 0"
 					style:transform={cloud.facing === 'left' ? 'scaleX(-1)' : undefined}
-				></span>
+				>
+					{#if cloudTired}
+						<span class="sweat" data-testid="cloud-sweat"></span>
+					{/if}
+				</span>
 				{#if bubble}
 					{@render speechBubble(bubble, (CLOUD_WIDTH - SIZE) / 2)}
 				{/if}
@@ -1684,6 +1740,31 @@
 		background-repeat: no-repeat;
 	}
 
+	/* Worn out from carrying someone: a bead of sweat by its face, which turns with it */
+	.sweat {
+		position: absolute;
+		left: 20px;
+		top: 16px;
+		width: 8px;
+		height: 7px;
+		background-image: url('/cloud-sweat.png');
+		image-rendering: pixelated;
+		animation: sweat 1.2s steps(1, end) infinite;
+	}
+
+	/* Slides down a pixel at a time, then starts again */
+	@keyframes sweat {
+		0% {
+			transform: translateY(0);
+		}
+		33% {
+			transform: translateY(1px);
+		}
+		66% {
+			transform: translateY(2px);
+		}
+	}
+
 	/* Tiles down from the cloud to whatever it lands on, behind the cloud's base */
 	.rain {
 		background-image: url('/rain.png');
@@ -1784,6 +1865,7 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.bubble,
+		.sweat,
 		.achievement-toast {
 			animation: none;
 		}

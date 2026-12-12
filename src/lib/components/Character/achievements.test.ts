@@ -125,7 +125,8 @@ describe('achievements that take more than once', () => {
 			'spell',
 			'rearrange',
 			'upTop',
-			'wake'
+			'wake',
+			'droppedByCloud'
 		];
 		const counts = (what: Happening['what'], character: string, times: number, target?: string) => {
 			let tallies = {};
@@ -159,6 +160,7 @@ describe('achievements that take more than once', () => {
 		expect(counts('rearrange', 'Pikuniku', 1)).toEqual(['rearrange']);
 		expect(counts('upTop', 'Uno', 1)).toEqual(['up-top']);
 		expect(counts('wake', 'Uno', 1)).toEqual(['wake']);
+		expect(counts('droppedByCloud', 'Uno', 1)).toEqual(['dropped-by-cloud']);
 		expect(counts('rainOn', 'Cloud', 1, 'Uno')).toEqual(['cloud-rain-friend']);
 		expect(counts('longNap', 'Uno', 1)).toEqual(['uno-long-nap']);
 	});
