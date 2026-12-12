@@ -1,0 +1,23 @@
+---
+title: A year of buying records on Bandcamp
+slug: a-year-of-records
+date: 2026-10-31
+description: A few favorites from my Bandcamp collection and why buying music directly still matters to me.
+draft: true
+---
+
+_Placeholder post: replace with the real thing._
+
+## Why Bandcamp
+
+[Paying artists directly, and owning the files.]
+
+## A few favorites
+
+- [Album, artist: one line on why]
+- [Album, artist: one line on why]
+- [Album, artist: one line on why]
+
+## What's next
+
+[What's on the wishlist.]

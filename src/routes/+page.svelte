@@ -1,21 +1,47 @@
-<script>
-	import AvoidMouse from '#lib/components/AvoidMouse/AvoidMouse.svelte';
-	let startingCoordinates = { x: 50, y: 50 };
+<script lang="ts">
+	import { formatPostDate } from '#lib/posts.js';
+	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
+
+	let { data } = $props();
+
+	const linkClass =
+		'underline decoration-orange-600 decoration-2 underline-offset-[6px] hover:text-orange-800';
 </script>
 
-<AvoidMouse {startingCoordinates}>
-	<img
-		src="/snake-the-cat.png"
-		alt="A cat name snake"
-		id="snake-the-cat"
-		data-testid="snake-the-cat"
-	/>
-</AvoidMouse>
+<SiteShell>
+	<div class="flex flex-col gap-16 sm:gap-18">
+		<h1 class="text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em]">
+			Hi, I'm Blade. I write software for Magic players at
+			<a class={linkClass} href="https://github.com/scryfall">Scryfall</a>, make
+			<a class={linkClass} href="https://bladebarringer.itch.io/">tiny games in three hours</a>
+			with friends, and buy far too many
+			<a class={linkClass} href="https://bandcamp.com/crookedneighbor">records on Bandcamp</a>.
+		</h1>
 
-<style lang="postcss">
-	@reference '../app.css';
-
-	#snake-the-cat {
-		@apply w-72 max-w-full;
-	}
-</style>
+		{#if data.posts.length > 0}
+			<section aria-labelledby="writing-heading">
+				<h2 id="writing-heading" class="mb-2 text-[15px] font-semibold">Writing</h2>
+				<ul>
+					{#each data.posts as post (post.slug)}
+						<li class="border-b border-zinc-200 last:border-b-0">
+							<a
+								href="/writing/{post.slug}"
+								class="group flex flex-wrap gap-x-8 gap-y-1 py-5 no-underline"
+							>
+								<time datetime={post.date} class="w-30 text-[15px] text-zinc-600 tabular-nums">
+									{formatPostDate(post.date)}
+								</time>
+								<span class="min-w-70 flex-1">
+									<span class="block text-xl font-medium group-hover:text-orange-800">
+										{post.title}
+									</span>
+									<span class="mt-1 block text-base text-zinc-600">{post.description}</span>
+								</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+	</div>
+</SiteShell>
