@@ -5,6 +5,8 @@ import {
 	LINE_TIME,
 	CLOUD_CHAT_REACH,
 	advanceConversation,
+	boxGap,
+	nearestBox,
 	chatBounds,
 	chatSpots,
 	currentLine,
@@ -12,6 +14,7 @@ import {
 	gather,
 	findChatPartners,
 	findCloudPartner,
+	findPromptPartner,
 	showersBeforeChat,
 	isFinished,
 	pickBubble,
@@ -88,12 +91,12 @@ describe('startConversation', () => {
 describe('pickBubble', () => {
 	it('mostly picks "…", and sometimes "!" or "?"', () => {
 		const rolls = Array.from({ length: 100 }, (_, i) => i / 100);
-		const counts = { exclaim: 0, question: 0, ellipsis: 0 };
+		const counts = { exclaim: 0, question: 0, ellipsis: 0, talk: 0 };
 		for (const roll of rolls) {
 			counts[pickBubble(roll)]++;
 		}
 
-		expect(counts).toEqual({ exclaim: 15, question: 15, ellipsis: 70 });
+		expect(counts).toEqual({ exclaim: 15, question: 15, ellipsis: 70, talk: 0 });
 	});
 });
 
@@ -221,5 +224,75 @@ describe('showersBeforeChat', () => {
 		expect(showersBeforeChat(always)).toBe(3);
 		expect(showersBeforeChat(() => 0.5)).toBe(4);
 		expect(showersBeforeChat(never)).toBe(5);
+	});
+});
+
+describe('findPromptPartner', () => {
+	it('offers a chat with someone close by on the same ground', () => {
+		const states = [makeState({ x: 100 }), makeState({ x: 100 + CHAT_DISTANCE })];
+
+		expect(findPromptPartner(states, 0, null)).toBe(1);
+	});
+
+	it('picks the nearest when there are several', () => {
+		const states = [makeState({ x: 100 }), makeState({ x: 135 }), makeState({ x: 80 })];
+
+		expect(findPromptPartner(states, 0, null)).toBe(2);
+	});
+
+	it('leaves characters who are far away, up on an underline, or asleep', () => {
+		const far = [makeState({ x: 100 }), makeState({ x: 100 + CHAT_DISTANCE + 1 })];
+		const above = [makeState({ x: 100 }), makeState({ x: 110, y: 60 })];
+		const asleep = [makeState({ x: 100 }), makeState({ x: 110, mode: 'asleep' })];
+
+		expect(findPromptPartner(far, 0, null)).toBeNull();
+		expect(findPromptPartner(above, 0, null)).toBeNull();
+		expect(findPromptPartner(asleep, 0, null)).toBeNull();
+	});
+
+	it("keeps offering until the player's moved a little further away", () => {
+		const states = [makeState({ x: 100 }), makeState({ x: 100 + CHAT_DISTANCE + 4 })];
+
+		expect(findPromptPartner(states, 0, null)).toBeNull();
+		expect(findPromptPartner(states, 0, 1)).toBe(1);
+	});
+
+	it("doesn't offer while the player is in the air", () => {
+		const states = [makeState({ x: 100, y: 10, vy: 50, grounded: false }), makeState({ x: 110 })];
+
+		expect(findPromptPartner(states, 0, null)).toBeNull();
+	});
+
+	it('never shows the talk bubble in a chat', () => {
+		for (let roll = 0; roll < 1; roll += 0.01) {
+			expect(pickBubble(roll)).not.toBe('talk');
+		}
+	});
+});
+
+describe('nearestBox', () => {
+	const cloud = { left: 100, top: 100, right: 148, bottom: 140 };
+
+	it('measures the gap between boxes, edge to edge', () => {
+		expect(boxGap(cloud, { left: 158, top: 120, right: 190, bottom: 152 })).toBe(10);
+		expect(boxGap(cloud, { left: 120, top: 150, right: 152, bottom: 182 })).toBe(10);
+		expect(boxGap(cloud, { left: 120, top: 120, right: 152, bottom: 152 })).toBe(0);
+	});
+
+	it('finds the nearest one close enough, skipping any that are busy', () => {
+		const near = { left: 160, top: 120, right: 192, bottom: 152 };
+		const nearer = { left: 150, top: 120, right: 182, bottom: 152 };
+		const far = { left: 300, top: 120, right: 332, bottom: 152 };
+
+		expect(nearestBox(cloud, [near, nearer, far], null)).toBe(1);
+		expect(nearestBox(cloud, [near, null, far], null)).toBe(0);
+		expect(nearestBox(cloud, [far], null)).toBeNull();
+	});
+
+	it('keeps someone who is already offering a little longer', () => {
+		const edge = { left: 148 + 28, top: 120, right: 208, bottom: 152 };
+
+		expect(nearestBox(cloud, [edge], null)).toBeNull();
+		expect(nearestBox(cloud, [edge], 0)).toBe(0);
 	});
 });

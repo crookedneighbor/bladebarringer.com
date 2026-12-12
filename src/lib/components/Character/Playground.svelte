@@ -20,6 +20,7 @@
 	import {
 		CLOUD_FRAMES,
 		CLOUD_HEIGHT,
+		CLOUD_NAME,
 		CLOUD_WIDTH,
 		RAIN_FRAMES,
 		RAIN_HEIGHT,
@@ -49,18 +50,34 @@
 		BUBBLE_COLUMNS,
 		CHAT_COOLDOWN,
 		advanceConversation,
-		chatBounds,
-		chatSpots,
 		currentLine,
 		endChat,
 		findChatPartners,
 		findCloudPartner,
+		chatBounds,
+		chatSpots,
+		findPromptPartner,
+		canChat,
+		isNearby,
+		nearestBox,
+		type Box,
 		showersBeforeChat,
 		gather,
 		isFinished,
 		startConversation,
+		type Bubble,
 		type Conversation
 	} from './conversation';
+	import {
+		advance,
+		currentLine as dialogueLine,
+		finishTyping,
+		isTyped,
+		openDialogue,
+		typeOut,
+		typedText,
+		type Dialogue
+	} from './dialogue';
 	import { measureLedges } from './ledges';
 	import { FADE_STEPS, LetterFader, letterAbove, letterBelow } from './letters';
 
@@ -92,6 +109,11 @@
 	// Who the user is steering, if anyone: a character's index, or cloudIndex
 	let controlled = $state<number | null>(null);
 	let conversation = $state<Conversation | null>(null);
+	/** Who's offering to talk with the player's character, if anyone */
+	let offering = $state<number | null>(null);
+	/** The text box, while the player's character is talking to someone */
+	let dialogue = $state<Dialogue | null>(null);
+	let textbox = $state<HTMLElement>();
 	/** Where the cloud hovers while it chats */
 	let hover: { x: number; y: number } | null = null;
 	let buttons = $state<HTMLButtonElement[]>([]);
@@ -290,6 +312,93 @@
 		cooldown = CHAT_COOLDOWN;
 	}
 
+	/** Whoever was offering to talk goes back to wandering */
+	function withdrawOffer() {
+		// The cloud just drifts off from where it is
+		if (offering !== null && offering !== cloudIndex && actors[offering]) {
+			actors[offering] = endChat(actors[offering]);
+		}
+		offering = null;
+	}
+
+	function nameOf(index: number) {
+		return index === cloudIndex ? CLOUD_NAME : characters[index].name;
+	}
+
+	/** Where someone's left edge is: characters and the cloud share the same left edge */
+	function leftOf(index: number) {
+		return index === cloudIndex ? (cloud?.x ?? 0) : (actors[index]?.x ?? 0);
+	}
+
+	/** The cloud's box in the sky, if it's free to talk */
+	function cloudBox(): Box | null {
+		if (!cloud || isShowering(cloud) || conversation?.between.includes(cloudIndex)) {
+			return null;
+		}
+		return {
+			left: cloud.x,
+			top: cloud.y,
+			right: cloud.x + CLOUD_WIDTH,
+			bottom: cloud.y + CLOUD_HEIGHT
+		};
+	}
+
+	/** A character's box in the sky's coordinates, if they're free to talk */
+	function characterBox(index: number): Box | null {
+		const state = actors[index];
+		if (!state || !canChat(state) || conversation?.between.includes(index)) {
+			return null;
+		}
+		const feet = feetInSky(state);
+		return { left: state.x, top: feet - SIZE, right: state.x + SIZE, bottom: feet };
+	}
+
+	/** Who the player's character could talk to now, if anyone */
+	function findListener(player: number): number | null {
+		if (player === cloudIndex) {
+			const box = cloudBox();
+			const others = actors.map((_, index) => characterBox(index));
+			return box ? nearestBox(box, others, offering) : null;
+		}
+		const nearby = findPromptPartner(actors, player, offering === cloudIndex ? null : offering);
+		if (nearby !== null && !conversation?.between.includes(nearby)) {
+			return nearby;
+		}
+		// Or the cloud, if it's floating close by
+		const own = canChat(actors[player]) ? characterBox(player) : null;
+		const box = cloudBox();
+		return own && box && isNearby(own, box, offering === cloudIndex) ? cloudIndex : null;
+	}
+
+	/** Someone close to the player's character stops and offers to talk */
+	function updateOffer() {
+		if (dialogue) {
+			// They're talking, so whoever's listening stays put
+			return;
+		}
+		const next = controlled === null ? null : findListener(controlled);
+		if (next !== offering) {
+			withdrawOffer();
+			offering = next;
+		}
+	}
+
+	/** Open the text box with whoever's offering, or turn its page */
+	function talk() {
+		if (dialogue) {
+			dialogue = advance(dialogue);
+			return;
+		}
+		if (controlled === null || offering === null) {
+			return;
+		}
+		const opened = openDialogue(controlled, offering, nameOf(controlled), nameOf(offering));
+		// With reduced motion, lines show whole rather than typing out
+		dialogue = reducedMotion ? finishTyping(opened) : opened;
+		// Stop walking, so they're still standing there when the box closes
+		releaseKeys();
+	}
+
 	function takeControl(index: number) {
 		if (controlled === index) {
 			return;
@@ -309,11 +418,39 @@
 		const index = controlled;
 		controlled = null;
 		releaseKeys();
+		dialogue = null;
+		withdrawOffer();
 		if (index === cloudIndex) {
 			cloud = cloud && releaseCloud(cloud);
 		} else if (actors[index]) {
 			actors[index] = releaseControl(actors[index]);
 		}
+	}
+
+	/** The widest the text box gets, and how far above the grass it sits, in pixels */
+	const TEXTBOX_WIDTH = 420;
+	const TEXTBOX_RAISE = 72;
+
+	/** Where the text box goes: centred above the two talking, kept within the strip */
+	function textboxPlacement(talking: Dialogue) {
+		const center = (index: number) =>
+			leftOf(index) + (index === cloudIndex ? CLOUD_WIDTH : SIZE) / 2;
+		const middle = (center(talking.starter) + center(talking.listener)) / 2;
+		const boxWidth = Math.min(TEXTBOX_WIDTH, width);
+		const left = Math.min(Math.max(middle - boxWidth / 2, 0), width - boxWidth);
+		// Above the cloud too, if it's one of them
+		const involvesCloud = talking.starter === cloudIndex || talking.listener === cloudIndex;
+		const aboveCloud = involvesCloud && cloud ? skyHeight - cloud.y + 8 : 0;
+		return { left, width: boxWidth, bottom: Math.max(TEXTBOX_RAISE, aboveCloud) };
+	}
+
+	/** The speech bubble over a character: their line in a chat, or an offer to chat */
+	function bubbleFor(index: number): Bubble | undefined {
+		if (line?.speaker === index) {
+			return line.bubble;
+		}
+		// No need to offer once they're talking
+		return index === offering && !dialogue ? 'talk' : undefined;
 	}
 
 	function buttonFor(index: number) {
@@ -322,6 +459,26 @@
 
 	function onkeydown(event: KeyboardEvent) {
 		if (controlled === null || event.metaKey || event.ctrlKey || event.altKey) {
+			return;
+		}
+		if (dialogue) {
+			// While talking, the keys only work the text box
+			if (['e', 'E', 'Enter', ' '].includes(event.key)) {
+				event.preventDefault();
+				if (!event.repeat) {
+					talk();
+				}
+			} else if (event.key === 'Escape') {
+				dialogue = null;
+			} else if (event.key.startsWith('Arrow')) {
+				event.preventDefault();
+			}
+			return;
+		}
+		if (event.key === 'e' || event.key === 'E') {
+			if (!event.repeat) {
+				talk();
+			}
 			return;
 		}
 		if (event.key === 'Escape') {
@@ -365,6 +522,12 @@
 		// Clicking a character or the cloud takes control of them (in their click
 		// handler); clicking anything else lets go
 		const target = event.target;
+		// Clicking the text box turns its page, like pressing E
+		if (target instanceof Node && textbox?.contains(target)) {
+			event.preventDefault();
+			talk();
+			return;
+		}
 		const ours = [...buttons, cloudButton];
 		if (target instanceof Node && ours.some((button) => button?.contains(target))) {
 			return;
@@ -386,14 +549,23 @@
 		const chat = conversation;
 		actors = actors.map((state, index) => {
 			const character = characters[index];
+			const speed = character.speed?.wander ?? WALK_SPEED;
+			const seat = chat?.between.indexOf(index) ?? -1;
+			if (chat && seat !== -1) {
+				// Walk over to their spot (so they're not on top of each other), then
+				// stand and chat. The player's character too, if they started it.
+				return gather(state, chat.spots[seat], chat.spots[1 - seat], speed, dt);
+			}
+			if (index === controlled && dialogue) {
+				// Stand still, turned toward whoever they're talking to
+				return gather(state, state.x, leftOf(dialogue.listener), speed, dt);
+			}
 			if (index === controlled) {
 				return control(state, character, held, dt, maxX, ledges);
 			}
-			const seat = chat?.between.indexOf(index) ?? -1;
-			if (chat && seat !== -1) {
-				// Walk over to their spot (so they're not on top of each other), then stand and chat
-				const speed = character.speed?.wander ?? WALK_SPEED;
-				return gather(state, chat.spots[seat], chat.spots[1 - seat], speed, dt);
+			if (index === offering && controlled !== null) {
+				// Stand still, turned toward the player's character
+				return gather(state, state.x, leftOf(controlled), speed, dt);
 			}
 			if (reducedMotion) {
 				return state;
@@ -410,8 +582,15 @@
 		let next = cloud;
 		const chat = conversation;
 		const seat = chat?.between.indexOf(cloudIndex) ?? -1;
-		if (controlled === cloudIndex) {
+		const here = { x: next.x, y: next.y };
+		if (controlled === cloudIndex && dialogue) {
+			// Hold still, turned toward whoever it's talking to
+			next = approach(next, here, leftOf(dialogue.listener), dt, sky);
+		} else if (controlled === cloudIndex) {
 			next = controlCloud(next, cloudHeld, dt, sky);
+		} else if (offering === cloudIndex && controlled !== null) {
+			// Stop and turn toward the player's character, to talk
+			next = approach(next, here, leftOf(controlled), dt, sky);
 		} else if (chat && hover && seat !== -1) {
 			next = approach(next, hover, chat.spots[1 - seat], dt, sky);
 		} else if (!reducedMotion) {
@@ -432,7 +611,7 @@
 		if (conversation || cooldown > 0 || reducedMotion) {
 			return;
 		}
-		const free = actors.map((_, index) => index !== controlled);
+		const free = actors.map((_, index) => index !== controlled && index !== offering);
 		const between = findChatPartners(actors, free, dt);
 		if (between) {
 			const [a, b] = between;
@@ -442,7 +621,8 @@
 		}
 		// The cloud drops by to chat with someone when it's floating about on its
 		// own, once it's had its few showers since the last visit
-		if (!cloud || controlled === cloudIndex || isShowering(cloud) || showersLeft > 0) {
+		const busy = controlled === cloudIndex || offering === cloudIndex;
+		if (!cloud || busy || isShowering(cloud) || showersLeft > 0) {
 			return;
 		}
 		const partner = findCloudPartner(cloud.x + CLOUD_WIDTH / 2, actors, free, SIZE, dt);
@@ -465,10 +645,14 @@
 		}
 
 		tickCharacters(dt);
+		updateOffer();
 		tickCloud(dt);
 		startChats(dt);
 		markFootprints();
 		fader?.tick(dt);
+		if (dialogue) {
+			dialogue = reducedMotion ? finishTyping(dialogue) : typeOut(dialogue, dt);
+		}
 	}
 
 	$effect(() => {
@@ -536,7 +720,7 @@
 		{#if cloud}
 			{@const fallen = rainHeight(cloud)}
 			{@const pressed = controlled === cloudIndex}
-			{@const bubble = line?.speaker === cloudIndex ? line.bubble : undefined}
+			{@const bubble = bubbleFor(cloudIndex)}
 			<button
 				bind:this={cloudButton}
 				type="button"
@@ -544,11 +728,11 @@
 				data-testid="cloud"
 				data-mode={cloud.mode}
 				aria-pressed={pressed}
-				aria-label="Cloud"
+				aria-label={CLOUD_NAME}
 				aria-describedby="{hintID}-cloud"
 				title={pressed
 					? undefined
-					: 'Click to control the cloud: arrow keys or WASD to float, hold Shift to rain'}
+					: 'Click to control the cloud: arrow keys or WASD to float, hold Shift to rain, E to talk to someone nearby'}
 				onclick={() => takeControl(cloudIndex)}
 				style:width="{CLOUD_WIDTH}px"
 				style:height="{CLOUD_HEIGHT}px"
@@ -579,11 +763,40 @@
 			</button>
 			<span id="{hintID}-cloud" class="sr-only">
 				Press to control the cloud. Then use the arrow keys or W, A, S and D to float around, and
-				hold Shift to rain. Press Escape to let go.
+				hold Shift to rain. When someone nearby shows a speech bubble, press E to talk to them.
+				Press Escape to let go.
 			</span>
 		{/if}
 	</div>
 {/if}
+
+{#if dialogue}
+	{@const place = textboxPlacement(dialogue)}
+	{@const typed = typedText(dialogue)}
+	<!-- Shown to the eye; screen readers hear it from the live region below. Clicking it
+	     or pressing E, Enter or Space turns the page. -->
+	<div
+		bind:this={textbox}
+		class="textbox"
+		aria-hidden="true"
+		data-testid="textbox"
+		style:left="{place.left}px"
+		style:width="{place.width}px"
+		style:bottom="calc(100% + {place.bottom}px)"
+	>
+		<span class="speaker">{dialogueLine(dialogue).speaker}</span>
+		<!-- The rest of the line is laid out but hidden, so the box doesn't grow as it types -->
+		{typed.shown}<span class="untyped">{typed.hidden}</span>
+		{#if isTyped(dialogue)}
+			<span class="more">▼</span>
+		{/if}
+	</div>
+{/if}
+<div class="sr-only" aria-live="polite">
+	{#if dialogue}
+		{dialogueLine(dialogue).speaker}: {dialogueLine(dialogue).text}. Press E to continue.
+	{/if}
+</div>
 
 <!-- Sits one sprite pixel low so the characters' bottom outline overlaps the top of the grass -->
 <div
@@ -599,7 +812,7 @@
 		{@const frame = frameFor(current, character)}
 		{@const shape = SHAPE_SCALES[shapeFor(current)]}
 		{@const pressed = controlled === index}
-		{@const bubble = line?.speaker === index ? line.bubble : undefined}
+		{@const bubble = bubbleFor(index)}
 		<button
 			bind:this={buttons[index]}
 			type="button"
@@ -612,7 +825,7 @@
 			aria-describedby="{hintID}-{index}"
 			title={pressed
 				? undefined
-				: `Click to control ${character.name}: ← → or A D to walk, ↑ or W to jump${downHint(character)}`}
+				: `Click to control ${character.name}: ← → or A D to walk, ↑ or W to jump${downHint(character)}, E to talk to someone nearby`}
 			onclick={() => takeControl(index)}
 			style:width="{SIZE}px"
 			style:height="{SIZE}px"
@@ -631,7 +844,8 @@
 		</button>
 		<span id="{hintID}-{index}" class="sr-only">
 			Press to control {character.name}. Then use the left and right arrows or A and D to walk, and
-			the up arrow or W to jump{downDescription(character)}. Press Escape to let go.
+			the up arrow or W to jump{downDescription(character)}. When someone nearby shows a speech
+			bubble, press E to talk to them. Press Escape to let go.
 		</span>
 	{/each}
 </div>
@@ -735,8 +949,66 @@
 		}
 	}
 
+	/* A game-style text box: navy with a cream border, ringed in navy so it shows on
+	   light and dark backgrounds alike */
+	.textbox {
+		position: absolute;
+		z-index: 1;
+		padding: 10px 16px 14px;
+		border: 3px solid var(--color-dream-cream);
+		background: var(--color-dream-navy);
+		box-shadow: 0 0 0 3px var(--color-dream-navy);
+		color: var(--color-dream-cream);
+		font-size: 16px;
+		line-height: 1.4;
+		cursor: pointer;
+		pointer-events: auto;
+		user-select: none;
+		animation: textbox-in 0.2s steps(3, end) both;
+	}
+
+	.speaker {
+		display: block;
+		margin-bottom: 2px;
+		color: var(--color-dream-mint);
+		font-size: 13px;
+		font-weight: 600;
+	}
+
+	.untyped {
+		visibility: hidden;
+	}
+
+	/* Blinks in the corner to say there's more: press E to go on */
+	.more {
+		position: absolute;
+		right: 10px;
+		bottom: 4px;
+		font-size: 10px;
+		animation: blink 1s steps(1, end) infinite;
+	}
+
+	@keyframes textbox-in {
+		0% {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+		100% {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.bubble {
+		.bubble,
+		.textbox,
+		.more {
 			animation: none;
 		}
 	}
