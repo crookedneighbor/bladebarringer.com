@@ -8,8 +8,10 @@
 		createUno,
 		frameFor,
 		releaseControl,
+		shapeFor,
 		step,
 		type HeldKeys,
+		type Shape,
 		type UnoState
 	} from './uno';
 
@@ -25,7 +27,7 @@
 	let controlled = $state(false);
 	let button = $state<HTMLButtonElement>();
 	// Read every animation frame, so it doesn't need to be reactive
-	const held: HeldKeys = { left: false, right: false, sleep: false };
+	const held: HeldKeys = { left: false, right: false, sleep: false, jump: false };
 	const hintID = $props.id();
 
 	let maxX = $derived(Math.max(0, width - SIZE));
@@ -35,11 +37,23 @@
 	let frame = $derived(uno && frameFor(uno));
 	// Snap to the 2× pixel grid so the sprite never lands between pixels
 	let x = $derived(uno ? Math.round(uno.x / SCALE) * SCALE : 0);
+	let y = $derived(uno ? Math.round(uno.y / SCALE) * SCALE : 0);
+	// Taking off, he's one sprite pixel taller and one narrower on each side;
+	// landing, the opposite. Whole sprite pixels keep him on the pixel grid.
+	const SHAPE_SCALES: Record<Shape, { x: number; y: number }> = {
+		normal: { x: 1, y: 1 },
+		stretch: { x: (FRAME_SIZE - 2) / FRAME_SIZE, y: (FRAME_SIZE + 1) / FRAME_SIZE },
+		squash: { x: (FRAME_SIZE + 2) / FRAME_SIZE, y: (FRAME_SIZE - 1) / FRAME_SIZE }
+	};
+	let shape = $derived(SHAPE_SCALES[uno ? shapeFor(uno) : 'normal']);
+	let scaleX = $derived(shape.x);
+	let scaleY = $derived(shape.y);
 
 	function releaseKeys() {
 		held.left = false;
 		held.right = false;
 		held.sleep = false;
+		held.jump = false;
 	}
 
 	function takeControl() {
@@ -70,13 +84,17 @@
 		if (key) {
 			// Arrow keys would otherwise scroll the page
 			event.preventDefault();
-			held[key] = true;
+			// A jump happens once per press, so ignore the repeats from holding the key
+			if (key !== 'jump' || !event.repeat) {
+				held[key] = true;
+			}
 		}
 	}
 
 	function onkeyup(event: KeyboardEvent) {
 		const key = controlKeyFor(event.key);
-		if (key) {
+		// A jump is cleared once it's used, so a quick tap still counts
+		if (key && key !== 'jump') {
 			held[key] = false;
 		}
 	}
@@ -109,6 +127,7 @@
 			last = now;
 			if (uno) {
 				uno = controlled ? control(uno, held, dt, maxX) : step(uno, dt, maxX);
+				held.jump = false;
 			}
 			id = requestAnimationFrame(tick);
 		});
@@ -139,22 +158,22 @@
 			aria-describedby={hintID}
 			title={controlled
 				? undefined
-				: 'Click to control Uno: ← → or A D to walk, hold ↓ or S to sleep'}
+				: 'Click to control Uno: ← → or A D to walk, ↑ or W to jump, hold ↓ or S to sleep'}
 			onclick={takeControl}
 			style:width="{SIZE}px"
 			style:height="{SIZE}px"
-			style:transform="translateX({x}px)"
+			style:transform="translate({x}px, {-y}px)"
 		>
 			<span
 				class="sprite"
 				style:background-size="{SHEET_WIDTH}px {SHEET_HEIGHT}px"
 				style:background-position="{-frame.column * SIZE}px {-frame.row * SIZE}px"
-				style:transform="scaleX({frame.mirror ? -1 : 1})"
+				style:transform="scale({frame.mirror ? -scaleX : scaleX}, {scaleY})"
 			></span>
 		</button>
 		<span id={hintID} class="sr-only">
-			Press to control Uno. Then use the left and right arrows or A and D to walk, hold the down
-			arrow or S to sleep, and press Escape to let go.
+			Press to control Uno. Then use the left and right arrows or A and D to walk, the up arrow or W
+			to jump, hold the down arrow or S to sleep, and press Escape to let go.
 		</span>
 	{/if}
 </div>
@@ -192,5 +211,7 @@
 		background-image: url('/uno.png');
 		background-repeat: no-repeat;
 		image-rendering: pixelated;
+		/* Squash down into the grass, not toward the middle */
+		transform-origin: bottom center;
 	}
 </style>

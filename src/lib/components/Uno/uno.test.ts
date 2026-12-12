@@ -1,4 +1,8 @@
 import {
+	JUMP_STRETCH_TIME,
+	LANDING_SQUASH_TIME,
+	JUMP_HEIGHT,
+	JUMP_TIME,
 	CONTROLLED_WALK_SPEED,
 	FRAME_COUNTS,
 	ROWS,
@@ -9,11 +13,26 @@ import {
 	controlKeyFor,
 	createUno,
 	frameFor,
+	isAirborne,
+	shapeFor,
 	releaseControl,
 	step,
 	type HeldKeys,
 	type UnoState
 } from './uno';
+
+// Run many small steps, the way the animation loop does
+function run(
+	state: UnoState,
+	seconds: number,
+	advance: (state: UnoState, dt: number) => UnoState
+): UnoState {
+	const dt = 1 / 120;
+	for (let t = 0; t < seconds; t += dt) {
+		state = advance(state, dt);
+	}
+	return state;
+}
 
 function makeState(overrides: Partial<UnoState> = {}): UnoState {
 	return {
@@ -23,6 +42,10 @@ function makeState(overrides: Partial<UnoState> = {}): UnoState {
 		targetX: 100,
 		elapsed: 0,
 		duration: 1,
+		y: 0,
+		vy: 0,
+		squash: 0,
+		stretch: 0,
 		...overrides
 	};
 }
@@ -167,16 +190,18 @@ describe('controlKeyFor', () => {
 		expect(controlKeyFor('D')).toBe('right');
 		expect(controlKeyFor('ArrowDown')).toBe('sleep');
 		expect(controlKeyFor('s')).toBe('sleep');
+		expect(controlKeyFor('ArrowUp')).toBe('jump');
+		expect(controlKeyFor('w')).toBe('jump');
 	});
 
 	it('ignores other keys', () => {
-		expect(controlKeyFor('w')).toBeUndefined();
+		expect(controlKeyFor('q')).toBeUndefined();
 		expect(controlKeyFor('toString')).toBeUndefined();
 	});
 });
 
 describe('control', () => {
-	const none: HeldKeys = { left: false, right: false, sleep: false };
+	const none: HeldKeys = { left: false, right: false, sleep: false, jump: false };
 
 	it('walks in the held direction', () => {
 		const next = control(makeState({ x: 100 }), { ...none, left: true }, 1, 500);
@@ -227,7 +252,7 @@ describe('control', () => {
 	});
 
 	it('sleep wins over walking', () => {
-		expect(control(makeState(), { left: true, right: false, sleep: true }, 1, 500).mode).toBe(
+		expect(control(makeState(), { ...none, left: true, sleep: true }, 1, 500).mode).toBe(
 			'fallAsleep'
 		);
 	});
@@ -256,5 +281,94 @@ describe('releaseControl', () => {
 		expect(
 			releaseControl(makeState({ mode: 'asleep', duration: Infinity }), () => 0).duration
 		).toBe(2);
+	});
+});
+
+describe('jumping', () => {
+	const none: HeldKeys = { left: false, right: false, sleep: false, jump: false };
+	const jump = { ...none, jump: true };
+
+	it('jumps from the grass, reaches the jump height, and lands', () => {
+		let state = control(makeState(), jump, 0, 500);
+		expect(isAirborne(state)).toBe(true);
+
+		state = run(state, JUMP_TIME / 2, (s, dt) => control(s, none, dt, 500));
+		expect(state.y).toBeCloseTo(JUMP_HEIGHT, 0);
+
+		state = run(state, JUMP_TIME / 2 + 0.05, (s, dt) => control(s, none, dt, 500));
+		expect(state).toMatchObject({ y: 0, vy: 0 });
+	});
+
+	it('cannot jump again while in the air', () => {
+		const midAir = makeState({ y: 10, vy: -50 });
+
+		expect(control(midAir, jump, 0, 500).vy).toBe(-50);
+	});
+
+	it('cannot jump while asleep', () => {
+		expect(isAirborne(control(makeState({ mode: 'asleep' }), jump, 0, 500))).toBe(false);
+	});
+
+	it('can steer while in the air', () => {
+		const next = control(makeState({ x: 100, y: 10, vy: 50 }), { ...none, right: true }, 0.1, 500);
+
+		expect(next.x).toBeGreaterThan(100);
+		expect(isAirborne(next)).toBe(true);
+	});
+
+	it('waits until landing to fall asleep', () => {
+		const sleep = { ...none, sleep: true };
+		let state = control(makeState(), jump, 0, 500);
+
+		state = control(state, sleep, 0.1, 500);
+		expect(state.mode).toBe('idle');
+
+		state = run(state, JUMP_TIME, (s, dt) => control(s, sleep, dt, 500));
+		expect(state.mode).not.toBe('idle');
+		expect(isAirborne(state)).toBe(false);
+	});
+
+	it('squashes briefly on landing', () => {
+		const falling = makeState({ y: 1, vy: -100 });
+
+		const landed = control(falling, none, 0.05, 500);
+		expect(landed.squash).toBe(LANDING_SQUASH_TIME);
+
+		const recovered = control(landed, none, LANDING_SQUASH_TIME, 500);
+		expect(recovered.squash).toBe(0);
+	});
+
+	it('keeps the landing squash while a movement key is held', () => {
+		const falling = makeState({ y: 1, vy: -100 });
+		const right = { ...none, right: true };
+
+		const landed = control(falling, right, 0.05, 500);
+		const walking = control(landed, right, 0.05, 500);
+
+		expect(walking.mode).toBe('walk');
+		expect(shapeFor(walking)).toBe('squash');
+	});
+
+	it('stretches briefly when taking off', () => {
+		const launched = control(makeState(), jump, 0, 500);
+		expect(shapeFor(launched)).toBe('stretch');
+
+		const rising = control(launched, none, JUMP_STRETCH_TIME, 500);
+		expect(shapeFor(rising)).toBe('normal');
+		expect(isAirborne(rising)).toBe(true);
+	});
+
+	it('jumping out of a squash stretches instead', () => {
+		const squashed = makeState({ squash: 0.1 });
+
+		expect(shapeFor(control(squashed, jump, 0, 500))).toBe('stretch');
+	});
+
+	it('finishes a jump after the player lets go', () => {
+		const midAir = releaseControl(makeState({ y: 10, vy: 50 }), () => 0.9);
+
+		const landed = run(midAir, JUMP_TIME, (s, dt) => step(s, dt, 500, () => 0.9));
+
+		expect(landed.y).toBe(0);
 	});
 });

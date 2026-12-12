@@ -15,6 +15,14 @@ export type UnoState = {
 	elapsed: number;
 	/** How long the current mode lasts (unused while walking) */
 	duration: number;
+	/** Height above the grass while jumping, in displayed pixels */
+	y: number;
+	/** Upward speed while jumping, in displayed pixels per second */
+	vy: number;
+	/** Seconds left of the little squash after landing */
+	squash: number;
+	/** Seconds left of the little stretch after taking off */
+	stretch: number;
 };
 
 /** Each frame is 16×16 in the sprite sheet */
@@ -52,6 +60,50 @@ const SLEEP_CHANCE = 0.35;
 
 const SLEEP_TRANSITION = SLEEP_TRANSITION_FRAMES / SLEEP_FPS;
 
+/** How high a jump goes, in displayed pixels */
+export const JUMP_HEIGHT = 20;
+/** Seconds from leaving the grass to landing again */
+export const JUMP_TIME = 0.3;
+// The launch speed and gravity that give that height and airtime
+const GRAVITY = (8 * JUMP_HEIGHT) / JUMP_TIME ** 2;
+const JUMP_VELOCITY = (4 * JUMP_HEIGHT) / JUMP_TIME;
+
+export function isAirborne(state: UnoState) {
+	return state.y > 0 || state.vy > 0;
+}
+
+/** How long Uno stays squashed after landing, in seconds */
+export const LANDING_SQUASH_TIME = 0.18;
+/** How long Uno stays stretched after taking off, in seconds */
+export const JUMP_STRETCH_TIME = 0.12;
+
+export type Shape = 'normal' | 'stretch' | 'squash';
+
+/** Whether Uno is stretched from a jump or squashed from a landing */
+export function shapeFor(state: UnoState): Shape {
+	if (state.squash > 0) {
+		return 'squash';
+	}
+	if (state.stretch > 0) {
+		return 'stretch';
+	}
+	return 'normal';
+}
+
+/** Rise and fall under gravity, squashing a little on landing */
+function applyGravity(state: UnoState, dt: number): UnoState {
+	const squash = Math.max(0, state.squash - dt);
+	const stretch = Math.max(0, state.stretch - dt);
+	if (!isAirborne(state)) {
+		return { ...state, squash, stretch };
+	}
+	const vy = state.vy - GRAVITY * dt;
+	const y = state.y + ((state.vy + vy) / 2) * dt;
+	return y <= 0
+		? { ...state, y: 0, vy: 0, squash: LANDING_SQUASH_TIME, stretch: 0 }
+		: { ...state, y, vy, squash, stretch };
+}
+
 type Random = () => number;
 
 function between(random: Random, min: number, max: number) {
@@ -80,7 +132,11 @@ export function createUno(maxX: number, random: Random = Math.random): UnoState 
 		x,
 		targetX: x,
 		elapsed: 0,
-		duration: between(random, 1, 2.5)
+		duration: between(random, 1, 2.5),
+		y: 0,
+		vy: 0,
+		squash: 0,
+		stretch: 0
 	};
 }
 
@@ -95,13 +151,17 @@ export function step(
 	random: Random = Math.random
 ): UnoState {
 	const limit = Math.max(0, maxX);
-	// Keep Uno on screen if the window got narrower
-	let next: UnoState = {
-		...state,
-		x: Math.min(state.x, limit),
-		targetX: Math.min(state.targetX, limit),
-		elapsed: state.elapsed + dt
-	};
+	// Keep Uno on screen if the window got narrower, and land any jump
+	// that was still going when the player let go
+	let next: UnoState = applyGravity(
+		{
+			...state,
+			x: Math.min(state.x, limit),
+			targetX: Math.min(state.targetX, limit),
+			elapsed: state.elapsed + dt
+		},
+		dt
+	);
 
 	switch (next.mode) {
 		case 'walk': {
@@ -134,7 +194,13 @@ export function step(
 // Player control. While controlled, Uno only does what the keys say: he
 // idles and sleeps for as long as the player likes, so durations are Infinity.
 
-export type HeldKeys = { left: boolean; right: boolean; sleep: boolean };
+export type HeldKeys = {
+	left: boolean;
+	right: boolean;
+	sleep: boolean;
+	/** True for one step after the jump key is pressed, not while it's held */
+	jump: boolean;
+};
 
 const CONTROL_KEYS: Record<string, keyof HeldKeys> = {
 	ArrowLeft: 'left',
@@ -143,6 +209,9 @@ const CONTROL_KEYS: Record<string, keyof HeldKeys> = {
 	ArrowRight: 'right',
 	d: 'right',
 	D: 'right',
+	ArrowUp: 'jump',
+	w: 'jump',
+	W: 'jump',
 	ArrowDown: 'sleep',
 	s: 'sleep',
 	S: 'sleep'
@@ -155,18 +224,27 @@ export function controlKeyFor(key: string): keyof HeldKeys | undefined {
 
 /**
  * Advance a controlled Uno by `dt` seconds. Holding sleep wins over moving;
- * holding both directions cancels out.
+ * holding both directions cancels out. He can steer in the air, but can only
+ * jump from the grass and only fall asleep once he's landed.
  */
 export function control(state: UnoState, keys: HeldKeys, dt: number, maxX: number): UnoState {
 	const limit = Math.max(0, maxX);
-	const next: UnoState = {
-		...state,
-		x: Math.min(state.x, limit),
-		targetX: Math.min(state.targetX, limit),
-		elapsed: state.elapsed + dt
-	};
+	let next: UnoState = applyGravity(
+		{
+			...state,
+			x: Math.min(state.x, limit),
+			targetX: Math.min(state.targetX, limit),
+			elapsed: state.elapsed + dt
+		},
+		dt
+	);
 
-	if (keys.sleep) {
+	const awake = next.mode === 'idle' || next.mode === 'walk';
+	if (keys.jump && awake && !isAirborne(next)) {
+		next = { ...next, vy: JUMP_VELOCITY, squash: 0, stretch: JUMP_STRETCH_TIME };
+	}
+
+	if (keys.sleep && !isAirborne(next)) {
 		switch (next.mode) {
 			case 'asleep':
 				return next;
