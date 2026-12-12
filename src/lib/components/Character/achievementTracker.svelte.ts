@@ -1,5 +1,13 @@
-import { ACHIEVEMENTS, STORAGE_KEY, newlyEarned, parseEarned } from './achievements';
-import type { Achievement, Happening } from './achievements';
+import {
+	ACHIEVEMENTS,
+	STORAGE_KEY,
+	TALLY_KEY,
+	hasPlayerAchievement,
+	parseEarned,
+	parseTallies,
+	progress
+} from './achievements';
+import type { Achievement, Happening, Tallies } from './achievements';
 
 /** An achievement to announce, over the head of `character`: who it was about */
 export type Toast = { id: number; achievement: Achievement; character: string };
@@ -23,6 +31,8 @@ export class AchievementTracker {
 	readonly total = ACHIEVEMENTS.length;
 	#storage: Storage | null;
 	#toastCount = 0;
+	/** Progress toward achievements that take more than once; not shown, so not $state */
+	#tallies: Tallies = {};
 
 	constructor(storage: Storage | null = browserStorage()) {
 		this.#storage = storage;
@@ -35,27 +45,57 @@ export class AchievementTracker {
 		} catch {
 			this.earned = [];
 		}
+		try {
+			this.#tallies = parseTallies(this.#storage?.getItem(TALLY_KEY) ?? null);
+		} catch {
+			this.#tallies = {};
+		}
 	}
 
-	/** Earn whatever a happening earns, and queue a toast for each */
+	/** Count a happening toward what it's for, earn whatever it earns, and queue a toast for each */
 	record(happening: Happening) {
-		const fresh = newlyEarned(happening, this.earned);
+		const before = this.#tallies;
+		const { earned: fresh, tallies } = progress(happening, this.earned, before);
+		this.#tallies = tallies;
+		if (Object.keys(before).length > 0 || Object.keys(tallies).length > 0) {
+			this.#save(TALLY_KEY, JSON.stringify(tallies));
+		}
 		if (fresh.length === 0) {
 			return;
 		}
+		const wasRevealed = hasPlayerAchievement(this.earned);
 		this.earned = [...this.earned, ...fresh.map((achievement) => achievement.id)];
+		const revealed = hasPlayerAchievement(this.earned);
+		// What characters earn before the book turns up is kept quiet, then
+		// announced after the player's first, once there's a book to find it in
+		let announce: Achievement[] = [];
+		if (wasRevealed) {
+			announce = fresh;
+		} else if (revealed) {
+			const player = fresh.filter((achievement) => achievement.by === 'player');
+			const waiting = ACHIEVEMENTS.filter(
+				(achievement) => achievement.by === 'self' && this.earned.includes(achievement.id)
+			);
+			announce = [...player, ...waiting];
+		}
 		this.toasts = [
 			...this.toasts,
-			...fresh.map((achievement) => ({
+			...announce.map((achievement) => ({
 				id: this.#toastCount++,
 				achievement,
-				character: happening.character
+				character: fresh.includes(achievement)
+					? happening.character
+					: (achievement.character ?? happening.character)
 			}))
 		];
+		this.#save(STORAGE_KEY, JSON.stringify(this.earned));
+	}
+
+	#save(key: string, value: string) {
 		try {
-			this.#storage?.setItem(STORAGE_KEY, JSON.stringify(this.earned));
+			this.#storage?.setItem(key, value);
 		} catch {
-			// Not saved, but still earned for this visit
+			// Not saved, but still counted for this visit
 		}
 	}
 
@@ -63,8 +103,10 @@ export class AchievementTracker {
 	clear() {
 		this.earned = [];
 		this.toasts = [];
+		this.#tallies = {};
 		try {
 			this.#storage?.removeItem(STORAGE_KEY);
+			this.#storage?.removeItem(TALLY_KEY);
 		} catch {
 			// Still cleared for this visit
 		}

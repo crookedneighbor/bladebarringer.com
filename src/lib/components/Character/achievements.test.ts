@@ -4,17 +4,35 @@ import {
 	hasPlayerAchievement,
 	pageFor,
 	STORAGE_KEY,
-	newlyEarned,
+	TALLY_KEY,
 	parseEarned,
-	type Achievement
+	parseTallies,
+	progress,
+	type Achievement,
+	type Happening
 } from './achievements';
 import { AchievementTracker, type Toast } from './achievementTracker.svelte';
 
 const list: Achievement[] = [
 	{ id: 'drive-uno', title: 'A', description: '', what: 'control', character: 'Uno', by: 'player' },
 	{ id: 'drive-any', title: 'B', description: '', what: 'control', by: 'player' },
-	{ id: 'uno-alone', title: 'C', description: '', what: 'control', character: 'Uno', by: 'self' }
+	{ id: 'uno-alone', title: 'C', description: '', what: 'control', character: 'Uno', by: 'self' },
+	{
+		id: 'naps',
+		title: 'D',
+		description: '',
+		what: 'sleep',
+		character: 'Uno',
+		by: 'self',
+		count: 3
+	},
+	{ id: 'empty-a', title: 'E', description: '', what: 'emptyWord', target: 'A', by: 'player' }
 ];
+
+/** The achievements a happening earns now, from scratch */
+function newlyEarned(happening: Happening, earned: string[], achievements = list) {
+	return progress(happening, earned, {}, achievements).earned;
+}
 
 describe('earning achievements', () => {
 	it('earns what matches what happened, who it happened to and who did it', () => {
@@ -35,10 +53,10 @@ describe('earning achievements', () => {
 		expect(newlyEarned(happening, ['drive-uno', 'drive-any'], list)).toEqual([]);
 	});
 
-	it('has an achievement for taking control of each character', () => {
+	it('has one achievement for taking control of any character', () => {
 		for (const character of ['Uno', 'Pikuniku', 'Cloud']) {
-			const earned = newlyEarned({ what: 'control', character, byPlayer: true }, []);
-			expect(earned).toHaveLength(1);
+			const earned = newlyEarned({ what: 'control', character, byPlayer: true }, [], ACHIEVEMENTS);
+			expect(earned.map((achievement) => achievement.id)).toEqual(['control']);
 		}
 		expect(new Set(ACHIEVEMENTS.map((achievement) => achievement.id)).size).toBe(
 			ACHIEVEMENTS.length
@@ -46,10 +64,72 @@ describe('earning achievements', () => {
 	});
 });
 
+describe('achievements that take more than once', () => {
+	const nap = { what: 'sleep', character: 'Uno', byPlayer: false } as const;
+
+	it('counts up until it has happened enough times, then earns it', () => {
+		let tallies = {};
+		for (const times of [1, 2]) {
+			const next = progress(nap, [], tallies, list);
+			expect(next.earned).toEqual([]);
+			expect(next.tallies).toEqual({ naps: times });
+			tallies = next.tallies;
+		}
+
+		const last = progress(nap, [], tallies, list);
+
+		expect(last.earned.map((achievement) => achievement.id)).toEqual(['naps']);
+		expect(last.tallies).toEqual({});
+	});
+
+	it("doesn't count what the player made happen toward what a character does on their own", () => {
+		expect(progress({ ...nap, byPlayer: true }, [], {}, list).tallies).toEqual({});
+	});
+
+	it('only counts toward the word it is for', () => {
+		const emptied = (target: string) =>
+			newlyEarned({ what: 'emptyWord', character: 'Uno', byPlayer: true, target }, []);
+
+		expect(emptied('B')).toEqual([]);
+		expect(emptied('A').map((achievement) => achievement.id)).toEqual(['empty-a']);
+	});
+
+	it('reads saved tallies, leaving out any that are not for an achievement or not a count', () => {
+		expect(parseTallies('{"naps":2,"gone":1,"drive-uno":"x","uno-alone":-1}', list)).toEqual({
+			naps: 2
+		});
+		expect(parseTallies('[1]', list)).toEqual({});
+		expect(parseTallies('nope', list)).toEqual({});
+		expect(parseTallies(null, list)).toEqual({});
+	});
+
+	it('has the counted achievements for each character', () => {
+		const counts = (what: Happening['what'], character: string, times: number, target?: string) => {
+			let tallies = {};
+			let earned: Achievement[] = [];
+			for (let time = 0; time < times; time++) {
+				const happening = { what, character, byPlayer: what === 'emptyWord', target };
+				({ earned, tallies } = progress(happening, [], tallies));
+			}
+			return earned.map((achievement) => achievement.id);
+		};
+
+		expect(counts('emptyWord', 'Uno', 1, 'Blade')).toEqual(['empty-blade']);
+		expect(counts('rain', 'Cloud', 9)).toEqual([]);
+		expect(counts('rain', 'Cloud', 10)).toEqual(['cloud-rain']);
+		expect(counts('land', 'Pikuniku', 3)).toEqual(['pikuniku-platforms']);
+		expect(counts('land', 'Uno', 3)).toEqual([]);
+		expect(counts('sleep', 'Uno', 5)).toEqual(['uno-sleep']);
+		expect(counts('chat', 'Uno', 1, 'Pikuniku')).toEqual(['uno-chat-pikuniku']);
+		expect(counts('chat', 'Pikuniku', 1, 'Cloud')).toEqual(['pikuniku-chat-cloud']);
+		expect(counts('chat', 'Cloud', 1, 'Uno')).toEqual(['cloud-chat-uno']);
+	});
+});
+
 describe('the achievements book', () => {
 	it('puts what the player earns on your page, and what characters earn on their own on theirs', () => {
-		expect(pageFor(PLAYER, ['drive-uno'], list)).toEqual({ found: [list[0]], hidden: 1 });
-		expect(pageFor('Uno', [], list)).toEqual({ found: [], hidden: 1 });
+		expect(pageFor(PLAYER, ['drive-uno'], list)).toEqual({ found: [list[0]], hidden: 2 });
+		expect(pageFor('Uno', [], list)).toEqual({ found: [], hidden: 2 });
 		expect(pageFor('Pikuniku', [], list)).toEqual({ found: [], hidden: 0 });
 	});
 
@@ -100,22 +180,73 @@ describe('AchievementTracker', () => {
 
 		tracker.record(happening);
 
-		expect(tracker.earned).toEqual(['control-uno']);
-		expect(tracker.toasts.map((toast: Toast) => toast.achievement.id)).toEqual(['control-uno']);
+		expect(tracker.earned).toEqual(['control']);
+		expect(tracker.toasts.map((toast: Toast) => toast.achievement.id)).toEqual(['control']);
 		expect(tracker.toasts[0].character).toBe('Uno');
-		expect(JSON.parse(saved[STORAGE_KEY])).toEqual(['control-uno']);
+		expect(JSON.parse(saved[STORAGE_KEY])).toEqual(['control']);
 	});
 
 	it('remembers earlier visits, so nothing is announced again', () => {
 		const tracker = new AchievementTracker(
-			memoryStorage({ [STORAGE_KEY]: JSON.stringify(['control-uno']) })
+			memoryStorage({ [STORAGE_KEY]: JSON.stringify(['control']) })
 		);
 		tracker.load();
 
 		tracker.record(happening);
 
-		expect(tracker.earned).toEqual(['control-uno']);
+		expect(tracker.earned).toEqual(['control']);
 		expect(tracker.toasts).toEqual([]);
+	});
+
+	it('keeps count between visits', () => {
+		const saved: Record<string, string> = {};
+		const nap = { what: 'sleep', character: 'Uno', byPlayer: false } as const;
+		const first = new AchievementTracker(memoryStorage(saved));
+		first.load();
+		for (let time = 0; time < 4; time++) {
+			first.record(nap);
+		}
+		expect(JSON.parse(saved[TALLY_KEY])).toEqual({ 'uno-sleep': 4 });
+
+		const second = new AchievementTracker(memoryStorage(saved));
+		second.load();
+		second.record(nap);
+
+		expect(second.earned).toEqual(['uno-sleep']);
+		expect(JSON.parse(saved[TALLY_KEY])).toEqual({});
+	});
+
+	it("keeps characters' achievements quiet until the player has earned one, then announces them", () => {
+		const tracker = new AchievementTracker(memoryStorage());
+		const nap = { what: 'sleep', character: 'Uno', byPlayer: false } as const;
+		for (let time = 0; time < 5; time++) {
+			tracker.record(nap);
+		}
+		expect(tracker.earned).toEqual(['uno-sleep']);
+		expect(tracker.toasts).toEqual([]);
+
+		tracker.record({ what: 'control', character: 'Pikuniku', byPlayer: true });
+
+		expect(tracker.toasts.map((toast: Toast) => [toast.achievement.id, toast.character])).toEqual([
+			['control', 'Pikuniku'],
+			['uno-sleep', 'Uno']
+		]);
+	});
+
+	it("announces characters' achievements straight away once the book has turned up", () => {
+		const tracker = new AchievementTracker(
+			memoryStorage({ [STORAGE_KEY]: JSON.stringify(['control']) })
+		);
+		tracker.load();
+
+		tracker.record({ what: 'emptyWord', character: 'Uno', byPlayer: true, target: 'x' });
+		for (let time = 0; time < 3; time++) {
+			tracker.record({ what: 'land', character: 'Pikuniku', byPlayer: false });
+		}
+
+		expect(tracker.toasts.map((toast: Toast) => toast.achievement.id)).toEqual([
+			'pikuniku-platforms'
+		]);
 	});
 
 	it('takes a toast away once it has been shown', () => {
@@ -137,8 +268,9 @@ describe('AchievementTracker', () => {
 		expect(tracker.earned).toEqual([]);
 		expect(tracker.toasts).toEqual([]);
 		expect(saved[STORAGE_KEY]).toBeUndefined();
+		expect(saved[TALLY_KEY]).toBeUndefined();
 		tracker.record(happening);
-		expect(tracker.earned).toEqual(['control-uno']);
+		expect(tracker.earned).toEqual(['control']);
 	});
 
 	it('still earns achievements without storage', () => {
@@ -147,6 +279,6 @@ describe('AchievementTracker', () => {
 
 		tracker.record(happening);
 
-		expect(tracker.earned).toEqual(['control-uno']);
+		expect(tracker.earned).toEqual(['control']);
 	});
 });

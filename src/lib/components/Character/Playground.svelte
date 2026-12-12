@@ -541,6 +541,11 @@
 		if (isSoaked(next) && rainTarget && !rainTargetSoaked) {
 			fader?.add(rainTarget);
 			rainTargetSoaked = true;
+			achievements.record({
+				what: 'rain',
+				character: CLOUD_NAME,
+				byPlayer: controlled === cloudIndex
+			});
 		}
 		return next;
 	}
@@ -699,6 +704,22 @@
 		loose = [...loose, piece];
 		picked?.add(letter);
 		remeasureBlocks();
+		const word = pickMarkOf(letter);
+		if (word && isEmptied(word)) {
+			achievements.record({
+				what: 'emptyWord',
+				character: nameOf(holder),
+				byPlayer: true,
+				target: word.textContent?.trim()
+			});
+		}
+	}
+
+	/** Whether every letter of a word that can be picked up is out of it at once */
+	function isEmptied(word: HTMLElement) {
+		const letters = (word.textContent ?? '').replace(/\s/g, '').length;
+		const taken = loose.filter((piece) => pickMarkOf(piece.letter) === word).length;
+		return letters > 0 && taken >= letters;
 	}
 
 	/** The letter someone's standing on, if any */
@@ -1049,9 +1070,21 @@
 			}
 			// On their own they only hop up onto underlines, not onto anyone
 			const footing = carrierOf(index) === null ? [...ledges, ...letterLedges] : ledgesFor(index);
-			return step(state, character, dt, maxX, Math.random, footing);
+			const next = step(state, character, dt, maxX, Math.random, footing);
+			noticeOnTheirOwn(character.name, state, next);
+			return next;
 		});
 		held.jump = false;
+	}
+
+	/** Count what a character does on their own toward their achievements: naps, and landing on platforms */
+	function noticeOnTheirOwn(name: string, was: CharacterState, next: CharacterState) {
+		if (was.mode !== 'fallAsleep' && next.mode === 'fallAsleep') {
+			achievements.record({ what: 'sleep', character: name, byPlayer: false });
+		}
+		if (!was.grounded && next.grounded && next.y > 0) {
+			achievements.record({ what: 'land', character: name, byPlayer: false });
+		}
 	}
 
 	function tickCloud(dt: number) {
@@ -1124,6 +1157,11 @@
 		if (conversation) {
 			conversation = advanceConversation(conversation, hasGathered(conversation), dt);
 			if (isFinished(conversation)) {
+				// Chats only start on their own, and the player stepping in stops
+				// them, so one that runs to the end was had all on their own
+				const [a, b] = conversation.between.map(nameOf);
+				achievements.record({ what: 'chat', character: a, target: b, byPlayer: false });
+				achievements.record({ what: 'chat', character: b, target: a, byPlayer: false });
 				stopChatting();
 			}
 		}

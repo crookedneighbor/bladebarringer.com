@@ -4,12 +4,21 @@
 
 /** Something that happened in the playground that an achievement might be for */
 export type Happening = {
-	/** What happened: the player took control of someone */
-	what: 'control';
+	/**
+	 * What happened: the player took control of someone, or took every letter
+	 * of a word; the cloud rained on a letter; someone jumped onto a platform;
+	 * someone fell asleep; two characters had a chat all the way through
+	 */
+	what: 'control' | 'emptyWord' | 'rain' | 'land' | 'sleep' | 'chat';
 	/** Who it happened to, by name */
 	character: string;
 	/** Whether the player did it, or the character did it on their own */
 	byPlayer: boolean;
+	/**
+	 * What it happened to, for happenings that need saying: the word that was
+	 * emptied, or who they chatted with
+	 */
+	target?: string;
 };
 
 export type Achievement = {
@@ -21,6 +30,10 @@ export type Achievement = {
 	character?: string;
 	/** Earned by the player, or by a character on their own */
 	by: 'player' | 'self';
+	/** Only when it happened to this, such as which word; left out, to anything */
+	target?: string;
+	/** How many times it has to happen, across visits; left out, once */
+	count?: number;
 };
 
 /**
@@ -29,48 +42,122 @@ export type Achievement = {
  */
 export const ACHIEVEMENTS: Achievement[] = [
 	{
-		id: 'control-uno',
-		title: 'Slow and steady',
-		description: 'Took control of Uno',
+		id: 'control',
+		title: 'At the controls',
+		description: 'Took control of a character',
 		what: 'control',
-		character: 'Uno',
 		by: 'player'
 	},
 	{
-		id: 'control-pikuniku',
-		title: 'Spring in your step',
-		description: 'Took control of Pikuniku',
-		what: 'control',
-		character: 'Pikuniku',
+		id: 'empty-blade',
+		title: 'Nameless',
+		description: 'Took all the letters from Blade',
+		what: 'emptyWord',
+		target: 'Blade',
 		by: 'player'
 	},
 	{
-		id: 'control-cloud',
-		title: 'Head in the clouds',
-		description: 'Took control of the cloud',
-		what: 'control',
+		id: 'cloud-rain',
+		title: 'Rainmaker',
+		description: 'Rained on 10 letters on its own',
+		what: 'rain',
 		character: 'Cloud',
-		by: 'player'
-	}
+		by: 'self',
+		count: 10
+	},
+	{
+		id: 'pikuniku-platforms',
+		title: 'Platformer',
+		description: 'Jumped onto 3 platforms on their own',
+		what: 'land',
+		character: 'Pikuniku',
+		by: 'self',
+		count: 3
+	},
+	{
+		id: 'uno-sleep',
+		title: 'Nap time',
+		description: 'Fell asleep 5 times',
+		what: 'sleep',
+		character: 'Uno',
+		by: 'self',
+		count: 5
+	},
+	...chatsWith('Uno', [
+		['Pikuniku', 'Small talk', 'Chatted with Pikuniku'],
+		['Cloud', 'Weather report', 'Chatted with the cloud']
+	]),
+	...chatsWith('Pikuniku', [
+		['Uno', 'Good listener', 'Chatted with Uno'],
+		['Cloud', 'Up in the air', 'Chatted with the cloud']
+	]),
+	...chatsWith('Cloud', [
+		['Uno', 'Slow drizzle', 'Chatted with Uno'],
+		['Pikuniku', 'Shower of words', 'Chatted with Pikuniku']
+	])
 ];
 
-/** The achievements a happening earns that haven't been earned already */
-export function newlyEarned(
+/** A character's achievements for chatting with each of the others on their own */
+function chatsWith(
+	character: string,
+	partners: [partner: string, title: string, description: string][]
+): Achievement[] {
+	return partners.map(([partner, title, description]) => ({
+		id: `${character}-chat-${partner}`.toLowerCase(),
+		title,
+		description,
+		what: 'chat',
+		character,
+		target: partner,
+		by: 'self'
+	}));
+}
+
+/** Whether a happening counts toward an achievement */
+function countsToward(achievement: Achievement, happening: Happening) {
+	return (
+		achievement.what === happening.what &&
+		(achievement.character === undefined || achievement.character === happening.character) &&
+		(achievement.target === undefined || achievement.target === happening.target) &&
+		(achievement.by === 'player') === happening.byPlayer
+	);
+}
+
+/** How many times each achievement still being worked toward has happened, by id */
+export type Tallies = Record<string, number>;
+
+/**
+ * Count a happening toward the achievements it's for that haven't been
+ * earned already: those it's happened enough times for are earned, and the
+ * rest keep their new tally
+ */
+export function progress(
 	happening: Happening,
 	earned: readonly string[],
+	tallies: Tallies,
 	achievements: Achievement[] = ACHIEVEMENTS
-): Achievement[] {
-	return achievements.filter(
-		(achievement) =>
-			!earned.includes(achievement.id) &&
-			achievement.what === happening.what &&
-			(achievement.character === undefined || achievement.character === happening.character) &&
-			(achievement.by === 'player') === happening.byPlayer
-	);
+): { earned: Achievement[]; tallies: Tallies } {
+	const fresh: Achievement[] = [];
+	const next = { ...tallies };
+	for (const achievement of achievements) {
+		if (earned.includes(achievement.id) || !countsToward(achievement, happening)) {
+			continue;
+		}
+		const times = (next[achievement.id] ?? 0) + 1;
+		if (times >= (achievement.count ?? 1)) {
+			fresh.push(achievement);
+			delete next[achievement.id];
+		} else {
+			next[achievement.id] = times;
+		}
+	}
+	return { earned: fresh, tallies: next };
 }
 
 /** Where in the browser's storage the earned achievements are kept */
 export const STORAGE_KEY = 'playground-achievements';
+/** And where the tallies toward the ones that take more than once are kept */
+export const TALLY_KEY = 'playground-achievement-tallies';
 
 /**
  * The earned achievements kept in storage, ignoring anything that isn't one
@@ -90,6 +177,30 @@ export function parseEarned(
 		);
 	} catch {
 		return new Set();
+	}
+}
+
+/**
+ * The saved tallies, ignoring any that aren't for a known achievement or
+ * aren't a count, and anything that can't be read
+ */
+export function parseTallies(
+	saved: string | null,
+	achievements: Achievement[] = ACHIEVEMENTS
+): Tallies {
+	const known = new Set(achievements.map((achievement) => achievement.id));
+	try {
+		const tallies: unknown = JSON.parse(saved ?? '{}');
+		if (!tallies || typeof tallies !== 'object' || Array.isArray(tallies)) {
+			return {};
+		}
+		return Object.fromEntries(
+			Object.entries(tallies).filter(
+				([id, times]) => known.has(id) && Number.isInteger(times) && times > 0
+			)
+		);
+	} catch {
+		return {};
 	}
 }
 
