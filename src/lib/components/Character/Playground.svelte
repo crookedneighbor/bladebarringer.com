@@ -3,6 +3,7 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 	import {
 		FRAME_SIZE,
+		WALK_SPEED,
 		control,
 		controlKeyFor,
 		createCharacter,
@@ -21,7 +22,10 @@
 		CHAT_COOLDOWN,
 		currentLine,
 		endChat,
-		faceEachOther,
+		advanceConversation,
+		chatBounds,
+		chatSpots,
+		gather,
 		findChatPartners,
 		isFinished,
 		startConversation,
@@ -196,21 +200,23 @@
 		cooldown = Math.max(0, cooldown - dt);
 
 		if (conversation) {
-			conversation.elapsed += dt;
+			conversation = advanceConversation(conversation, actors, dt);
 			if (isFinished(conversation)) {
 				stopChatting();
 			}
 		}
 
-		const chatting: number[] = conversation?.between ?? [];
+		const chat = conversation;
 		actors = actors.map((state, index) => {
 			const character = characters[index];
 			if (index === controlled) {
 				return control(state, character, held, dt, maxX, ledges);
 			}
-			if (chatting.includes(index)) {
-				// Standing still, but keep the idle animation going
-				return { ...state, elapsed: state.elapsed + dt };
+			const seat = chat?.between.indexOf(index) ?? -1;
+			if (chat && seat !== -1) {
+				// Walk over to their spot (so they're not on top of each other), then stand and chat
+				const speed = character.speed?.wander ?? WALK_SPEED;
+				return gather(state, chat.spots[seat], chat.spots[1 - seat], speed, dt);
 			}
 			if (reducedMotion) {
 				return state;
@@ -224,8 +230,8 @@
 			const between = findChatPartners(actors, free, dt);
 			if (between) {
 				const [a, b] = between;
-				[actors[a], actors[b]] = faceEachOther(actors[a], actors[b]);
-				conversation = startConversation(between);
+				const bounds = chatBounds(actors[a], ledges, maxX);
+				conversation = startConversation(between, chatSpots(actors[a], actors[b], bounds));
 			}
 		}
 	}
@@ -376,5 +382,30 @@
 		background-repeat: no-repeat;
 		image-rendering: pixelated;
 		pointer-events: none;
+		/* Grows out of its tail, which points down at the speaker */
+		transform-origin: bottom center;
+		/* A few chunky steps rather than a smooth tween, to suit the pixel art */
+		animation: bubble-in 0.24s steps(4, end) both;
+	}
+
+	@keyframes bubble-in {
+		0% {
+			opacity: 0;
+			transform: translateY(4px) scale(0.25);
+		}
+		60% {
+			opacity: 1;
+			transform: translateY(-2px) scale(1.125);
+		}
+		100% {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.bubble {
+			animation: none;
+		}
 	}
 </style>

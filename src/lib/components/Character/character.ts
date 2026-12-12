@@ -42,7 +42,7 @@ export type Ledge = {
 /** How far a ledge can shift (say, as fonts load) before a character standing on it falls */
 const LEDGE_TOLERANCE = 4;
 
-function isOver(ledge: Ledge, x: number) {
+export function isOver(ledge: Ledge, x: number) {
 	return x >= ledge.left && x <= ledge.right;
 }
 

@@ -1,14 +1,31 @@
 // Characters who meet while wandering sometimes stop for a little chat in
 // speech bubbles. Kept free of the DOM, like the movement logic.
 
-import { isAirborne, releaseControl, type CharacterState } from './character';
+import { isAirborne, isOver, releaseControl, type CharacterState, type Ledge } from './character';
 
 export type Bubble = 'exclaim' | 'question' | 'ellipsis';
 
 /** Which frame of the speech bubble sheet shows each bubble */
 export const BUBBLE_COLUMNS: Record<Bubble, number> = { exclaim: 0, question: 1, ellipsis: 2 };
 
-const BUBBLES: Bubble[] = ['exclaim', 'question', 'ellipsis'];
+/** Mostly thoughtful "…", with the odd "!" or "?" */
+const BUBBLE_WEIGHTS: [Bubble, number][] = [
+	['ellipsis', 0.7],
+	['exclaim', 0.15],
+	['question', 0.15]
+];
+
+/** A bubble picked by weight, from a random number in [0, 1) */
+export function pickBubble(roll: number): Bubble {
+	let total = 0;
+	for (const [bubble, weight] of BUBBLE_WEIGHTS) {
+		total += weight;
+		if (roll < total) {
+			return bubble;
+		}
+	}
+	return 'ellipsis';
+}
 
 export type Line = {
 	/** Index of the character speaking */
@@ -19,8 +36,12 @@ export type Line = {
 export type Conversation = {
 	/** Indexes of the two characters chatting */
 	between: [number, number];
+	/** Where each of them stands to chat, side by side without overlapping */
+	spots: [number, number];
+	/** Whether they've both reached their spots, so the talking has begun */
+	gathered: boolean;
 	lines: Line[];
-	/** Seconds since the chat started */
+	/** Seconds since the talking started */
 	elapsed: number;
 };
 
@@ -29,9 +50,11 @@ export const CHAT_DISTANCE = 40;
 /** While close enough, how likely they are to start chatting, per second */
 const CHAT_RATE = 0.6;
 /** How long each line of the chat lasts, in seconds */
-export const LINE_TIME = 1.2;
+export const LINE_TIME = 2.2;
 /** The bubble shows for most of its line, with a short pause before the next */
 const BUBBLE_SHARE = 0.8;
+/** How far apart they stand to chat (left edge to left edge): a sprite's width plus a gap */
+export const CHAT_SPACING = 40;
 /** How long before anyone chats again, in seconds */
 export const CHAT_COOLDOWN = 15;
 
@@ -74,44 +97,113 @@ export function findChatPartners(
 	return null;
 }
 
-/** Three to five lines, taking turns, opening with "!" */
-export function startConversation(between: [number, number], random: Random = Math.random) {
+/**
+ * Where a character can stand while chatting: anywhere on the grass, or along
+ * the underline they're on, so nobody walks off the edge mid-conversation
+ */
+export function chatBounds(state: CharacterState, ledges: Ledge[], maxX: number): [number, number] {
+	if (state.y > 0) {
+		const ledge = ledges.find((l) => isOver(l, state.x) && Math.abs(l.height - state.y) < 1);
+		if (ledge) {
+			return [Math.max(0, ledge.left), Math.min(maxX, ledge.right)];
+		}
+	}
+	return [0, maxX];
+}
+
+/**
+ * Spots for two characters to chat from: CHAT_SPACING apart around where they
+ * met, keeping whoever was on the left on the left, and within bounds.
+ */
+export function chatSpots(
+	a: CharacterState,
+	b: CharacterState,
+	[min, max]: [number, number]
+): [number, number] {
+	// If there isn't room to stand apart, get as close to it as there is
+	const spacing = Math.min(CHAT_SPACING, Math.max(0, max - min));
+	const middle = (a.x + b.x) / 2;
+	const left = Math.min(Math.max(middle - spacing / 2, min), max - spacing);
+	const right = left + spacing;
+	return a.x <= b.x ? [left, right] : [right, left];
+}
+
+/** Three to five lines, taking turns */
+export function startConversation(
+	between: [number, number],
+	spots: [number, number],
+	random: Random = Math.random
+) {
 	const count = 3 + Math.floor(random() * 3);
 	let speaker = random() < 0.5 ? between[0] : between[1];
 	const lines: Line[] = [];
 	for (let i = 0; i < count; i++) {
-		const bubble = i === 0 ? 'exclaim' : BUBBLES[Math.floor(random() * BUBBLES.length)];
-		lines.push({ speaker, bubble });
+		lines.push({ speaker, bubble: pickBubble(random()) });
 		speaker = speaker === between[0] ? between[1] : between[0];
 	}
-	return { between, lines, elapsed: 0 } satisfies Conversation;
+	return { between, spots, gathered: false, lines, elapsed: 0 } satisfies Conversation;
 }
 
 /** The bubble showing right now, if any (there's a short pause between lines) */
 export function currentLine(conversation: Conversation): Line | undefined {
+	if (!conversation.gathered) {
+		return undefined;
+	}
 	const index = Math.floor(conversation.elapsed / LINE_TIME);
 	const intoLine = conversation.elapsed - index * LINE_TIME;
 	return intoLine < LINE_TIME * BUBBLE_SHARE ? conversation.lines[index] : undefined;
 }
 
 export function isFinished(conversation: Conversation) {
-	return conversation.elapsed >= conversation.lines.length * LINE_TIME;
+	return conversation.gathered && conversation.elapsed >= conversation.lines.length * LINE_TIME;
 }
 
-/** Stop and turn toward each other for as long as the chat lasts */
-export function faceEachOther(
-	a: CharacterState,
-	b: CharacterState
-): [CharacterState, CharacterState] {
-	const stop = (state: CharacterState, other: CharacterState): CharacterState => ({
+/**
+ * Walk over to a chat spot at the given speed, then stand there facing the
+ * other character for as long as the chat lasts
+ */
+export function gather(
+	state: CharacterState,
+	spot: number,
+	partnerSpot: number,
+	speed: number,
+	dt: number
+): CharacterState {
+	const distance = spot - state.x;
+	const travel = speed * dt;
+	if (Math.abs(distance) > travel) {
+		return {
+			...state,
+			mode: 'walk',
+			facing: distance < 0 ? 'left' : 'right',
+			x: state.x + Math.sign(distance) * travel,
+			targetX: spot,
+			elapsed: state.mode === 'walk' ? state.elapsed + dt : 0
+		};
+	}
+	return {
 		...state,
 		mode: 'idle',
-		facing: other.x < state.x ? 'left' : 'right',
-		targetX: state.x,
-		elapsed: 0,
+		facing: partnerSpot < spot ? 'left' : 'right',
+		x: spot,
+		targetX: spot,
+		elapsed: state.mode === 'idle' ? state.elapsed + dt : 0,
 		duration: Infinity
-	});
-	return [stop(a, b), stop(b, a)];
+	};
+}
+
+/** Once both have reached their spots, the talking starts and the clock runs */
+export function advanceConversation(
+	conversation: Conversation,
+	states: CharacterState[],
+	dt: number
+): Conversation {
+	if (conversation.gathered) {
+		return { ...conversation, elapsed: conversation.elapsed + dt };
+	}
+	const [a, b] = conversation.between;
+	const arrived = states[a].x === conversation.spots[0] && states[b].x === conversation.spots[1];
+	return { ...conversation, gathered: arrived };
 }
 
 /** Go back to wandering after a chat */

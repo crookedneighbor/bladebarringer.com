@@ -1,12 +1,17 @@
 import type { CharacterState } from './character';
 import {
 	CHAT_DISTANCE,
+	CHAT_SPACING,
 	LINE_TIME,
+	advanceConversation,
+	chatBounds,
+	chatSpots,
 	currentLine,
 	endChat,
-	faceEachOther,
+	gather,
 	findChatPartners,
 	isFinished,
+	pickBubble,
 	startConversation
 } from './conversation';
 
@@ -65,21 +70,37 @@ describe('findChatPartners', () => {
 });
 
 describe('startConversation', () => {
-	it('takes turns, opening with "!"', () => {
-		const chat = startConversation([0, 1], always);
+	it('takes turns', () => {
+		const chat = startConversation([0, 1], [100, 140], always);
 
-		expect(chat.lines[0]).toEqual({ speaker: 0, bubble: 'exclaim' });
 		expect(chat.lines.map((line) => line.speaker)).toEqual([0, 1, 0]);
 	});
 
 	it('lasts three to five lines', () => {
-		expect(startConversation([0, 1], always).lines).toHaveLength(3);
-		expect(startConversation([0, 1], never).lines).toHaveLength(5);
+		expect(startConversation([0, 1], [100, 140], always).lines).toHaveLength(3);
+		expect(startConversation([0, 1], [100, 140], never).lines).toHaveLength(5);
+	});
+});
+
+describe('pickBubble', () => {
+	it('mostly picks "…", and sometimes "!" or "?"', () => {
+		const rolls = Array.from({ length: 100 }, (_, i) => i / 100);
+		const counts = { exclaim: 0, question: 0, ellipsis: 0 };
+		for (const roll of rolls) {
+			counts[pickBubble(roll)]++;
+		}
+
+		expect(counts).toEqual({ exclaim: 15, question: 15, ellipsis: 70 });
 	});
 });
 
 describe('currentLine', () => {
-	const chat = startConversation([0, 1], always);
+	const chat = { ...startConversation([0, 1], [100, 140], always), gathered: true };
+
+	it('stays quiet until they have both reached their spots', () => {
+		expect(currentLine({ ...chat, gathered: false })).toBeUndefined();
+		expect(isFinished({ ...chat, gathered: false, elapsed: 100 })).toBe(false);
+	});
 
 	it('shows each line in turn', () => {
 		expect(currentLine({ ...chat, elapsed: 0 })).toBe(chat.lines[0]);
@@ -96,18 +117,77 @@ describe('currentLine', () => {
 	});
 });
 
-describe('faceEachOther', () => {
-	it('stops both characters, turned toward each other, for as long as the chat lasts', () => {
-		const [a, b] = faceEachOther(makeState({ x: 100 }), makeState({ x: 130, facing: 'right' }));
+describe('chatBounds', () => {
+	const ledges = [{ left: 50, right: 150, height: 60 }];
 
-		expect(a).toMatchObject({ mode: 'idle', facing: 'right', duration: Infinity });
-		expect(b).toMatchObject({ mode: 'idle', facing: 'left', duration: Infinity });
+	it('lets them use the whole strip on the grass', () => {
+		expect(chatBounds(makeState({ x: 100 }), ledges, 500)).toEqual([0, 500]);
+	});
+
+	it('keeps them on the underline they are standing on', () => {
+		expect(chatBounds(makeState({ x: 100, y: 60 }), ledges, 500)).toEqual([50, 150]);
+	});
+});
+
+describe('chatSpots', () => {
+	it('spreads them apart around where they met, keeping their sides', () => {
+		const spots = chatSpots(makeState({ x: 110 }), makeState({ x: 100 }), [0, 500]);
+
+		expect(spots).toEqual([125, 85]);
+		expect(spots[0] - spots[1]).toBe(CHAT_SPACING);
+	});
+
+	it('stays within bounds', () => {
+		expect(chatSpots(makeState({ x: 0 }), makeState({ x: 5 }), [0, 500])).toEqual([
+			0,
+			CHAT_SPACING
+		]);
+		expect(chatSpots(makeState({ x: 500 }), makeState({ x: 495 }), [0, 500])).toEqual([
+			500,
+			500 - CHAT_SPACING
+		]);
+	});
+
+	it('gets as far apart as a short underline allows', () => {
+		expect(chatSpots(makeState({ x: 60 }), makeState({ x: 70 }), [50, 70])).toEqual([50, 70]);
+	});
+});
+
+describe('gather', () => {
+	it('walks toward the spot', () => {
+		const next = gather(makeState({ x: 100, mode: 'idle', facing: 'right' }), 80, 120, 40, 0.1);
+
+		expect(next).toMatchObject({ mode: 'walk', facing: 'left', x: 96 });
+	});
+
+	it('stops on the spot, facing the other character, until the chat ends', () => {
+		const next = gather(makeState({ x: 81, facing: 'left' }), 80, 120, 40, 0.1);
+
+		expect(next).toMatchObject({ mode: 'idle', facing: 'right', x: 80, duration: Infinity });
+	});
+});
+
+describe('advanceConversation', () => {
+	const chat = startConversation([0, 1], [100, 140], always);
+
+	it('waits for both to arrive before the talking starts', () => {
+		const halfway = [makeState({ x: 100 }), makeState({ x: 130 })];
+		const there = [makeState({ x: 100 }), makeState({ x: 140 })];
+
+		expect(advanceConversation(chat, halfway, 0.1)).toMatchObject({ gathered: false, elapsed: 0 });
+		expect(advanceConversation(chat, there, 0.1)).toMatchObject({ gathered: true, elapsed: 0 });
+	});
+
+	it('runs the clock once they are talking', () => {
+		const talking = { ...chat, gathered: true };
+
+		expect(advanceConversation(talking, [], 0.1).elapsed).toBeCloseTo(0.1);
 	});
 });
 
 describe('endChat', () => {
 	it('goes back to wandering soon after', () => {
-		const [chatting] = faceEachOther(makeState({ x: 100 }), makeState({ x: 130 }));
+		const chatting = gather(makeState({ x: 100 }), 100, 140, 40, 0.1);
 
 		expect(endChat(chatting, always).duration).toBe(1);
 	});
