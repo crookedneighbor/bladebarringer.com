@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	/** A tab of the sticker book: you, or one of the characters, with their sprite as its icon */
+	/** A tab of the achievements book: you, or one of the characters, with their sprite as its icon */
 	export type Owner = {
 		name: string;
 		label: string;
@@ -9,7 +9,7 @@
 
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { ACHIEVEMENTS, PLAYER, hasPlayerAchievement, stickersFor } from './achievements';
+	import { ACHIEVEMENTS, PLAYER, hasPlayerAchievement, pageFor } from './achievements';
 	import type { AchievementTracker } from './achievementTracker.svelte';
 
 	let {
@@ -29,8 +29,10 @@
 	let revealed = $derived(hasPlayerAchievement(tracker.earned));
 	let tab = $state(0);
 	let owner = $derived(owners[tab]);
-	let page = $derived(stickersFor(owner?.name ?? '', tracker.earned));
-	let heading = $derived(owner?.name === PLAYER ? 'Your stickers' : `${owner?.label}'s stickers`);
+	let page = $derived(pageFor(owner?.name ?? '', tracker.earned));
+	let heading = $derived(
+		owner?.name === PLAYER ? 'Your achievements' : `${owner?.label}'s achievements`
+	);
 	let dialog = $state<HTMLDialogElement>();
 	let tabs = $state<HTMLButtonElement[]>([]);
 	/** Whether the clear button is asking to be sure, since clearing can't be undone */
@@ -122,7 +124,7 @@
 	bind:this={dialog}
 	class="book"
 	aria-labelledby="{id}-title"
-	data-testid="sticker-book"
+	data-testid="achievements-book"
 	onclose={() => (open = false)}
 	onclick={(event) => {
 		// A click on the backdrop, outside the book, closes it
@@ -134,10 +136,7 @@
 	<div class="spread">
 		<div class="sheet">
 			<div class="header">
-				<div class="titles">
-					<p class="eyebrow">Sticker book</p>
-					<h2 id="{id}-title">{heading}</h2>
-				</div>
+				<h2 id="{id}-title">{heading}</h2>
 				<button class="close" type="button" aria-label="Close" onclick={() => (open = false)}>
 					×
 				</button>
@@ -146,18 +145,16 @@
 				{#if page.found.length === 0 && page.hidden === 0}
 					<p class="empty">Nothing here yet.</p>
 				{:else}
-					<ul class="stickers">
+					<ul class="list">
 						{#each page.found as achievement, index (achievement.id)}
-							<li class="sticker" style:rotate="{index % 2 ? 1.5 : -2}deg">
-								<svg width="28" height="28" viewBox="0 0 9 9" aria-hidden="true">
-									<path d="M4 0h1v2h1v1h3v1H8v1H7v1h1v3H7V8H6V7H3v1H2v1H1V6h1V5H1V4H0V3h3V2h1z" />
-								</svg>
+							<li class="achievement" style:rotate="{index % 2 ? 1.5 : -2}deg">
+								<span class="badge" aria-hidden="true">★</span>
 								<strong>{achievement.title}</strong>
 								<span>{achievement.description}</span>
 							</li>
 						{/each}
 						{#each { length: page.hidden }, index (index)}
-							<li class="sticker missing" aria-label="Not found yet">?</li>
+							<li class="achievement missing" aria-label="Not found yet">?</li>
 						{/each}
 					</ul>
 				{/if}
@@ -192,7 +189,7 @@
 			</div>
 		</div>
 		<!-- Bookmark ribbons down the right edge, one per owner; the open one joins the page -->
-		<div class="ribbons" role="tablist" aria-label="Whose stickers" aria-orientation="vertical">
+		<div class="ribbons" role="tablist" aria-label="Whose achievements" aria-orientation="vertical">
 			{#each owners as owner, index (owner.name)}
 				<button
 					bind:this={tabs[index]}
@@ -251,7 +248,7 @@
 		background: var(--color-dream-teal);
 	}
 
-	/* A pixel sticker book: a cream page with bookmark ribbons down its right edge */
+	/* A pixel book of achievements: a cream page with bookmark ribbons down its right edge */
 	.book {
 		/* Centred on the screen: Tailwind's reset takes away a dialog's own margins */
 		margin: auto;
@@ -268,7 +265,7 @@
 	}
 
 	.book::backdrop {
-		background: color-mix(in oklab, var(--color-dream-navy) 45%, transparent);
+		background: color-mix(in oklab, var(--color-dream-navy) 60%, transparent);
 	}
 
 	.spread {
@@ -305,24 +302,9 @@
 		gap: 12px;
 	}
 
-	.titles {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-	}
-
-	.eyebrow {
-		margin: 0;
-		color: var(--color-dream-teal);
-		font-size: 12px;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-
 	h2 {
 		margin: 0;
-		font-size: 30px;
+		font-size: 24px;
 		font-weight: 700;
 		line-height: 1.1;
 	}
@@ -392,7 +374,7 @@
 		image-rendering: pixelated;
 	}
 
-	.stickers {
+	.list {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 14px;
@@ -401,7 +383,7 @@
 		list-style: none;
 	}
 
-	.sticker {
+	.achievement {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -417,14 +399,14 @@
 		text-align: center;
 	}
 
-	.sticker strong {
+	.achievement strong {
 		font-size: 14px;
 		line-height: 1.2;
 	}
 
-	.sticker svg {
-		fill: var(--color-dream-navy);
-		shape-rendering: crispEdges;
+	.badge {
+		font-size: 28px;
+		line-height: 1;
 	}
 
 	.missing {

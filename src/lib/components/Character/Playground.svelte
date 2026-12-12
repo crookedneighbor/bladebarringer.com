@@ -210,12 +210,12 @@
 	let measureCanvas: HTMLCanvasElement | null = null;
 	const hintID = $props.id();
 	const achievements = new AchievementTracker();
-	/** Whether the sticker book of achievements is open */
+	/** Whether the achievements book is open */
 	let achievementsOpen = $state(false);
 	/** The newest achievement to announce, in a bubble over whoever it's about */
 	let achievementToast = $derived(achievements.toasts[0]);
 	let toastWidth = $state(0);
-	/** The sticker book's tabs: yours, then each character's, with their sprite */
+	/** The achievements book's tabs: yours, then each character's, with their sprite */
 	let owners = $derived<Owner[]>([
 		{ name: PLAYER, label: 'You' },
 		...characters.map((character) => ({
@@ -1397,9 +1397,7 @@
 					style:left="{left}px"
 					style:bottom="{anchor.bottom}px"
 				>
-					<svg width="18" height="18" viewBox="0 0 9 9">
-						<path d="M4 0h1v2h1v1h3v1H8v1H7v1h1v3H7V8H6V7H3v1H2v1H1V6h1V5H1V4H0V3h3V2h1z" />
-					</svg>
+					<span class="toast-star" aria-hidden="true">★</span>
 					<span class="toast-text">
 						<span class="toast-label">Achievement</span>
 						<span class="toast-title">{achievementToast.achievement.title}</span>
@@ -1537,10 +1535,11 @@
 			toast-out 0.2s steps(3, end) 3.8s forwards;
 	}
 
-	.achievement-toast svg {
+	.toast-star {
 		flex-shrink: 0;
-		fill: var(--color-dream-teal);
-		shape-rendering: crispEdges;
+		color: var(--color-dream-teal);
+		font-size: 18px;
+		line-height: 1;
 	}
 
 	.toast-text {

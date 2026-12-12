@@ -2,7 +2,7 @@ import {
 	ACHIEVEMENTS,
 	PLAYER,
 	hasPlayerAchievement,
-	stickersFor,
+	pageFor,
 	STORAGE_KEY,
 	newlyEarned,
 	parseEarned,
@@ -46,11 +46,11 @@ describe('earning achievements', () => {
 	});
 });
 
-describe('the sticker book', () => {
+describe('the achievements book', () => {
 	it('puts what the player earns on your page, and what characters earn on their own on theirs', () => {
-		expect(stickersFor(PLAYER, ['drive-uno'], list)).toEqual({ found: [list[0]], hidden: 1 });
-		expect(stickersFor('Uno', [], list)).toEqual({ found: [], hidden: 1 });
-		expect(stickersFor('Pikuniku', [], list)).toEqual({ found: [], hidden: 0 });
+		expect(pageFor(PLAYER, ['drive-uno'], list)).toEqual({ found: [list[0]], hidden: 1 });
+		expect(pageFor('Uno', [], list)).toEqual({ found: [], hidden: 1 });
+		expect(pageFor('Pikuniku', [], list)).toEqual({ found: [], hidden: 0 });
 	});
 
 	it('stays a secret until the player has earned something', () => {

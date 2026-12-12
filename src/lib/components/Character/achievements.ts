@@ -93,15 +93,15 @@ export function parseEarned(
 	}
 }
 
-/** Whose page of the sticker book an achievement is on: yours, or the character who earns it on their own */
+/** Whose page of the achievements book an achievement is on: yours, or the character who earns it on their own */
 export const PLAYER = 'You';
 
 export function ownerOf(achievement: Achievement): string {
 	return achievement.by === 'player' ? PLAYER : (achievement.character ?? PLAYER);
 }
 
-/** One page of the sticker book: what's been found, and how many are still to find */
-export function stickersFor(
+/** One page of the achievements book: what's been found, and how many are still to find */
+export function pageFor(
 	owner: string,
 	earned: readonly string[],
 	achievements: Achievement[] = ACHIEVEMENTS
