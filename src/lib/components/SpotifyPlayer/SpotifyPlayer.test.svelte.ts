@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import SpotifyPlayer from '#lib/components/SpotifyPlayer/SpotifyPlayer.svelte';
 import {
 	player,
@@ -20,14 +20,23 @@ function createTrack(props: Partial<Track> = {}) {
 	};
 }
 
+function mockMatchMedia(matches: boolean) {
+	Object.defineProperty(window, 'matchMedia', {
+		writable: true,
+		value: vi.fn().mockImplementation((media: string) => ({
+			matches,
+			media,
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn()
+		}))
+	});
+}
+
 describe('SpotifyPlayer', () => {
 	let tracks: Track[];
 
 	beforeEach(() => {
-		Object.defineProperty(window, 'matchMedia', {
-			writable: true,
-			value: vi.fn().mockReturnValue({ matches: vi.fn().mockReturnValue(true) })
-		});
+		mockMatchMedia(true);
 		vi.spyOn(player, 'load').mockResolvedValue();
 		vi.spyOn(player, 'play').mockResolvedValue();
 		vi.spyOn(player, 'onSongCompleted').mockReturnValue();
@@ -60,11 +69,8 @@ describe('SpotifyPlayer', () => {
 			expect(trackList).toHaveLength(5);
 		});
 
-		// not sure how to mock the match media stuff here :/
-		it.skip('hides tracklist initially on small screens', () => {
-			window.matchMedia = vi.fn().mockReturnValue({
-				matches: vi.fn().mockReturnValue(false)
-			});
+		it('hides tracklist initially on small screens', () => {
+			mockMatchMedia(false);
 			render(SpotifyPlayer, {
 				tracks: tracks,
 				currentTrack: tracks[2],
@@ -79,14 +85,10 @@ describe('SpotifyPlayer', () => {
 				onTrackChange: vi.fn()
 			});
 
-			const trackList = screen.getAllByRole('listitem');
-			expect(trackList).toHaveLength(0);
+			expect(screen.queryAllByRole('listitem')).toHaveLength(0);
 		});
 
-		// Something weird here in the testing library, won't actually
-		// hide the track list unless the if's for the toggle and the if's
-		// for the length are separate - possibly to do with the transition?
-		it.skip('can toggle tracklist open/close', async () => {
+		it('can toggle tracklist open/close', async () => {
 			const user = userEvent.setup();
 			render(SpotifyPlayer, {
 				tracks: tracks,
@@ -104,7 +106,11 @@ describe('SpotifyPlayer', () => {
 			expect(screen.getAllByRole('listitem')).toHaveLength(5);
 
 			await user.click(screen.getByText('Close Track panel'));
-			expect(screen.getAllByRole('listitem')).toHaveLength(0);
+			// the track list slides out, so wait for the transition to finish
+			await waitFor(() => expect(screen.queryAllByRole('listitem')).toHaveLength(0));
+
+			await user.click(screen.getByText('Open Track panel'));
+			expect(screen.getAllByRole('listitem')).toHaveLength(5);
 		});
 
 		it('loads track when selected', async () => {

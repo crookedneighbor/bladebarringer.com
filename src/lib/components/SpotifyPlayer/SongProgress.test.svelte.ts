@@ -9,14 +9,6 @@ import SongProgress from './SongProgress.svelte';
 describe('SongProgress', () => {
 	beforeEach(() => {
 		vi.spyOn(player, 'seek').mockResolvedValue();
-		// silly workaround to make this work in testing environment
-		Object.defineProperties(MouseEvent.prototype, {
-			offsetX: {
-				get() {
-					return this.clientX;
-				}
-			}
-		});
 	});
 
 	afterEach(() => {
@@ -68,7 +60,7 @@ describe('SongProgress', () => {
 			keys: '[MouseLeft]',
 			target: button,
 			coords: {
-				x: 1234
+				offsetX: 1234
 			}
 		});
 
