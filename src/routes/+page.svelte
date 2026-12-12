@@ -16,14 +16,14 @@
 	{#snippet hero()}
 		<!-- Isolated so the scenery can sit behind everything in it, but not behind the page -->
 		<div class="relative isolate flex flex-col gap-16 sm:gap-18">
-			<!-- Scenery standing on the grass at the right edge of the window, behind the
-			     text and the characters -->
+			<!-- A cyclops sitting on the grass, behind the text and the characters. The toe of
+			     his nearer boot is where the characters' walk ends. -->
 			<img
-				src="/scenery.png"
+				src="/cyclops.png"
 				alt=""
-				width="202"
-				height="157"
-				class="scenery"
+				width="602"
+				height="327"
+				class="scenery cyclops"
 				data-testid="scenery"
 			/>
 
@@ -80,16 +80,22 @@ Find me <a class={linkClass} href="https://bandcamp.com/crookedneighbor" data-le
 </SiteShell>
 
 <style>
+	/* Scenery stands on the grass, behind the text and the characters */
 	.scenery {
 		position: absolute;
 		z-index: -1;
-		/* Stands on the grass, with its bottom edge tucked just behind it */
-		bottom: calc(var(--spacing) * 8 - 2px);
-		/* The right edge of the window, the same way the grass spans it */
-		right: calc(50% - 50vw);
 		max-width: none;
 		image-rendering: pixelated;
 		pointer-events: none;
+	}
+
+	.cyclops {
+		/* Sits on the grass, the rounded bottoms of his boots sunk a little into it. His hand
+		   reaches lower than his boots, so it's tucked behind the grass. */
+		bottom: calc(var(--spacing) * 8 - 13px);
+		/* The toe of his nearer, lighter boot (94px in from the image's left edge) sits at
+		   the right edge of the text column, as far as the characters can walk */
+		left: calc(100% - 94px);
 	}
 
 	/* 16×16 pixel-art tile, repeated across and drawn at 2× with crisp pixels */
