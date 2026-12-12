@@ -91,17 +91,30 @@
 		cloudPlatform,
 		hasRider,
 		headPlatform,
+		isRightAbove,
 		isStandingOn,
+		pickUpFrom,
+		placeOn,
 		type Platform
 	} from './carry';
 	import { measureBlocks, measureLedges, type Block } from './ledges';
-	import { FADE_STEPS, LetterFader, letterAt, letterBelow, pickMarkOf } from './letters';
+	import {
+		FADE_STEPS,
+		LetterFader,
+		letterAt,
+		letterBelow,
+		letterKey,
+		letterKeys,
+		pickMarkOf,
+		replaceLetter
+	} from './letters';
 	import {
 		dropLetter,
 		floorBelow,
 		heldBy,
 		moveLetters,
 		restingLedges,
+		spelledWords,
 		type Ink,
 		type LetterLedge,
 		pickUp,
@@ -154,6 +167,8 @@
 	let blocks: Block[] = [];
 	/** Heads and the cloud to ride on, as they were at the start of this frame */
 	let platforms: Platform[] = [];
+	/** How high the bottom of the text's first line is above the grass, to stand up on */
+	let firstLine = Infinity;
 	// Read every animation frame, so these don't need to be reactive
 	const held: HeldKeys = { left: false, right: false, sleep: false, jump: false };
 	const NO_KEYS: HeldKeys = { left: false, right: false, sleep: false, jump: false };
@@ -170,6 +185,8 @@
 	let showersLeft = showersBeforeChat();
 	// The letter the rain is landing on, and whether it's been coloured yet
 	let rainTarget: Range | null = null;
+	/** Or who it's landing on */
+	let rainFriend: number | null = null;
 	let rainTargetSoaked = false;
 	let fader: LetterFader | null = null;
 	/** Hides letters while a copy of them pops up, with ::highlight(bonked) in app.css */
@@ -295,6 +312,21 @@
 		ledges = [...underlines, ...blocks];
 	}
 
+	/** How far above the grass the bottom of the first line of `heading` is */
+	function measureFirstLine(heading: HTMLElement, area: HTMLElement) {
+		const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const offset = node.textContent?.search(/\S/) ?? -1;
+			if (offset !== -1) {
+				const letter = document.createRange();
+				letter.setStart(node, offset);
+				letter.setEnd(node, offset + 1);
+				return area.getBoundingClientRect().bottom - letter.getBoundingClientRect().bottom;
+			}
+		}
+		return Infinity;
+	}
+
 	function remeasure(heading = text) {
 		if (!track) {
 			return;
@@ -302,6 +334,7 @@
 		// Unlike the grass, the sprite stands right on top of an underline
 		underlines = measureLedges(track, SIZE, 0);
 		remeasureBlocks(heading);
+		firstLine = heading ? measureFirstLine(heading, track) : Infinity;
 		const ground = track.parentElement;
 		if (heading && ground) {
 			const top = heading.getBoundingClientRect().top - HEADROOM;
@@ -328,6 +361,20 @@
 		return () => {
 			cancelled = true;
 		};
+	});
+
+	/**
+	 * A word that can be picked up, as it was first written: letters put in
+	 * other spots change its text, so remember it
+	 */
+	function wordOf(mark: HTMLElement) {
+		mark.dataset.word ??= (mark.textContent ?? '').trim();
+		return mark.dataset.word;
+	}
+	/** Every word that can be picked up, to spell out somewhere else */
+	let words: string[] = [];
+	$effect(() => {
+		words = text ? Array.from(text.querySelectorAll<HTMLElement>('[data-pick]'), wordOf) : [];
 	});
 
 	// Letters the cloud has rained on or the characters have stood on fade to a
@@ -467,9 +514,9 @@
 
 	/**
 	 * Anyone jumping up into a letter marked with data-pick bonks it, like a
-	 * block: they stop and fall back down, and it pops. Carrying a letter, the
-	 * player's character puts it back by bonking its empty spot. Every other
-	 * letter lets them through.
+	 * block: they stop and fall back down, and it pops. Carrying a letter,
+	 * bonking its empty spot puts it back, and bonking another empty spot puts
+	 * it there instead. Every other letter lets them through.
 	 */
 	function checkBonks() {
 		if (!text || !track) {
@@ -487,18 +534,27 @@
 				return;
 			}
 			const carrying = heldBy(loose, index);
-			const putBack = !!carrying && sameLetterAs(letter, carrying.letter);
-			// An empty spot only stops whoever's carrying its letter
-			if (isLoose(letter) && !putBack) {
+			// An empty spot only stops someone carrying a letter to fill it
+			if (isLoose(letter) && !carrying) {
 				return;
 			}
 			actors[index] = bonk(state);
-			if (carrying && putBack) {
+			if (carrying && sameLetterAs(letter, carrying.letter)) {
 				putLetterBack(carrying);
-				popLetter(letter);
-			} else {
-				popLetter(letter);
+				achievements.record({
+					what: 'putBack',
+					character: nameOf(index),
+					byPlayer: index === controlled
+				});
+			} else if (carrying && isLoose(letter)) {
+				putLetterIn(carrying, letter);
+				achievements.record({
+					what: 'rearrange',
+					character: nameOf(index),
+					byPlayer: index === controlled
+				});
 			}
+			popLetter(letter);
 		});
 	}
 
@@ -508,11 +564,14 @@
 		return skyHeight + SCALE - state.y;
 	}
 
-	/** Where the rain would land now: the first letter below, or else the grass */
-	function aim(state: CloudState): { length: number; letter: Range | null } {
+	/**
+	 * Where the rain would land now: on the first letter below or someone's
+	 * head, whichever's higher, or else the grass
+	 */
+	function aim(state: CloudState): { length: number; letter: Range | null; friend: number | null } {
 		const area = skyElement?.getBoundingClientRect();
 		if (!area) {
-			return { length: 0, letter: null };
+			return { length: 0, letter: null, friend: null };
 		}
 		const top = area.top + state.y + bobOffset(state);
 		const x = area.left + state.x + CLOUD_WIDTH / 2;
@@ -522,7 +581,71 @@
 		// Splash a little way into a letter, not on the empty space above it
 		const rect = letter?.getBoundingClientRect();
 		const landing = rect ? rect.top + rect.height * 0.35 : area.bottom;
-		return { length: Math.round(landing - (top + RAIN_TOP)), letter };
+		const friend = friendBelow(state, top + CLOUD_HEIGHT - area.top, landing - area.top);
+		if (friend) {
+			return {
+				length: Math.round(area.top + friend.head - (top + RAIN_TOP)),
+				letter: null,
+				friend: friend.index
+			};
+		}
+		return { length: Math.round(landing - (top + RAIN_TOP)), letter, friend: null };
+	}
+
+	/**
+	 * The highest character whose head is right under the middle of the cloud,
+	 * between `top` and `bottom` in the sky's coordinates, if any
+	 */
+	function friendBelow(
+		state: CloudState,
+		top: number,
+		bottom: number
+	): { index: number; head: number } | null {
+		const x = state.x + CLOUD_WIDTH / 2;
+		const heads = actors.flatMap((other, index) => {
+			const left = snap(other.x);
+			const head = feetInSky(other) - SIZE + HEAD;
+			// The middle half of the sprite, where their head is
+			const under = x >= left + SIZE / 4 && x <= left + (SIZE * 3) / 4;
+			return under && head >= top && head < bottom ? [{ index, head }] : [];
+		});
+		return heads.reduce<{ index: number; head: number } | null>(
+			(highest, each) => (!highest || each.head < highest.head ? each : highest),
+			null
+		);
+	}
+
+	/** Every letter the cloud has rained on this visit, and those it did on its own, by letterKey */
+	let rainedOn: Record<string, true> = {};
+	let rainedOnAlone: Record<string, true> = {};
+
+	/**
+	 * Keep track of how much of the text the cloud has covered, for its
+	 * achievements: half the letters on its own, and every letter. Letters
+	 * lifted out of the text can't be rained on, so they don't need to be.
+	 */
+	function countRain(letter: Range) {
+		if (!text) {
+			return;
+		}
+		const key = letterKey(text, letter);
+		if (key === null) {
+			return;
+		}
+		const alone = controlled !== cloudIndex;
+		rainedOn[key] = true;
+		if (alone) {
+			rainedOnAlone[key] = true;
+		}
+		const root = text;
+		const keys = letterKeys(root);
+		if (alone && Object.keys(rainedOnAlone).length * 2 >= keys.length) {
+			achievements.record({ what: 'rainHalf', character: CLOUD_NAME, byPlayer: false });
+		}
+		const liftedOut = loose.map((piece) => letterKey(root, piece.letter));
+		if (keys.every((each) => rainedOn[each] || liftedOut.includes(each))) {
+			achievements.record({ what: 'rainAll', character: CLOUD_NAME, byPlayer: !alone });
+		}
 	}
 
 	function sameLetter(a: Range | null, b: Range | null) {
@@ -531,13 +654,23 @@
 
 	/** Keep the rain pointed at whatever's below, and colour letters it soaks */
 	function water(state: CloudState): CloudState {
-		const { length, letter } = aim(state);
-		const changed = !sameLetter(letter, rainTarget);
+		const { length, letter, friend } = aim(state);
+		const changed = friend !== rainFriend || (friend === null && !sameLetter(letter, rainTarget));
 		if (changed) {
 			rainTarget = letter;
+			rainFriend = friend;
 			rainTargetSoaked = false;
 		}
 		const next = aimRain(state, length, changed);
+		if (isSoaked(next) && rainFriend !== null && !rainTargetSoaked) {
+			rainTargetSoaked = true;
+			achievements.record({
+				what: 'rainOn',
+				character: CLOUD_NAME,
+				byPlayer: controlled === cloudIndex,
+				target: nameOf(rainFriend)
+			});
+		}
 		if (isSoaked(next) && rainTarget && !rainTargetSoaked) {
 			fader?.add(rainTarget);
 			rainTargetSoaked = true;
@@ -546,6 +679,7 @@
 				character: CLOUD_NAME,
 				byPlayer: controlled === cloudIndex
 			});
+			countRain(rainTarget);
 		}
 		return next;
 	}
@@ -643,7 +777,8 @@
 			// They're talking, so whoever's listening stays put
 			return;
 		}
-		const next = controlled === null ? null : findListener(controlled);
+		// Nobody offers while the player's carrying someone, as E puts them down
+		const next = controlled === null || isCarrying(controlled) ? null : findListener(controlled);
 		if (next !== offering) {
 			withdrawOffer();
 			offering = next;
@@ -676,6 +811,7 @@
 			const floor = floorBelow([...ledges, ...letterLedges], state.x, state.y);
 			loose = loose.map((piece) => (piece === carrying ? dropLetter(piece, floor) : piece));
 			updateLetterLedges();
+			achievements.record({ what: 'drop', character: nameOf(index), byPlayer: true });
 		}
 	}
 
@@ -689,6 +825,31 @@
 		loose = loose.filter((other) => other.id !== piece.id);
 		delete looks[piece.id];
 		remeasureBlocks();
+		updateLetterLedges();
+	}
+
+	/**
+	 * Put a carried letter in someone else's empty spot. That letter, wherever
+	 * it is, takes the carried one's spot instead, so every letter out of the
+	 * text still has a spot to go back to.
+	 */
+	function putLetterIn(piece: LooseLetter<Range>, spot: Range) {
+		const owner = loose.find((other) => sameLetterAs(other.letter, spot));
+		if (!owner) {
+			return;
+		}
+		replaceLetter(owner.letter, piece.text);
+		replaceLetter(piece.letter, owner.text);
+		picked?.delete(owner.letter);
+		loose = loose.flatMap((other) => {
+			if (other.id === piece.id) {
+				return [];
+			}
+			return other.id === owner.id ? [{ ...other, letter: piece.letter }] : [other];
+		});
+		delete looks[piece.id];
+		// The letters are different widths, so the text may have moved
+		remeasure();
 		updateLetterLedges();
 	}
 
@@ -710,7 +871,7 @@
 				what: 'emptyWord',
 				character: nameOf(holder),
 				byPlayer: true,
-				target: word.textContent?.trim()
+				target: wordOf(word)
 			});
 		}
 	}
@@ -751,7 +912,8 @@
 		if (controlled === null || controlled === cloudIndex || dialogue) {
 			return undefined;
 		}
-		if (heldBy(loose, controlled)) {
+		// Their head's taken, by a letter or by someone they're carrying
+		if (heldBy(loose, controlled) || isCarrying(controlled)) {
 			return undefined;
 		}
 		const dropped = droppedUnder(controlled);
@@ -768,6 +930,7 @@
 	 */
 	function interact() {
 		const underfoot = letterToPick();
+		const person = underfoot ? undefined : personToPick();
 		if (dialogue) {
 			talk();
 		} else if (underfoot && controlled !== null) {
@@ -779,11 +942,56 @@
 			} else if (underfoot.block) {
 				liftLetter(underfoot.block.letter, holder);
 			}
+		} else if (person !== undefined && controlled !== null) {
+			pickUpPerson(controlled, person);
+		} else if (isCarrying(controlled ?? -1)) {
+			// Before talking, as whoever they're carrying is right there to talk to
+			putDown();
 		} else if (offering !== null) {
 			talk();
 		} else {
 			useLetter();
 		}
+	}
+
+	/**
+	 * Who the player could pick up with E: whoever their character is standing
+	 * on, or whoever's right under the cloud. Not while carrying something or
+	 * someone already.
+	 */
+	function personToPick(): number | undefined {
+		if (controlled === null || dialogue || heldBy(loose, controlled) || isCarrying(controlled)) {
+			return undefined;
+		}
+		if (controlled === cloudIndex) {
+			const own = platforms.find((platform) => platform.carrier === cloudIndex);
+			const below = own && actors.findIndex((state) => isRightAbove(state, own));
+			return below !== undefined && below !== -1 ? below : undefined;
+		}
+		const carrier = carrierOf(controlled);
+		return carrier !== null && carrier !== cloudIndex ? carrier : undefined;
+	}
+
+	/** Pick someone up: onto the player's character's head, or onto the cloud */
+	function pickUpPerson(picker: number, picked: number) {
+		if (picker === cloudIndex) {
+			const own = platforms.find((platform) => platform.carrier === cloudIndex);
+			if (own) {
+				actors = actors.map((state, index) => (index === picked ? placeOn(state, own) : state));
+			}
+		} else {
+			actors = pickUpFrom(actors, picker, picked);
+		}
+		platforms = measurePlatforms();
+		achievements.record({ what: 'pickUp', character: nameOf(picker), byPlayer: true });
+	}
+
+	/** E while carrying someone: let them down, to fall to whatever's below */
+	function putDown() {
+		const carrier = controlled;
+		actors = actors.map((state, index) =>
+			carrierOf(index) === carrier ? dropThrough(state) : state
+		);
 	}
 
 	/** Open the text box with whoever's offering, or turn its page */
@@ -806,9 +1014,13 @@
 		if (controlled === index) {
 			return;
 		}
+		const mode = actors[index]?.mode;
 		letGo(index);
 		controlled = index;
 		achievements.record({ what: 'control', character: nameOf(index), byPlayer: true });
+		if (mode === 'asleep' || mode === 'fallAsleep') {
+			achievements.record({ what: 'wake', character: nameOf(index), byPlayer: true });
+		}
 		// Being steered away interrupts the chat
 		if (conversation?.between.includes(index)) {
 			stopChatting();
@@ -866,9 +1078,9 @@
 		if (line?.speaker === index) {
 			return line.bubble;
 		}
-		// Standing on a letter, E picks it up rather than talking
-		const underfoot = letterToPick();
-		if (underfoot) {
+		// Standing on a letter or someone, E picks it up rather than talking
+		const underfoot = letterToPick() ?? personToPick();
+		if (underfoot !== undefined) {
 			return index === controlled ? 'talk' : undefined;
 		}
 		// No need to offer once they're talking
@@ -1077,6 +1289,103 @@
 		held.jump = false;
 	}
 
+	/** Who someone is riding on, who that's riding on, and so on down */
+	function carriersOf(index: number): number[] {
+		const carriers: number[] = [];
+		let carrier = carrierOf(index);
+		// The cloud doesn't ride anyone; the limit's in case of a loop
+		while (carrier !== null && carriers.length <= actors.length) {
+			carriers.push(carrier);
+			carrier = carrier === cloudIndex ? null : carrierOf(carrier);
+		}
+		return carriers;
+	}
+
+	/** The tallest stack there's been since everyone last got down */
+	let tallestStack = 1;
+
+	/** Count the player stacking everyone up: someone on someone on the cloud, say */
+	function noticeStacks() {
+		const tallest = Math.max(1, ...actors.map((_, index) => carriersOf(index).length + 1));
+		if (tallest > tallestStack && tallest >= 3 && controlled !== null) {
+			achievements.record({
+				what: 'stack',
+				character: nameOf(controlled),
+				byPlayer: true,
+				size: tallest
+			});
+		}
+		tallestStack = tallest;
+	}
+
+	/** Who's standing up on the first line now, so it's only counted when they get there */
+	let upTop: boolean[] = [];
+
+	/** Count anyone the player's got up to the first line, without the cloud's help */
+	function noticeUpTop() {
+		const now = actors.map((state, index) => {
+			const carriers = carriersOf(index);
+			return (
+				state.grounded &&
+				state.y >= firstLine - 1 &&
+				controlled !== null &&
+				(index === controlled || carriers.includes(controlled)) &&
+				!carriers.includes(cloudIndex)
+			);
+		});
+		now.forEach((up, index) => {
+			if (up && !upTop[index]) {
+				achievements.record({ what: 'upTop', character: nameOf(index), byPlayer: true });
+			}
+		});
+		upTop = now;
+	}
+
+	/** How long each character has been asleep, in seconds */
+	let napping: number[] = [];
+	/** How long a nap has to be to count as a long one, in seconds */
+	const LONG_NAP = 60;
+
+	/** Count anyone who sleeps a whole minute, with the player holding them down or not */
+	function noticeNaps(dt: number) {
+		napping = actors.map((state, index) => {
+			const before = napping[index] ?? 0;
+			if (state.mode !== 'asleep') {
+				return 0;
+			}
+			const slept = before + dt;
+			if (slept >= LONG_NAP && before < LONG_NAP) {
+				achievements.record({
+					what: 'longNap',
+					character: nameOf(index),
+					byPlayer: index === controlled
+				});
+			}
+			return slept;
+		});
+	}
+
+	/** Whether a dropped letter has just come to rest */
+	function hasLanded(was: LooseLetter<Range> | undefined, now: LooseLetter<Range>) {
+		return now.holder === null && now.y === now.floor && was?.y !== now.y;
+	}
+
+	/** Once a dropped letter lands, see whether the letters on the floor spell a word */
+	function checkSpelling() {
+		if (controlled === null) {
+			return;
+		}
+		// Side by side: no more than a character's width apart
+		for (const word of spelledWords(loose, words, SIZE)) {
+			achievements.record({
+				what: 'spell',
+				character: nameOf(controlled),
+				byPlayer: true,
+				target: word
+			});
+		}
+	}
+
 	/** Count what a character does on their own toward their achievements: naps, and landing on platforms */
 	function noticeOnTheirOwn(name: string, was: CharacterState, next: CharacterState) {
 		if (was.mode !== 'fallAsleep' && next.mode === 'fallAsleep') {
@@ -1110,10 +1419,10 @@
 			next = approach(next, here, next.facing === 'left' ? next.x - 1 : next.x + 1, dt, sky);
 		} else if (!reducedMotion) {
 			next = stepCloud(next, dt, sky);
-			// Now and then it rains on its own, but only on a letter
+			// Now and then it rains on its own, but only on a letter or a friend
 			if (wantsToRain(next, dt)) {
-				const { length, letter } = aim(next);
-				if (letter) {
+				const { length, letter, friend } = aim(next);
+				if (letter || friend !== null) {
 					next = startRain(next, length);
 					showersLeft = Math.max(0, showersLeft - 1);
 				}
@@ -1173,17 +1482,21 @@
 		tickPops(dt);
 		updateOffer();
 		tickCloud(dt);
-		// Riders move with whatever they're riding, and anything rising up
-		// through someone lifts them onto it. The cloud, while steered, picks up
-		// anyone it rises into.
-		const grabber = controlled === cloudIndex ? cloudIndex : null;
-		actors = carry(actors, before, measurePlatforms(), maxX, grabber);
+		// Riders move with whatever they're riding. Picking someone up is E's job.
+		actors = carry(actors, before, measurePlatforms(), maxX);
 		platforms = measurePlatforms();
 		if (loose.length > 0) {
+			const was = loose;
 			// With reduced motion, dropped letters land straight away
 			loose = moveLetters(loose, headOf, reducedMotion ? 1 : dt);
 			updateLetterLedges();
+			if (loose.some((piece, i) => hasLanded(was[i], piece))) {
+				checkSpelling();
+			}
 		}
+		noticeStacks();
+		noticeUpTop();
+		noticeNaps(dt);
 		startChats(dt);
 		fader?.tick(dt);
 		if (dialogue) {

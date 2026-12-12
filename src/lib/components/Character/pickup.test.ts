@@ -5,6 +5,7 @@ import {
 	moveLetters,
 	pickUp,
 	restingLedges,
+	spelledWords,
 	type LooseLetter
 } from './pickup';
 
@@ -88,5 +89,32 @@ describe('the floor', () => {
 			{ id: 1, left: 74, right: 94, height: 106 },
 			{ id: 2, left: 179, right: 189, height: 30 }
 		]);
+	});
+});
+
+describe('spelling', () => {
+	const lying = (text: string, x: number, floor = 0) =>
+		makeLetter({ id: x, text, x, y: floor, floor });
+
+	it('finds a word spelled left to right on one floor, whatever order they were dropped in', () => {
+		const letters = [lying('c', 40), lying('M', 0), lying('g', 20), lying('a', 10), lying('i', 30)];
+
+		expect(spelledWords(letters, ['Magic', 'Blade'], 15)).toEqual(['Magic']);
+	});
+
+	it('ignores spaces in the word, and letters either side', () => {
+		const letters = [lying('x', 0), lying('h', 10), lying('i', 20), lying('y', 30)];
+
+		expect(spelledWords(letters, ['h i'], 15)).toEqual(['h i']);
+	});
+
+	it("doesn't count letters too far apart, on different floors or still being carried", () => {
+		const apart = [lying('h', 0), lying('i', 40)];
+		const floors = [lying('h', 0), lying('i', 10, 50)];
+		const carried = [lying('h', 0), makeLetter({ text: 'i', x: 10, holder: 1 })];
+
+		expect(spelledWords(apart, ['hi'], 15)).toEqual([]);
+		expect(spelledWords(floors, ['hi'], 15)).toEqual([]);
+		expect(spelledWords(carried, ['hi'], 15)).toEqual([]);
 	});
 });

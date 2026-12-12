@@ -1,4 +1,13 @@
-import { FADE_STEPS, FADE_TIME, LetterFader, fadeStep, pickMarkOf } from './letters';
+import {
+	FADE_STEPS,
+	FADE_TIME,
+	LetterFader,
+	fadeStep,
+	letterKey,
+	letterKeys,
+	pickMarkOf,
+	replaceLetter
+} from './letters';
 
 function makeRange(node: Node, offset: number) {
 	return { startContainer: node, startOffset: offset } as Range;
@@ -71,6 +80,48 @@ describe('LetterFader', () => {
 		fader.finish();
 
 		expect(shadeOf(highlights, letter)).toBe(FADE_STEPS);
+	});
+});
+
+describe('naming letters', () => {
+	it('names every letter, through links and marks, leaving out spaces', () => {
+		const root = document.createElement('h1');
+		root.innerHTML = 'Hi <a>yo</a>!';
+
+		expect(letterKeys(root)).toEqual(['0:0', '0:1', '1:0', '1:1', '2:0']);
+	});
+
+	it('gives a letter the same name whichever range is over it', () => {
+		const root = document.createElement('h1');
+		root.innerHTML = 'Hi <a>yo</a>!';
+		const link = root.querySelector('a')!.firstChild!;
+		const range = document.createRange();
+		range.setStart(link, 1);
+		range.setEnd(link, 2);
+
+		expect(letterKey(root, range)).toBe('1:1');
+		expect(letterKey(document.createElement('p'), range)).toBeNull();
+	});
+});
+
+describe('replacing a letter', () => {
+	function rangeOver(node: Node, offset: number) {
+		const range = document.createRange();
+		range.setStart(node, offset);
+		range.setEnd(node, offset + 1);
+		return range;
+	}
+
+	it('changes the letter, and every range stays over the same letter', () => {
+		const word = document.createElement('span');
+		word.textContent = 'Blade';
+		const text = word.firstChild!;
+		const [b, l, a, d] = [0, 1, 2, 3].map((offset) => rangeOver(text, offset));
+
+		replaceLetter(l, 'x');
+
+		expect(word.textContent).toBe('Bxade');
+		expect([b, l, a, d].map((range) => range.toString())).toEqual(['B', 'x', 'a', 'd']);
 	});
 });
 

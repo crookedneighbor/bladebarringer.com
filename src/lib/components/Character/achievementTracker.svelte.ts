@@ -3,6 +3,7 @@ import {
 	STORAGE_KEY,
 	TALLY_KEY,
 	hasPlayerAchievement,
+	isComplete,
 	parseEarned,
 	parseTallies,
 	progress
@@ -55,7 +56,15 @@ export class AchievementTracker {
 	/** Count a happening toward what it's for, earn whatever it earns, and queue a toast for each */
 	record(happening: Happening) {
 		const before = this.#tallies;
-		const { earned: fresh, tallies } = progress(happening, this.earned, before);
+		const counted = progress(happening, this.earned, before);
+		const { tallies } = counted;
+		let fresh = counted.earned;
+		// Finding the last of the others finds the one for finding them all
+		const found = [...this.earned, ...fresh.map((achievement) => achievement.id)];
+		if (fresh.length > 0 && isComplete(found)) {
+			const last = { what: 'complete', character: happening.character, byPlayer: true } as const;
+			fresh = [...fresh, ...progress(last, found, tallies).earned];
+		}
 		this.#tallies = tallies;
 		if (Object.keys(before).length > 0 || Object.keys(tallies).length > 0) {
 			this.#save(TALLY_KEY, JSON.stringify(tallies));
@@ -74,7 +83,7 @@ export class AchievementTracker {
 		} else if (revealed) {
 			const player = fresh.filter((achievement) => achievement.by === 'player');
 			const waiting = ACHIEVEMENTS.filter(
-				(achievement) => achievement.by === 'self' && this.earned.includes(achievement.id)
+				(achievement) => achievement.by !== 'player' && this.earned.includes(achievement.id)
 			);
 			announce = [...player, ...waiting];
 		}

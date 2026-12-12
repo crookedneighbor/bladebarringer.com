@@ -65,6 +65,45 @@ export function letterBelow(
 	return null;
 }
 
+/** The text in `root`, in reading order */
+function textsIn(root: Element): Text[] {
+	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+	const texts: Text[] = [];
+	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+		texts.push(node as Text);
+	}
+	return texts;
+}
+
+/**
+ * A name for a letter in `root` that's the same for every range over it:
+ * which of the text's pieces it's in, and where
+ */
+export function letterKey(root: Element, letter: Range): string | null {
+	const index = textsIn(root).indexOf(letter.startContainer as Text);
+	return index === -1 ? null : `${index}:${letter.startOffset}`;
+}
+
+/** The names of every letter in `root`, leaving out white space */
+export function letterKeys(root: Element): string[] {
+	return textsIn(root).flatMap((text, index) =>
+		text.data.split('').flatMap((char, offset) => (/\s/.test(char) ? [] : [`${index}:${offset}`]))
+	);
+}
+
+/**
+ * Change the letter a range is over to `char`, in place. Every range over the
+ * text, this one included, stays over the same letter: replacing it outright
+ * would leave a range over it empty, so the new letter goes in first.
+ */
+export function replaceLetter(letter: Range, char: string) {
+	const text = letter.startContainer as Text;
+	const start = letter.startOffset;
+	const length = letter.endOffset - start;
+	text.insertData(start, char);
+	text.deleteData(start + char.length, length);
+}
+
 /**
  * The element marked `data-pick` around a letter, if it can be picked up.
  * Those letters are solid from below, so bonking one picks it up; every other

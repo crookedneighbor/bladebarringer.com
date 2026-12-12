@@ -7,18 +7,45 @@ export type Happening = {
 	/**
 	 * What happened: the player took control of someone, or took every letter
 	 * of a word; the cloud rained on a letter; someone jumped onto a platform;
-	 * someone fell asleep; two characters had a chat all the way through
+	 * someone fell asleep; two characters had a chat all the way through; the
+	 * player picked someone up; a letter was put back where it came from, or
+	 * dropped; the cloud has rained on half the letters, or every one; the
+	 * player stacked characters up, spelled a word with letters they moved, or
+	 * put a letter in someone else's spot; a character got up to the first
+	 * line; the player took control of someone asleep; someone slept a whole
+	 * minute; the cloud rained on someone; every other achievement was earned
 	 */
-	what: 'control' | 'emptyWord' | 'rain' | 'land' | 'sleep' | 'chat';
+	what:
+		| 'control'
+		| 'emptyWord'
+		| 'rain'
+		| 'land'
+		| 'sleep'
+		| 'chat'
+		| 'pickUp'
+		| 'putBack'
+		| 'drop'
+		| 'rainHalf'
+		| 'rainAll'
+		| 'stack'
+		| 'spell'
+		| 'rearrange'
+		| 'upTop'
+		| 'wake'
+		| 'longNap'
+		| 'rainOn'
+		| 'complete';
 	/** Who it happened to, by name */
 	character: string;
 	/** Whether the player did it, or the character did it on their own */
 	byPlayer: boolean;
 	/**
 	 * What it happened to, for happenings that need saying: the word that was
-	 * emptied, or who they chatted with
+	 * emptied or spelled, or who they chatted with or rained on
 	 */
 	target?: string;
+	/** How many it happened with, for happenings that need counting: how tall a stack */
+	size?: number;
 };
 
 export type Achievement = {
@@ -28,10 +55,15 @@ export type Achievement = {
 	what: Happening['what'];
 	/** Only for this character, by name; left out, for anyone */
 	character?: string;
-	/** Earned by the player, or by a character on their own */
-	by: 'player' | 'self';
+	/**
+	 * Earned by the player, or by a character on their own, or by a character
+	 * either way (with the player's help or not), on that character's page
+	 */
+	by: 'player' | 'self' | 'either';
 	/** Only when it happened to this, such as which word; left out, to anything */
 	target?: string;
+	/** Only when it happened with at least this many, such as how tall a stack */
+	size?: number;
 	/** How many times it has to happen, across visits; left out, once */
 	count?: number;
 };
@@ -46,6 +78,70 @@ export const ACHIEVEMENTS: Achievement[] = [
 		title: 'At the controls',
 		description: 'Took control of a character',
 		what: 'control',
+		by: 'player'
+	},
+	{
+		id: 'pick-up',
+		title: 'Heavy lifting',
+		description: 'Picked up another character',
+		what: 'pickUp',
+		by: 'player'
+	},
+	{
+		id: 'put-back',
+		title: 'Where it belongs',
+		description: 'Put a letter back',
+		what: 'putBack',
+		by: 'player'
+	},
+	{
+		id: 'drop',
+		title: 'Butterfingers',
+		description: 'Dropped a letter',
+		what: 'drop',
+		by: 'player'
+	},
+	{
+		id: 'stack-3',
+		title: "Stack 'em",
+		description: 'Stacked three characters',
+		what: 'stack',
+		size: 3,
+		by: 'player'
+	},
+	{
+		id: 'spell',
+		title: 'Spell it out',
+		description: 'Lined up the letters of a word somewhere else',
+		what: 'spell',
+		by: 'player'
+	},
+	{
+		id: 'rearrange',
+		title: 'Rearranged',
+		description: 'Put a letter in a different spot',
+		what: 'rearrange',
+		by: 'player'
+	},
+	{
+		id: 'up-top',
+		title: 'Up top',
+		description: 'Got a character up to the first line',
+		what: 'upTop',
+		by: 'player'
+	},
+	{
+		id: 'wake',
+		title: 'Rude awakening',
+		description: 'Took control of a sleeping character',
+		what: 'wake',
+		by: 'player'
+	},
+	{
+		id: 'complete',
+		title: 'Completionist',
+		description: 'Found every other achievement',
+		what: 'complete',
 		by: 'player'
 	},
 	{
@@ -66,6 +162,30 @@ export const ACHIEVEMENTS: Achievement[] = [
 		count: 10
 	},
 	{
+		id: 'cloud-rain-half',
+		title: 'Scattered showers',
+		description: 'Rained on half the letters on its own',
+		what: 'rainHalf',
+		character: 'Cloud',
+		by: 'self'
+	},
+	{
+		id: 'cloud-rain-all',
+		title: 'Monsoon season',
+		description: 'Rained on every letter',
+		what: 'rainAll',
+		character: 'Cloud',
+		by: 'either'
+	},
+	{
+		id: 'cloud-rain-friend',
+		title: 'Drizzle on a friend',
+		description: 'Rained on someone on its own',
+		what: 'rainOn',
+		character: 'Cloud',
+		by: 'self'
+	},
+	{
 		id: 'pikuniku-platforms',
 		title: 'Platformer',
 		description: 'Jumped onto 3 platforms on their own',
@@ -82,6 +202,14 @@ export const ACHIEVEMENTS: Achievement[] = [
 		character: 'Uno',
 		by: 'self',
 		count: 5
+	},
+	{
+		id: 'uno-long-nap',
+		title: 'Long nap',
+		description: 'Slept for a whole minute',
+		what: 'longNap',
+		character: 'Uno',
+		by: 'either'
 	},
 	...chatsWith('Uno', [
 		['Pikuniku', 'Small talk', 'Chatted with Pikuniku'],
@@ -119,7 +247,8 @@ function countsToward(achievement: Achievement, happening: Happening) {
 		achievement.what === happening.what &&
 		(achievement.character === undefined || achievement.character === happening.character) &&
 		(achievement.target === undefined || achievement.target === happening.target) &&
-		(achievement.by === 'player') === happening.byPlayer
+		(achievement.size === undefined || (happening.size ?? 0) >= achievement.size) &&
+		(achievement.by === 'either' || (achievement.by === 'player') === happening.byPlayer)
 	);
 }
 
@@ -152,6 +281,16 @@ export function progress(
 		}
 	}
 	return { earned: fresh, tallies: next };
+}
+
+/**
+ * Whether every achievement but the one for finding all the others has been
+ * earned, so that one's earned too
+ */
+export function isComplete(earned: readonly string[], achievements: Achievement[] = ACHIEVEMENTS) {
+	return achievements.every(
+		(achievement) => achievement.what === 'complete' || earned.includes(achievement.id)
+	);
 }
 
 /** Where in the browser's storage the earned achievements are kept */

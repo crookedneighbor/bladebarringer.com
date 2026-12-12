@@ -1,6 +1,16 @@
 import { control, dropThrough, type CharacterState, type HeldKeys } from './character';
-import { HEAD_HEIGHT, carry, cloudPlatform, hasRider, headPlatform, type Platform } from './carry';
-import { CLOUD_HEIGHT, createCloud, type CloudState } from './cloud';
+import {
+	HEAD_HEIGHT,
+	carry,
+	cloudPlatform,
+	hasRider,
+	headPlatform,
+	isRightAbove,
+	pickUpFrom,
+	placeOn,
+	type Platform
+} from './carry';
+import { createCloud, type CloudState } from './cloud';
 import { pikuniku, uno } from './characters';
 
 const SIZE = 32;
@@ -46,26 +56,11 @@ describe('riding on heads', () => {
 		expect(carry(after, heads(before), heads(after), 500)[1].targetX).toBe(210);
 	});
 
-	it('scoops up someone standing beside them when they jump', () => {
+	it("doesn't scoop up anyone by jumping up into them", () => {
 		const before = [makeState({ x: 100 }), makeState({ x: 110 })];
 		const after = [makeState({ x: 100, y: 8, vy: 300, grounded: false }), before[1]];
 
-		const [, rider] = carry(after, heads(before), heads(after), 500);
-
-		expect(rider).toMatchObject({ y: 8 + HEAD_HEIGHT, grounded: true });
-	});
-
-	it("doesn't scoop up anyone off to the side, or in the air", () => {
-		const jumper = makeState({ x: 100, y: 8, vy: 300, grounded: false });
-		const aside = [makeState({ x: 100 }), makeState({ x: 140 })];
-		const airborne = [makeState({ x: 100 }), makeState({ x: 110, y: 10, vy: 50, grounded: false })];
-
-		expect(carry([jumper, aside[1]], heads(aside), heads([jumper, aside[1]]), 500)[1]).toBe(
-			aside[1]
-		);
-		expect(
-			carry([jumper, airborne[1]], heads(airborne), heads([jumper, airborne[1]]), 500)[1]
-		).toBe(airborne[1]);
+		expect(carry(after, heads(before), heads(after), 500)[1]).toBe(before[1]);
 	});
 
 	it('never carries anyone on their own head', () => {
@@ -87,6 +82,20 @@ describe('riding on heads', () => {
 
 		expect(hasRider(states, headPlatform(states[0], 0, SIZE))).toBe(true);
 		expect(hasRider(states, headPlatform(states[1], 1, SIZE))).toBe(false);
+	});
+});
+
+describe('picking someone up', () => {
+	it('swaps places with whoever they stand on, who ends up on their head', () => {
+		const states = [makeState({ x: 100, y: 20 }), makeState({ x: 110, y: 20 + HEAD_HEIGHT })];
+
+		const [below, picker] = pickUpFrom(states, 1, 0);
+
+		expect(picker).toMatchObject({ x: 100, y: 20, grounded: true });
+		expect(below).toMatchObject({ x: 100, y: 20 + HEAD_HEIGHT, grounded: true });
+		// And then they ride along on the picker's head
+		const moved = [below, { ...picker, x: 140 }];
+		expect(carry(moved, heads([below, picker]), heads(moved), 500)[0].x).toBe(140);
 	});
 });
 
@@ -132,7 +141,7 @@ describe('a lift for Uno', () => {
 	}
 
 	it("rides Pikuniku's jump up and back down, still on his head", () => {
-		const start = [makeState({ x: 100 }), makeState({ x: 108 })];
+		const start = [makeState({ x: 100 }), makeState({ x: 108, y: HEAD_HEIGHT })];
 
 		const top = ride(pikuniku.jump.time / 2, start);
 		expect(top[1].y).toBeGreaterThan(pikuniku.jump.height);
@@ -228,30 +237,25 @@ describe('riding the cloud', () => {
 		expect(platform.right).toBeGreaterThan(100);
 	});
 
-	it('scoops up someone it rises through from low down', () => {
-		const lowest = sky.height - CLOUD_HEIGHT - 2;
-		const uno = makeState({ x: 110 });
-		const before = cloudPlatform(makeCloud({ x: 110, y: lowest }), CLOUD, ground, SIZE);
-		const after = cloudPlatform(makeCloud({ x: 110, y: lowest - 1 }), CLOUD, ground, SIZE);
-
-		expect(carry([uno], [before], [after], 500)[0]).toMatchObject({
-			y: after.height,
-			grounded: true
-		});
-	});
-
-	it('picks up anyone it rises into while grabbing, not only from underneath', () => {
+	it("doesn't pick up anyone it rises into", () => {
 		const cloud = makeCloud({ x: 110, y: 40 });
 		const before = cloudPlatform(cloud, CLOUD, ground, SIZE);
 		const after = cloudPlatform({ ...cloud, y: 39 }, CLOUD, ground, SIZE);
-		// Their head pokes into the bottom of the cloud
 		const pikuniku = makeState({ x: 110, y: before.bottom - HEAD_HEIGHT + 4 });
 
 		expect(carry([pikuniku], [before], [after], 500)[0]).toBe(pikuniku);
-		expect(carry([pikuniku], [before], [after], 500, CLOUD)[0]).toMatchObject({
-			y: after.height,
-			grounded: true
-		});
+	});
+
+	it('picks up someone when hovering right on top of them', () => {
+		const platform = cloudPlatform(makeCloud({ x: 100, y: 0 }), CLOUD, ground, SIZE);
+		const under = makeState({ x: 110, y: platform.bottom - HEAD_HEIGHT - 4 });
+		const farBelow = makeState({ x: 110, y: 0 });
+		const aside = makeState({ x: 300, y: under.y });
+
+		expect(isRightAbove(under, platform)).toBe(true);
+		expect(isRightAbove(farBelow, platform)).toBe(false);
+		expect(isRightAbove(aside, platform)).toBe(false);
+		expect(placeOn(under, platform)).toMatchObject({ x: 110, y: platform.height, grounded: true });
 	});
 
 	it('carries riders as it floats', () => {

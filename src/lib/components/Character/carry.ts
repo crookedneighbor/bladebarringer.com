@@ -59,9 +59,6 @@ export function cloudPlatform(
 	};
 }
 
-/** How far above someone's feet a rising platform's underside can be and still scoop them up */
-const SCOOP_REACH = 12;
-
 /** Whether someone is standing on a platform (not their own head) */
 export function isStandingOn(state: CharacterState, index: number, platform: Platform) {
 	return (
@@ -74,43 +71,15 @@ export function isStandingOn(state: CharacterState, index: number, platform: Pla
 }
 
 /**
- * Whether a platform rising through someone standing scoops them up: they
- * overlap and it's coming up from below their feet, so they end up on top.
- * A grabbing carrier picks up anyone it rises into, wherever it meets them.
- */
-function isScooped(
-	state: CharacterState,
-	index: number,
-	before: Platform,
-	after: Platform,
-	grabbing: boolean
-): boolean {
-	const rising = after.height > before.height;
-	const overlapping = state.y < before.height && state.y + HEAD_HEIGHT > before.bottom;
-	const over = state.x >= after.left && state.x <= after.right;
-	return (
-		before.carrier !== index &&
-		rising &&
-		state.grounded &&
-		overlapping &&
-		over &&
-		(grabbing || state.y >= before.bottom - SCOOP_REACH)
-	);
-}
-
-/**
  * Move riders with whatever carries them. `before` and `after` are each
  * platform before and after everyone moved this frame, in the same order.
- * Anyone standing on a platform moves as it did; anyone it rose up through
- * from below ends up on top. `maxX` keeps them on the strip. `grabber`, if
- * given, is a carrier that picks up anyone it rises into.
+ * Anyone standing on a platform moves as it did. `maxX` keeps them on the strip.
  */
 export function carry(
 	states: CharacterState[],
 	before: Platform[],
 	after: Platform[],
-	maxX: number,
-	grabber: number | null = null
+	maxX: number
 ): CharacterState[] {
 	return states.map((state, index) => {
 		for (let i = 0; i < before.length; i++) {
@@ -124,9 +93,6 @@ export function carry(
 				const targetX = Math.min(Math.max(state.targetX + dx, 0), maxX);
 				return { ...state, x, targetX, y: now.height };
 			}
-			if (isScooped(state, index, was, now, was.carrier === grabber)) {
-				return { ...state, y: now.height, vy: 0, grounded: true };
-			}
 		}
 		return state;
 	});
@@ -135,4 +101,57 @@ export function carry(
 /** Whether anyone is riding a platform */
 export function hasRider(states: CharacterState[], platform: Platform) {
 	return states.some((state, index) => isStandingOn(state, index, platform));
+}
+
+/**
+ * Pick up whoever `picker` is standing on: the picker takes their place, and
+ * they go up on the picker's head, to be carried from there
+ */
+export function pickUpFrom(
+	states: CharacterState[],
+	picker: number,
+	picked: number
+): CharacterState[] {
+	const below = states[picked];
+	if (!below || !states[picker]) {
+		return states;
+	}
+	const spot = { x: below.x, targetX: below.x, vy: 0 };
+	return states.map((state, index) => {
+		if (index === picker) {
+			return { ...state, ...spot, y: below.y, grounded: below.grounded };
+		}
+		if (index === picked) {
+			return { ...state, ...spot, y: below.y + HEAD_HEIGHT, grounded: true };
+		}
+		return state;
+	});
+}
+
+/**
+ * How far above the top of someone's head the cloud's underside can be and
+ * still pick them up: enough to reach down to someone on the grass, since
+ * the cloud can't sink lower than about 42 pixels above their head
+ */
+export const CLOUD_PICK_REACH = 48;
+
+/**
+ * Whether a platform (the cloud) is right on top of someone, close enough to
+ * pick them up: just above their head, or down over them, not below their feet
+ */
+export function isRightAbove(state: CharacterState, platform: Platform) {
+	const gap = platform.bottom - (state.y + HEAD_HEIGHT);
+	return (
+		state.grounded &&
+		gap <= CLOUD_PICK_REACH &&
+		platform.bottom >= state.y &&
+		state.x >= platform.left &&
+		state.x <= platform.right
+	);
+}
+
+/** Put someone on top of a platform, to ride it */
+export function placeOn(state: CharacterState, platform: Platform): CharacterState {
+	const x = Math.min(Math.max(state.x, platform.left), platform.right);
+	return { ...state, x, targetX: x, y: platform.height, vy: 0, grounded: true };
 }

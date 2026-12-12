@@ -2,6 +2,7 @@ import {
 	ACHIEVEMENTS,
 	PLAYER,
 	hasPlayerAchievement,
+	isComplete,
 	pageFor,
 	STORAGE_KEY,
 	TALLY_KEY,
@@ -94,6 +95,17 @@ describe('achievements that take more than once', () => {
 		expect(emptied('A').map((achievement) => achievement.id)).toEqual(['empty-a']);
 	});
 
+	it('counts what a character does either way, with the player helping or not', () => {
+		const all = (byPlayer: boolean) =>
+			newlyEarned({ what: 'rainAll', character: 'Cloud', byPlayer }, [], ACHIEVEMENTS);
+
+		expect(all(true).map((achievement) => achievement.id)).toEqual(['cloud-rain-all']);
+		expect(all(false).map((achievement) => achievement.id)).toEqual(['cloud-rain-all']);
+		expect(
+			newlyEarned({ what: 'rainHalf', character: 'Cloud', byPlayer: true }, [], ACHIEVEMENTS)
+		).toEqual([]);
+	});
+
 	it('reads saved tallies, leaving out any that are not for an achievement or not a count', () => {
 		expect(parseTallies('{"naps":2,"gone":1,"drive-uno":"x","uno-alone":-1}', list)).toEqual({
 			naps: 2
@@ -104,17 +116,36 @@ describe('achievements that take more than once', () => {
 	});
 
 	it('has the counted achievements for each character', () => {
+		const byPlayer: Happening['what'][] = [
+			'emptyWord',
+			'pickUp',
+			'putBack',
+			'drop',
+			'spell',
+			'rearrange',
+			'upTop',
+			'wake'
+		];
 		const counts = (what: Happening['what'], character: string, times: number, target?: string) => {
 			let tallies = {};
 			let earned: Achievement[] = [];
 			for (let time = 0; time < times; time++) {
-				const happening = { what, character, byPlayer: what === 'emptyWord', target };
+				const happening = {
+					what,
+					character,
+					byPlayer: byPlayer.includes(what),
+					target
+				};
 				({ earned, tallies } = progress(happening, [], tallies));
 			}
 			return earned.map((achievement) => achievement.id);
 		};
 
 		expect(counts('emptyWord', 'Uno', 1, 'Blade')).toEqual(['empty-blade']);
+		expect(counts('pickUp', 'Cloud', 1)).toEqual(['pick-up']);
+		expect(counts('putBack', 'Uno', 1)).toEqual(['put-back']);
+		expect(counts('drop', 'Uno', 1)).toEqual(['drop']);
+		expect(counts('rainHalf', 'Cloud', 1)).toEqual(['cloud-rain-half']);
 		expect(counts('rain', 'Cloud', 9)).toEqual([]);
 		expect(counts('rain', 'Cloud', 10)).toEqual(['cloud-rain']);
 		expect(counts('land', 'Pikuniku', 3)).toEqual(['pikuniku-platforms']);
@@ -123,6 +154,30 @@ describe('achievements that take more than once', () => {
 		expect(counts('chat', 'Uno', 1, 'Pikuniku')).toEqual(['uno-chat-pikuniku']);
 		expect(counts('chat', 'Pikuniku', 1, 'Cloud')).toEqual(['pikuniku-chat-cloud']);
 		expect(counts('chat', 'Cloud', 1, 'Uno')).toEqual(['cloud-chat-uno']);
+		expect(counts('spell', 'Uno', 1, 'Magic')).toEqual(['spell']);
+		expect(counts('rearrange', 'Pikuniku', 1)).toEqual(['rearrange']);
+		expect(counts('upTop', 'Uno', 1)).toEqual(['up-top']);
+		expect(counts('wake', 'Uno', 1)).toEqual(['wake']);
+		expect(counts('rainOn', 'Cloud', 1, 'Uno')).toEqual(['cloud-rain-friend']);
+		expect(counts('longNap', 'Uno', 1)).toEqual(['uno-long-nap']);
+	});
+
+	it('only counts a stack that is tall enough', () => {
+		const stack = (size: number) =>
+			newlyEarned({ what: 'stack', character: 'Cloud', byPlayer: true, size }, [], ACHIEVEMENTS);
+
+		expect(stack(2)).toEqual([]);
+		expect(stack(3).map((achievement) => achievement.id)).toEqual(['stack-3']);
+		expect(stack(4).map((achievement) => achievement.id)).toEqual(['stack-3']);
+	});
+
+	it('is complete once everything but the one for finding them all is earned', () => {
+		const others = ACHIEVEMENTS.filter((achievement) => achievement.what !== 'complete').map(
+			(achievement) => achievement.id
+		);
+
+		expect(isComplete(others)).toBe(true);
+		expect(isComplete(others.slice(1))).toBe(false);
 	});
 });
 
@@ -247,6 +302,24 @@ describe('AchievementTracker', () => {
 		expect(tracker.toasts.map((toast: Toast) => toast.achievement.id)).toEqual([
 			'pikuniku-platforms'
 		]);
+	});
+
+	it('earns the one for finding them all along with the last of the others', () => {
+		const others = ACHIEVEMENTS.filter(
+			(achievement) => achievement.what !== 'complete' && achievement.id !== 'drop'
+		).map((achievement) => achievement.id);
+		const tracker = new AchievementTracker(
+			memoryStorage({ [STORAGE_KEY]: JSON.stringify(others) })
+		);
+		tracker.load();
+
+		tracker.record({ what: 'drop', character: 'Uno', byPlayer: true });
+
+		expect(tracker.toasts.map((toast: Toast) => toast.achievement.id)).toEqual([
+			'drop',
+			'complete'
+		]);
+		expect(tracker.earned).toContain('complete');
 	});
 
 	it('takes a toast away once it has been shown', () => {

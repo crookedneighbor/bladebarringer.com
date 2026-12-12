@@ -94,3 +94,34 @@ export function restingLedges<L>(
 		return [{ id: letter.id, left, right: left + ink.width, height: letter.floor + ink.height }];
 	});
 }
+
+/**
+ * Which of `words` the letters lying on the floor spell out, left to right
+ * on the same floor with no more than `gap` pixels between their middles.
+ * Spaces in a word needn't be spelled, and capitals don't matter.
+ */
+export function spelledWords<L>(letters: LooseLetter<L>[], words: string[], gap: number): string[] {
+	const lying = letters
+		.filter((letter) => letter.holder === null && letter.y === letter.floor)
+		.sort((a, b) => a.x - b.x);
+	// Runs of letters side by side on one floor
+	const rows: string[] = [];
+	const floors = [...new Set(lying.map((letter) => letter.floor))];
+	for (const floor of floors) {
+		let row = '';
+		let last: number | null = null;
+		for (const letter of lying.filter((other) => other.floor === floor)) {
+			if (last !== null && letter.x - last > gap) {
+				rows.push(row);
+				row = '';
+			}
+			row += letter.text;
+			last = letter.x;
+		}
+		rows.push(row);
+	}
+	const spelled = (word: string) => word.replace(/\s/g, '').toLowerCase();
+	return words.filter((word) =>
+		rows.some((row) => row.toLowerCase().includes(spelled(word)) && spelled(word).length > 0)
+	);
+}
