@@ -61,8 +61,6 @@ export const LINE_TIME = 2.2;
 const BUBBLE_SHARE = 0.8;
 /** How far apart they stand to chat (left edge to left edge): a sprite's width plus a gap */
 export const CHAT_SPACING = 40;
-/** Once someone's offered to chat, how far away the player can go before they give up */
-const PROMPT_LEAVE_DISTANCE = CHAT_DISTANCE + 8;
 /** How long before anyone chats again, in seconds */
 export const CHAT_COOLDOWN = 15;
 
@@ -134,81 +132,6 @@ export function chatSpots(
 	const left = Math.min(Math.max(middle - spacing / 2, min), max - spacing);
 	const right = left + spacing;
 	return a.x <= b.x ? [left, right] : [right, left];
-}
-
-/**
- * Who the player's character could start a chat with: the nearest other
- * character close by on the same ground, who's up and about. Whoever's
- * already offering stays offering until the player moves a little further
- * away, so it doesn't flicker on and off at the edge.
- */
-export function findPromptPartner(
-	states: CharacterState[],
-	controlled: number,
-	offering: number | null
-): number | null {
-	const player = states[controlled];
-	if (!player || !canChat(player)) {
-		return null;
-	}
-	let nearest: number | null = null;
-	let nearestDistance = Infinity;
-	states.forEach((state, index) => {
-		const distance = Math.abs(state.x - player.x);
-		const reach = index === offering ? PROMPT_LEAVE_DISTANCE : CHAT_DISTANCE;
-		const level = Math.abs(state.y - player.y) < 1;
-		if (
-			index !== controlled &&
-			canChat(state) &&
-			level &&
-			distance <= reach &&
-			distance < nearestDistance
-		) {
-			nearest = index;
-			nearestDistance = distance;
-		}
-	});
-	return nearest;
-}
-
-/** A rectangle in pixels, for working out who's near whom */
-export type Box = { left: number; top: number; right: number; bottom: number };
-
-/** How close (edge to edge) the cloud and a character need to be to talk */
-const NEARBY_REACH = 24;
-/** Once someone's offering, how far apart they can drift before they give up */
-const NEARBY_LEAVE = NEARBY_REACH + 8;
-
-/** The gap between two boxes, edge to edge; 0 if they touch or overlap */
-export function boxGap(a: Box, b: Box) {
-	const dx = Math.max(0, a.left - b.right, b.left - a.right);
-	const dy = Math.max(0, a.top - b.bottom, b.top - a.bottom);
-	return Math.hypot(dx, dy);
-}
-
-/** Whether two boxes are close enough to talk; a little further if already offering */
-export function isNearby(a: Box, b: Box, offering: boolean) {
-	return boxGap(a, b) <= (offering ? NEARBY_LEAVE : NEARBY_REACH);
-}
-
-/**
- * The nearest of `others` close enough to talk to `box`, by index. Entries
- * that are null (busy, asleep, the player themself) are skipped.
- */
-export function nearestBox(box: Box, others: (Box | null)[], offering: number | null) {
-	let nearest: number | null = null;
-	let nearestGap = Infinity;
-	others.forEach((other, index) => {
-		if (!other || !isNearby(box, other, index === offering)) {
-			return;
-		}
-		const gap = boxGap(box, other);
-		if (gap < nearestGap) {
-			nearest = index;
-			nearestGap = gap;
-		}
-	});
-	return nearest as number | null;
 }
 
 /** Three to five lines, taking turns */

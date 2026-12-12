@@ -3,6 +3,9 @@ import {
 	HEAD_HEIGHT,
 	carry,
 	cloudPlatform,
+	findGrabbable,
+	grab,
+	GRAB_REACH,
 	hasRider,
 	headPlatform,
 	isRightAbove,
@@ -96,6 +99,50 @@ describe('picking someone up', () => {
 		// And then they ride along on the picker's head
 		const moved = [below, { ...picker, x: 140 }];
 		expect(carry(moved, heads([below, picker]), heads(moved), 500)[0].x).toBe(140);
+	});
+});
+
+describe('grabbing someone close by', () => {
+	it('finds the nearest one on the same ground within reach', () => {
+		const states = [makeState({ x: 100 }), makeState({ x: 130 }), makeState({ x: 120 })];
+
+		expect(findGrabbable(states, 0, null)).toBe(2);
+	});
+
+	it("doesn't reach someone too far, up on a ledge, in the air or not free", () => {
+		const far = [makeState({ x: 100 }), makeState({ x: 100 + GRAB_REACH + 1 })];
+		const above = [makeState({ x: 100 }), makeState({ x: 110, y: 40 })];
+		const jumping = [makeState({ x: 100 }), makeState({ x: 110, grounded: false, vy: 200 })];
+		const near = [makeState({ x: 100 }), makeState({ x: 110 })];
+
+		expect(findGrabbable(far, 0, null)).toBeNull();
+		expect(findGrabbable(above, 0, null)).toBeNull();
+		expect(findGrabbable(jumping, 0, null)).toBeNull();
+		expect(findGrabbable(near, 0, null, () => false)).toBeNull();
+	});
+
+	it('can grab someone asleep', () => {
+		const states = [makeState({ x: 100 }), makeState({ x: 110, mode: 'asleep' })];
+
+		expect(findGrabbable(states, 0, null)).toBe(1);
+	});
+
+	it('keeps someone in reach a little further off once they are', () => {
+		const states = [makeState({ x: 100 }), makeState({ x: 100 + GRAB_REACH + 4 })];
+
+		expect(findGrabbable(states, 0, null)).toBeNull();
+		expect(findGrabbable(states, 0, 1)).toBe(1);
+	});
+
+	it("puts them on the picker's head, to ride along", () => {
+		const states = [makeState({ x: 100, y: 20 }), makeState({ x: 130, y: 20 })];
+
+		const grabbed = grab(states, 0, 1);
+
+		expect(grabbed[0]).toBe(states[0]);
+		expect(grabbed[1]).toMatchObject({ x: 100, y: 20 + HEAD_HEIGHT, grounded: true });
+		const moved = [{ ...grabbed[0], x: 150 }, grabbed[1]];
+		expect(carry(moved, heads(grabbed), heads(moved), 500)[1].x).toBe(150);
 	});
 });
 

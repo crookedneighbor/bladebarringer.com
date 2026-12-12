@@ -2,7 +2,7 @@
 // can carry someone is a moving platform. Kept free of the DOM, like the other
 // characters' logic.
 
-import type { CharacterState, Ledge } from './character';
+import { isAirborne, type CharacterState, type Ledge } from './character';
 import {
 	CLOUD_BOTTOMS,
 	CLOUD_SIDES,
@@ -147,6 +147,66 @@ export function isRightAbove(state: CharacterState, platform: Platform) {
 		platform.bottom >= state.y &&
 		state.x >= platform.left &&
 		state.x <= platform.right
+	);
+}
+
+/** How close someone has to be to grab, side to side, in pixels */
+export const GRAB_REACH = 40;
+/** Once in reach, how far they can get before they're out of it, so it doesn't flicker at the edge */
+const GRAB_LEAVE = GRAB_REACH + 8;
+
+/**
+ * Who `picker` could grab: the nearest other character standing on the same
+ * ground close by. Whoever's already in reach (`reaching`) stays in reach
+ * until a little further off. `free` says who can be grabbed at all.
+ */
+export function findGrabbable(
+	states: CharacterState[],
+	picker: number,
+	reaching: number | null,
+	free: (index: number) => boolean = () => true
+): number | null {
+	const self = states[picker];
+	if (!self || isAirborne(self)) {
+		return null;
+	}
+	let nearest: number | null = null;
+	let nearestDistance = Infinity;
+	states.forEach((state, index) => {
+		const distance = Math.abs(state.x - self.x);
+		const reach = index === reaching ? GRAB_LEAVE : GRAB_REACH;
+		if (
+			index !== picker &&
+			free(index) &&
+			!isAirborne(state) &&
+			Math.abs(state.y - self.y) < 1 &&
+			distance <= reach &&
+			distance < nearestDistance
+		) {
+			nearest = index;
+			nearestDistance = distance;
+		}
+	});
+	return nearest;
+}
+
+/** Grab someone close by: up onto the picker's head, to be carried from there */
+export function grab(states: CharacterState[], picker: number, picked: number): CharacterState[] {
+	const self = states[picker];
+	if (!self || !states[picked]) {
+		return states;
+	}
+	return states.map((state, index) =>
+		index === picked
+			? {
+					...state,
+					x: self.x,
+					targetX: self.x,
+					y: self.y + HEAD_HEIGHT,
+					vy: 0,
+					grounded: true
+				}
+			: state
 	);
 }
 

@@ -41,7 +41,7 @@ and make
 	very tiny games
 </a>
 with my <span data-pick>friends</span>.<br/>
-Find me <a class={linkClass} href="https://bandcamp.com/crookedneighbor" data-ledge>listening to music</a>, reading <a class={linkClass} href="https://en.wikipedia.org/wiki/The_Unbeatable_Squirrel_Girl" data-ledge>The Unbeatable Squirrel Girl</a> or playing <a class={linkClass} href="https://deltarune.com/" data-ledge>Deltarune</a>.</h1>
+Find me <a class={linkClass} href="https://bandcamp.com/crookedneighbor" data-ledge>listening to music</a>, reading <a class={linkClass} href="https://en.wikipedia.org/wiki/The_Unbeatable_Squirrel_Girl" data-ledge>Squirrel Girl</a> or playing <a class={linkClass} href="https://deltarune.com/" data-ledge>Deltarune</a>.</h1>
 
 			<!-- The grass spans the window; the characters stay within the text column -->
 			<div class="relative h-8">
