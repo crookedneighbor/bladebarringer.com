@@ -3,9 +3,8 @@ import {
 	floorBelow,
 	heldBy,
 	moveLetters,
-	onFloorAt,
 	pickUp,
-	FLOOR_REACH,
+	restingLedges,
 	type LooseLetter
 } from './pickup';
 
@@ -75,22 +74,19 @@ describe('the floor', () => {
 		expect(floorBelow([underline], 100, 30)).toBe(0);
 	});
 
-	it('finds the nearest letter lying where someone stands', () => {
+	it('lets characters stand on letters lying on the floor', () => {
+		const inks = { 1: { width: 20, height: 26 }, 2: { width: 10, height: 30 } };
 		const letters = [
-			makeLetter({ id: 1, x: 100 + FLOOR_REACH }),
-			makeLetter({ id: 2, x: 104 }),
-			makeLetter({ id: 3, x: 100, y: 80, floor: 80 }),
-			makeLetter({ id: 4, x: 100, holder: 1 })
+			makeLetter({ id: 1, x: 100, y: 80, floor: 80 }),
+			makeLetter({ id: 2, x: 200 }),
+			makeLetter({ id: 3, x: 300, holder: 0 }),
+			makeLetter({ id: 4, x: 400, y: 40, vy: -100 })
 		];
+		const inkOf = (id: number) => inks[id as keyof typeof inks];
 
-		expect(onFloorAt(letters, 100, 0)?.id).toBe(2);
-		expect(onFloorAt(letters, 100, 80)?.id).toBe(3);
-		expect(onFloorAt(letters, 100 + FLOOR_REACH * 3, 0)).toBeUndefined();
-	});
-
-	it("can't pick up a letter that's still falling", () => {
-		const falling = makeLetter({ y: 40, vy: -100 });
-
-		expect(onFloorAt([falling], 100, 0)).toBeUndefined();
+		expect(restingLedges(letters, inkOf, 32)).toEqual([
+			{ id: 1, left: 74, right: 94, height: 106 },
+			{ id: 2, left: 179, right: 189, height: 30 }
+		]);
 	});
 });

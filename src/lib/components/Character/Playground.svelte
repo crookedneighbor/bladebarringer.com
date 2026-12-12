@@ -98,7 +98,9 @@
 		floorBelow,
 		heldBy,
 		moveLetters,
-		onFloorAt,
+		restingLedges,
+		type Ink,
+		type LetterLedge,
 		pickUp,
 		type LooseLetter
 	} from './pickup';
@@ -190,12 +192,16 @@
 		/** The height of its line box, and from the bottom of that up to the bottom of the letter */
 		height: number;
 		gap: number;
+		/** The size of the letter itself, to stand on once it's dropped */
+		ink: Ink;
 	};
 	/** Letters lifted out of the text, carried or lying on the floor */
 	let loose = $state.raw<LooseLetter<Range>[]>([]);
 	let looseCount = 0;
 	/** How each loose letter looks, by id. Set before the letter's added, so it needn't be reactive. */
 	const looks: Record<number, Look> = {};
+	/** The letters lying on the floor, as ledges to stand on */
+	let letterLedges: LetterLedge[] = [];
 	/** Leaves a faint ghost where a picked-up letter was, with ::highlight(picked) in app.css */
 	let picked: Highlight | null = null;
 	let measureCanvas: HTMLCanvasElement | null = null;
@@ -345,19 +351,19 @@
 			font,
 			color,
 			height: rect.height,
-			gap: glyphGap(letter.toString(), font, rect.height)
+			...measureGlyph(letter.toString(), font, rect.height)
 		};
 	}
 
 	/**
-	 * How far the bottom of a letter's ink is above the bottom of its line box,
-	 * so a copy of it can sit right on someone's head or the floor
+	 * How big a letter's ink is, and how far its bottom is above the bottom of
+	 * its line box, so a copy of it can sit right on someone's head or the floor
 	 */
-	function glyphGap(letter: string, font: Look['font'], height: number) {
+	function measureGlyph(letter: string, font: Look['font'], height: number) {
 		measureCanvas ??= document.createElement('canvas');
 		const context = measureCanvas.getContext('2d');
 		if (!context) {
-			return 0;
+			return { gap: 0, ink: { width: height / 2, height: height / 2 } };
 		}
 		context.font = `${font.weight} ${font.size} ${font.family}`;
 		const metrics = context.measureText(letter);
@@ -365,7 +371,11 @@
 		const descent = metrics.fontBoundingBoxDescent;
 		// The text sits in the middle of its line box, on its baseline
 		const baseline = (height - (ascent + descent)) / 2 + ascent;
-		return Math.max(0, height - (baseline + metrics.actualBoundingBoxDescent));
+		const ink = {
+			width: metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight,
+			height: metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent
+		};
+		return { gap: Math.max(0, height - (baseline + metrics.actualBoundingBoxDescent)), ink };
 	}
 
 	/** Pop a letter up: hide it and draw a copy over it that hops up and settles back */
@@ -598,7 +608,7 @@
 		return state ? { x: snap(state.x) + SIZE / 2, y: snap(state.y) + HEAD_HEIGHT } : null;
 	}
 
-	/** E with nobody to talk to: drop the letter they're carrying, or pick one up off the floor */
+	/** E with nobody to talk to: drop the letter they're carrying */
 	function useLetter() {
 		if (controlled === null || controlled === cloudIndex) {
 			return;
@@ -610,14 +620,15 @@
 		}
 		const carrying = heldBy(loose, index);
 		if (carrying) {
-			const floor = floorBelow(ledges, state.x, state.y);
+			// Onto whatever's below: an underline, a letter, or the grass
+			const floor = floorBelow([...ledges, ...letterLedges], state.x, state.y);
 			loose = loose.map((piece) => (piece === carrying ? dropLetter(piece, floor) : piece));
-			return;
+			updateLetterLedges();
 		}
-		const lying = onFloorAt(loose, state.x + SIZE / 2, state.y);
-		if (lying) {
-			loose = loose.map((piece) => (piece === lying ? pickUp(piece, index) : piece));
-		}
+	}
+
+	function updateLetterLedges() {
+		letterLedges = restingLedges(loose, (id) => looks[id]?.ink, SIZE);
 	}
 
 	/** Put a carried letter back in the text where it came from */
@@ -626,6 +637,7 @@
 		loose = loose.filter((other) => other.id !== piece.id);
 		delete looks[piece.id];
 		remeasureBlocks();
+		updateLetterLedges();
 	}
 
 	/** Lift a letter out of the text onto someone's head, leaving a ghost of it behind */
@@ -651,24 +663,54 @@
 		return blocks.find((block) => isOver(block, state.x) && Math.abs(block.height - state.y) < 1);
 	}
 
-	/** The letter the player's character could pick up from under their feet, if any */
-	function letterToPick(): Block | undefined {
-		if (controlled === null || controlled === cloudIndex || dialogue) {
+	/** The dropped letter someone's standing on, if any */
+	function droppedUnder(index: number): LooseLetter<Range> | undefined {
+		const state = actors[index];
+		if (!state?.grounded) {
 			return undefined;
 		}
-		return heldBy(loose, controlled) ? undefined : blockUnder(controlled);
+		const ledge = letterLedges.find(
+			(other) => isOver(other, state.x) && Math.abs(other.height - state.y) < 1
+		);
+		return ledge && loose.find((piece) => piece.id === ledge.id);
 	}
 
 	/**
-	 * E: turn the text box's page; pick up the letter underfoot; talk with
-	 * whoever's offering; or drop a letter, or pick one up off the floor
+	 * The letter the player's character could pick up from under their feet:
+	 * one in the text, or one they dropped
+	 */
+	function letterToPick(): { block?: Block; dropped?: LooseLetter<Range> } | undefined {
+		if (controlled === null || controlled === cloudIndex || dialogue) {
+			return undefined;
+		}
+		if (heldBy(loose, controlled)) {
+			return undefined;
+		}
+		const dropped = droppedUnder(controlled);
+		if (dropped) {
+			return { dropped };
+		}
+		const block = blockUnder(controlled);
+		return block && { block };
+	}
+
+	/**
+	 * E: turn the text box's page; pick up the letter underfoot (in the text,
+	 * or one they dropped); talk with whoever's offering; or drop a letter
 	 */
 	function interact() {
 		const underfoot = letterToPick();
 		if (dialogue) {
 			talk();
 		} else if (underfoot && controlled !== null) {
-			liftLetter(underfoot.letter, controlled);
+			const holder = controlled;
+			if (underfoot.dropped) {
+				const lying = underfoot.dropped;
+				loose = loose.map((piece) => (piece.id === lying.id ? pickUp(piece, holder) : piece));
+				updateLetterLedges();
+			} else if (underfoot.block) {
+				liftLetter(underfoot.block.letter, holder);
+			}
 		} else if (offering !== null) {
 			talk();
 		} else {
@@ -870,7 +912,8 @@
 
 	/** What someone can stand on: the underlines, and anything they could ride */
 	function ledgesFor(index: number): Ledge[] {
-		return [...ledges, ...platforms.filter((platform) => platform.carrier !== index)];
+		const riding = platforms.filter((platform) => platform.carrier !== index);
+		return [...ledges, ...letterLedges, ...riding];
 	}
 
 	/** Whether someone has someone else riding on them */
@@ -934,7 +977,7 @@
 				return control(state, character, NO_KEYS, dt, maxX, ledgesFor(index));
 			}
 			// On their own they only hop up onto underlines, not onto anyone
-			const footing = carrierOf(index) === null ? ledges : ledgesFor(index);
+			const footing = carrierOf(index) === null ? [...ledges, ...letterLedges] : ledgesFor(index);
 			return step(state, character, dt, maxX, Math.random, footing);
 		});
 		held.jump = false;
@@ -1030,6 +1073,7 @@
 		if (loose.length > 0) {
 			// With reduced motion, dropped letters land straight away
 			loose = moveLetters(loose, headOf, reducedMotion ? 1 : dt);
+			updateLetterLedges();
 		}
 		startChats(dt);
 		fader?.tick(dt);

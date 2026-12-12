@@ -21,8 +21,6 @@ export type LooseLetter<L> = {
 	floor: number;
 };
 
-/** How close a character has to be to a letter on the floor to pick it up, in pixels */
-export const FLOOR_REACH = 16;
 /** How fast a dropped letter falls, in pixels per second squared */
 const LETTER_GRAVITY = 1600;
 
@@ -72,15 +70,27 @@ export function moveLetters<L>(
 	});
 }
 
-/** The nearest letter lying on the floor someone at `x` (their middle) and `y` is standing on */
-export function onFloorAt<L>(letters: LooseLetter<L>[], x: number, y: number) {
-	const resting = letters.filter(
-		(letter) =>
-			letter.holder === null &&
-			letter.y === letter.floor &&
-			Math.abs(letter.y - y) < 2 &&
-			Math.abs(letter.x - x) <= FLOOR_REACH
-	);
-	resting.sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
-	return resting[0];
+/** How big a letter's ink is, in pixels */
+export type Ink = { width: number; height: number };
+
+/** A dropped letter as a ledge across its top, by the letter's id */
+export type LetterLedge = Ledge & { id: number };
+
+/**
+ * Ledges across the tops of the letters lying on the floor, for a sprite
+ * `size` wide, so characters can stand on them. `inkOf` gives each one's size.
+ */
+export function restingLedges<L>(
+	letters: LooseLetter<L>[],
+	inkOf: (id: number) => Ink | undefined,
+	size: number
+): LetterLedge[] {
+	return letters.flatMap((letter) => {
+		const ink = inkOf(letter.id);
+		if (letter.holder !== null || letter.y !== letter.floor || !ink) {
+			return [];
+		}
+		const left = letter.x - ink.width / 2 - size / 2;
+		return [{ id: letter.id, left, right: left + ink.width, height: letter.floor + ink.height }];
+	});
 }

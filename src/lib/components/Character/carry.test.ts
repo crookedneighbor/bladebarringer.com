@@ -131,10 +131,6 @@ describe('a lift for Uno', () => {
 		return states;
 	}
 
-	it("can't hop onto Pikuniku's head by itself", () => {
-		expect(uno.jump.height).toBeLessThan(HEAD_HEIGHT);
-	});
-
 	it("rides Pikuniku's jump up and back down, still on his head", () => {
 		const start = [makeState({ x: 100 }), makeState({ x: 108 })];
 

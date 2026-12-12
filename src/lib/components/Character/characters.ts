@@ -23,7 +23,7 @@ export const uno: CharacterSprite = {
 		asleep: { row: 4, start: 4, count: 2, fps: 1.25, faces: 'left' }
 	},
 	// A small hop, and only when the player asks for one
-	jump: { height: 20, time: 0.3 }
+	jump: { height: 32, time: 0.36 }
 };
 
 /**
