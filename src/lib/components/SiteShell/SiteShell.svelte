@@ -20,7 +20,9 @@
 	/>
 </svelte:head>
 
-<div class="site min-h-screen bg-dream-navy px-[6vw] py-12 text-dream-cream sm:py-18">
+<div
+	class="site min-h-screen overflow-x-clip bg-dream-navy px-[6vw] py-12 text-dream-cream sm:py-18"
+>
 	<div class="mx-auto flex max-w-[1100px] flex-col gap-16 sm:gap-18">
 		<header class="flex flex-wrap items-center justify-between gap-4 text-[15px] text-dream-mint">
 			<a href="/" class="flex items-center gap-3 font-semibold text-dream-cream no-underline">

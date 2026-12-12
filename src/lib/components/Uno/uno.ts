@@ -1,0 +1,166 @@
+// Movement and animation logic for Uno, who wanders the grass strip.
+// Kept free of the DOM so it can be tested by stepping time forward by hand.
+
+export type Facing = 'left' | 'right';
+export type Mode = 'idle' | 'walk' | 'fallAsleep' | 'asleep' | 'wakeUp';
+
+export type UnoState = {
+	mode: Mode;
+	facing: Facing;
+	/** Left edge of the sprite, in displayed pixels from the left of the strip */
+	x: number;
+	/** Where a walk is heading */
+	targetX: number;
+	/** Seconds spent in the current mode */
+	elapsed: number;
+	/** How long the current mode lasts (unused while walking) */
+	duration: number;
+};
+
+/** Each frame is 16×16 in the sprite sheet */
+export const FRAME_SIZE = 16;
+
+/** Sprite sheet rows, top to bottom */
+export const ROWS = {
+	idleLeft: 0,
+	idleRight: 1,
+	walkLeft: 2,
+	walkRight: 3,
+	sleep: 4
+} as const;
+
+export const FRAME_COUNTS = { idle: 3, walk: 9, sleep: 6 } as const;
+
+/** The sleep row's first frames settle down into sleep; the last two loop while asleep */
+export const SLEEP_LOOP_FRAMES = 2;
+const SLEEP_TRANSITION_FRAMES = FRAME_COUNTS.sleep - SLEEP_LOOP_FRAMES;
+
+const IDLE_FPS = 4;
+// Slowed along with WALK_SPEED so the steps match the distance covered
+export const WALK_FPS = 7;
+const SLEEP_FPS = 6;
+/** Slow, like breathing */
+export const SLEEP_LOOP_FPS = 1.25;
+/** Displayed pixels per second */
+export const WALK_SPEED = 32;
+/** Shortest walk worth taking, in displayed pixels */
+const MIN_WALK_DISTANCE = 48;
+/** Chance of falling asleep each time a walk ends */
+const SLEEP_CHANCE = 0.35;
+
+const SLEEP_TRANSITION = SLEEP_TRANSITION_FRAMES / SLEEP_FPS;
+
+type Random = () => number;
+
+function between(random: Random, min: number, max: number) {
+	return min + random() * (max - min);
+}
+
+function idleFor(state: UnoState, duration: number): UnoState {
+	return { ...state, mode: 'idle', elapsed: 0, duration };
+}
+
+function startWalk(state: UnoState, maxX: number, random: Random): UnoState {
+	let targetX = between(random, 0, maxX);
+	// Walking a few pixels looks like a twitch, so head further when there's room
+	if (Math.abs(targetX - state.x) < MIN_WALK_DISTANCE && maxX > MIN_WALK_DISTANCE * 2) {
+		targetX = state.x < maxX / 2 ? state.x + MIN_WALK_DISTANCE : state.x - MIN_WALK_DISTANCE;
+	}
+	const facing = targetX < state.x ? 'left' : 'right';
+	return { ...state, mode: 'walk', facing, targetX, elapsed: 0, duration: 0 };
+}
+
+export function createUno(maxX: number, random: Random = Math.random): UnoState {
+	const x = between(random, 0, maxX);
+	return {
+		mode: 'idle',
+		facing: random() < 0.5 ? 'left' : 'right',
+		x,
+		targetX: x,
+		elapsed: 0,
+		duration: between(random, 1, 2.5)
+	};
+}
+
+/**
+ * Advance Uno by `dt` seconds. `maxX` is the furthest right the
+ * sprite's left edge may go (strip width minus sprite width).
+ */
+export function step(
+	state: UnoState,
+	dt: number,
+	maxX: number,
+	random: Random = Math.random
+): UnoState {
+	const limit = Math.max(0, maxX);
+	// Keep Uno on screen if the window got narrower
+	let next: UnoState = {
+		...state,
+		x: Math.min(state.x, limit),
+		targetX: Math.min(state.targetX, limit),
+		elapsed: state.elapsed + dt
+	};
+
+	switch (next.mode) {
+		case 'walk': {
+			const distance = next.targetX - next.x;
+			const travel = WALK_SPEED * dt;
+			if (Math.abs(distance) > travel) {
+				return { ...next, x: next.x + Math.sign(distance) * travel };
+			}
+			next = { ...next, x: next.targetX };
+			if (random() < SLEEP_CHANCE) {
+				return { ...next, mode: 'fallAsleep', elapsed: 0, duration: SLEEP_TRANSITION };
+			}
+			return idleFor(next, between(random, 1.5, 4));
+		}
+		case 'idle':
+			return next.elapsed >= next.duration ? startWalk(next, limit, random) : next;
+		case 'fallAsleep':
+			return next.elapsed >= next.duration
+				? { ...next, mode: 'asleep', elapsed: 0, duration: between(random, 5, 10) }
+				: next;
+		case 'asleep':
+			return next.elapsed >= next.duration
+				? { ...next, mode: 'wakeUp', elapsed: 0, duration: SLEEP_TRANSITION }
+				: next;
+		case 'wakeUp':
+			return next.elapsed >= next.duration ? idleFor(next, between(random, 1, 2)) : next;
+	}
+}
+
+export type Frame = {
+	row: number;
+	column: number;
+	/** The sleep frames face left; mirror them when facing right */
+	mirror: boolean;
+};
+
+export function frameFor(state: UnoState): Frame {
+	const facingLeft = state.facing === 'left';
+	const lastTransitionFrame = SLEEP_TRANSITION_FRAMES - 1;
+	const sleepProgress = Math.min(Math.floor(state.elapsed * SLEEP_FPS), lastTransitionFrame);
+	const sleepLoopFrame =
+		SLEEP_TRANSITION_FRAMES + (Math.floor(state.elapsed * SLEEP_LOOP_FPS) % SLEEP_LOOP_FRAMES);
+
+	switch (state.mode) {
+		case 'idle':
+			return {
+				row: facingLeft ? ROWS.idleLeft : ROWS.idleRight,
+				column: Math.floor(state.elapsed * IDLE_FPS) % FRAME_COUNTS.idle,
+				mirror: false
+			};
+		case 'walk':
+			return {
+				row: facingLeft ? ROWS.walkLeft : ROWS.walkRight,
+				column: Math.floor(state.elapsed * WALK_FPS) % FRAME_COUNTS.walk,
+				mirror: false
+			};
+		case 'fallAsleep':
+			return { row: ROWS.sleep, column: sleepProgress, mirror: !facingLeft };
+		case 'asleep':
+			return { row: ROWS.sleep, column: sleepLoopFrame, mirror: !facingLeft };
+		case 'wakeUp':
+			return { row: ROWS.sleep, column: lastTransitionFrame - sleepProgress, mirror: !facingLeft };
+	}
+}
