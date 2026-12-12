@@ -30,18 +30,16 @@
 			<h1
 				bind:this={heading}
 				class="text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em]"
-			>
-				Hi, I'm Blade.<br /> I write <span data-pick>software</span> for
-				<span data-pick>Magic</span> players at
-				<a class={linkClass} href="https://github.com/scryfall" data-ledge>Scryfall</a>, make
-				<a class={linkClass} href="https://bladebarringer.itch.io/" data-ledge>
-					tiny games in three hours
-				</a>
-				with <span data-pick>friends</span>, and buy far too many
-				<a class={linkClass} href="https://bandcamp.com/crookedneighbor" data-ledge>
-					records on Bandcamp
-				</a>.
-			</h1>
+			>	Hi, I'm <span data-pick>Blade</span>.<br /><br />
+	
+	My day job is <span data-pick>writing software</span> for a
+	<a class={linkClass} href="https://splice.com" data-ledge>music technology company</a>. In my spare time,
+	I help <span data-pick>Magic</span> players <a class={linkClass} href="https://github.com/scryfall" data-ledge>categorize artwork and cards</a> and make 
+	<a class={linkClass} href="https://bladebarringer.itch.io/" data-ledge>
+		very tiny games
+	</a>
+	with <span data-pick>friends</span>.<br/>
+	I love <a class={linkClass} href="https://bandcamp.com/crookedneighbor" data-ledge>music</a></h1>
 
 			<!-- The grass spans the window; the characters stay within the text column -->
 			<div class="relative h-8">
