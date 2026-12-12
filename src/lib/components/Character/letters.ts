@@ -89,23 +89,6 @@ export function talkMarksIn(root: Element) {
 	}));
 }
 
-/** The first letter straight up from `bottom` to `top` at `x`, if any */
-export function letterAbove(
-	root: Element,
-	x: number,
-	bottom: number,
-	top: number,
-	stride = 4
-): Range | null {
-	for (let y = bottom; y >= top; y -= stride) {
-		const letter = letterAt(root, x, y);
-		if (letter) {
-			return letter;
-		}
-	}
-	return null;
-}
-
 /** How many shades a letter steps through on its way to its new colour */
 export const FADE_STEPS = 8;
 /** How long the whole fade takes, in seconds */

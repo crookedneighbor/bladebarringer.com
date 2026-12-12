@@ -8,6 +8,7 @@
 		controlKeyFor,
 		createCharacter,
 		bonk,
+		dropThrough,
 		frameFor,
 		isRising,
 		releaseControl,
@@ -82,11 +83,18 @@
 		typedText,
 		type Dialogue
 	} from './dialogue';
+	import {
+		carry,
+		cloudPlatform,
+		hasRider,
+		headPlatform,
+		isStandingOn,
+		type Platform
+	} from './carry';
 	import { measureLedges } from './ledges';
 	import {
 		FADE_STEPS,
 		LetterFader,
-		letterAbove,
 		letterAt,
 		letterBelow,
 		talkMarkOf,
@@ -108,8 +116,6 @@
 	const BUBBLE_COUNT = Object.keys(BUBBLE_COLUMNS).length;
 	/** Coloured letters step through ::highlight(rained-1) to (rained-8), in app.css */
 	const HIGHLIGHT = 'rained';
-	/** How far above a character's feet to look for the letter they're standing under */
-	const REACH_UP = 20;
 	/** How far the sky reaches above the top of the text, so the cloud can get above the first line */
 	const HEADROOM = CLOUD_HEIGHT + 8;
 
@@ -136,6 +142,8 @@
 	let skyHeight = $state(0);
 	// Link underlines to land on. Read every animation frame, so not reactive.
 	let ledges: Ledge[] = [];
+	/** Heads and the cloud to ride on, as they were at the start of this frame */
+	let platforms: Platform[] = [];
 	// Read every animation frame, so these don't need to be reactive
 	const held: HeldKeys = { left: false, right: false, sleep: false, jump: false };
 	const NO_KEYS: HeldKeys = { left: false, right: false, sleep: false, jump: false };
@@ -275,6 +283,20 @@
 	/** How far down from the top of their sprite their head starts, in pixels */
 	const HEAD = 4;
 
+	/**
+	 * Look for letters with the characters and the cloud out of the way: they
+	 * can be clicked, so they'd otherwise be found instead of the text behind
+	 */
+	function seeThrough<T>(look: () => T): T {
+		const layers = [track, skyElement];
+		layers.forEach((layer) => layer?.classList.add('see-through'));
+		try {
+			return look();
+		} finally {
+			layers.forEach((layer) => layer?.classList.remove('see-through'));
+		}
+	}
+
 	function sameLetterAs(a: Range, b: Range) {
 		return a.startContainer === b.startContainer && a.startOffset === b.startOffset;
 	}
@@ -340,7 +362,7 @@
 			}
 			const x = area.left + snap(state.x) + SIZE / 2;
 			const head = area.bottom - snap(state.y) - SIZE + HEAD;
-			const letter = letterAt(text, x, head);
+			const letter = seeThrough(() => letterAt(text, x, head));
 			const mark = letter && talkMarkOf(letter);
 			if (!letter || !mark) {
 				return;
@@ -357,24 +379,6 @@
 		});
 	}
 
-	/** Colour the letters right above anyone standing on an underline */
-	function markFootprints() {
-		if (!text || !fader || !track) {
-			return;
-		}
-		const area = track.getBoundingClientRect();
-		for (const state of actors) {
-			if (state.y > 0 && state.grounded) {
-				const x = area.left + snap(state.x) + SIZE / 2;
-				const feet = area.bottom - state.y;
-				const letter = letterAbove(text, x, feet, feet - REACH_UP);
-				if (letter) {
-					fader.add(letter);
-				}
-			}
-		}
-	}
-
 	/** In the sky's coordinates, how far down a character's feet are */
 	function feetInSky(state: CharacterState) {
 		// The track sits one sprite pixel below the top of the grass, where the sky ends
@@ -389,7 +393,9 @@
 		}
 		const top = area.top + state.y + bobOffset(state);
 		const x = area.left + state.x + CLOUD_WIDTH / 2;
-		const letter = text ? letterBelow(text, x, top + CLOUD_HEIGHT, area.bottom) : null;
+		const letter = text
+			? seeThrough(() => letterBelow(text, x, top + CLOUD_HEIGHT, area.bottom))
+			: null;
 		// Splash a little way into a letter, not on the empty space above it
 		const rect = letter?.getBoundingClientRect();
 		const landing = rect ? rect.top + rect.height * 0.35 : area.bottom;
@@ -535,7 +541,7 @@
 		if (controlled === index) {
 			return;
 		}
-		letGo();
+		letGo(index);
 		controlled = index;
 		// Being steered away interrupts the chat
 		if (conversation?.between.includes(index)) {
@@ -543,11 +549,17 @@
 		}
 	}
 
-	function letGo() {
+	/**
+	 * Stop steering whoever the player was. Anyone getting a lift from them, or
+	 * they themselves if they were getting one, drops down to the floor below,
+	 * unless `next` (who the player is switching to) is the rider or carrier.
+	 */
+	function letGo(next: number | null = null) {
 		if (controlled === null) {
 			return;
 		}
 		const index = controlled;
+		dropRiders(index, next);
 		controlled = null;
 		releaseKeys();
 		dialogue = null;
@@ -681,6 +693,44 @@
 		});
 	}
 
+	/** Everything there is to ride on: everyone's head, and the top of the cloud */
+	function measurePlatforms(): Platform[] {
+		const heads = actors.map((state, index) => headPlatform(state, index, SIZE));
+		return cloud ? [...heads, cloudPlatform(cloud, cloudIndex, skyHeight + SCALE, SIZE)] : heads;
+	}
+
+	/** What someone can stand on: the underlines, and anything they could ride */
+	function ledgesFor(index: number): Ledge[] {
+		return [...ledges, ...platforms.filter((platform) => platform.carrier !== index)];
+	}
+
+	/** Whether someone has someone else riding on them */
+	function isCarrying(index: number) {
+		const own = platforms.find((platform) => platform.carrier === index);
+		return !!own && hasRider(actors, own);
+	}
+
+	/** Who someone is riding on, if anyone */
+	function carrierOf(index: number): number | null {
+		const state = actors[index];
+		const platform = state && platforms.find((p) => isStandingOn(state, index, p));
+		return platform ? platform.carrier : null;
+	}
+
+	function dropRiders(was: number, next: number | null) {
+		actors = actors.map((state, index) => {
+			const carrier = carrierOf(index);
+			const involved = index === was || carrier === was;
+			const staying = index === next || carrier === next;
+			return carrier !== null && involved && !staying ? dropThrough(state) : state;
+		});
+	}
+
+	/** Whether someone is giving or getting a lift, so shouldn't wander off to chat */
+	function isLifting(index: number) {
+		return carrierOf(index) !== null || isCarrying(index);
+	}
+
 	function tickCharacters(dt: number) {
 		const chat = conversation;
 		actors = actors.map((state, index) => {
@@ -696,12 +746,12 @@
 				// Stand still, turned toward whoever they're talking to
 				if (dialogue.listener === null) {
 					// Bonked something: come back down and stand there
-					return control(state, character, NO_KEYS, dt, maxX, ledges);
+					return control(state, character, NO_KEYS, dt, maxX, ledgesFor(index));
 				}
 				return gather(state, state.x, leftOf(dialogue.listener), speed, dt);
 			}
 			if (index === controlled) {
-				return control(state, character, held, dt, maxX, ledges);
+				return control(state, character, held, dt, maxX, ledgesFor(index));
 			}
 			if (index === offering && controlled !== null) {
 				// Stand still, turned toward the player's character
@@ -710,7 +760,17 @@
 			if (reducedMotion) {
 				return state;
 			}
-			return step(state, character, dt, maxX, Math.random, ledges);
+			if (controlled !== null && carrierOf(index) === controlled) {
+				// Getting a lift from the player: sit tight and enjoy the ride
+				return control(state, character, NO_KEYS, dt, maxX, ledgesFor(index));
+			}
+			if (isCarrying(index)) {
+				// Stand still while someone's riding, so they can hop off
+				return control(state, character, NO_KEYS, dt, maxX, ledgesFor(index));
+			}
+			// On their own they only hop up onto underlines, not onto anyone
+			const footing = carrierOf(index) === null ? ledges : ledgesFor(index);
+			return step(state, character, dt, maxX, Math.random, footing);
 		});
 		held.jump = false;
 	}
@@ -733,6 +793,9 @@
 			next = approach(next, here, leftOf(controlled), dt, sky);
 		} else if (chat && hover && seat !== -1) {
 			next = approach(next, hover, chat.spots[1 - seat], dt, sky);
+		} else if (isCarrying(cloudIndex)) {
+			// Hold still while someone's riding it, so they can hop off
+			next = approach(next, here, next.facing === 'left' ? next.x - 1 : next.x + 1, dt, sky);
 		} else if (!reducedMotion) {
 			next = stepCloud(next, dt, sky);
 			// Now and then it rains on its own, but only on a letter
@@ -751,7 +814,9 @@
 		if (conversation || cooldown > 0 || reducedMotion) {
 			return;
 		}
-		const free = actors.map((_, index) => index !== controlled && index !== offering);
+		const free = actors.map(
+			(_, index) => index !== controlled && index !== offering && !isLifting(index)
+		);
 		const between = findChatPartners(actors, free, dt);
 		if (between) {
 			const [a, b] = between;
@@ -761,7 +826,7 @@
 		}
 		// The cloud drops by to chat with someone when it's floating about on its
 		// own, once it's had its few showers since the last visit
-		const busy = controlled === cloudIndex || offering === cloudIndex;
+		const busy = controlled === cloudIndex || offering === cloudIndex || isLifting(cloudIndex);
 		if (!cloud || busy || isShowering(cloud) || showersLeft > 0) {
 			return;
 		}
@@ -784,13 +849,20 @@
 			}
 		}
 
+		const before = measurePlatforms();
+		platforms = before;
 		tickCharacters(dt);
 		checkBonks();
 		tickPops(dt);
 		updateOffer();
 		tickCloud(dt);
+		// Riders move with whatever they're riding, and anything rising up
+		// through someone lifts them onto it. The cloud, while steered, picks up
+		// anyone it rises into.
+		const grabber = controlled === cloudIndex ? cloudIndex : null;
+		actors = carry(actors, before, measurePlatforms(), maxX, grabber);
+		platforms = measurePlatforms();
 		startChats(dt);
-		markFootprints();
 		fader?.tick(dt);
 		if (dialogue) {
 			dialogue = reducedMotion ? finishTyping(dialogue) : typeOut(dialogue, dt);
@@ -1033,6 +1105,12 @@
 		background: none;
 		cursor: pointer;
 		pointer-events: auto;
+	}
+
+	/* While looking for the letters behind them */
+	.track:global(.see-through) .character,
+	.sky:global(.see-through) .character {
+		pointer-events: none;
 	}
 
 	.cloud {

@@ -9,6 +9,11 @@ export const CLOUD_NAME = 'Cloud';
 export const CLOUD_WIDTH = 48;
 export const CLOUD_HEIGHT = 40;
 export const CLOUD_FRAMES = 5;
+/** The top and bottom rows of each frame's cloud, which shrinks as it squeezes out rain */
+export const CLOUD_TOPS = [2, 2, 5, 8, 8];
+export const CLOUD_BOTTOMS = [37, 37, 36, 34, 32];
+/** The columns its edges are in, whichever way it faces */
+export const CLOUD_SIDES = { left: 4, right: 44 };
 
 /** The rain sheet's frames are 32×16; the rain tiles downward under the cloud */
 export const RAIN_WIDTH = 32;

@@ -197,10 +197,15 @@ function applyGravity(
 			return { ...state, squash, stretch };
 		}
 		// Standing on a ledge: stay on it (following it if it shifted a little),
-		// or step off the end and start falling
-		const ledge = ledges.find(
-			(l) => isOver(l, state.x) && Math.abs(l.height - state.y) <= LEDGE_TOLERANCE
-		);
+		// or step off the end and start falling. Of any close by, the one they're
+		// right on, so riding past an underline doesn't put them on it.
+		const ledge = ledges
+			.filter((l) => isOver(l, state.x) && Math.abs(l.height - state.y) <= LEDGE_TOLERANCE)
+			.reduce<Ledge | undefined>(
+				(best, l) =>
+					!best || Math.abs(l.height - state.y) < Math.abs(best.height - state.y) ? l : best,
+				undefined
+			);
 		return ledge
 			? { ...state, y: ledge.height, squash, stretch }
 			: { ...state, vy: 0, grounded: false, squash, stretch };
@@ -327,6 +332,16 @@ export function step(
 	}
 }
 
+/**
+ * Drop through whatever they're standing on, to land on the next thing below
+ * or the grass. Starting just below it means they don't land on it again.
+ */
+export function dropThrough(state: CharacterState): CharacterState {
+	return state.grounded && state.y > 0
+		? { ...state, y: state.y - 0.01, vy: 0, grounded: false }
+		: state;
+}
+
 // Player control. While controlled, a character only does what the keys say:
 // they idle and sleep for as long as the player likes, so durations are Infinity.
 
@@ -394,7 +409,7 @@ export function control(
 	// Characters who don't sleep use the down key to drop through the ledge
 	// they're standing on. Starting just below it means they don't land on it again.
 	if (keys.sleep && !sprite.sleep && !isAirborne(next) && next.y > 0) {
-		next = { ...next, y: next.y - 0.01, vy: 0, grounded: false };
+		next = dropThrough(next);
 	}
 
 	if (keys.sleep && sprite.sleep && !isAirborne(next)) {
