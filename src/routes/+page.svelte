@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { formatPostDate } from '#lib/posts.js';
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
-	import Uno from '#lib/components/Uno/Uno.svelte';
+	import Character from '#lib/components/Character/Character.svelte';
+	import { pikuniku, uno } from '#lib/components/Character/characters.js';
 
 	let { data } = $props();
 
@@ -19,10 +20,11 @@
 			<a class={linkClass} href="https://bandcamp.com/crookedneighbor">records on Bandcamp</a>.
 		</h1>
 
-		<!-- The grass spans the window; Uno stays within the text column -->
+		<!-- The grass spans the window; the characters stay within the text column -->
 		<div class="relative h-8">
 			<div aria-hidden="true" class="grass h-8"></div>
-			<Uno />
+			<Character character={uno} />
+			<Character character={pikuniku} />
 		</div>
 
 		{#if data.posts.length > 0}

@@ -1,0 +1,433 @@
+// Movement and animation logic for the characters who wander the grass strip.
+// Kept free of the DOM so it can be tested by stepping time forward by hand.
+
+export type Facing = 'left' | 'right';
+export type Mode = 'idle' | 'walk' | 'fallAsleep' | 'asleep' | 'wakeUp';
+
+export type CharacterState = {
+	mode: Mode;
+	facing: Facing;
+	/** Left edge of the sprite, in displayed pixels from the left of the strip */
+	x: number;
+	/** Where a walk is heading */
+	targetX: number;
+	/** Seconds spent in the current mode */
+	elapsed: number;
+	/** How long the current mode lasts (unused while walking) */
+	duration: number;
+	/** Height above the grass while jumping, in displayed pixels */
+	y: number;
+	/** Upward speed while jumping, in displayed pixels per second */
+	vy: number;
+	/** Seconds left of the little squash after landing */
+	squash: number;
+	/** Seconds left of the little stretch after taking off */
+	stretch: number;
+};
+
+/** Each frame is 16×16 in a sprite sheet */
+export const FRAME_SIZE = 16;
+
+/** A run of frames side by side on one row of a sprite sheet */
+export type Strip = {
+	row: number;
+	/** Column of the first frame */
+	start: number;
+	count: number;
+	fps: number;
+	/**
+	 * Which way the frames face. They're mirrored to face the other way;
+	 * frames that face the viewer are never mirrored.
+	 */
+	faces: 'left' | 'right' | 'front';
+};
+
+/** One strip for both directions, or a strip for each */
+export type Directional = Strip | { left: Strip; right: Strip };
+
+export type CharacterSprite = {
+	name: string;
+	/** Path to the sprite sheet */
+	src: string;
+	/** Size of the sprite sheet, in frames */
+	columns: number;
+	rows: number;
+	idle: Directional;
+	walk: Directional;
+	/** Leave out for characters who don't sleep */
+	sleep?: {
+		/** Played once to fall asleep, and backwards to wake up */
+		fallAsleep: Directional;
+		/** Looped while asleep */
+		asleep: Directional;
+	};
+	jump: Jump;
+	/** Leave out to keep the idle or walk frames while in the air */
+	air?: {
+		/** Played once from takeoff to the top of the jump */
+		rising: Directional;
+		/** Played once from the top of the jump, holding the last frame until landing */
+		falling: Directional;
+	};
+};
+
+export type Jump = {
+	/** How high a jump goes, in displayed pixels */
+	height: number;
+	/** Seconds from leaving the grass to landing again */
+	time: number;
+	/** How often they jump on their own while wandering, on average per second */
+	wanderRate?: number;
+};
+
+export function stripFor(animation: Directional, facing: Facing): Strip {
+	return 'left' in animation ? animation[facing] : animation;
+}
+
+/** How long falling asleep (or waking up) takes, in seconds */
+export function sleepTransitionTime(sprite: CharacterSprite, facing: Facing) {
+	if (!sprite.sleep) {
+		return 0;
+	}
+	const strip = stripFor(sprite.sleep.fallAsleep, facing);
+	return strip.count / strip.fps;
+}
+
+/** Displayed pixels per second */
+export const WALK_SPEED = 32;
+/** A bit quicker when the player is steering, in displayed pixels per second */
+export const CONTROLLED_WALK_SPEED = 48;
+/** Shortest walk worth taking, in displayed pixels */
+const MIN_WALK_DISTANCE = 48;
+/** Chance of falling asleep each time a walk ends */
+const SLEEP_CHANCE = 0.35;
+
+export function isAirborne(state: CharacterState) {
+	return state.y > 0 || state.vy > 0;
+}
+
+/** How long a character stays squashed after landing, in seconds */
+export const LANDING_SQUASH_TIME = 0.18;
+/** How long a character stays stretched after taking off, in seconds */
+export const JUMP_STRETCH_TIME = 0.12;
+
+export type Shape = 'normal' | 'stretch' | 'squash';
+
+/** Whether the character is stretched from a jump or squashed from a landing */
+export function shapeFor(state: CharacterState): Shape {
+	if (state.squash > 0) {
+		return 'squash';
+	}
+	if (state.stretch > 0) {
+		return 'stretch';
+	}
+	return 'normal';
+}
+
+// The gravity and launch speed that give a jump its height and airtime
+function gravityFor(jump: Jump) {
+	return (8 * jump.height) / jump.time ** 2;
+}
+
+/** Leave the grass with a little stretch */
+function launch(state: CharacterState, jump: Jump): CharacterState {
+	const vy = (4 * jump.height) / jump.time;
+	return { ...state, vy, squash: 0, stretch: JUMP_STRETCH_TIME };
+}
+
+/** Rise and fall under gravity, squashing a little on landing */
+function applyGravity(state: CharacterState, jump: Jump, dt: number): CharacterState {
+	const squash = Math.max(0, state.squash - dt);
+	const stretch = Math.max(0, state.stretch - dt);
+	if (!isAirborne(state)) {
+		return { ...state, squash, stretch };
+	}
+	const vy = state.vy - gravityFor(jump) * dt;
+	const y = state.y + ((state.vy + vy) / 2) * dt;
+	return y <= 0
+		? { ...state, y: 0, vy: 0, squash: LANDING_SQUASH_TIME, stretch: 0 }
+		: { ...state, y, vy, squash, stretch };
+}
+
+type Random = () => number;
+
+function between(random: Random, min: number, max: number) {
+	return min + random() * (max - min);
+}
+
+function idleFor(state: CharacterState, duration: number): CharacterState {
+	return { ...state, mode: 'idle', elapsed: 0, duration };
+}
+
+function startWalk(state: CharacterState, maxX: number, random: Random): CharacterState {
+	let targetX = between(random, 0, maxX);
+	// Walking a few pixels looks like a twitch, so head further when there's room
+	if (Math.abs(targetX - state.x) < MIN_WALK_DISTANCE && maxX > MIN_WALK_DISTANCE * 2) {
+		targetX = state.x < maxX / 2 ? state.x + MIN_WALK_DISTANCE : state.x - MIN_WALK_DISTANCE;
+	}
+	const facing = targetX < state.x ? 'left' : 'right';
+	return { ...state, mode: 'walk', facing, targetX, elapsed: 0, duration: 0 };
+}
+
+export function createCharacter(maxX: number, random: Random = Math.random): CharacterState {
+	const x = between(random, 0, maxX);
+	return {
+		mode: 'idle',
+		facing: random() < 0.5 ? 'left' : 'right',
+		x,
+		targetX: x,
+		elapsed: 0,
+		duration: between(random, 1, 2.5),
+		y: 0,
+		vy: 0,
+		squash: 0,
+		stretch: 0
+	};
+}
+
+/**
+ * Advance a wandering character by `dt` seconds. `maxX` is the furthest right
+ * the sprite's left edge may go (strip width minus sprite width).
+ */
+export function step(
+	state: CharacterState,
+	sprite: CharacterSprite,
+	dt: number,
+	maxX: number,
+	random: Random = Math.random
+): CharacterState {
+	const limit = Math.max(0, maxX);
+	// Keep the character on screen if the window got narrower, and land any
+	// jump that was still going when the player let go
+	let next: CharacterState = applyGravity(
+		{
+			...state,
+			x: Math.min(state.x, limit),
+			targetX: Math.min(state.targetX, limit),
+			elapsed: state.elapsed + dt
+		},
+		sprite.jump,
+		dt
+	);
+	const sleepTransition = sleepTransitionTime(sprite, next.facing);
+
+	// Some characters hop now and then while they're up and about
+	const wanderRate = sprite.jump.wanderRate ?? 0;
+	const awake = next.mode === 'idle' || next.mode === 'walk';
+	if (wanderRate > 0 && awake && !isAirborne(next) && random() < wanderRate * dt) {
+		next = launch(next, sprite.jump);
+	}
+
+	switch (next.mode) {
+		case 'walk': {
+			const distance = next.targetX - next.x;
+			const travel = WALK_SPEED * dt;
+			if (Math.abs(distance) > travel) {
+				return { ...next, x: next.x + Math.sign(distance) * travel };
+			}
+			next = { ...next, x: next.targetX };
+			if (sprite.sleep && !isAirborne(next) && random() < SLEEP_CHANCE) {
+				return { ...next, mode: 'fallAsleep', elapsed: 0, duration: sleepTransition };
+			}
+			return idleFor(next, between(random, 1.5, 4));
+		}
+		case 'idle':
+			return next.elapsed >= next.duration ? startWalk(next, limit, random) : next;
+		case 'fallAsleep':
+			return next.elapsed >= next.duration
+				? { ...next, mode: 'asleep', elapsed: 0, duration: between(random, 5, 10) }
+				: next;
+		case 'asleep':
+			return next.elapsed >= next.duration
+				? { ...next, mode: 'wakeUp', elapsed: 0, duration: sleepTransition }
+				: next;
+		case 'wakeUp':
+			return next.elapsed >= next.duration ? idleFor(next, between(random, 1, 2)) : next;
+	}
+}
+
+// Player control. While controlled, a character only does what the keys say:
+// they idle and sleep for as long as the player likes, so durations are Infinity.
+
+export type HeldKeys = {
+	left: boolean;
+	right: boolean;
+	sleep: boolean;
+	/** True for one step after the jump key is pressed, not while it's held */
+	jump: boolean;
+};
+
+const CONTROL_KEYS: Record<string, keyof HeldKeys> = {
+	ArrowLeft: 'left',
+	a: 'left',
+	A: 'left',
+	ArrowRight: 'right',
+	d: 'right',
+	D: 'right',
+	ArrowUp: 'jump',
+	w: 'jump',
+	W: 'jump',
+	ArrowDown: 'sleep',
+	s: 'sleep',
+	S: 'sleep'
+};
+
+/** Which held key a keyboard `event.key` controls, if any */
+export function controlKeyFor(key: string): keyof HeldKeys | undefined {
+	return Object.hasOwn(CONTROL_KEYS, key) ? CONTROL_KEYS[key] : undefined;
+}
+
+/**
+ * Advance a controlled character by `dt` seconds. Holding sleep wins over
+ * moving; holding both directions cancels out. They can steer in the air, but
+ * can only jump from the grass and only fall asleep once they've landed.
+ */
+export function control(
+	state: CharacterState,
+	sprite: CharacterSprite,
+	keys: HeldKeys,
+	dt: number,
+	maxX: number
+): CharacterState {
+	const limit = Math.max(0, maxX);
+	let next: CharacterState = applyGravity(
+		{
+			...state,
+			x: Math.min(state.x, limit),
+			targetX: Math.min(state.targetX, limit),
+			elapsed: state.elapsed + dt
+		},
+		sprite.jump,
+		dt
+	);
+	const sleepTransition = sleepTransitionTime(sprite, next.facing);
+
+	const awake = next.mode === 'idle' || next.mode === 'walk';
+	if (keys.jump && awake && !isAirborne(next)) {
+		next = launch(next, sprite.jump);
+	}
+
+	// Characters who don't sleep ignore the sleep key
+	if (keys.sleep && sprite.sleep && !isAirborne(next)) {
+		switch (next.mode) {
+			case 'asleep':
+				return next;
+			case 'fallAsleep':
+				return next.elapsed >= next.duration
+					? { ...next, mode: 'asleep', elapsed: 0, duration: Infinity }
+					: next;
+			default:
+				return { ...next, mode: 'fallAsleep', elapsed: 0, duration: sleepTransition };
+		}
+	}
+
+	if (next.mode === 'asleep' || next.mode === 'fallAsleep') {
+		return { ...next, mode: 'wakeUp', elapsed: 0, duration: sleepTransition };
+	}
+	// Let them finish waking up before they go anywhere
+	if (next.mode === 'wakeUp' && next.elapsed < next.duration) {
+		return next;
+	}
+
+	const direction = Number(keys.right) - Number(keys.left);
+	if (direction !== 0) {
+		const facing = direction < 0 ? 'left' : 'right';
+		const x = Math.min(Math.max(next.x + direction * CONTROLLED_WALK_SPEED * dt, 0), limit);
+		// Pushing against the edge: face that way but stand still
+		if (x === next.x) {
+			return next.mode === 'idle' && next.facing === facing
+				? next
+				: { ...idleFor(next, Infinity), facing };
+		}
+		// Play the walk frames faster to match the faster pace
+		const elapsed =
+			next.mode === 'walk' && next.facing === facing
+				? state.elapsed + dt * (CONTROLLED_WALK_SPEED / WALK_SPEED)
+				: 0;
+		return { ...next, mode: 'walk', facing, x, targetX: x, elapsed, duration: 0 };
+	}
+
+	return next.mode === 'idle' ? { ...next, duration: Infinity } : idleFor(next, Infinity);
+}
+
+/** Hand a character back to wandering on their own after the player lets go */
+export function releaseControl(
+	state: CharacterState,
+	random: Random = Math.random
+): CharacterState {
+	switch (state.mode) {
+		case 'walk':
+			return idleFor(state, between(random, 1, 2.5));
+		case 'idle':
+			return { ...state, duration: Math.min(state.duration, between(random, 1, 2.5)) };
+		case 'asleep':
+			return { ...state, duration: Math.min(state.duration, between(random, 2, 5)) };
+		default:
+			return state;
+	}
+}
+
+export type Frame = {
+	row: number;
+	column: number;
+	/** Whether to flip the frame to face the other way */
+	mirror: boolean;
+};
+
+function frameIn(strip: Strip, index: number, facing: Facing): Frame {
+	return {
+		row: strip.row,
+		column: strip.start + index,
+		mirror: strip.faces !== 'front' && strip.faces !== facing
+	};
+}
+
+/** Which frame of the sprite sheet to show */
+export function frameFor(state: CharacterState, sprite: CharacterSprite): Frame {
+	const { facing, elapsed } = state;
+
+	const loop = (animation: Directional) => {
+		const strip = stripFor(animation, facing);
+		return frameIn(strip, Math.floor(elapsed * strip.fps) % strip.count, facing);
+	};
+	const fallingAsleep = (animation: Directional) => {
+		const strip = stripFor(animation, facing);
+		const index = Math.min(Math.floor(elapsed * strip.fps), strip.count - 1);
+		return { strip, index };
+	};
+
+	// Jump frames, for characters who have them, timed from takeoff and from the top
+	if (sprite.air && isAirborne(state)) {
+		const gravity = gravityFor(sprite.jump);
+		const launchSpeed = (4 * sprite.jump.height) / sprite.jump.time;
+		const rising = state.vy > 0;
+		const seconds = rising ? (launchSpeed - state.vy) / gravity : -state.vy / gravity;
+		const strip = stripFor(rising ? sprite.air.rising : sprite.air.falling, facing);
+		const index = Math.min(Math.floor(seconds * strip.fps), strip.count - 1);
+		return frameIn(strip, index, facing);
+	}
+
+	const { mode } = state;
+	const { sleep } = sprite;
+	if (mode === 'idle' || mode === 'walk') {
+		return loop(sprite[mode]);
+	}
+	// Characters who don't sleep never get into the sleep modes, but idle just in case
+	if (!sleep) {
+		return loop(sprite.idle);
+	}
+
+	switch (mode) {
+		case 'asleep':
+			return loop(sleep.asleep);
+		case 'fallAsleep': {
+			const { strip, index } = fallingAsleep(sleep.fallAsleep);
+			return frameIn(strip, index, facing);
+		}
+		case 'wakeUp': {
+			// Falling asleep, played backwards
+			const { strip, index } = fallingAsleep(sleep.fallAsleep);
+			return frameIn(strip, strip.count - 1 - index, facing);
+		}
+	}
+}

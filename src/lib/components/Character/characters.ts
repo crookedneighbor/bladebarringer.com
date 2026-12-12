@@ -1,0 +1,47 @@
+import type { CharacterSprite } from './character';
+
+/**
+ * Uno's sheet has a row each for idling and walking in each direction, then a
+ * sleep row: four frames settling down, then two that loop like breathing.
+ */
+export const uno: CharacterSprite = {
+	name: 'Uno',
+	src: '/uno.png',
+	columns: 9,
+	rows: 5,
+	idle: {
+		left: { row: 0, start: 0, count: 3, fps: 4, faces: 'left' },
+		right: { row: 1, start: 0, count: 3, fps: 4, faces: 'right' }
+	},
+	walk: {
+		left: { row: 2, start: 0, count: 9, fps: 7, faces: 'left' },
+		right: { row: 3, start: 0, count: 9, fps: 7, faces: 'right' }
+	},
+	sleep: {
+		fallAsleep: { row: 4, start: 0, count: 4, fps: 6, faces: 'left' },
+		// Slow, like breathing
+		asleep: { row: 4, start: 4, count: 2, fps: 1.25, faces: 'left' }
+	},
+	// A small hop, and only when the player asks for one
+	jump: { height: 20, time: 0.3 }
+};
+
+/**
+ * Pikuniku's sheet is one row: two idle frames facing the viewer, eight walking
+ * right, then one for jumping and two for falling. He doesn't sleep, but he's
+ * springy.
+ */
+export const pikuniku: CharacterSprite = {
+	name: 'Pikuniku',
+	src: '/pikuniku.png',
+	columns: 18,
+	rows: 1,
+	idle: { row: 0, start: 0, count: 2, fps: 2.5, faces: 'front' },
+	walk: { row: 0, start: 2, count: 8, fps: 8, faces: 'right' },
+	air: {
+		rising: { row: 0, start: 10, count: 1, fps: 1, faces: 'right' },
+		falling: { row: 0, start: 11, count: 2, fps: 8, faces: 'right' }
+	},
+	// Much higher than Uno, and now and then on his own (about every 5 seconds)
+	jump: { height: 90, time: 0.63, wanderRate: 0.2 }
+};

@@ -5,47 +5,51 @@
 		FRAME_SIZE,
 		control,
 		controlKeyFor,
-		createUno,
+		createCharacter,
 		frameFor,
 		releaseControl,
 		shapeFor,
 		step,
+		type CharacterSprite,
+		type CharacterState,
 		type HeldKeys,
-		type Shape,
-		type UnoState
-	} from './uno';
+		type Shape
+	} from './character';
+
+	let { character }: { character: CharacterSprite } = $props();
 
 	// Sprites are drawn at 2× so each sheet pixel is a crisp 2×2 block
 	const SCALE = 2;
 	const SIZE = FRAME_SIZE * SCALE;
-	// The sheet is 9 frames wide and 5 rows tall
-	const SHEET_WIDTH = 9 * SIZE;
-	const SHEET_HEIGHT = 5 * SIZE;
 
 	let width = $state(0);
-	let uno = $state<UnoState | null>(null);
+	let current = $state<CharacterState | null>(null);
 	let controlled = $state(false);
 	let button = $state<HTMLButtonElement>();
 	// Read every animation frame, so it doesn't need to be reactive
 	const held: HeldKeys = { left: false, right: false, sleep: false, jump: false };
 	const hintID = $props.id();
 
+	// Only mention sleeping for characters who can
+	let sleepHint = $derived(character.sleep ? ', hold ↓ or S to sleep' : '');
+	let sleepDescription = $derived(character.sleep ? ', hold the down arrow or S to sleep' : '');
+
 	let maxX = $derived(Math.max(0, width - SIZE));
 	let ready = $derived(width > 0);
-	// With reduced motion he only moves while someone is controlling him
+	// With reduced motion they only move while someone is controlling them
 	let animate = $derived(controlled || !prefersReducedMotion.current);
-	let frame = $derived(uno && frameFor(uno));
+	let frame = $derived(current && frameFor(current, character));
 	// Snap to the 2× pixel grid so the sprite never lands between pixels
-	let x = $derived(uno ? Math.round(uno.x / SCALE) * SCALE : 0);
-	let y = $derived(uno ? Math.round(uno.y / SCALE) * SCALE : 0);
-	// Taking off, he's one sprite pixel taller and one narrower on each side;
-	// landing, the opposite. Whole sprite pixels keep him on the pixel grid.
+	let x = $derived(current ? Math.round(current.x / SCALE) * SCALE : 0);
+	let y = $derived(current ? Math.round(current.y / SCALE) * SCALE : 0);
+	// Taking off, they're one sprite pixel taller and one narrower on each side;
+	// landing, the opposite. Whole sprite pixels keep them on the pixel grid.
 	const SHAPE_SCALES: Record<Shape, { x: number; y: number }> = {
 		normal: { x: 1, y: 1 },
 		stretch: { x: (FRAME_SIZE - 2) / FRAME_SIZE, y: (FRAME_SIZE + 1) / FRAME_SIZE },
 		squash: { x: (FRAME_SIZE + 2) / FRAME_SIZE, y: (FRAME_SIZE - 1) / FRAME_SIZE }
 	};
-	let shape = $derived(SHAPE_SCALES[uno ? shapeFor(uno) : 'normal']);
+	let shape = $derived(SHAPE_SCALES[current ? shapeFor(current) : 'normal']);
 	let scaleX = $derived(shape.x);
 	let scaleY = $derived(shape.y);
 
@@ -66,8 +70,8 @@
 		}
 		controlled = false;
 		releaseKeys();
-		if (uno) {
-			uno = releaseControl(uno);
+		if (current) {
+			current = releaseControl(current);
 		}
 	}
 
@@ -100,6 +104,7 @@
 	}
 
 	function onpointerdown(event: PointerEvent) {
+		// Clicking anything else, including another character, lets go
 		if (button && event.target instanceof Node && button.contains(event.target)) {
 			return;
 		}
@@ -111,22 +116,24 @@
 			return;
 		}
 
-		const start = untrack(() => uno ?? createUno(maxX));
+		const start = untrack(() => current ?? createCharacter(maxX));
 
 		if (!animate) {
 			// Stay put and hold still
-			uno = { ...start, mode: 'idle', elapsed: 0 };
+			current = { ...start, mode: 'idle', elapsed: 0 };
 			return;
 		}
 
-		uno = start;
+		current = start;
 		let last = performance.now();
 		let id = requestAnimationFrame(function tick(now) {
-			// Cap the step so returning to a background tab doesn't teleport him
+			// Cap the step so returning to a background tab doesn't teleport them
 			const dt = Math.min((now - last) / 1000, 0.1);
 			last = now;
-			if (uno) {
-				uno = controlled ? control(uno, held, dt, maxX) : step(uno, dt, maxX);
+			if (current) {
+				current = controlled
+					? control(current, character, held, dt, maxX)
+					: step(current, character, dt, maxX);
 				held.jump = false;
 			}
 			id = requestAnimationFrame(tick);
@@ -138,27 +145,28 @@
 
 <svelte:window {onkeydown} {onkeyup} {onpointerdown} onblur={releaseKeys} />
 
-<!-- Sits one sprite pixel low so Uno's bottom outline overlaps the top of the grass -->
+<!-- Sits one sprite pixel low so the character's bottom outline overlaps the top of the grass -->
 <div
 	class="track"
 	style:height="{SIZE}px"
 	style:bottom="calc(100% - {SCALE}px)"
 	bind:clientWidth={width}
-	data-testid="uno-track"
+	data-testid="character-track"
 >
-	{#if uno && frame}
+	{#if current && frame}
 		<button
 			bind:this={button}
 			type="button"
-			class="uno"
-			data-testid="uno"
-			data-mode={uno.mode}
+			class="character"
+			data-testid="character"
+			data-name={character.name}
+			data-mode={current.mode}
 			aria-pressed={controlled}
-			aria-label="Uno"
+			aria-label={character.name}
 			aria-describedby={hintID}
 			title={controlled
 				? undefined
-				: 'Click to control Uno: ← → or A D to walk, ↑ or W to jump, hold ↓ or S to sleep'}
+				: `Click to control ${character.name}: ← → or A D to walk, ↑ or W to jump${sleepHint}`}
 			onclick={takeControl}
 			style:width="{SIZE}px"
 			style:height="{SIZE}px"
@@ -166,14 +174,15 @@
 		>
 			<span
 				class="sprite"
-				style:background-size="{SHEET_WIDTH}px {SHEET_HEIGHT}px"
+				style:background-image="url('{character.src}')"
+				style:background-size="{character.columns * SIZE}px {character.rows * SIZE}px"
 				style:background-position="{-frame.column * SIZE}px {-frame.row * SIZE}px"
 				style:transform="scale({frame.mirror ? -scaleX : scaleX}, {scaleY})"
 			></span>
 		</button>
 		<span id={hintID} class="sr-only">
-			Press to control Uno. Then use the left and right arrows or A and D to walk, the up arrow or W
-			to jump, hold the down arrow or S to sleep, and press Escape to let go.
+			Press to control {character.name}. Then use the left and right arrows or A and D to walk, and
+			the up arrow or W to jump{sleepDescription}. Press Escape to let go.
 		</span>
 	{/if}
 </div>
@@ -185,7 +194,7 @@
 		pointer-events: none;
 	}
 
-	.uno {
+	.character {
 		display: block;
 		padding: 0;
 		border: 0;
@@ -194,13 +203,13 @@
 		pointer-events: auto;
 	}
 
-	.uno:focus-visible {
+	.character:focus-visible {
 		outline: 2px solid var(--color-dream-mint);
 		outline-offset: 4px;
 	}
 
-	/* Once he's being controlled, the outline just gets in the way */
-	.uno[aria-pressed='true']:focus-visible {
+	/* Once they're being controlled, the outline just gets in the way */
+	.character[aria-pressed='true']:focus-visible {
 		outline: none;
 	}
 
@@ -208,7 +217,6 @@
 		display: block;
 		width: 100%;
 		height: 100%;
-		background-image: url('/uno.png');
 		background-repeat: no-repeat;
 		image-rendering: pixelated;
 		/* Squash down into the grass, not toward the middle */
