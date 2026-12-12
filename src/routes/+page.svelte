@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { formatPostDate } from '#lib/posts.js';
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
-	import Character from '#lib/components/Character/Character.svelte';
+	import Playground from '#lib/components/Character/Playground.svelte';
 	import { pikuniku, uno } from '#lib/components/Character/characters.js';
 
 	let { data } = $props();
@@ -27,8 +27,7 @@
 		<!-- The grass spans the window; the characters stay within the text column -->
 		<div class="relative h-8">
 			<div aria-hidden="true" class="grass h-8"></div>
-			<Character character={uno} />
-			<Character character={pikuniku} />
+			<Playground characters={[uno, pikuniku]} />
 		</div>
 
 		{#if data.posts.length > 0}
