@@ -68,6 +68,11 @@
 	color: transparent;
 }
 
+/* A faint ghost where a letter was picked up, until it's put back */
+::highlight(picked) {
+	color: color-mix(in oklab, var(--color-dream-navy) 15%, transparent);
+}
+
 @view-transition {
 	navigation: auto;
 }

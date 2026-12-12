@@ -10,6 +10,7 @@
 		bonk,
 		dropThrough,
 		frameFor,
+		isOver,
 		isRising,
 		releaseControl,
 		shapeFor,
@@ -77,13 +78,12 @@
 		finishTyping,
 		isTyped,
 		openDialogue,
-		openTalkDialogue,
-		talkProblems,
 		typeOut,
 		typedText,
 		type Dialogue
 	} from './dialogue';
 	import {
+		HEAD_HEIGHT,
 		carry,
 		cloudPlatform,
 		hasRider,
@@ -91,15 +91,17 @@
 		isStandingOn,
 		type Platform
 	} from './carry';
-	import { measureLedges } from './ledges';
+	import { measureBlocks, measureLedges, type Block } from './ledges';
+	import { FADE_STEPS, LetterFader, letterAt, letterBelow, pickMarkOf } from './letters';
 	import {
-		FADE_STEPS,
-		LetterFader,
-		letterAt,
-		letterBelow,
-		talkMarkOf,
-		talkMarksIn
-	} from './letters';
+		dropLetter,
+		floorBelow,
+		heldBy,
+		moveLetters,
+		onFloorAt,
+		pickUp,
+		type LooseLetter
+	} from './pickup';
 
 	let {
 		characters,
@@ -142,6 +144,9 @@
 	let skyHeight = $state(0);
 	// Link underlines to land on. Read every animation frame, so not reactive.
 	let ledges: Ledge[] = [];
+	let underlines: Ledge[] = [];
+	/** Letters that can be picked up (data-pick), which characters can stand on */
+	let blocks: Block[] = [];
 	/** Heads and the cloud to ride on, as they were at the start of this frame */
 	let platforms: Platform[] = [];
 	// Read every animation frame, so these don't need to be reactive
@@ -178,6 +183,22 @@
 	};
 	let pops = $state<Pop[]>([]);
 	let popCount = 0;
+	/** How a letter looks on the page, to draw a copy of it */
+	type Look = {
+		font: { family: string; size: string; weight: string };
+		color: string;
+		/** The height of its line box, and from the bottom of that up to the bottom of the letter */
+		height: number;
+		gap: number;
+	};
+	/** Letters lifted out of the text, carried or lying on the floor */
+	let loose = $state.raw<LooseLetter<Range>[]>([]);
+	let looseCount = 0;
+	/** How each loose letter looks, by id. Set before the letter's added, so it needn't be reactive. */
+	const looks: Record<number, Look> = {};
+	/** Leaves a faint ghost where a picked-up letter was, with ::highlight(picked) in app.css */
+	let picked: Highlight | null = null;
+	let measureCanvas: HTMLCanvasElement | null = null;
 	const hintID = $props.id();
 
 	let maxX = $derived(Math.max(0, width - SIZE));
@@ -213,12 +234,21 @@
 			: ', the down arrow or S to drop through an underline';
 	}
 
+	/** Measure the letters to stand on again, say once one's been picked up and left a gap */
+	function remeasureBlocks(heading = text) {
+		const area = track;
+		// Not reactive: this runs inside effects, and the loose letters change every frame
+		blocks = heading && area ? untrack(() => measureBlocks(heading, area, SIZE, isLoose)) : [];
+		ledges = [...underlines, ...blocks];
+	}
+
 	function remeasure(heading = text) {
 		if (!track) {
 			return;
 		}
 		// Unlike the grass, the sprite stands right on top of an underline
-		ledges = measureLedges(track, SIZE, 0);
+		underlines = measureLedges(track, SIZE, 0);
+		remeasureBlocks(heading);
 		const ground = track.parentElement;
 		if (heading && ground) {
 			const top = heading.getBoundingClientRect().top - HEADROOM;
@@ -264,24 +294,19 @@
 		bonked = new Highlight();
 		bonked.priority = 1;
 		CSS.highlights.set('bonked', bonked);
+		picked = new Highlight();
+		picked.priority = 2;
+		CSS.highlights.set('picked', picked);
 		return () => {
 			for (const name of names) {
 				CSS.highlights.delete(name);
 			}
 			CSS.highlights.delete('bonked');
+			CSS.highlights.delete('picked');
 			fader = null;
 			bonked = null;
+			picked = null;
 		};
-	});
-
-	// In development, warn about data-talk marks and dialogue that don't line up
-	$effect(() => {
-		if (!import.meta.env.DEV || !text) {
-			return;
-		}
-		for (const problem of talkProblems(talkMarksIn(text))) {
-			console.warn(problem);
-		}
 	});
 
 	/** How long a bonked letter takes to pop up and settle back, in seconds */
@@ -307,6 +332,42 @@
 		return a.startContainer === b.startContainer && a.startOffset === b.startOffset;
 	}
 
+	/** How a letter on the page looks: its font, its colour (rained on or not) and its line box */
+	function letterLook(letter: Range): Look {
+		const rect = letter.getBoundingClientRect();
+		const style = getComputedStyle(letter.startContainer.parentElement ?? document.body);
+		const shade = fader?.shadeOf(letter) ?? 0;
+		const color = shade
+			? `color-mix(in oklab, var(--color-dream-teal) ${(shade / FADE_STEPS) * 100}%, var(--color-dream-navy))`
+			: style.color;
+		const font = { family: style.fontFamily, size: style.fontSize, weight: style.fontWeight };
+		return {
+			font,
+			color,
+			height: rect.height,
+			gap: glyphGap(letter.toString(), font, rect.height)
+		};
+	}
+
+	/**
+	 * How far the bottom of a letter's ink is above the bottom of its line box,
+	 * so a copy of it can sit right on someone's head or the floor
+	 */
+	function glyphGap(letter: string, font: Look['font'], height: number) {
+		measureCanvas ??= document.createElement('canvas');
+		const context = measureCanvas.getContext('2d');
+		if (!context) {
+			return 0;
+		}
+		context.font = `${font.weight} ${font.size} ${font.family}`;
+		const metrics = context.measureText(letter);
+		const ascent = metrics.fontBoundingBoxAscent;
+		const descent = metrics.fontBoundingBoxDescent;
+		// The text sits in the middle of its line box, on its baseline
+		const baseline = (height - (ascent + descent)) / 2 + ascent;
+		return Math.max(0, height - (baseline + metrics.actualBoundingBoxDescent));
+	}
+
 	/** Pop a letter up: hide it and draw a copy over it that hops up and settles back */
 	function popLetter(letter: Range) {
 		if (
@@ -319,12 +380,7 @@
 		}
 		const rect = letter.getBoundingClientRect();
 		const sky = skyElement.getBoundingClientRect();
-		const style = getComputedStyle(letter.startContainer.parentElement ?? document.body);
-		// Match the letter's colour, rained on or not
-		const shade = fader?.shadeOf(letter) ?? 0;
-		const color = shade
-			? `color-mix(in oklab, var(--color-dream-teal) ${(shade / FADE_STEPS) * 100}%, var(--color-dream-navy))`
-			: style.color;
+		const { font, color } = letterLook(letter);
 		pops.push({
 			id: popCount++,
 			letter,
@@ -332,7 +388,7 @@
 			left: rect.left - sky.left,
 			top: rect.top - sky.top,
 			height: rect.height,
-			font: { family: style.fontFamily, size: style.fontSize, weight: style.fontWeight },
+			font,
 			color,
 			age: 0
 		});
@@ -353,9 +409,10 @@
 	}
 
 	/**
-	 * Anyone jumping up into a letter marked with data-talk bonks it, like a
-	 * block: they stop and fall back down, and the letter pops. The player's
-	 * character then says something about it. Every other letter lets them through.
+	 * Anyone jumping up into a letter marked with data-pick bonks it, like a
+	 * block: they stop and fall back down, and it pops. Carrying a letter, the
+	 * player's character puts it back by bonking its empty spot. Every other
+	 * letter lets them through.
 	 */
 	function checkBonks() {
 		if (!text || !track) {
@@ -369,18 +426,21 @@
 			const x = area.left + snap(state.x) + SIZE / 2;
 			const head = area.bottom - snap(state.y) - SIZE + HEAD;
 			const letter = seeThrough(() => letterAt(text, x, head));
-			const mark = letter && talkMarkOf(letter);
-			if (!letter || !mark) {
+			if (!letter || !pickMarkOf(letter)) {
+				return;
+			}
+			const carrying = heldBy(loose, index);
+			const putBack = !!carrying && sameLetterAs(letter, carrying.letter);
+			// An empty spot only stops whoever's carrying its letter
+			if (isLoose(letter) && !putBack) {
 				return;
 			}
 			actors[index] = bonk(state);
-			popLetter(letter);
-			if (index === controlled && !dialogue) {
-				const id = mark.dataset.talk ?? '';
-				const label = mark.textContent?.replace(/\s+/g, ' ').trim() ?? id;
-				const opened = openTalkDialogue(index, characters[index].name, id, label);
-				dialogue = reducedMotion ? finishTyping(opened) : opened;
-				releaseKeys();
+			if (carrying && putBack) {
+				putLetterBack(carrying);
+				popLetter(letter);
+			} else {
+				popLetter(letter);
 			}
 		});
 	}
@@ -528,6 +588,94 @@
 		}
 	}
 
+	function isLoose(letter: Range) {
+		return loose.some((piece) => sameLetterAs(piece.letter, letter));
+	}
+
+	/** Where a carried letter sits: on top of its holder's head */
+	function headOf(holder: number) {
+		const state = actors[holder];
+		return state ? { x: snap(state.x) + SIZE / 2, y: snap(state.y) + HEAD_HEIGHT } : null;
+	}
+
+	/** E with nobody to talk to: drop the letter they're carrying, or pick one up off the floor */
+	function useLetter() {
+		if (controlled === null || controlled === cloudIndex) {
+			return;
+		}
+		const index = controlled;
+		const state = actors[index];
+		if (!state) {
+			return;
+		}
+		const carrying = heldBy(loose, index);
+		if (carrying) {
+			const floor = floorBelow(ledges, state.x, state.y);
+			loose = loose.map((piece) => (piece === carrying ? dropLetter(piece, floor) : piece));
+			return;
+		}
+		const lying = onFloorAt(loose, state.x + SIZE / 2, state.y);
+		if (lying) {
+			loose = loose.map((piece) => (piece === lying ? pickUp(piece, index) : piece));
+		}
+	}
+
+	/** Put a carried letter back in the text where it came from */
+	function putLetterBack(piece: LooseLetter<Range>) {
+		picked?.delete(piece.letter);
+		loose = loose.filter((other) => other.id !== piece.id);
+		delete looks[piece.id];
+		remeasureBlocks();
+	}
+
+	/** Lift a letter out of the text onto someone's head, leaving a ghost of it behind */
+	function liftLetter(letter: Range, holder: number) {
+		const head = headOf(holder);
+		if (!head) {
+			return;
+		}
+		const id = looseCount++;
+		looks[id] = letterLook(letter);
+		const piece = { id, letter, text: letter.toString(), holder, ...head, vy: 0, floor: 0 };
+		loose = [...loose, piece];
+		picked?.add(letter);
+		remeasureBlocks();
+	}
+
+	/** The letter someone's standing on, if any */
+	function blockUnder(index: number): Block | undefined {
+		const state = actors[index];
+		if (!state?.grounded) {
+			return undefined;
+		}
+		return blocks.find((block) => isOver(block, state.x) && Math.abs(block.height - state.y) < 1);
+	}
+
+	/** The letter the player's character could pick up from under their feet, if any */
+	function letterToPick(): Block | undefined {
+		if (controlled === null || controlled === cloudIndex || dialogue) {
+			return undefined;
+		}
+		return heldBy(loose, controlled) ? undefined : blockUnder(controlled);
+	}
+
+	/**
+	 * E: turn the text box's page; pick up the letter underfoot; talk with
+	 * whoever's offering; or drop a letter, or pick one up off the floor
+	 */
+	function interact() {
+		const underfoot = letterToPick();
+		if (dialogue) {
+			talk();
+		} else if (underfoot && controlled !== null) {
+			liftLetter(underfoot.letter, controlled);
+		} else if (offering !== null) {
+			talk();
+		} else {
+			useLetter();
+		}
+	}
+
 	/** Open the text box with whoever's offering, or turn its page */
 	function talk() {
 		if (dialogue) {
@@ -586,8 +734,7 @@
 	function textboxPlacement(talking: Dialogue) {
 		const center = (index: number) =>
 			leftOf(index) + (index === cloudIndex ? CLOUD_WIDTH : SIZE) / 2;
-		const listener = talking.listener ?? talking.starter;
-		const middle = (center(talking.starter) + center(listener)) / 2;
+		const middle = (center(talking.starter) + center(talking.listener)) / 2;
 		const boxWidth = Math.min(TEXTBOX_WIDTH, width);
 		const left = Math.min(Math.max(middle - boxWidth / 2, 0), width - boxWidth);
 		// Above whoever's talking, wherever they're standing: up on an underline,
@@ -596,13 +743,22 @@
 			index === cloudIndex
 				? skyHeight - (cloud?.y ?? skyHeight) + 8
 				: snap(actors[index]?.y ?? 0) + TEXTBOX_RAISE;
-		return { left, width: boxWidth, bottom: Math.max(above(talking.starter), above(listener)) };
+		return {
+			left,
+			width: boxWidth,
+			bottom: Math.max(above(talking.starter), above(talking.listener))
+		};
 	}
 
 	/** The speech bubble over a character: their line in a chat, or an offer to chat */
 	function bubbleFor(index: number): Bubble | undefined {
 		if (line?.speaker === index) {
 			return line.bubble;
+		}
+		// Standing on a letter, E picks it up rather than talking
+		const underfoot = letterToPick();
+		if (underfoot) {
+			return index === controlled ? 'talk' : undefined;
 		}
 		// No need to offer once they're talking
 		return index === offering && !dialogue ? 'talk' : undefined;
@@ -632,7 +788,7 @@
 		}
 		if (event.key === 'e' || event.key === 'E') {
 			if (!event.repeat) {
-				talk();
+				interact();
 			}
 			return;
 		}
@@ -757,10 +913,6 @@
 			}
 			if (index === controlled && dialogue) {
 				// Stand still, turned toward whoever they're talking to
-				if (dialogue.listener === null) {
-					// Bonked something: come back down and stand there
-					return control(state, character, NO_KEYS, dt, maxX, ledgesFor(index));
-				}
 				return gather(state, state.x, leftOf(dialogue.listener), speed, dt);
 			}
 			if (index === controlled) {
@@ -798,7 +950,7 @@
 		const here = { x: next.x, y: next.y };
 		if (controlled === cloudIndex && dialogue) {
 			// Hold still, turned toward whoever it's talking to
-			next = approach(next, here, leftOf(dialogue.listener ?? cloudIndex), dt, sky);
+			next = approach(next, here, leftOf(dialogue.listener), dt, sky);
 		} else if (controlled === cloudIndex) {
 			next = controlCloud(next, cloudHeld, dt, sky);
 		} else if (offering === cloudIndex && controlled !== null) {
@@ -875,6 +1027,10 @@
 		const grabber = controlled === cloudIndex ? cloudIndex : null;
 		actors = carry(actors, before, measurePlatforms(), maxX, grabber);
 		platforms = measurePlatforms();
+		if (loose.length > 0) {
+			// With reduced motion, dropped letters land straight away
+			loose = moveLetters(loose, headOf, reducedMotion ? 1 : dt);
+		}
 		startChats(dt);
 		fader?.tick(dt);
 		if (dialogue) {
@@ -1052,6 +1208,24 @@
 	bind:this={track}
 	data-testid="character-track"
 >
+	{#each loose as piece (piece.id)}
+		{@const look = looks[piece.id]}
+		<span
+			class="loose-letter"
+			aria-hidden="true"
+			data-testid="loose-letter"
+			style:left="{piece.x}px"
+			style:bottom="{piece.y - look.gap}px"
+			style:height="{look.height}px"
+			style:line-height="{look.height}px"
+			style:font-family={look.font.family}
+			style:font-size={look.font.size}
+			style:font-weight={look.font.weight}
+			style:color={look.color}
+		>
+			{piece.text}
+		</span>
+	{/each}
 	{#each actors as current, index (characters[index].name)}
 		{@const character = characters[index]}
 		{@const frame = frameFor(current, character)}
@@ -1153,6 +1327,13 @@
 	}
 
 	/* A bonked letter hopping up and settling back, over the hidden original */
+	/* A letter lifted out of the text, centred on whoever's carrying it */
+	.loose-letter {
+		position: absolute;
+		white-space: pre;
+		transform: translateX(-50%);
+	}
+
 	.popped {
 		position: absolute;
 		white-space: pre;

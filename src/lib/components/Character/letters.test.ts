@@ -1,4 +1,4 @@
-import { FADE_STEPS, FADE_TIME, LetterFader, fadeStep, talkMarkOf, talkMarksIn } from './letters';
+import { FADE_STEPS, FADE_TIME, LetterFader, fadeStep, pickMarkOf } from './letters';
 
 function makeRange(node: Node, offset: number) {
 	return { startContainer: node, startOffset: offset } as Range;
@@ -74,7 +74,7 @@ describe('LetterFader', () => {
 	});
 });
 
-describe('talk marks', () => {
+describe('pick marks', () => {
 	function heading(html: string) {
 		const root = document.createElement('h1');
 		root.innerHTML = html;
@@ -90,38 +90,27 @@ describe('talk marks', () => {
 		return range;
 	}
 
-	it('makes the letters inside a data-talk solid', () => {
-		const root = heading('for <span data-talk="magic">Magic</span> players');
+	it('lets the letters inside a data-pick be picked up', () => {
+		const root = heading('for <span data-pick>Magic</span> players');
 
-		expect(talkMarkOf(letterIn(root, 2, 'span'))?.dataset.talk).toBe('magic');
+		expect(pickMarkOf(letterIn(root, 2, 'span'))).toBe(root.querySelector('span'));
 	});
 
 	it('leaves every other letter for characters to jump through', () => {
-		const root = heading('for <span data-talk="magic">Magic</span> players');
+		const root = heading('for <span data-pick>Magic</span> players');
 
-		expect(talkMarkOf(letterIn(root, 1))).toBeNull();
+		expect(pickMarkOf(letterIn(root, 1))).toBeNull();
 	});
 
 	it('marks a whole phrase, words inside it included', () => {
-		const root = heading('<span data-talk="many">far too <b>many</b></span>');
+		const root = heading('<span data-pick>far too <b>many</b></span>');
 
-		expect(talkMarkOf(letterIn(root, 0, 'b'))?.dataset.talk).toBe('many');
+		expect(pickMarkOf(letterIn(root, 0, 'b'))).toBe(root.querySelector('span'));
 	});
 
-	it('lets characters jump up through links, even marked ones', () => {
-		const root = heading('<a href="#" data-ledge><span data-talk="scry">Scryfall</span></a>');
+	it('marks letters in links too', () => {
+		const root = heading('<a href="#" data-ledge><span data-pick>Scryfall</span></a>');
 
-		expect(talkMarkOf(letterIn(root, 1, 'span'))).toBeNull();
-	});
-
-	it('lists every mark, noting any in a link', () => {
-		const root = heading(
-			'<span data-talk="magic">Magic</span> <a href="#" data-ledge><span data-talk="scry">S</span></a>'
-		);
-
-		expect(talkMarksIn(root)).toEqual([
-			{ id: 'magic', inLink: false },
-			{ id: 'scry', inLink: true }
-		]);
+		expect(pickMarkOf(letterIn(root, 1, 'span'))).not.toBeNull();
 	});
 });

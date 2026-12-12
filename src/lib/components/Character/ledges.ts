@@ -69,3 +69,68 @@ export function measureLedges(trackElement: HTMLElement, size: number, sink: num
 		underlinesOf(link).map((underline) => ledgeFor(underline, track, size, sink))
 	);
 }
+
+/** A letter that can be picked up, as a block to stand on: a ledge across its top */
+export type Block = Ledge & { letter: Range };
+
+/**
+ * The top of a block, in page pixels: the height of a lowercase letter above
+ * the baseline, so characters stand on top of the letters rather than above
+ * the tallest ones. `bottom` is the bottom of the letter's box.
+ */
+export function blockTop(bottom: number, descent: number, xHeight: number) {
+	return bottom - descent - xHeight;
+}
+
+/** How far below the baseline a line's box reaches, and how tall a lowercase x is */
+function metricsOf(style: CSSStyleDeclaration) {
+	const fontSize = parseFloat(style.fontSize);
+	canvas ??= document.createElement('canvas');
+	const context = canvas.getContext('2d');
+	if (!context) {
+		return { descent: fontSize * 0.25, xHeight: fontSize * 0.5 };
+	}
+	context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+	const x = context.measureText('x');
+	return { descent: x.fontBoundingBoxDescent, xHeight: x.actualBoundingBoxAscent };
+}
+
+/**
+ * Every letter (not space) inside a `data-pick` in `root` as a block for a
+ * character on `track`, leaving out any `gone` (picked up, so it's a gap)
+ */
+export function measureBlocks(
+	root: Element,
+	trackElement: HTMLElement,
+	size: number,
+	gone: (letter: Range) => boolean
+): Block[] {
+	const trackRect = trackElement.getBoundingClientRect();
+	const track = { left: trackRect.left, ground: trackRect.bottom };
+	const blocks: Block[] = [];
+	for (const mark of root.querySelectorAll('[data-pick]')) {
+		const walker = document.createTreeWalker(mark, NodeFilter.SHOW_TEXT);
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const text = node.textContent ?? '';
+			const { descent, xHeight } = metricsOf(getComputedStyle(node.parentElement ?? mark));
+			for (let offset = 0; offset < text.length; offset++) {
+				if (!/\S/.test(text[offset])) {
+					continue;
+				}
+				const letter = document.createRange();
+				letter.setStart(node, offset);
+				letter.setEnd(node, offset + 1);
+				if (gone(letter)) {
+					continue;
+				}
+				const rect = letter.getBoundingClientRect();
+				const top = blockTop(rect.bottom, descent, xHeight);
+				blocks.push({
+					...ledgeFor({ left: rect.left, right: rect.right, top }, track, size, 0),
+					letter
+				});
+			}
+		}
+	}
+	return blocks;
+}

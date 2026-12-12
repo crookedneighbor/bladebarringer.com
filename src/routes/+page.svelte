@@ -31,13 +31,13 @@
 				bind:this={heading}
 				class="text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em]"
 			>
-				Hi, I'm Blade.<br /> I write <span data-talk="software">software</span> for
-				<span data-talk="magic">Magic</span> players at
+				Hi, I'm Blade.<br /> I write <span data-pick>software</span> for
+				<span data-pick>Magic</span> players at
 				<a class={linkClass} href="https://github.com/scryfall" data-ledge>Scryfall</a>, make
 				<a class={linkClass} href="https://bladebarringer.itch.io/" data-ledge>
 					tiny games in three hours
 				</a>
-				with <span data-talk="friends">friends</span>, and buy far too many
+				with <span data-pick>friends</span>, and buy far too many
 				<a class={linkClass} href="https://bandcamp.com/crookedneighbor" data-ledge>
 					records on Bandcamp
 				</a>.

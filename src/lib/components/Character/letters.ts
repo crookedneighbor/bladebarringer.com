@@ -65,28 +65,16 @@ export function letterBelow(
 	return null;
 }
 
-/** Whether a letter is in a link, whose letters characters jump through to land on its underline */
-export function isInLink(letter: Range) {
-	return !!letter.startContainer.parentElement?.closest('[data-ledge]');
-}
-
 /**
- * The element marked `data-talk` around a letter, if it's solid from below.
- * Every other letter, and anything in a link, lets characters through.
+ * The element marked `data-pick` around a letter, if it can be picked up.
+ * Those letters are solid from below, so bonking one picks it up; every other
+ * letter lets characters jump straight through. Mark a letter, a word or a
+ * phrase, in a link or not:
+ *
+ *     <span data-pick>Magic</span>
  */
-export function talkMarkOf(letter: Range): HTMLElement | null {
-	if (isInLink(letter)) {
-		return null;
-	}
-	return letter.startContainer.parentElement?.closest<HTMLElement>('[data-talk]') ?? null;
-}
-
-/** Every `data-talk` in `root`, and whether each is inside a link */
-export function talkMarksIn(root: Element) {
-	return [...root.querySelectorAll<HTMLElement>('[data-talk]')].map((element) => ({
-		id: element.dataset.talk ?? '',
-		inLink: !!element.closest('[data-ledge]') || !!element.querySelector('[data-ledge]')
-	}));
+export function pickMarkOf(letter: Range): HTMLElement | null {
+	return letter.startContainer.parentElement?.closest<HTMLElement>('[data-pick]') ?? null;
 }
 
 /** How many shades a letter steps through on its way to its new colour */
