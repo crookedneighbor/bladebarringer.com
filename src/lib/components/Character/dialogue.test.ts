@@ -1,6 +1,10 @@
 import {
 	advance,
 	allDialogue,
+	openTalkDialogue,
+	talkDialogueFor,
+	talkIds,
+	talkProblems,
 	currentLine,
 	dialogueFor,
 	finishTyping,
@@ -102,5 +106,51 @@ describe('advance', () => {
 		const last = finishTyping({ ...makeDialogue(['Hello', 'Bye']), page: 1 });
 
 		expect(advance(last)).toBeNull();
+	});
+});
+
+describe('talk ids', () => {
+	const written = new Set(['magic', 'software']);
+
+	it('gives each character their own lines for each id', () => {
+		for (const id of talkIds()) {
+			expect(talkDialogueFor(id, 'Uno', id)).not.toEqual(talkDialogueFor(id, 'Pikuniku', id));
+		}
+	});
+
+	it('stands in for anything not written yet, naming what was bonked', () => {
+		expect(talkDialogueFor('nothing-yet', 'Uno', 'far too many')).toEqual([
+			{ speaker: 'Uno', text: 'Uno bonking far too many' }
+		]);
+	});
+
+	it('finds nothing wrong when every id is written and marked outside links', () => {
+		const marks = [
+			{ id: 'magic', inLink: false },
+			{ id: 'software', inLink: false }
+		];
+
+		expect(talkProblems(marks, written)).toEqual([]);
+	});
+
+	it('catches ids marked with nothing written, written with nothing marked, or in a link', () => {
+		const marks = [
+			{ id: 'magic', inLink: true },
+			{ id: 'magik', inLink: false }
+		];
+
+		expect(talkProblems(marks, written)).toEqual([
+			'data-talk="magic" is inside a link, so it can\'t be bonked.',
+			'data-talk="magik" has no dialogue in dialogue.ts.',
+			'"software" in dialogue.ts has no data-talk="software" on the page.'
+		]);
+	});
+
+	it('opens a text box with no one to talk to', () => {
+		expect(openTalkDialogue(1, 'Pikuniku', 'magic', 'Magic')).toMatchObject({
+			starter: 1,
+			listener: null,
+			lines: [{ speaker: 'Pikuniku', text: 'Pikuniku bonking Magic' }]
+		});
 	});
 });

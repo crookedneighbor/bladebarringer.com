@@ -64,13 +64,84 @@ export function allDialogue() {
 	);
 }
 
+/**
+ * What each character says on bonking something from below, by its talk id.
+ * Mark what can be bonked in the page with `data-talk="<id>"` on an element
+ * around it, whether a letter, a word or a phrase:
+ *
+ *     <span data-talk="magic">Magic</span>
+ *
+ * Only letters inside a `data-talk` are solid; every other letter lets
+ * characters jump straight through. In development, the page warns about ids
+ * here with nothing marked on the page, marked ids with nothing here, and
+ * any `data-talk` inside a link (links always let characters through, to land
+ * on their underlines).
+ */
+const TALK_DIALOGUE: Record<string, Record<string, Line[]>> = {
+	magic: {
+		Uno: [{ speaker: 'Uno', text: 'Uno bonking Magic' }],
+		Pikuniku: [{ speaker: 'Pikuniku', text: 'Pikuniku bonking Magic' }]
+	},
+	software: {
+		Uno: [{ speaker: 'Uno', text: 'Uno bonking software' }],
+		Pikuniku: [{ speaker: 'Pikuniku', text: 'Pikuniku bonking software' }]
+	},
+	friends: {
+		Uno: [{ speaker: 'Uno', text: 'Uno bonking friends' }],
+		Pikuniku: [{ speaker: 'Pikuniku', text: 'Pikuniku bonking friends' }]
+	}
+};
+
+/** Every talk id with something written for it */
+export function talkIds(dialogue: Record<string, unknown> = TALK_DIALOGUE): Set<string> {
+	return new Set(Object.keys(dialogue));
+}
+
+/**
+ * What `character` says on bonking the thing marked `id`, with a stand-in
+ * naming what they bonked (`label`) for anything not written yet
+ */
+export function talkDialogueFor(
+	id: string,
+	character: string,
+	label: string,
+	dialogue: Record<string, Record<string, Line[]>> = TALK_DIALOGUE
+): Line[] {
+	return (
+		dialogue[id]?.[character] ?? [{ speaker: character, text: `${character} bonking ${label}` }]
+	);
+}
+
+/** What a talk id on the page is: where it's marked, and whether that's inside a link */
+export type TalkMark = { id: string; inLink: boolean };
+
+/**
+ * Problems with the talk ids: marked on the page with nothing written, written
+ * with nothing marked, or marked inside a link, where it can never be bonked
+ */
+export function talkProblems(marks: TalkMark[], written: Set<string> = talkIds()): string[] {
+	const marked = new Set(marks.map((mark) => mark.id));
+	return [
+		...marks
+			.filter((mark) => mark.inLink)
+			.map((mark) => `data-talk="${mark.id}" is inside a link, so it can't be bonked.`),
+		...[...marked]
+			.filter((id) => !written.has(id))
+			.map((id) => `data-talk="${id}" has no dialogue in dialogue.ts.`),
+		...[...written]
+			.filter((id) => !marked.has(id))
+			.map((id) => `"${id}" in dialogue.ts has no data-talk="${id}" on the page.`)
+	];
+}
+
 /** How fast the text types out, in letters per second */
 const TYPE_SPEED = 40;
 
 export type Dialogue = {
-	/** Indexes of who started talking (the player's character) and who they're talking to */
+	/** Indexes of who started talking (the player's character) and who they're talking
+	 * to, if anyone: bonking a word has no one to talk to */
 	starter: number;
-	listener: number;
+	listener: number | null;
 	lines: Line[];
 	/** The line showing now */
 	page: number;
@@ -89,6 +160,22 @@ export function openDialogue(
 
 export function currentLine(dialogue: Dialogue): Line {
 	return dialogue.lines[dialogue.page];
+}
+
+/** What the player's character says after bonking something marked `id` (`label` is its text) */
+export function openTalkDialogue(
+	starter: number,
+	starterName: string,
+	id: string,
+	label: string
+): Dialogue {
+	return {
+		starter,
+		listener: null,
+		lines: talkDialogueFor(id, starterName, label),
+		page: 0,
+		typed: 0
+	};
 }
 
 /** The line's letters, counting emoji and accented letters as one each */

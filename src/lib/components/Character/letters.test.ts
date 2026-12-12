@@ -1,4 +1,4 @@
-import { FADE_STEPS, FADE_TIME, LetterFader, fadeStep, isSolid } from './letters';
+import { FADE_STEPS, FADE_TIME, LetterFader, fadeStep, talkMarkOf, talkMarksIn } from './letters';
 
 function makeRange(node: Node, offset: number) {
 	return { startContainer: node, startOffset: offset } as Range;
@@ -74,22 +74,54 @@ describe('LetterFader', () => {
 	});
 });
 
-describe('isSolid', () => {
-	function letterIn(html: string, selector: string) {
+describe('talk marks', () => {
+	function heading(html: string) {
 		const root = document.createElement('h1');
 		root.innerHTML = html;
+		return root;
+	}
+
+	/** The letter at `offset` in the first text inside `selector`, or the heading's own first text */
+	function letterIn(root: Element, offset: number, selector?: string) {
+		const text = (selector ? root.querySelector(selector) : root)!.firstChild!;
 		const range = document.createRange();
-		const text = root.querySelector(selector)?.firstChild ?? root.firstChild!;
-		range.setStart(text, 0);
-		range.setEnd(text, 1);
+		range.setStart(text, offset);
+		range.setEnd(text, offset + 1);
 		return range;
 	}
 
-	it('makes plain letters solid from below', () => {
-		expect(isSolid(letterIn('Hello <a href="#" data-ledge>link</a>', 'none'))).toBe(true);
+	it('makes the letters inside a data-talk solid', () => {
+		const root = heading('for <span data-talk="magic">Magic</span> players');
+
+		expect(talkMarkOf(letterIn(root, 2, 'span'))?.dataset.talk).toBe('magic');
 	});
 
-	it('lets characters jump up through the letters of a link with an underline to land on', () => {
-		expect(isSolid(letterIn('Hello <a href="#" data-ledge>link</a>', 'a'))).toBe(false);
+	it('leaves every other letter for characters to jump through', () => {
+		const root = heading('for <span data-talk="magic">Magic</span> players');
+
+		expect(talkMarkOf(letterIn(root, 1))).toBeNull();
+	});
+
+	it('marks a whole phrase, words inside it included', () => {
+		const root = heading('<span data-talk="many">far too <b>many</b></span>');
+
+		expect(talkMarkOf(letterIn(root, 0, 'b'))?.dataset.talk).toBe('many');
+	});
+
+	it('lets characters jump up through links, even marked ones', () => {
+		const root = heading('<a href="#" data-ledge><span data-talk="scry">Scryfall</span></a>');
+
+		expect(talkMarkOf(letterIn(root, 1, 'span'))).toBeNull();
+	});
+
+	it('lists every mark, noting any in a link', () => {
+		const root = heading(
+			'<span data-talk="magic">Magic</span> <a href="#" data-ledge><span data-talk="scry">S</span></a>'
+		);
+
+		expect(talkMarksIn(root)).toEqual([
+			{ id: 'magic', inLink: false },
+			{ id: 'scry', inLink: true }
+		]);
 	});
 });

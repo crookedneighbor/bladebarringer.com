@@ -76,12 +76,22 @@
 		finishTyping,
 		isTyped,
 		openDialogue,
+		openTalkDialogue,
+		talkProblems,
 		typeOut,
 		typedText,
 		type Dialogue
 	} from './dialogue';
 	import { measureLedges } from './ledges';
-	import { FADE_STEPS, LetterFader, isSolid, letterAbove, letterAt, letterBelow } from './letters';
+	import {
+		FADE_STEPS,
+		LetterFader,
+		letterAbove,
+		letterAt,
+		letterBelow,
+		talkMarkOf,
+		talkMarksIn
+	} from './letters';
 
 	let {
 		characters,
@@ -128,6 +138,7 @@
 	let ledges: Ledge[] = [];
 	// Read every animation frame, so these don't need to be reactive
 	const held: HeldKeys = { left: false, right: false, sleep: false, jump: false };
+	const NO_KEYS: HeldKeys = { left: false, right: false, sleep: false, jump: false };
 	const cloudHeld: CloudKeys = { left: false, right: false, up: false, down: false, rain: false };
 	// Seconds until anyone can chat again
 	let cooldown = 0;
@@ -249,6 +260,16 @@
 		};
 	});
 
+	// In development, warn about data-talk marks and dialogue that don't line up
+	$effect(() => {
+		if (!import.meta.env.DEV || !text) {
+			return;
+		}
+		for (const problem of talkProblems(talkMarksIn(text))) {
+			console.warn(problem);
+		}
+	});
+
 	/** How long a bonked letter takes to pop up and settle back, in seconds */
 	const POP_TIME = 0.3;
 	/** How far down from the top of their sprite their head starts, in pixels */
@@ -304,9 +325,9 @@
 	}
 
 	/**
-	 * Anyone jumping up into a letter bonks it, like a block: they stop and fall
-	 * back down, and the letter pops. Letters in links let them through, so they
-	 * can still reach the underlines.
+	 * Anyone jumping up into a letter marked with data-talk bonks it, like a
+	 * block: they stop and fall back down, and the letter pops. The player's
+	 * character then says something about it. Every other letter lets them through.
 	 */
 	function checkBonks() {
 		if (!text || !track) {
@@ -320,9 +341,18 @@
 			const x = area.left + snap(state.x) + SIZE / 2;
 			const head = area.bottom - snap(state.y) - SIZE + HEAD;
 			const letter = letterAt(text, x, head);
-			if (letter && isSolid(letter)) {
-				actors[index] = bonk(state);
-				popLetter(letter);
+			const mark = letter && talkMarkOf(letter);
+			if (!letter || !mark) {
+				return;
+			}
+			actors[index] = bonk(state);
+			popLetter(letter);
+			if (index === controlled && !dialogue) {
+				const id = mark.dataset.talk ?? '';
+				const label = mark.textContent?.replace(/\s+/g, ' ').trim() ?? id;
+				const opened = openTalkDialogue(index, characters[index].name, id, label);
+				dialogue = reducedMotion ? finishTyping(opened) : opened;
+				releaseKeys();
 			}
 		});
 	}
@@ -529,7 +559,7 @@
 		}
 	}
 
-	/** The widest the text box gets, and how far above the grass it sits, in pixels */
+	/** The widest the text box gets, and how far above a character's feet it sits, in pixels */
 	const TEXTBOX_WIDTH = 420;
 	const TEXTBOX_RAISE = 72;
 
@@ -537,13 +567,17 @@
 	function textboxPlacement(talking: Dialogue) {
 		const center = (index: number) =>
 			leftOf(index) + (index === cloudIndex ? CLOUD_WIDTH : SIZE) / 2;
-		const middle = (center(talking.starter) + center(talking.listener)) / 2;
+		const listener = talking.listener ?? talking.starter;
+		const middle = (center(talking.starter) + center(listener)) / 2;
 		const boxWidth = Math.min(TEXTBOX_WIDTH, width);
 		const left = Math.min(Math.max(middle - boxWidth / 2, 0), width - boxWidth);
-		// Above the cloud too, if it's one of them
-		const involvesCloud = talking.starter === cloudIndex || talking.listener === cloudIndex;
-		const aboveCloud = involvesCloud && cloud ? skyHeight - cloud.y + 8 : 0;
-		return { left, width: boxWidth, bottom: Math.max(TEXTBOX_RAISE, aboveCloud) };
+		// Above whoever's talking, wherever they're standing: up on an underline,
+		// or the cloud up in the sky
+		const above = (index: number) =>
+			index === cloudIndex
+				? skyHeight - (cloud?.y ?? skyHeight) + 8
+				: snap(actors[index]?.y ?? 0) + TEXTBOX_RAISE;
+		return { left, width: boxWidth, bottom: Math.max(above(talking.starter), above(listener)) };
 	}
 
 	/** The speech bubble over a character: their line in a chat, or an offer to chat */
@@ -660,6 +694,10 @@
 			}
 			if (index === controlled && dialogue) {
 				// Stand still, turned toward whoever they're talking to
+				if (dialogue.listener === null) {
+					// Bonked something: come back down and stand there
+					return control(state, character, NO_KEYS, dt, maxX, ledges);
+				}
 				return gather(state, state.x, leftOf(dialogue.listener), speed, dt);
 			}
 			if (index === controlled) {
@@ -687,7 +725,7 @@
 		const here = { x: next.x, y: next.y };
 		if (controlled === cloudIndex && dialogue) {
 			// Hold still, turned toward whoever it's talking to
-			next = approach(next, here, leftOf(dialogue.listener), dt, sky);
+			next = approach(next, here, leftOf(dialogue.listener ?? cloudIndex), dt, sky);
 		} else if (controlled === cloudIndex) {
 			next = controlCloud(next, cloudHeld, dt, sky);
 		} else if (offering === cloudIndex && controlled !== null) {
