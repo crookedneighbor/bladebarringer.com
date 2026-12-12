@@ -194,12 +194,13 @@ describe('steering', () => {
 		return next;
 	}
 
-	it('maps arrow keys, WASD and Shift', () => {
+	it('maps arrow keys, WASD, Shift and Space', () => {
 		expect(cloudKeyFor('ArrowUp')).toBe('up');
 		expect(cloudKeyFor('a')).toBe('left');
 		// Holding Shift turns letters into capitals
 		expect(cloudKeyFor('D')).toBe('right');
 		expect(cloudKeyFor('Shift')).toBe('rain');
+		expect(cloudKeyFor(' ')).toBe('rain');
 		expect(cloudKeyFor('Enter')).toBeUndefined();
 	});
 

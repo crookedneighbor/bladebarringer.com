@@ -216,6 +216,7 @@ describe('controlKeyFor', () => {
 		expect(controlKeyFor('s')).toBe('sleep');
 		expect(controlKeyFor('ArrowUp')).toBe('jump');
 		expect(controlKeyFor('w')).toBe('jump');
+		expect(controlKeyFor(' ')).toBe('jump');
 	});
 
 	it('ignores other keys', () => {

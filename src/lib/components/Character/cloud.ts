@@ -85,7 +85,7 @@ export type CloudState = {
 /** The size of the sky it floats in, in pixels */
 export type Sky = { width: number; height: number };
 
-/** The keys steering the cloud: arrows or WASD to move, Shift to rain */
+/** The keys steering the cloud: arrows or WASD to move, Shift or Space to rain */
 export type CloudKeys = {
 	left: boolean;
 	right: boolean;
@@ -246,7 +246,8 @@ const CLOUD_KEYS: Record<string, keyof CloudKeys> = {
 	ArrowDown: 'down',
 	s: 'down',
 	S: 'down',
-	Shift: 'rain'
+	Shift: 'rain',
+	' ': 'rain'
 };
 
 /** Which cloud key a keyboard `event.key` controls, if any */
@@ -257,7 +258,7 @@ export function cloudKeyFor(key: string): keyof CloudKeys | undefined {
 /**
  * Advance a steered cloud by `dt` seconds: it floats wherever the keys say,
  * a little quicker than it drifts on its own, and rains in place while Shift
- * is held
+ * or Space is held
  */
 export function controlCloud(
 	state: CloudState,

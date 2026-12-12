@@ -364,6 +364,7 @@ const CONTROL_KEYS: Record<string, keyof HeldKeys> = {
 	ArrowUp: 'jump',
 	w: 'jump',
 	W: 'jump',
+	' ': 'jump',
 	ArrowDown: 'sleep',
 	s: 'sleep',
 	S: 'sleep'

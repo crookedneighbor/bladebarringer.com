@@ -148,6 +148,12 @@
 	const held: HeldKeys = { left: false, right: false, sleep: false, jump: false };
 	const NO_KEYS: HeldKeys = { left: false, right: false, sleep: false, jump: false };
 	const cloudHeld: CloudKeys = { left: false, right: false, up: false, down: false, rain: false };
+	/**
+	 * Which physical keys are down for the cloud, and what each does. Several
+	 * can do the same thing (Shift and Space both rain), so a control is only
+	 * let go once all of its keys are.
+	 */
+	let cloudKeysDown: Record<string, keyof CloudKeys> = {};
 	// Seconds until anyone can chat again
 	let cooldown = 0;
 	// Showers the cloud has on its own before it next drops by for a chat
@@ -432,6 +438,7 @@
 		cloudHeld.up = false;
 		cloudHeld.down = false;
 		cloudHeld.rain = false;
+		cloudKeysDown = {};
 	}
 
 	/** Send everyone in the chat back to wandering, and give it a rest before the next one */
@@ -640,6 +647,7 @@
 			if (key) {
 				// Arrow keys would otherwise scroll the page
 				event.preventDefault();
+				cloudKeysDown[event.code] = key;
 				cloudHeld[key] = true;
 			}
 			return;
@@ -655,9 +663,14 @@
 	}
 
 	function onkeyup(event: KeyboardEvent) {
-		const cloudKey = cloudKeyFor(event.key);
+		if (event.key === ' ' && controlled !== null) {
+			// Space is a control, so it shouldn't also click the focused character
+			event.preventDefault();
+		}
+		const cloudKey = cloudKeysDown[event.code] ?? cloudKeyFor(event.key);
 		if (cloudKey) {
-			cloudHeld[cloudKey] = false;
+			delete cloudKeysDown[event.code];
+			cloudHeld[cloudKey] = Object.values(cloudKeysDown).includes(cloudKey);
 		}
 		const key = controlKeyFor(event.key);
 		// A jump is cleared once it's used, so a quick tap still counts
@@ -964,7 +977,7 @@
 				aria-describedby="{hintID}-cloud"
 				title={pressed
 					? undefined
-					: 'Click to control the cloud: arrow keys or WASD to float, hold Shift to rain, E to talk to someone nearby'}
+					: 'Click to control the cloud: arrow keys or WASD to float, hold Shift or Space to rain, E to talk to someone nearby'}
 				onclick={() => takeControl(cloudIndex)}
 				style:width="{CLOUD_WIDTH}px"
 				style:height="{CLOUD_HEIGHT}px"
@@ -995,8 +1008,8 @@
 			</button>
 			<span id="{hintID}-cloud" class="sr-only">
 				Press to control the cloud. Then use the arrow keys or W, A, S and D to float around, and
-				hold Shift to rain. When someone nearby shows a speech bubble, press E to talk to them.
-				Press Escape to let go.
+				hold Shift or Space to rain. When someone nearby shows a speech bubble, press E to talk to
+				them. Press Escape to let go.
 			</span>
 		{/if}
 	</div>
@@ -1057,7 +1070,7 @@
 			aria-describedby="{hintID}-{index}"
 			title={pressed
 				? undefined
-				: `Click to control ${character.name}: ← → or A D to walk, ↑ or W to jump${downHint(character)}, E to talk to someone nearby`}
+				: `Click to control ${character.name}: ← → or A D to walk, ↑, W or Space to jump${downHint(character)}, E to talk to someone nearby`}
 			onclick={() => takeControl(index)}
 			style:width="{SIZE}px"
 			style:height="{SIZE}px"
@@ -1076,8 +1089,8 @@
 		</button>
 		<span id="{hintID}-{index}" class="sr-only">
 			Press to control {character.name}. Then use the left and right arrows or A and D to walk, and
-			the up arrow or W to jump{downDescription(character)}. When someone nearby shows a speech
-			bubble, press E to talk to them. Press Escape to let go.
+			the up arrow, W or Space to jump{downDescription(character)}. When someone nearby shows a
+			speech bubble, press E to talk to them. Press Escape to let go.
 		</span>
 	{/each}
 </div>
