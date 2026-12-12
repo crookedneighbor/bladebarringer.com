@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { player } from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+	import { player } from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
 </script>
 
 <div class="spotify-settings">
@@ -21,6 +21,8 @@
 </div>
 
 <style lang="postcss">
+	@reference '../../../app.css';
+
 	.spotify-settings {
 		@apply p-2 text-sm text-gray-500 border-t border-gray-600;
 	}

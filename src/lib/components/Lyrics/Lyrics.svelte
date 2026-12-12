@@ -11,7 +11,7 @@
 
 <script lang="ts">
 	import { fade } from 'svelte/transition';
-	import { player } from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+	import { player } from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
 
 	let { lines }: Props = $props();
 	// TODO fix bug where lyrics sometimes show before they are supposed to
@@ -84,6 +84,8 @@
 {/if}
 
 <style lang="postcss">
+	@reference '../../../app.css';
+
 	.lyrics {
 		@apply flex items-center justify-center absolute top-0 left-0 w-full h-full bg-black/70 text-gray-400 text-center text-2xl lg:text-3xl backdrop-invert backdrop-opacity-20 overflow-hidden;
 	}

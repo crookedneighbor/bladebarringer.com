@@ -1,5 +1,5 @@
 <script>
-	import AvoidMouse from '$lib/components/AvoidMouse/AvoidMouse.svelte';
+	import AvoidMouse from '#lib/components/AvoidMouse/AvoidMouse.svelte';
 	let startingCoordinates = { x: 50, y: 50 };
 </script>
 
@@ -13,6 +13,8 @@
 </AvoidMouse>
 
 <style lang="postcss">
+	@reference '../app.css';
+
 	#snake-the-cat {
 		@apply w-72 max-w-full;
 	}

@@ -3,8 +3,8 @@
 	import { page } from '$app/state';
 	import HeadlessSpotifyController, {
 		player
-	} from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
-	import SpotifyPlayer from '$lib/components/SpotifyPlayer/SpotifyPlayer.svelte';
+	} from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+	import SpotifyPlayer from '#lib/components/SpotifyPlayer/SpotifyPlayer.svelte';
 
 	let { data, children } = $props();
 	let { tracks, playlist } = $derived(data);
@@ -30,7 +30,7 @@
 		player.load(track?.spotifyID ?? tracks[0].spotifyID);
 
 		goto(path, {
-			keepFocus: true
+			reset: false
 		});
 	}
 </script>
@@ -50,6 +50,8 @@
 </div>
 
 <style lang="postcss">
+	@reference '../../../app.css';
+
 	.container {
 		@apply lg:flex m-auto;
 	}

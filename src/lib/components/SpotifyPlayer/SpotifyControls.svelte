@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-	import { player } from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+	import { player } from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
 
 	let { currentTrackID, firstTrackID, previousTrackID, nextTrackID, onTrackChange }: Props =
 		$props();

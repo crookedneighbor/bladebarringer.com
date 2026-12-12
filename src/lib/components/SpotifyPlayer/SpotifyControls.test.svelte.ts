@@ -4,7 +4,7 @@ import SpotifyControls, { type Props } from './SpotifyControls.svelte';
 import {
 	player,
 	resetForTest
-} from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+} from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
 
 describe('SpotifyControls', () => {
 	let props: Props;

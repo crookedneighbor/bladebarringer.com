@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import {
 	player,
 	resetForTest
-} from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+} from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
 import SongProgress from './SongProgress.svelte';
 
 describe('SongProgress', () => {

@@ -1,6 +1,4 @@
-// @ts-expect-error node types, am i right?
 import { writeFile, mkdir } from 'fs/promises';
-// @ts-expect-error node types, am i right?
 import { resolve } from 'path';
 
 export const actions = {

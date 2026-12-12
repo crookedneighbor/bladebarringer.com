@@ -3,7 +3,7 @@ import Lyrics, { type Props } from './Lyrics.svelte';
 import {
 	player,
 	resetForTest
-} from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+} from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
 import userEvent from '@testing-library/user-event';
 
 describe('Lyrics', () => {

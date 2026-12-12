@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { player } from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
-	import Lyrics from '$lib/components/Lyrics/Lyrics.svelte';
+	import { player } from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+	import Lyrics from '#lib/components/Lyrics/Lyrics.svelte';
 	import { onMount } from 'svelte';
 
 	let { data } = $props();
@@ -33,7 +33,7 @@
 	>
 		<h1>{number}. {name}</h1>
 		<div class="artist">
-			<div class="flex-grow">
+			<div class="grow">
 				by
 				{#if artistWebsite}
 					<a href={artistWebsite}>{artist}</a>
@@ -83,11 +83,11 @@
 							/>
 						</svg>
 
-						Buy this song</a
-					>
+						Buy this song
+					</a>
 				</li>
 			{/if}
-			<li class="flex-grow"></li>
+			<li class="grow"></li>
 			<!-- Any buttons that go to the right go here -->
 		</ul>
 		{@render data.pageBlurb()}
@@ -95,6 +95,8 @@
 </div>
 
 <style lang="postcss">
+	@reference '../../../../app.css';
+
 	.song-container {
 		@apply m-0 w-full max-w-4xl p-0 m-auto;
 	}

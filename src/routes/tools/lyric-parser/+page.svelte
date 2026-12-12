@@ -1,8 +1,8 @@
 <script lang="ts">
 	import HeadlessSpotifyController, {
 		player
-	} from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
-	import SongProgress from '$lib/components/SpotifyPlayer/SongProgress.svelte';
+	} from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+	import SongProgress from '#lib/components/SpotifyPlayer/SongProgress.svelte';
 
 	let id = $state('');
 	let rawLyrics = $state('');
@@ -64,9 +64,9 @@
 	<h2>Spotify Player</h2>
 
 	{#if id}
-		<button class="rounded bg-green-300 p-2 w-48 text-xl" onclick={() => player.toggle()}
-			>{player.playing ? 'Pause' : 'Play'}</button
-		>
+		<button class="rounded bg-green-300 p-2 w-48 text-xl" onclick={() => player.toggle()}>
+			{player.playing ? 'Pause' : 'Play'}
+		</button>
 	{:else}
 		<div
 			class="animate-pulse w-full bg-gray-800 flex justify-center items-center"
@@ -76,7 +76,7 @@
 			<label for="spotify-track-id" class="sr-only">Spotify Track ID:</label>
 			<input
 				id="spotify-track-id"
-				class="p-2 flex-grow mx-8 rounded"
+				class="p-2 grow mx-8 rounded"
 				placeholder="Paste in the Spotify Track ID here"
 				bind:value={id}
 				oninput={() => {
@@ -99,7 +99,7 @@
 	<h2>Lyrics</h2>
 	<div class="p-4 flex justify-center items-center">
 		<label for="raw-lyrics" class="sr-only">Lyrics:</label>
-		<textarea id="raw-lyrics" bind:value={rawLyrics} class="flex-grow h-48 p-2"></textarea>
+		<textarea id="raw-lyrics" bind:value={rawLyrics} class="grow h-48 p-2"></textarea>
 	</div>
 
 	<div class="flex justify-center">

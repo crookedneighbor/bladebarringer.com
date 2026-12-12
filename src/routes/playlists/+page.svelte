@@ -9,20 +9,22 @@
 	<ul class="sm:flex w-full">
 		{#each playlists as playlist}
 			<li class="w-full sm:w-1/3 p-4">
-				<a href={playlist.permalink}
-					><img
+				<a href={playlist.permalink}>
+					<img
 						class="w-full"
 						src={playlist.image}
 						alt={playlist.name}
 						style:view-transition-name="Art-{playlist.slug}"
-					/></a
-				>
+					/>
+				</a>
 			</li>
 		{/each}
 	</ul>
 </div>
 
 <style lang="postcss">
+	@reference '../../app.css';
+
 	h1,
 	h2 {
 		@apply px-4;

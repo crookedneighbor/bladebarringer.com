@@ -4,11 +4,11 @@ export async function load({ params }) {
 	const { id } = params;
 
 	try {
-		const { metadata } = await import(`$lib/playlist-data/page-blurbs/${id}/index.svx`);
+		const { metadata } = await import(`#lib/playlist-data/page-blurbs/${id}/index.svx`);
 		const trackIDs = (metadata.tracks as string).split('|');
 		const tracks = await Promise.all(
 			trackIDs.map(async (trackID) => {
-				const { metadata } = await import(`$lib/playlist-data/page-blurbs/${id}/${trackID}.svx`);
+				const { metadata } = await import(`#lib/playlist-data/page-blurbs/${id}/${trackID}.svx`);
 				return metadata;
 			})
 		);

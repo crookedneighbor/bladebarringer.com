@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { slide } from 'svelte/transition';
 	import type { Track } from './types';
-	import { createHoverProps, hovered } from '$lib/hovered-state.svelte.js';
+	import { createHoverProps, hovered } from '#lib/hovered-state.svelte.js';
 
 	interface Props {
 		tracks: Track[];
@@ -28,8 +28,8 @@
 					onTrackChoice(track.id);
 				}}
 			>
-				<span
-					>{track.name}
+				<span>
+					{track.name}
 
 					{#if track.explicit}
 						<span class="explicit">E</span>
@@ -42,13 +42,15 @@
 </ol>
 
 <style lang="postcss">
+	@reference '../../../app.css';
+
 	ol {
 		@apply list-outside list-none;
 	}
 	li {
 		@apply flex text-sm transition-all p-2 border-b border-gray-600 pl-4 items-center;
 		a {
-			@apply flex-grow;
+			@apply grow;
 		}
 	}
 	.artist {

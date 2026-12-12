@@ -17,14 +17,14 @@
 				{currentTrack.number}. {currentTrack.name}
 			</div>
 			<div class="subtitle">
-				<span class="flex-grow">{currentTrack.artist}</span>
+				<span class="grow">{currentTrack.artist}</span>
 			</div>
 		{:else}
 			<h1 class="title">{playlist.name}</h1>
 			<div class="subtitle preview-text">
 				{#if player.preview}
-					For best experience, <a href="https://accounts.spotify.com/login">login to Spotify</a> and
-					then press play. Without logging in, you will only get a 30 second preview of each track.
+					For best experience, <a href="https://accounts.spotify.com/login">login to Spotify</a> and then
+					press play. Without logging in, you will only get a 30 second preview of each track.
 				{/if}
 			</div>
 			<div class="subtitle ios-helper">
@@ -36,6 +36,8 @@
 {/key}
 
 <style lang="postcss">
+	@reference '../../../app.css';
+
 	.title {
 		@apply text-xl;
 	}

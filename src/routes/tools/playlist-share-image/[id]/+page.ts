@@ -6,11 +6,11 @@ export async function load({ params }) {
 	const { id } = params;
 
 	try {
-		const { metadata: playlist } = await import(`$lib/playlist-data/page-blurbs/${id}/index.svx`);
+		const { metadata: playlist } = await import(`#lib/playlist-data/page-blurbs/${id}/index.svx`);
 		const trackIDs = (playlist.tracks as string).split('|');
 		const tracks = await Promise.all(
 			trackIDs.map(async (trackID) => {
-				return await import(`$lib/playlist-data/page-blurbs/${id}/${trackID}.svx`);
+				return await import(`#lib/playlist-data/page-blurbs/${id}/${trackID}.svx`);
 			})
 		);
 		tracks.sort((a, b) => {

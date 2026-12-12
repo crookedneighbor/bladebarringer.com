@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import TrackList from './TrackList.svelte';
 import type { Track } from './types';
-import { hovered } from '$lib/hovered-state.svelte';
+import { hovered } from '#lib/hovered-state.svelte.js';
 
 describe('TrackList', () => {
 	let tracks: Track[];

@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/svelte';
 import {
 	player,
 	resetForTest
-} from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+} from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
 import Art from './Art.svelte';
 import { page } from '$app/state';
 

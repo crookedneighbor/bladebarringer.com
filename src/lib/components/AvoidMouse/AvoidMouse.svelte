@@ -35,6 +35,8 @@
 </div>
 
 <style lang="postcss">
+	@reference '../../../app.css';
+
 	.container {
 		@apply absolute w-fit h-fit;
 	}

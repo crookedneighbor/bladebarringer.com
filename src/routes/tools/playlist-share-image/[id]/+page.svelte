@@ -46,7 +46,7 @@
 						</h1>
 					</div>
 				</div>
-				<blockquote class=" flex justify-center flex-col text-2xl text-ellipsis flex-grow">
+				<blockquote class=" flex justify-center flex-col text-2xl text-ellipsis grow">
 					{#each track.lines as line}
 						{#if line.share}
 							<div class:my-4={line.spacer}>{line.words}</div>

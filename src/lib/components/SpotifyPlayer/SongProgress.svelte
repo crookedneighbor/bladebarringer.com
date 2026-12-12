@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { player } from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+	import { player } from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
 
 	let progressElement: HTMLButtonElement;
 
@@ -26,9 +26,6 @@
 		player.seek(position / 1000);
 	}}
 >
-	<div
-		class="h-full absolute top-0 left-0 bg-red-400 bg-opacity-70"
-		style:width="{progress}%"
-	></div>
+	<div class="h-full absolute top-0 left-0 bg-red-400/70" style:width="{progress}%"></div>
 	<span class="sr-only">Track {progress}% done</span>
 </button>

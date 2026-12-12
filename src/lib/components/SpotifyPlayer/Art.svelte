@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import type { Playlist } from './types';
-	import { player } from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+	import { player } from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
 
 	interface Props {
 		playlist: Playlist;
@@ -31,12 +31,14 @@
 				/>
 			</svg>
 
-			Preview</span
-		>
+			Preview
+		</span>
 	{/if}
 </a>
 
 <style lang="postcss">
+	@reference '../../../app.css';
+
 	.preview {
 		@apply flex bg-blue-400 text-white rounded p-1 mr-1 mb-1 text-xs absolute ml-auto right-0 bottom-0;
 	}

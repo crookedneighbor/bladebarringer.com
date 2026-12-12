@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { player } from '$lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
-	import { createHoverProps, hovered } from '$lib/hovered-state.svelte.js';
+	import { player } from '#lib/components/HeadlessSpotifyController/HeadlessSpotifyController.svelte';
+	import { createHoverProps, hovered } from '#lib/hovered-state.svelte.js';
 	import { onMount } from 'svelte';
 
 	let { data } = $props();
@@ -32,6 +32,8 @@
 </div>
 
 <style lang="postcss">
+	@reference '../../../app.css';
+
 	.album-arts {
 		@apply flex flex-wrap justify-center;
 	}
