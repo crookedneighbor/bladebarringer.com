@@ -1,10 +1,7 @@
 <script lang="ts">
-	import { formatPostDate } from '#lib/posts.js';
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 	import Playground from '#lib/components/Character/Playground.svelte';
 	import { pikuniku, uno } from '#lib/components/Character/characters.js';
-
-	let { data } = $props();
 
 	let heading = $state<HTMLElement>();
 
@@ -51,32 +48,6 @@ Find me <a class={linkClass} href="https://bandcamp.com/crookedneighbor" data-le
 			</div>
 		</div>
 	{/snippet}
-
-	{#if data.posts.length > 0}
-		<section aria-labelledby="writing-heading">
-			<h2 id="writing-heading" class="mb-2 text-[15px] font-semibold">Writing</h2>
-			<ul>
-				{#each data.posts as post (post.slug)}
-					<li class="border-b border-dream-teal last:border-b-0">
-						<a
-							href="/writing/{post.slug}"
-							class="group flex flex-wrap gap-x-8 gap-y-1 py-5 no-underline"
-						>
-							<time datetime={post.date} class="w-30 text-[15px] text-dream-mint tabular-nums">
-								{formatPostDate(post.date)}
-							</time>
-							<span class="min-w-70 flex-1">
-								<span class="block text-xl font-medium group-hover:text-dream-mint">
-									{post.title}
-								</span>
-								<span class="mt-1 block text-base text-dream-mint">{post.description}</span>
-							</span>
-						</a>
-					</li>
-				{/each}
-			</ul>
-		</section>
-	{/if}
 </SiteShell>
 
 <style>

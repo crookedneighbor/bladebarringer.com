@@ -7,7 +7,8 @@
 	}: {
 		/** Shown on the light band under the header, before the rest of the page */
 		hero?: Snippet;
-		children: Snippet;
+		/** The rest of the page; leave out for a page that's only the hero */
+		children?: Snippet;
 	} = $props();
 
 	const links = [
@@ -51,11 +52,13 @@
 			</div>
 		{/if}
 
-		<div class="px-[6vw] pt-16 sm:pt-18">
-			<div class="mx-auto max-w-[1100px]">
-				{@render children()}
+		{#if children}
+			<div class="px-[6vw] pt-16 sm:pt-18">
+				<div class="mx-auto max-w-[1100px]">
+					{@render children()}
+				</div>
 			</div>
-		</div>
+		{/if}
 	</main>
 
 	<div class="px-[6vw] pt-16 pb-12 sm:pt-18 sm:pb-18">

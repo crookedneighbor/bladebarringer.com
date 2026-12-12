@@ -14,17 +14,7 @@ export default defineConfig(({ mode }) => ({
 			extensions: ['.svelte', '.svx'],
 			adapter: adapter({
 				fallback: '404.html'
-			}),
-			prerender: {
-				// Posts marked `draft: true` are left out of the built site, so while every
-				// post is a draft there are no /writing pages to render. Only allow that route
-				// to go unseen; anything else is still a build error.
-				handleUnseenRoutes: ({ routes, message }) => {
-					if (routes.some((route) => route !== '/writing/[slug]')) {
-						throw new Error(message);
-					}
-				}
-			}
+			})
 		})
 	],
 	// Since Vite 6, setting resolve.conditions replaces the defaults, so only
