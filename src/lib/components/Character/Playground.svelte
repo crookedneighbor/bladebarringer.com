@@ -78,16 +78,17 @@
 	} from './conversation';
 	import {
 		HEAD_HEIGHT,
+		RIDE_HEIGHT,
 		carry,
 		cloudPlatform,
 		findGrabbable,
 		grab,
+		hangFrom,
 		hasRider,
 		headPlatform,
 		isRightAbove,
 		isStandingOn,
 		pickUpFrom,
-		placeOn,
 		type Platform
 	} from './carry';
 	import { measureBlocks, measureLedges, type Block } from './ledges';
@@ -151,6 +152,8 @@
 	// Who the user is steering, if anyone: a character's index, or cloudIndex
 	let controlled = $state<number | null>(null);
 	let conversation = $state<Conversation | null>(null);
+	/** Who's hanging from the bottom of the cloud, being carried, if anyone */
+	let hanging = $state<number | null>(null);
 	/** Who the player's character is close enough to grab, if anyone */
 	let reaching = $state<number | null>(null);
 	/** Where the cloud hovers while it chats */
@@ -905,9 +908,9 @@
 			if (cloudTired) {
 				return undefined;
 			}
-			const own = platforms.find((platform) => platform.carrier === cloudIndex);
-			const below = own && actors.findIndex((state) => isRightAbove(state, own));
-			return below !== undefined && below !== -1 ? below : undefined;
+			const underside = cloudUnderside();
+			const below = underside && actors.findIndex((state) => isRightAbove(state, underside));
+			return below !== null && below !== -1 ? below : undefined;
 		}
 		const carrier = carrierOf(controlled);
 		if (carrier !== null) {
@@ -916,22 +919,23 @@
 		return reaching ?? undefined;
 	}
 
-	/** Pick someone up: onto the player's character's head, or onto the cloud */
+	/** Pick someone up: onto the player's character's head, or up under the cloud */
 	function pickUpPerson(picker: number, picked: number) {
 		// Being picked up interrupts their chat
 		if (conversation?.between.includes(picked)) {
 			stopChatting();
 		}
 		if (picker === cloudIndex) {
-			const own = platforms.find((platform) => platform.carrier === cloudIndex);
-			if (own) {
-				actors = actors.map((state, index) => (index === picked ? placeOn(state, own) : state));
+			const underside = cloudUnderside();
+			if (underside) {
+				hanging = picked;
+				actors[picked] = hangFrom(actors[picked], underside);
 			}
 		} else if (carrierOf(picker) === picked) {
 			// Standing on them: swap places, so they end up on top
-			actors = pickUpFrom(actors, picker, picked);
+			actors = pickUpFrom(actors, picker, picked, rideHeightOf(picker));
 		} else {
-			actors = grab(actors, picker, picked);
+			actors = grab(actors, picker, picked, rideHeightOf(picker));
 		}
 		reaching = null;
 		platforms = measurePlatforms();
@@ -940,6 +944,10 @@
 
 	/** E while carrying someone: let them down, to fall to whatever's below */
 	function putDown() {
+		if (controlled === cloudIndex) {
+			letGoOfHanging();
+			return;
+		}
 		const carrier = controlled;
 		actors = actors.map((state, index) =>
 			carrierOf(index) === carrier ? dropThrough(state) : state
@@ -1099,10 +1107,45 @@
 		});
 	}
 
-	/** Everything there is to ride on: everyone's head, and the top of the cloud */
+	/** Everything there is to ride on: everyone's head. The cloud carries people underneath. */
 	function measurePlatforms(): Platform[] {
-		const heads = actors.map((state, index) => headPlatform(state, index, SIZE));
-		return cloud ? [...heads, cloudPlatform(cloud, cloudIndex, skyHeight + SCALE, SIZE)] : heads;
+		return actors.map((state, index) => headPlatform(state, index, SIZE, rideHeightOf(index)));
+	}
+
+	/** How high above someone's feet anyone riding on their head stands */
+	function rideHeightOf(index: number) {
+		return characters[index]?.rideHeight ?? RIDE_HEIGHT;
+	}
+
+	/** The cloud, as a platform: its underside is what someone hangs from */
+	function cloudUnderside(): Platform | null {
+		return cloud && cloudPlatform(cloud, cloudIndex, skyHeight + SCALE, SIZE);
+	}
+
+	/** Whoever's hanging from the cloud lets go, to fall to whatever's below */
+	function letGoOfHanging() {
+		if (hanging !== null && actors[hanging]) {
+			actors[hanging] = { ...actors[hanging], vy: 0, grounded: false };
+		}
+		hanging = null;
+	}
+
+	/**
+	 * Whoever's hanging from the cloud goes where it went. Brought down to the
+	 * grass, they're set down on it.
+	 */
+	function moveHanging() {
+		const underside = cloudUnderside();
+		if (hanging === null || !actors[hanging] || !underside) {
+			return;
+		}
+		const hung = hangFrom(actors[hanging], underside);
+		if (hung.y <= 0) {
+			actors[hanging] = { ...hung, y: 0, grounded: true };
+			hanging = null;
+		} else {
+			actors[hanging] = hung;
+		}
 	}
 
 	/** What someone can stand on: the underlines, and anything they could ride */
@@ -1111,20 +1154,30 @@
 		return [...ledges, ...letterLedges, ...riding];
 	}
 
-	/** Whether someone has someone else riding on them */
+	/** Whether someone has someone else riding on them, or hanging from the cloud */
 	function isCarrying(index: number) {
+		if (index === cloudIndex) {
+			return hanging !== null;
+		}
 		const own = platforms.find((platform) => platform.carrier === index);
 		return !!own && hasRider(actors, own);
 	}
 
-	/** Who someone is riding on, if anyone */
+	/** Who someone is riding on or hanging from, if anyone */
 	function carrierOf(index: number): number | null {
+		if (index === hanging) {
+			return cloudIndex;
+		}
 		const state = actors[index];
 		const platform = state && platforms.find((p) => isStandingOn(state, index, p));
 		return platform ? platform.carrier : null;
 	}
 
 	function dropRiders(was: number, next: number | null) {
+		// Letting go of the cloud, or of whoever's hanging from it, lets them fall
+		if (was === cloudIndex || was === hanging) {
+			letGoOfHanging();
+		}
 		actors = actors.map((state, index) => {
 			const carrier = carrierOf(index);
 			const involved = index === was || carrier === was;
@@ -1148,6 +1201,10 @@
 				// Walk over to their spot (so they're not on top of each other), then
 				// stand and chat. The player's character too, if they started it.
 				return gather(state, chat.spots[seat], chat.spots[1 - seat], speed, dt);
+			}
+			if (index === hanging) {
+				// Carried along under the cloud, which moves them
+				return state;
 			}
 			if (index === controlled) {
 				return control(state, character, held, dt, maxX, ledgesFor(index));
@@ -1295,7 +1352,8 @@
 		}
 		restLeft = Math.max(0, restLeft - dt);
 		if (controlled === cloudIndex) {
-			const keys = sinking ? { ...cloudHeld, up: false } : cloudHeld;
+			// Worn out, it can't rise until it's rested
+			const keys = sinking || restLeft > 0 ? { ...cloudHeld, up: false } : cloudHeld;
 			next = controlCloud(next, keys, dt, sky);
 		} else if (chat && hover && seat !== -1) {
 			next = approach(next, hover, chat.spots[1 - seat], dt, sky);
@@ -1321,21 +1379,20 @@
 			next = sink(next, dt, sky);
 		}
 		cloud = isShowering(next) ? water(next) : next;
+		moveHanging();
 	}
 
 	/** The cloud can't hold on any longer: whoever it's carrying drops off */
 	function dropFromCloud() {
-		actors = actors.map((state, index) => {
-			if (carrierOf(index) !== cloudIndex) {
-				return state;
-			}
-			achievements.record({
-				what: 'droppedByCloud',
-				character: nameOf(index),
-				byPlayer: controlled === cloudIndex || controlled === index
-			});
-			return dropThrough(state);
+		if (hanging === null) {
+			return;
+		}
+		achievements.record({
+			what: 'droppedByCloud',
+			character: nameOf(hanging),
+			byPlayer: controlled === cloudIndex || controlled === hanging
 		});
+		letGoOfHanging();
 	}
 
 	function startChats(dt: number) {
@@ -1575,7 +1632,7 @@
 	{/each}
 	{#each actors as current, index (characters[index].name)}
 		{@const character = characters[index]}
-		{@const frame = frameFor(current, character)}
+		{@const frame = frameFor(current, character, carrierOf(index) !== null)}
 		{@const shape = SHAPE_SCALES[shapeFor(current)]}
 		{@const pressed = controlled === index}
 		{@const bubble = bubbleFor(index)}

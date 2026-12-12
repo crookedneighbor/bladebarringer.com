@@ -26,14 +26,28 @@ export type Platform = Ledge & {
 
 /** How far the top of a character's head is above their feet: their sprite is 30 of its 32 pixels tall */
 export const HEAD_HEIGHT = 30;
+/**
+ * Where someone riding on a head stands, for most characters: a few pixels
+ * below its top, so they look like they're sitting on it rather than
+ * balanced on it. A character can have their own (CharacterSprite.rideHeight).
+ */
+export const RIDE_HEIGHT = HEAD_HEIGHT - 4;
 
-/** A character's head, as a platform for someone `size` wide to stand on */
-export function headPlatform(state: CharacterState, carrier: number, size: number): Platform {
+/**
+ * A character's head, as a platform for someone `size` wide to stand on,
+ * `height` above their feet
+ */
+export function headPlatform(
+	state: CharacterState,
+	carrier: number,
+	size: number,
+	height = RIDE_HEIGHT
+): Platform {
 	return {
 		carrier,
 		left: state.x - size / 2,
 		right: state.x + size / 2,
-		height: state.y + HEAD_HEIGHT,
+		height: state.y + height,
 		bottom: state.y
 	};
 }
@@ -110,7 +124,8 @@ export function hasRider(states: CharacterState[], platform: Platform) {
 export function pickUpFrom(
 	states: CharacterState[],
 	picker: number,
-	picked: number
+	picked: number,
+	height = RIDE_HEIGHT
 ): CharacterState[] {
 	const below = states[picked];
 	if (!below || !states[picker]) {
@@ -122,7 +137,7 @@ export function pickUpFrom(
 			return { ...state, ...spot, y: below.y, grounded: below.grounded };
 		}
 		if (index === picked) {
-			return { ...state, ...spot, y: below.y + HEAD_HEIGHT, grounded: true };
+			return { ...state, ...spot, y: below.y + height, grounded: true };
 		}
 		return state;
 	});
@@ -191,7 +206,12 @@ export function findGrabbable(
 }
 
 /** Grab someone close by: up onto the picker's head, to be carried from there */
-export function grab(states: CharacterState[], picker: number, picked: number): CharacterState[] {
+export function grab(
+	states: CharacterState[],
+	picker: number,
+	picked: number,
+	height = RIDE_HEIGHT
+): CharacterState[] {
 	const self = states[picker];
 	if (!self || !states[picked]) {
 		return states;
@@ -202,7 +222,7 @@ export function grab(states: CharacterState[], picker: number, picked: number): 
 					...state,
 					x: self.x,
 					targetX: self.x,
-					y: self.y + HEAD_HEIGHT,
+					y: self.y + height,
 					vy: 0,
 					grounded: true
 				}
@@ -210,8 +230,21 @@ export function grab(states: CharacterState[], picker: number, picked: number): 
 	);
 }
 
-/** Put someone on top of a platform, to ride it */
-export function placeOn(state: CharacterState, platform: Platform): CharacterState {
-	const x = Math.min(Math.max(state.x, platform.left), platform.right);
-	return { ...state, x, targetX: x, y: platform.height, vy: 0, grounded: true };
+/** How far the top of someone hanging from the cloud tucks up into it, in pixels */
+const GRIP = 4;
+
+/**
+ * Hang someone from the underside of the cloud (`cloud`, its platform),
+ * in the middle, with their head tucked up into it
+ */
+export function hangFrom(state: CharacterState, cloud: Platform): CharacterState {
+	const x = (cloud.left + cloud.right) / 2;
+	return {
+		...state,
+		x,
+		targetX: x,
+		y: cloud.bottom - HEAD_HEIGHT + GRIP,
+		vy: 0,
+		grounded: false
+	};
 }

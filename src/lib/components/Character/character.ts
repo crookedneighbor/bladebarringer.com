@@ -85,6 +85,13 @@ export type CharacterSprite = {
 	jump: Jump;
 	/** Leave out for the usual walking pace */
 	speed?: Speed;
+	/**
+	 * How high above their feet someone riding on their head stands, in
+	 * displayed pixels; leave out for the usual height
+	 */
+	rideHeight?: number;
+	/** Shown while someone's carrying them; leave out to keep their other frames */
+	held?: Directional;
 	/** Leave out to keep the idle or walk frames while in the air */
 	air?: {
 		/** Played once from takeoff to the top of the jump */
@@ -488,8 +495,8 @@ function frameIn(strip: Strip, index: number, facing: Facing): Frame {
 	};
 }
 
-/** Which frame of the sprite sheet to show */
-export function frameFor(state: CharacterState, sprite: CharacterSprite): Frame {
+/** Which frame of the sprite sheet to show; `held` while someone's carrying them */
+export function frameFor(state: CharacterState, sprite: CharacterSprite, held = false): Frame {
 	const { facing, elapsed } = state;
 
 	const loop = (animation: Directional) => {
@@ -501,6 +508,10 @@ export function frameFor(state: CharacterState, sprite: CharacterSprite): Frame 
 		const index = Math.min(Math.floor(elapsed * strip.fps), strip.count - 1);
 		return { strip, index };
 	};
+
+	if (held && sprite.held) {
+		return loop(sprite.held);
+	}
 
 	// Jump frames, for characters who have them, timed from takeoff and from the top
 	if (sprite.air && isAirborne(state)) {

@@ -142,6 +142,19 @@ describe('step', () => {
 });
 
 describe('frameFor', () => {
+	it("shows the startled frame while someone's carrying them, whichever way they face", () => {
+		for (const facing of ['left', 'right'] as const) {
+			const frame = frameFor(makeState({ facing, mode: 'walk' }), uno, true);
+			expect(frame).toEqual({ row: 5, column: 0, mirror: false });
+		}
+		// Pikuniku holds his jumping frame
+		expect(frameFor(makeState({ facing: 'right' }), pikuniku, true)).toEqual({
+			row: 0,
+			column: 10,
+			mirror: false
+		});
+	});
+
 	it('uses the idle row for the way it faces', () => {
 		expect(frameFor(makeState({ facing: 'left' }), uno).row).toBe(0);
 		expect(frameFor(makeState({ facing: 'right' }), uno).row).toBe(1);

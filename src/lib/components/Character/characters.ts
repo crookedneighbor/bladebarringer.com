@@ -3,12 +3,13 @@ import type { CharacterSprite } from './character';
 /**
  * Uno's sheet has a row each for idling and walking in each direction, then a
  * sleep row: four frames settling down, then two that loop like breathing.
+ * The last row is him looking startled, for while he's being carried.
  */
 export const uno: CharacterSprite = {
 	name: 'Uno',
 	src: '/uno.png',
 	columns: 9,
-	rows: 5,
+	rows: 6,
 	idle: {
 		left: { row: 0, start: 0, count: 3, fps: 4, faces: 'left' },
 		right: { row: 1, start: 0, count: 3, fps: 4, faces: 'right' }
@@ -22,6 +23,9 @@ export const uno: CharacterSprite = {
 		// Slow, like breathing
 		asleep: { row: 4, start: 4, count: 2, fps: 1.25, faces: 'left' }
 	},
+	held: { row: 5, start: 0, count: 1, fps: 1, faces: 'front' },
+	// His body's only 11 sprite pixels tall under his crown, so anyone riding sits down into it
+	rideHeight: 20,
 	// A small hop, and only when the player asks for one
 	jump: { height: 32, time: 0.36 }
 };
@@ -29,7 +33,7 @@ export const uno: CharacterSprite = {
 /**
  * Pikuniku's sheet is one row: two idle frames facing the viewer, eight walking
  * right, then one for jumping and two for falling. He doesn't sleep, but he's
- * springy.
+ * springy. Carried, he looks like he's mid-jump.
  */
 export const pikuniku: CharacterSprite = {
 	name: 'Pikuniku',
@@ -43,6 +47,8 @@ export const pikuniku: CharacterSprite = {
 		rising: { row: 0, start: 10, count: 1, fps: 1, faces: 'right' },
 		falling: { row: 0, start: 11, count: 2, fps: 8, faces: 'right' }
 	},
+	// While someone's carrying him, he holds his jumping frame
+	held: { row: 0, start: 10, count: 1, fps: 1, faces: 'right' },
 	// Much higher than Uno. On his own, he hops up onto underlines he passes under.
 	jump: { height: 90, time: 0.63, wanderRate: 0.2 },
 	// Faster than Uno, wandering and when steered
