@@ -5,7 +5,7 @@
 	let { data } = $props();
 
 	const linkClass =
-		'underline decoration-orange-600 decoration-2 underline-offset-[6px] hover:text-orange-800';
+		'underline decoration-dream-mint decoration-3 underline-offset-[6px] hover:text-dream-mint';
 </script>
 
 <SiteShell>
@@ -23,19 +23,19 @@
 				<h2 id="writing-heading" class="mb-2 text-[15px] font-semibold">Writing</h2>
 				<ul>
 					{#each data.posts as post (post.slug)}
-						<li class="border-b border-zinc-200 last:border-b-0">
+						<li class="border-b border-dream-teal last:border-b-0">
 							<a
 								href="/writing/{post.slug}"
 								class="group flex flex-wrap gap-x-8 gap-y-1 py-5 no-underline"
 							>
-								<time datetime={post.date} class="w-30 text-[15px] text-zinc-600 tabular-nums">
+								<time datetime={post.date} class="w-30 text-[15px] text-dream-mint tabular-nums">
 									{formatPostDate(post.date)}
 								</time>
 								<span class="min-w-70 flex-1">
-									<span class="block text-xl font-medium group-hover:text-orange-800">
+									<span class="block text-xl font-medium group-hover:text-dream-mint">
 										{post.title}
 									</span>
-									<span class="mt-1 block text-base text-zinc-600">{post.description}</span>
+									<span class="mt-1 block text-base text-dream-mint">{post.description}</span>
 								</span>
 							</a>
 						</li>

@@ -1,6 +1,14 @@
 @import 'tailwindcss';
 @config '../tailwind.config.ts';
 
+/* Blue Dream 4 palette by Snowy Owl: https://lospec.com/palette-list/bluedream4 */
+@theme {
+	--color-dream-navy: #1f285d;
+	--color-dream-teal: #4b849a;
+	--color-dream-mint: #98d8b1;
+	--color-dream-cream: #ecf2cb;
+}
+
 /*
   Tailwind v4 changed a few base styles from v3. These keep the v3 behavior:
   https://tailwindcss.com/docs/upgrade-guide#changes-from-v3
