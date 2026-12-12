@@ -195,15 +195,51 @@ export function gather(
 /** Once both have reached their spots, the talking starts and the clock runs */
 export function advanceConversation(
 	conversation: Conversation,
-	states: CharacterState[],
+	arrived: boolean,
 	dt: number
 ): Conversation {
 	if (conversation.gathered) {
 		return { ...conversation, elapsed: conversation.elapsed + dt };
 	}
-	const [a, b] = conversation.between;
-	const arrived = states[a].x === conversation.spots[0] && states[b].x === conversation.spots[1];
 	return { ...conversation, gathered: arrived };
+}
+
+/** How far the cloud will float over to chat with someone, in pixels */
+export const CLOUD_CHAT_REACH = 240;
+/** How likely the cloud is to drop by for a chat, per second */
+const CLOUD_CHAT_RATE = 0.06;
+
+/**
+ * The character the cloud drops by to chat with, if it feels like it now:
+ * the nearest one within reach who's free to chat. `cloudCenter` and the
+ * characters' `x` share the same left edge; `size` is a character's width.
+ */
+export function findCloudPartner(
+	cloudCenter: number,
+	states: CharacterState[],
+	free: boolean[],
+	size: number,
+	dt: number,
+	random: Random = Math.random
+): number | null {
+	if (random() >= CLOUD_CHAT_RATE * dt) {
+		return null;
+	}
+	let nearest: number | null = null;
+	let nearestDistance = Infinity;
+	states.forEach((state, index) => {
+		const distance = Math.abs(state.x + size / 2 - cloudCenter);
+		if (
+			free[index] &&
+			canChat(state) &&
+			distance <= CLOUD_CHAT_REACH &&
+			distance < nearestDistance
+		) {
+			nearest = index;
+			nearestDistance = distance;
+		}
+	});
+	return nearest;
 }
 
 /** Go back to wandering after a chat */

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { formatPostDate } from '#lib/posts.js';
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
-	import Cloud from '#lib/components/Character/Cloud.svelte';
 	import Playground from '#lib/components/Character/Playground.svelte';
 	import { pikuniku, uno } from '#lib/components/Character/characters.js';
 
@@ -28,11 +27,6 @@
 				data-testid="scenery"
 			/>
 
-			<!-- The cloud floats over the heading, down to the top of the grass -->
-			<div class="pointer-events-none absolute inset-x-0 top-0 bottom-8">
-				<Cloud text={heading} />
-			</div>
-
 			<h1
 				bind:this={heading}
 				class="text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em]"
@@ -51,7 +45,8 @@
 			<!-- The grass spans the window; the characters stay within the text column -->
 			<div class="relative h-8">
 				<div aria-hidden="true" class="grass h-8"></div>
-				<Playground characters={[uno, pikuniku]} />
+				<!-- The cloud floats over the heading, down to the grass -->
+				<Playground characters={[uno, pikuniku]} text={heading} />
 			</div>
 		</div>
 

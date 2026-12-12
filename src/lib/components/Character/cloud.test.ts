@@ -2,13 +2,22 @@ import {
 	BOB,
 	CLOUD_HEIGHT,
 	CLOUD_WIDTH,
+	CONTROLLED_DRIFT_SPEED,
+	aimRain,
+	approach,
 	bobOffset,
+	chatHover,
 	cloudFrame,
+	cloudKeyFor,
+	controlCloud,
 	createCloud,
+	isSoaked,
 	rainHeight,
+	releaseCloud,
 	startRain,
 	step,
 	wantsToRain,
+	type CloudKeys,
 	type CloudState
 } from './cloud';
 
@@ -36,7 +45,7 @@ function makeCloud(overrides: Partial<CloudState> = {}): CloudState {
 		nextBlink: 10,
 		cooldown: 0,
 		rainLength: 0,
-		soaked: false,
+		wet: 0,
 		...overrides
 	};
 }
@@ -155,8 +164,15 @@ describe('raining', () => {
 	it('soaks the letter once the rain has reached it for a moment', () => {
 		const state = startRain(makeCloud(), 60);
 
-		expect(run(state, 0.7).soaked).toBe(false);
-		expect(run(state, 1.5).soaked).toBe(true);
+		expect(isSoaked(run(state, 0.7))).toBe(false);
+		expect(isSoaked(run(state, 1.5))).toBe(true);
+	});
+
+	it('starts soaking afresh when the rain lands on something new', () => {
+		const soaked = run(startRain(makeCloud(), 60), 1.5);
+
+		expect(isSoaked(aimRain(soaked, 60, false))).toBe(true);
+		expect(isSoaked(aimRain(soaked, 80, true))).toBe(false);
 	});
 
 	it('waits a while before the next shower', () => {
@@ -164,5 +180,101 @@ describe('raining', () => {
 
 		expect(state.mode).toBe('float');
 		expect(wantsToRain(state, dt, () => 0)).toBe(false);
+	});
+});
+
+describe('steering', () => {
+	const none: CloudKeys = { left: false, right: false, up: false, down: false, rain: false };
+
+	function steer(state: CloudState, keys: Partial<CloudKeys>, seconds: number) {
+		let next = state;
+		for (let t = 0; t < seconds; t += dt) {
+			next = controlCloud(next, { ...none, ...keys }, dt, sky);
+		}
+		return next;
+	}
+
+	it('maps arrow keys, WASD and Shift', () => {
+		expect(cloudKeyFor('ArrowUp')).toBe('up');
+		expect(cloudKeyFor('a')).toBe('left');
+		// Holding Shift turns letters into capitals
+		expect(cloudKeyFor('D')).toBe('right');
+		expect(cloudKeyFor('Shift')).toBe('rain');
+		expect(cloudKeyFor('Enter')).toBeUndefined();
+	});
+
+	it('floats where the keys say, a little faster than it drifts on its own', () => {
+		const state = makeCloud({ x: 200, y: 150 });
+
+		expect(steer(state, { left: true }, 1).x).toBeCloseTo(200 - CONTROLLED_DRIFT_SPEED, 0);
+		expect(steer(state, { up: true }, 1).y).toBeCloseTo(150 - CONTROLLED_DRIFT_SPEED, 0);
+		expect(steer(state, { down: true }, 1).y).toBeCloseTo(150 + CONTROLLED_DRIFT_SPEED, 0);
+		expect(CONTROLLED_DRIFT_SPEED).toBeGreaterThan(12);
+	});
+
+	it('turns to face the way it is steered', () => {
+		expect(steer(makeCloud({ x: 200 }), { left: true }, 0.1).facing).toBe('left');
+		expect(steer(makeCloud({ x: 200, facing: 'left' }), { up: true }, 0.1).facing).toBe('left');
+	});
+
+	it('holds still when no keys are held', () => {
+		const state = steer(makeCloud({ targetX: 400 }), {}, 1);
+
+		expect(state).toMatchObject({ x: 100, y: 100 });
+	});
+
+	it('stays in the sky', () => {
+		expect(inSky(steer(makeCloud({ x: 10, y: 10 }), { left: true, up: true }, 5))).toBe(true);
+		expect(inSky(steer(makeCloud({ x: 540, y: 250 }), { right: true, down: true }, 5))).toBe(true);
+	});
+
+	it('rains for as long as Shift is held, even on the move', () => {
+		const raining = steer(makeCloud({ x: 200 }), { rain: true, right: true }, 5);
+
+		expect(raining.mode).toBe('rain');
+		expect(raining.x).toBeGreaterThan(200);
+	});
+
+	it('stops raining when Shift is let go', () => {
+		const raining = steer(makeCloud(), { rain: true }, 1);
+
+		expect(steer(raining, {}, dt).mode).toBe('release');
+		expect(steer(raining, {}, 0.5).mode).toBe('float');
+	});
+
+	it('stops raining when let go of', () => {
+		const raining = steer(makeCloud(), { rain: true }, 1);
+
+		expect(releaseCloud(raining).mode).toBe('release');
+		expect(releaseCloud(makeCloud()).mode).toBe('float');
+	});
+});
+
+describe('chatting', () => {
+	it('hovers beside a character, on the side it comes from', () => {
+		const fromLeft = chatHover(makeCloud({ x: 100 }), 300, 32, 290, sky);
+		const fromRight = chatHover(makeCloud({ x: 500 }), 300, 32, 290, sky);
+
+		expect(fromLeft.x + CLOUD_WIDTH).toBeLessThanOrEqual(300);
+		expect(fromRight.x).toBeGreaterThanOrEqual(332);
+		// Just above the ground they stand on
+		expect(fromLeft.y + CLOUD_HEIGHT).toBeLessThan(290);
+		expect(fromLeft.y + CLOUD_HEIGHT).toBeGreaterThan(270);
+	});
+
+	it('goes round the other side when there is no room', () => {
+		const spot = chatHover(makeCloud({ x: 0 }), 10, 32, 290, sky);
+
+		expect(spot.x).toBeGreaterThanOrEqual(42);
+	});
+
+	it('floats over to its spot, then faces the character', () => {
+		const spot = { x: 300, y: 200 };
+		let state = makeCloud({ x: 100, y: 100 });
+		for (let t = 0; t < 10; t += dt) {
+			state = approach(state, spot, 250, dt, sky);
+		}
+
+		expect(state).toMatchObject({ x: 300, y: 200, facing: 'left' });
 	});
 });

@@ -3,6 +3,7 @@ import {
 	CHAT_DISTANCE,
 	CHAT_SPACING,
 	LINE_TIME,
+	CLOUD_CHAT_REACH,
 	advanceConversation,
 	chatBounds,
 	chatSpots,
@@ -10,6 +11,7 @@ import {
 	endChat,
 	gather,
 	findChatPartners,
+	findCloudPartner,
 	isFinished,
 	pickBubble,
 	startConversation
@@ -171,17 +173,37 @@ describe('advanceConversation', () => {
 	const chat = startConversation([0, 1], [100, 140], always);
 
 	it('waits for both to arrive before the talking starts', () => {
-		const halfway = [makeState({ x: 100 }), makeState({ x: 130 })];
-		const there = [makeState({ x: 100 }), makeState({ x: 140 })];
-
-		expect(advanceConversation(chat, halfway, 0.1)).toMatchObject({ gathered: false, elapsed: 0 });
-		expect(advanceConversation(chat, there, 0.1)).toMatchObject({ gathered: true, elapsed: 0 });
+		expect(advanceConversation(chat, false, 0.1)).toMatchObject({ gathered: false, elapsed: 0 });
+		expect(advanceConversation(chat, true, 0.1)).toMatchObject({ gathered: true, elapsed: 0 });
 	});
 
 	it('runs the clock once they are talking', () => {
 		const talking = { ...chat, gathered: true };
 
-		expect(advanceConversation(talking, [], 0.1).elapsed).toBeCloseTo(0.1);
+		expect(advanceConversation(talking, true, 0.1).elapsed).toBeCloseTo(0.1);
+	});
+});
+
+describe('findCloudPartner', () => {
+	const size = 32;
+	const states = [makeState({ x: 100 }), makeState({ x: 300 })];
+
+	it('drops by the nearest character within reach, now and then', () => {
+		expect(findCloudPartner(290, states, [true, true], size, 0.1, always)).toBe(1);
+		expect(findCloudPartner(290, states, [true, true], size, 0.1, never)).toBeNull();
+	});
+
+	it('leaves characters who are too far away', () => {
+		const far = 316 + CLOUD_CHAT_REACH + 1;
+
+		expect(findCloudPartner(far, states, [true, true], size, 0.1, always)).toBeNull();
+	});
+
+	it('leaves characters who are busy or being steered', () => {
+		const asleep = [makeState({ x: 100 }), makeState({ x: 300, mode: 'asleep' })];
+
+		expect(findCloudPartner(290, states, [true, false], size, 0.1, always)).toBe(0);
+		expect(findCloudPartner(290, asleep, [true, true], size, 0.1, always)).toBe(0);
 	});
 });
 

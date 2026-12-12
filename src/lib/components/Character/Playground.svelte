@@ -18,45 +18,100 @@
 		type Shape
 	} from './character';
 	import {
+		CLOUD_FRAMES,
+		CLOUD_HEIGHT,
+		CLOUD_WIDTH,
+		RAIN_FRAMES,
+		RAIN_HEIGHT,
+		RAIN_LEFT,
+		RAIN_TOP,
+		RAIN_WIDTH,
+		aimRain,
+		approach,
+		bobOffset,
+		chatHover,
+		cloudFrame,
+		cloudKeyFor,
+		controlCloud,
+		createCloud,
+		isShowering,
+		isSoaked,
+		rainFrame,
+		rainHeight,
+		releaseCloud,
+		startRain,
+		step as stepCloud,
+		wantsToRain,
+		type CloudKeys,
+		type CloudState
+	} from './cloud';
+	import {
 		BUBBLE_COLUMNS,
 		CHAT_COOLDOWN,
-		currentLine,
-		endChat,
 		advanceConversation,
 		chatBounds,
 		chatSpots,
-		gather,
+		currentLine,
+		endChat,
 		findChatPartners,
+		findCloudPartner,
+		gather,
 		isFinished,
 		startConversation,
 		type Conversation
 	} from './conversation';
 	import { measureLedges } from './ledges';
+	import { letterBelow } from './letters';
 
-	let { characters }: { characters: CharacterSprite[] } = $props();
+	let {
+		characters,
+		text
+	}: {
+		characters: CharacterSprite[];
+		/** The text above the grass. When given, a cloud floats over it and rains on it. */
+		text?: HTMLElement;
+	} = $props();
 
 	// Sprites are drawn at 2× so each sheet pixel is a crisp 2×2 block
 	const SCALE = 2;
 	const SIZE = FRAME_SIZE * SCALE;
 	const BUBBLE_COUNT = Object.keys(BUBBLE_COLUMNS).length;
+	/** The name rained-on letters are styled by, with ::highlight(rained) in app.css */
+	const HIGHLIGHT = 'rained';
 
 	let width = $state(0);
 	let actors = $state<CharacterState[]>([]);
-	// Which character the user is steering, if any
+	let cloud = $state<CloudState | null>(null);
+	/** The cloud's index wherever characters and the cloud are counted together */
+	let cloudIndex = $derived(characters.length);
+	// Who the user is steering, if anyone: a character's index, or cloudIndex
 	let controlled = $state<number | null>(null);
 	let conversation = $state<Conversation | null>(null);
+	/** Where the cloud hovers while it chats */
+	let hover: { x: number; y: number } | null = null;
 	let buttons = $state<HTMLButtonElement[]>([]);
+	let cloudButton = $state<HTMLButtonElement>();
 	let track = $state<HTMLElement>();
+	let skyElement = $state<HTMLElement>();
+	/** The sky runs from the top of the text down to the grass */
+	let skyHeight = $state(0);
 	// Link underlines to land on. Read every animation frame, so not reactive.
 	let ledges: Ledge[] = [];
-	// Read every animation frame, so it doesn't need to be reactive
+	// Read every animation frame, so these don't need to be reactive
 	const held: HeldKeys = { left: false, right: false, sleep: false, jump: false };
+	const cloudHeld: CloudKeys = { left: false, right: false, up: false, down: false, rain: false };
 	// Seconds until anyone can chat again
 	let cooldown = 0;
+	// The letter the rain is landing on, and whether it's been coloured yet
+	let rainTarget: Range | null = null;
+	let rainTargetSoaked = false;
+	let highlight: Highlight | null = null;
 	const hintID = $props.id();
 
 	let maxX = $derived(Math.max(0, width - SIZE));
-	let ready = $derived(width > 0);
+	let sky = $derived({ width, height: skyHeight });
+	// Wait for the sky to be measured too, if there's to be a cloud
+	let ready = $derived(width > 0 && (!text || skyHeight > 0));
 	let reducedMotion = $derived(prefersReducedMotion.current);
 	// With reduced motion they only move while someone is controlling them
 	let animate = $derived(controlled !== null || !reducedMotion);
@@ -86,25 +141,35 @@
 			: ', the down arrow or S to drop through an underline';
 	}
 
-	function remeasureLedges() {
-		if (track) {
-			// Unlike the grass, the sprite stands right on top of an underline
-			ledges = measureLedges(track, SIZE, 0);
+	function remeasure(heading = text) {
+		if (!track) {
+			return;
+		}
+		// Unlike the grass, the sprite stands right on top of an underline
+		ledges = measureLedges(track, SIZE, 0);
+		const ground = track.parentElement;
+		if (heading && ground) {
+			skyHeight = Math.max(
+				0,
+				ground.getBoundingClientRect().top - heading.getBoundingClientRect().top
+			);
 		}
 	}
 
 	// Re-measure whenever the strip changes size (the sentence reflows with it)
 	// and once web fonts have loaded and moved the text
 	$effect(() => {
+		// Read here so the text turning up also re-measures
+		const heading = text;
 		if (width > 0) {
-			remeasureLedges();
+			remeasure(heading);
 		}
 	});
 	$effect(() => {
 		let cancelled = false;
 		document.fonts?.ready.then(() => {
 			if (!cancelled) {
-				remeasureLedges();
+				remeasure();
 			}
 		});
 		return () => {
@@ -112,11 +177,71 @@
 		};
 	});
 
+	// Letters the cloud has rained on. Browsers without the highlight API still
+	// get the rain, just not the colour.
+	$effect(() => {
+		if (!text || !('highlights' in CSS)) {
+			return;
+		}
+		highlight = new Highlight();
+		CSS.highlights.set(HIGHLIGHT, highlight);
+		return () => {
+			CSS.highlights.delete(HIGHLIGHT);
+			highlight = null;
+		};
+	});
+
+	/** In the sky's coordinates, how far down a character's feet are */
+	function feetInSky(state: CharacterState) {
+		// The track sits one sprite pixel below the top of the grass, where the sky ends
+		return skyHeight + SCALE - state.y;
+	}
+
+	/** Where the rain would land now: the first letter below, or else the grass */
+	function aim(state: CloudState): { length: number; letter: Range | null } {
+		const area = skyElement?.getBoundingClientRect();
+		if (!area) {
+			return { length: 0, letter: null };
+		}
+		const top = area.top + state.y + bobOffset(state);
+		const x = area.left + state.x + CLOUD_WIDTH / 2;
+		const letter = text ? letterBelow(text, x, top + CLOUD_HEIGHT, area.bottom) : null;
+		// Splash a little way into a letter, not on the empty space above it
+		const rect = letter?.getBoundingClientRect();
+		const landing = rect ? rect.top + rect.height * 0.35 : area.bottom;
+		return { length: Math.round(landing - (top + RAIN_TOP)), letter };
+	}
+
+	function sameLetter(a: Range | null, b: Range | null) {
+		return !!a && !!b && a.startContainer === b.startContainer && a.startOffset === b.startOffset;
+	}
+
+	/** Keep the rain pointed at whatever's below, and colour letters it soaks */
+	function water(state: CloudState): CloudState {
+		const { length, letter } = aim(state);
+		const changed = !sameLetter(letter, rainTarget);
+		if (changed) {
+			rainTarget = letter;
+			rainTargetSoaked = false;
+		}
+		const next = aimRain(state, length, changed);
+		if (isSoaked(next) && rainTarget && !rainTargetSoaked) {
+			highlight?.add(rainTarget);
+			rainTargetSoaked = true;
+		}
+		return next;
+	}
+
 	function releaseKeys() {
 		held.left = false;
 		held.right = false;
 		held.sleep = false;
 		held.jump = false;
+		cloudHeld.left = false;
+		cloudHeld.right = false;
+		cloudHeld.up = false;
+		cloudHeld.down = false;
+		cloudHeld.rain = false;
 	}
 
 	/** Send everyone in the chat back to wandering, and give it a rest before the next one */
@@ -125,11 +250,13 @@
 			return;
 		}
 		for (const index of conversation.between) {
-			if (index !== controlled) {
+			// The cloud just drifts off from where it is
+			if (index !== controlled && index !== cloudIndex) {
 				actors[index] = endChat(actors[index]);
 			}
 		}
 		conversation = null;
+		hover = null;
 		cooldown = CHAT_COOLDOWN;
 	}
 
@@ -152,9 +279,15 @@
 		const index = controlled;
 		controlled = null;
 		releaseKeys();
-		if (actors[index]) {
+		if (index === cloudIndex) {
+			cloud = cloud && releaseCloud(cloud);
+		} else if (actors[index]) {
 			actors[index] = releaseControl(actors[index]);
 		}
+	}
+
+	function buttonFor(index: number) {
+		return index === cloudIndex ? cloudButton : buttons[index];
 	}
 
 	function onkeydown(event: KeyboardEvent) {
@@ -162,14 +295,22 @@
 			return;
 		}
 		if (event.key === 'Escape') {
-			const button = buttons[controlled];
+			const button = buttonFor(controlled);
 			letGo();
 			button?.blur();
 			return;
 		}
+		if (controlled === cloudIndex) {
+			const key = cloudKeyFor(event.key);
+			if (key) {
+				// Arrow keys would otherwise scroll the page
+				event.preventDefault();
+				cloudHeld[key] = true;
+			}
+			return;
+		}
 		const key = controlKeyFor(event.key);
 		if (key) {
-			// Arrow keys would otherwise scroll the page
 			event.preventDefault();
 			// A jump happens once per press, so ignore the repeats from holding the key
 			if (key !== 'jump' || !event.repeat) {
@@ -179,6 +320,10 @@
 	}
 
 	function onkeyup(event: KeyboardEvent) {
+		const cloudKey = cloudKeyFor(event.key);
+		if (cloudKey) {
+			cloudHeld[cloudKey] = false;
+		}
 		const key = controlKeyFor(event.key);
 		// A jump is cleared once it's used, so a quick tap still counts
 		if (key && key !== 'jump') {
@@ -187,25 +332,27 @@
 	}
 
 	function onpointerdown(event: PointerEvent) {
-		// Clicking a character takes control of them (in their click handler);
-		// clicking anything else lets go
+		// Clicking a character or the cloud takes control of them (in their click
+		// handler); clicking anything else lets go
 		const target = event.target;
-		if (target instanceof Node && buttons.some((button) => button?.contains(target))) {
+		const ours = [...buttons, cloudButton];
+		if (target instanceof Node && ours.some((button) => button?.contains(target))) {
 			return;
 		}
 		letGo();
 	}
 
-	function tick(dt: number) {
-		cooldown = Math.max(0, cooldown - dt);
-
-		if (conversation) {
-			conversation = advanceConversation(conversation, actors, dt);
-			if (isFinished(conversation)) {
-				stopChatting();
+	/** Whether everyone in the chat has reached their spot */
+	function hasGathered(chat: Conversation) {
+		return chat.between.every((index, seat) => {
+			if (index === cloudIndex) {
+				return !!cloud && !!hover && cloud.x === hover.x && cloud.y === hover.y;
 			}
-		}
+			return actors[index]?.x === chat.spots[seat];
+		});
+	}
 
+	function tickCharacters(dt: number) {
 		const chat = conversation;
 		actors = actors.map((state, index) => {
 			const character = characters[index];
@@ -224,16 +371,69 @@
 			return step(state, character, dt, maxX, Math.random, ledges);
 		});
 		held.jump = false;
+	}
 
-		if (!conversation && cooldown === 0 && !reducedMotion) {
-			const free = actors.map((_, index) => index !== controlled);
-			const between = findChatPartners(actors, free, dt);
-			if (between) {
-				const [a, b] = between;
-				const bounds = chatBounds(actors[a], ledges, maxX);
-				conversation = startConversation(between, chatSpots(actors[a], actors[b], bounds));
+	function tickCloud(dt: number) {
+		if (!cloud) {
+			return;
+		}
+		let next = cloud;
+		const chat = conversation;
+		const seat = chat?.between.indexOf(cloudIndex) ?? -1;
+		if (controlled === cloudIndex) {
+			next = controlCloud(next, cloudHeld, dt, sky);
+		} else if (chat && hover && seat !== -1) {
+			next = approach(next, hover, chat.spots[1 - seat], dt, sky);
+		} else if (!reducedMotion) {
+			next = stepCloud(next, dt, sky);
+			// Now and then it rains on its own, but only on a letter
+			if (wantsToRain(next, dt)) {
+				const { length, letter } = aim(next);
+				if (letter) {
+					next = startRain(next, length);
+				}
 			}
 		}
+		cloud = isShowering(next) ? water(next) : next;
+	}
+
+	function startChats(dt: number) {
+		if (conversation || cooldown > 0 || reducedMotion) {
+			return;
+		}
+		const free = actors.map((_, index) => index !== controlled);
+		const between = findChatPartners(actors, free, dt);
+		if (between) {
+			const [a, b] = between;
+			const bounds = chatBounds(actors[a], ledges, maxX);
+			conversation = startConversation(between, chatSpots(actors[a], actors[b], bounds));
+			return;
+		}
+		// The cloud drops by to chat with someone when it's floating about on its own
+		if (!cloud || controlled === cloudIndex || isShowering(cloud)) {
+			return;
+		}
+		const partner = findCloudPartner(cloud.x + CLOUD_WIDTH / 2, actors, free, SIZE, dt);
+		if (partner !== null) {
+			const them = actors[partner];
+			hover = chatHover(cloud, them.x, SIZE, feetInSky(them), sky);
+			conversation = startConversation([partner, cloudIndex], [them.x, hover.x]);
+		}
+	}
+
+	function tick(dt: number) {
+		cooldown = Math.max(0, cooldown - dt);
+
+		if (conversation) {
+			conversation = advanceConversation(conversation, hasGathered(conversation), dt);
+			if (isFinished(conversation)) {
+				stopChatting();
+			}
+		}
+
+		tickCharacters(dt);
+		tickCloud(dt);
+		startChats(dt);
 	}
 
 	$effect(() => {
@@ -244,15 +444,19 @@
 		const start = untrack(() =>
 			characters.map((_, index) => actors[index] ?? createCharacter(maxX))
 		);
+		const startCloud = untrack(() => (text ? (cloud ?? createCloud(sky)) : null));
 
 		if (!animate) {
 			// Stay put and hold still
 			actors = start.map((state) => ({ ...state, mode: 'idle', elapsed: 0 }));
+			cloud = startCloud && { ...startCloud, mode: 'float', nextBlink: Infinity };
 			conversation = null;
+			hover = null;
 			return;
 		}
 
 		actors = start;
+		cloud = startCloud;
 		let last = performance.now();
 		let id = requestAnimationFrame(function frame(now) {
 			// Cap the step so returning to a background tab doesn't teleport them
@@ -271,8 +475,78 @@
 	{onkeyup}
 	{onpointerdown}
 	onblur={releaseKeys}
-	onresize={remeasureLedges}
+	onresize={() => remeasure()}
 />
+
+{#snippet speechBubble(bubble: keyof typeof BUBBLE_COLUMNS, left: number)}
+	<span
+		class="bubble"
+		aria-hidden="true"
+		data-testid="speech-bubble"
+		data-bubble={bubble}
+		style:left="{left}px"
+		style:width="{SIZE}px"
+		style:height="{SIZE}px"
+		style:background-size="{BUBBLE_COUNT * SIZE}px {SIZE}px"
+		style:background-position="{-BUBBLE_COLUMNS[bubble] * SIZE}px 0"
+	></span>
+{/snippet}
+
+{#if text}
+	<!-- The cloud's sky: from the top of the text down to the grass. Drawn first,
+	     so the characters stand in front of the cloud. -->
+	<div class="sky" style:height="{skyHeight}px" bind:this={skyElement} data-testid="cloud-sky">
+		{#if cloud}
+			{@const fallen = rainHeight(cloud)}
+			{@const pressed = controlled === cloudIndex}
+			{@const bubble = line?.speaker === cloudIndex ? line.bubble : undefined}
+			<button
+				bind:this={cloudButton}
+				type="button"
+				class="character cloud"
+				data-testid="cloud"
+				data-mode={cloud.mode}
+				aria-pressed={pressed}
+				aria-label="Cloud"
+				aria-describedby="{hintID}-cloud"
+				title={pressed
+					? undefined
+					: 'Click to control the cloud: arrow keys or WASD to float, hold Shift to rain'}
+				onclick={() => takeControl(cloudIndex)}
+				style:width="{CLOUD_WIDTH}px"
+				style:height="{CLOUD_HEIGHT}px"
+				style:transform="translate({Math.round(cloud.x)}px, {Math.round(cloud.y) +
+					bobOffset(cloud)}px)"
+			>
+				{#if fallen > 0}
+					<span
+						class="rain"
+						data-testid="rain"
+						style:left="{RAIN_LEFT}px"
+						style:top="{RAIN_TOP}px"
+						style:width="{RAIN_WIDTH}px"
+						style:height="{Math.round(fallen)}px"
+						style:background-size="{RAIN_FRAMES * RAIN_WIDTH}px {RAIN_HEIGHT}px"
+						style:background-position="{-rainFrame(cloud) * RAIN_WIDTH}px bottom"
+					></span>
+				{/if}
+				<span
+					class="cloud-sprite"
+					style:background-size="{CLOUD_FRAMES * CLOUD_WIDTH}px {CLOUD_HEIGHT}px"
+					style:background-position="{-cloudFrame(cloud) * CLOUD_WIDTH}px 0"
+					style:transform={cloud.facing === 'left' ? 'scaleX(-1)' : undefined}
+				></span>
+				{#if bubble}
+					{@render speechBubble(bubble, (CLOUD_WIDTH - SIZE) / 2)}
+				{/if}
+			</button>
+			<span id="{hintID}-cloud" class="sr-only">
+				Press to control the cloud. Then use the arrow keys or W, A, S and D to float around, and
+				hold Shift to rain. Press Escape to let go.
+			</span>
+		{/if}
+	</div>
+{/if}
 
 <!-- Sits one sprite pixel low so the characters' bottom outline overlaps the top of the grass -->
 <div
@@ -315,16 +589,7 @@
 				style:transform="scale({frame.mirror ? -shape.x : shape.x}, {shape.y})"
 			></span>
 			{#if bubble}
-				<span
-					class="bubble"
-					aria-hidden="true"
-					data-testid="speech-bubble"
-					data-bubble={bubble}
-					style:width="{SIZE}px"
-					style:height="{SIZE}px"
-					style:background-size="{BUBBLE_COUNT * SIZE}px {SIZE}px"
-					style:background-position="{-BUBBLE_COLUMNS[bubble] * SIZE}px 0"
-				></span>
+				{@render speechBubble(bubble, 0)}
 			{/if}
 		</button>
 		<span id="{hintID}-{index}" class="sr-only">
@@ -335,10 +600,16 @@
 </div>
 
 <style>
-	.track {
+	.track,
+	.sky {
 		position: absolute;
 		inset-inline: 0;
 		pointer-events: none;
+	}
+
+	/* Above the grass, up to the top of the text */
+	.sky {
+		bottom: 100%;
 	}
 
 	.character {
@@ -351,6 +622,11 @@
 		background: none;
 		cursor: pointer;
 		pointer-events: auto;
+	}
+
+	.cloud {
+		top: 0;
+		bottom: auto;
 	}
 
 	.character:focus-visible {
@@ -373,11 +649,29 @@
 		transform-origin: bottom center;
 	}
 
+	.cloud-sprite,
+	.rain {
+		position: absolute;
+		image-rendering: pixelated;
+	}
+
+	.cloud-sprite {
+		inset: 0;
+		background-image: url('/cloud.png');
+		background-repeat: no-repeat;
+	}
+
+	/* Tiles down from the cloud to whatever it lands on, behind the cloud's base */
+	.rain {
+		background-image: url('/rain.png');
+		background-repeat: repeat-y;
+		pointer-events: none;
+	}
+
 	/* Floats just above their head, unaffected by facing or squashing */
 	.bubble {
 		position: absolute;
 		bottom: calc(100% + 2px);
-		left: 0;
 		background-image: url('/speech-bubbles.png');
 		background-repeat: no-repeat;
 		image-rendering: pixelated;
