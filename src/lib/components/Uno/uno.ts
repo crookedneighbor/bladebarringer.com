@@ -43,6 +43,8 @@ const SLEEP_FPS = 6;
 export const SLEEP_LOOP_FPS = 1.25;
 /** Displayed pixels per second */
 export const WALK_SPEED = 32;
+/** A bit quicker when the player is steering, in displayed pixels per second */
+export const CONTROLLED_WALK_SPEED = 48;
 /** Shortest walk worth taking, in displayed pixels */
 const MIN_WALK_DISTANCE = 48;
 /** Chance of falling asleep each time a walk ends */
@@ -126,6 +128,97 @@ export function step(
 				: next;
 		case 'wakeUp':
 			return next.elapsed >= next.duration ? idleFor(next, between(random, 1, 2)) : next;
+	}
+}
+
+// Player control. While controlled, Uno only does what the keys say: he
+// idles and sleeps for as long as the player likes, so durations are Infinity.
+
+export type HeldKeys = { left: boolean; right: boolean; sleep: boolean };
+
+const CONTROL_KEYS: Record<string, keyof HeldKeys> = {
+	ArrowLeft: 'left',
+	a: 'left',
+	A: 'left',
+	ArrowRight: 'right',
+	d: 'right',
+	D: 'right',
+	ArrowDown: 'sleep',
+	s: 'sleep',
+	S: 'sleep'
+};
+
+/** Which held key a keyboard `event.key` controls, if any */
+export function controlKeyFor(key: string): keyof HeldKeys | undefined {
+	return Object.hasOwn(CONTROL_KEYS, key) ? CONTROL_KEYS[key] : undefined;
+}
+
+/**
+ * Advance a controlled Uno by `dt` seconds. Holding sleep wins over moving;
+ * holding both directions cancels out.
+ */
+export function control(state: UnoState, keys: HeldKeys, dt: number, maxX: number): UnoState {
+	const limit = Math.max(0, maxX);
+	const next: UnoState = {
+		...state,
+		x: Math.min(state.x, limit),
+		targetX: Math.min(state.targetX, limit),
+		elapsed: state.elapsed + dt
+	};
+
+	if (keys.sleep) {
+		switch (next.mode) {
+			case 'asleep':
+				return next;
+			case 'fallAsleep':
+				return next.elapsed >= next.duration
+					? { ...next, mode: 'asleep', elapsed: 0, duration: Infinity }
+					: next;
+			default:
+				return { ...next, mode: 'fallAsleep', elapsed: 0, duration: SLEEP_TRANSITION };
+		}
+	}
+
+	if (next.mode === 'asleep' || next.mode === 'fallAsleep') {
+		return { ...next, mode: 'wakeUp', elapsed: 0, duration: SLEEP_TRANSITION };
+	}
+	// Let him finish waking up before he goes anywhere
+	if (next.mode === 'wakeUp' && next.elapsed < next.duration) {
+		return next;
+	}
+
+	const direction = Number(keys.right) - Number(keys.left);
+	if (direction !== 0) {
+		const facing = direction < 0 ? 'left' : 'right';
+		const x = Math.min(Math.max(next.x + direction * CONTROLLED_WALK_SPEED * dt, 0), limit);
+		// Pushing against the edge: face that way but stand still
+		if (x === next.x) {
+			return next.mode === 'idle' && next.facing === facing
+				? next
+				: { ...idleFor(next, Infinity), facing };
+		}
+		// Play the walk frames faster to match the faster pace
+		const elapsed =
+			next.mode === 'walk' && next.facing === facing
+				? state.elapsed + dt * (CONTROLLED_WALK_SPEED / WALK_SPEED)
+				: 0;
+		return { ...next, mode: 'walk', facing, x, targetX: x, elapsed, duration: 0 };
+	}
+
+	return next.mode === 'idle' ? { ...next, duration: Infinity } : idleFor(next, Infinity);
+}
+
+/** Hand Uno back to wandering on his own after the player lets go */
+export function releaseControl(state: UnoState, random: Random = Math.random): UnoState {
+	switch (state.mode) {
+		case 'walk':
+			return idleFor(state, between(random, 1, 2.5));
+		case 'idle':
+			return { ...state, duration: Math.min(state.duration, between(random, 1, 2.5)) };
+		case 'asleep':
+			return { ...state, duration: Math.min(state.duration, between(random, 2, 5)) };
+		default:
+			return state;
 	}
 }
 
