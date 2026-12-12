@@ -33,6 +33,11 @@
 	}
 }
 
+/* Letters the cloud on the homepage has rained on */
+::highlight(rained) {
+	color: var(--color-dream-mint);
+}
+
 @view-transition {
 	navigation: auto;
 }
