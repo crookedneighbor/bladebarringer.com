@@ -163,6 +163,16 @@ function gravityFor(jump: Jump) {
 	return (8 * jump.height) / jump.time ** 2;
 }
 
+/** Whether they're on the way up from a jump */
+export function isRising(state: CharacterState) {
+	return isAirborne(state) && state.vy > 0;
+}
+
+/** Hit their head on something from below: the climb stops and they fall back down */
+export function bonk(state: CharacterState): CharacterState {
+	return isRising(state) ? { ...state, vy: 0, stretch: 0 } : state;
+}
+
 /** Leave the grass with a little stretch */
 function launch(state: CharacterState, jump: Jump): CharacterState {
 	const vy = (4 * jump.height) / jump.time;

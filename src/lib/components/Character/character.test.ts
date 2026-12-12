@@ -3,11 +3,13 @@ import {
 	JUMP_STRETCH_TIME,
 	LANDING_SQUASH_TIME,
 	WALK_SPEED,
+	bonk,
 	control,
 	controlKeyFor,
 	createCharacter,
 	frameFor,
 	isAirborne,
+	isRising,
 	releaseControl,
 	shapeFor,
 	type Ledge,
@@ -655,5 +657,41 @@ describe('ledgeFor', () => {
 			// Feet sink one sprite pixel into the underline, like the grass
 			height: 480 - 402
 		});
+	});
+});
+
+describe('bonking', () => {
+	const none: HeldKeys = { left: false, right: false, sleep: false, jump: false };
+
+	it('only counts on the way up', () => {
+		expect(isRising(makeState({ y: 10, vy: 50 }))).toBe(true);
+		expect(isRising(makeState({ y: 10, vy: -50 }))).toBe(false);
+		expect(isRising(makeState())).toBe(false);
+	});
+
+	it('stops the climb, and they fall back down to land', () => {
+		const rising = makeState({ y: 30, vy: 200 });
+		const bonked = bonk(rising);
+
+		expect(bonked.vy).toBe(0);
+		const next = control(bonked, pikuniku, none, 1 / 60, 500);
+		expect(next.y).toBeLessThan(30);
+		expect(run(bonked, 2, (s, dt) => control(s, pikuniku, none, dt, 500))).toMatchObject({
+			y: 0,
+			grounded: true
+		});
+	});
+
+	it('shows the falling frame straight away', () => {
+		const bonked = bonk(makeState({ y: 30, vy: 200 }));
+		const falling = frameFor({ ...bonked, vy: -1 }, pikuniku);
+
+		expect(frameFor(bonked, pikuniku).column).toBe(falling.column);
+	});
+
+	it('leaves anyone not rising alone', () => {
+		const falling = makeState({ y: 30, vy: -100 });
+
+		expect(bonk(falling)).toBe(falling);
 	});
 });

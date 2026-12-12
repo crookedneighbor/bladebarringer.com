@@ -7,7 +7,9 @@
 		control,
 		controlKeyFor,
 		createCharacter,
+		bonk,
 		frameFor,
+		isRising,
 		releaseControl,
 		shapeFor,
 		step,
@@ -79,7 +81,7 @@
 		type Dialogue
 	} from './dialogue';
 	import { measureLedges } from './ledges';
-	import { FADE_STEPS, LetterFader, letterAbove, letterBelow } from './letters';
+	import { FADE_STEPS, LetterFader, isSolid, letterAbove, letterAt, letterBelow } from './letters';
 
 	let {
 		characters,
@@ -135,6 +137,22 @@
 	let rainTarget: Range | null = null;
 	let rainTargetSoaked = false;
 	let fader: LetterFader | null = null;
+	/** Hides letters while a copy of them pops up, with ::highlight(bonked) in app.css */
+	let bonked: Highlight | null = null;
+	/** Letters popping up after a bonk from below, drawn over the hidden originals */
+	type Pop = {
+		id: number;
+		letter: Range;
+		text: string;
+		left: number;
+		top: number;
+		height: number;
+		font: { family: string; size: string; weight: string };
+		color: string;
+		age: number;
+	};
+	let pops = $state<Pop[]>([]);
+	let popCount = 0;
 	const hintID = $props.id();
 
 	let maxX = $derived(Math.max(0, width - SIZE));
@@ -217,13 +235,97 @@
 			return highlight;
 		});
 		fader = new LetterFader(highlights);
+		// Hidden letters win over coloured ones
+		bonked = new Highlight();
+		bonked.priority = 1;
+		CSS.highlights.set('bonked', bonked);
 		return () => {
 			for (const name of names) {
 				CSS.highlights.delete(name);
 			}
+			CSS.highlights.delete('bonked');
 			fader = null;
+			bonked = null;
 		};
 	});
+
+	/** How long a bonked letter takes to pop up and settle back, in seconds */
+	const POP_TIME = 0.3;
+	/** How far down from the top of their sprite their head starts, in pixels */
+	const HEAD = 4;
+
+	function sameLetterAs(a: Range, b: Range) {
+		return a.startContainer === b.startContainer && a.startOffset === b.startOffset;
+	}
+
+	/** Pop a letter up: hide it and draw a copy over it that hops up and settles back */
+	function popLetter(letter: Range) {
+		if (
+			!bonked ||
+			!skyElement ||
+			reducedMotion ||
+			pops.some((pop) => sameLetterAs(pop.letter, letter))
+		) {
+			return;
+		}
+		const rect = letter.getBoundingClientRect();
+		const sky = skyElement.getBoundingClientRect();
+		const style = getComputedStyle(letter.startContainer.parentElement ?? document.body);
+		// Match the letter's colour, rained on or not
+		const shade = fader?.shadeOf(letter) ?? 0;
+		const color = shade
+			? `color-mix(in oklab, var(--color-dream-teal) ${(shade / FADE_STEPS) * 100}%, var(--color-dream-navy))`
+			: style.color;
+		pops.push({
+			id: popCount++,
+			letter,
+			text: letter.toString(),
+			left: rect.left - sky.left,
+			top: rect.top - sky.top,
+			height: rect.height,
+			font: { family: style.fontFamily, size: style.fontSize, weight: style.fontWeight },
+			color,
+			age: 0
+		});
+		bonked.add(letter);
+	}
+
+	function tickPops(dt: number) {
+		if (pops.length === 0) {
+			return;
+		}
+		for (const pop of pops) {
+			pop.age += dt;
+			if (pop.age >= POP_TIME) {
+				bonked?.delete(pop.letter);
+			}
+		}
+		pops = pops.filter((pop) => pop.age < POP_TIME);
+	}
+
+	/**
+	 * Anyone jumping up into a letter bonks it, like a block: they stop and fall
+	 * back down, and the letter pops. Letters in links let them through, so they
+	 * can still reach the underlines.
+	 */
+	function checkBonks() {
+		if (!text || !track) {
+			return;
+		}
+		const area = track.getBoundingClientRect();
+		actors.forEach((state, index) => {
+			if (!isRising(state)) {
+				return;
+			}
+			const x = area.left + snap(state.x) + SIZE / 2;
+			const head = area.bottom - snap(state.y) - SIZE + HEAD;
+			const letter = letterAt(text, x, head);
+			if (letter && isSolid(letter)) {
+				actors[index] = bonk(state);
+				popLetter(letter);
+			}
+		});
+	}
 
 	/** Colour the letters right above anyone standing on an underline */
 	function markFootprints() {
@@ -645,6 +747,8 @@
 		}
 
 		tickCharacters(dt);
+		checkBonks();
+		tickPops(dt);
 		updateOffer();
 		tickCloud(dt);
 		startChats(dt);
@@ -717,6 +821,24 @@
 	<!-- The cloud's sky: from a little above the top of the text down to the grass. Drawn first,
 	     so the characters stand in front of the cloud. -->
 	<div class="sky" style:height="{skyHeight}px" bind:this={skyElement} data-testid="cloud-sky">
+		{#each pops as pop (pop.id)}
+			<span
+				class="popped"
+				aria-hidden="true"
+				data-testid="popped-letter"
+				style:left="{pop.left}px"
+				style:top="{pop.top}px"
+				style:height="{pop.height}px"
+				style:line-height="{pop.height}px"
+				style:font-family={pop.font.family}
+				style:font-size={pop.font.size}
+				style:font-weight={pop.font.weight}
+				style:color={pop.color}
+				style:animation-duration="{POP_TIME}s"
+			>
+				{pop.text}
+			</span>
+		{/each}
 		{#if cloud}
 			{@const fallen = rainHeight(cloud)}
 			{@const pressed = controlled === cloudIndex}
@@ -899,6 +1021,30 @@
 		image-rendering: pixelated;
 		/* Squash down into the grass, not toward the middle */
 		transform-origin: bottom center;
+	}
+
+	/* A bonked letter hopping up and settling back, over the hidden original */
+	.popped {
+		position: absolute;
+		white-space: pre;
+		animation-name: letter-pop;
+		animation-timing-function: ease-out;
+		animation-fill-mode: both;
+	}
+
+	@keyframes letter-pop {
+		0% {
+			transform: translateY(0);
+		}
+		35% {
+			transform: translateY(-10px);
+		}
+		75% {
+			transform: translateY(1px);
+		}
+		100% {
+			transform: translateY(0);
+		}
 	}
 
 	.cloud-sprite,

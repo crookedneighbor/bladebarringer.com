@@ -63,6 +63,11 @@
 	color: color-mix(in oklab, var(--color-dream-teal) 100%, var(--color-dream-navy));
 }
 
+/* A letter popping up after a character bonks it from below: a copy hops in its place */
+::highlight(bonked) {
+	color: transparent;
+}
+
 @view-transition {
 	navigation: auto;
 }

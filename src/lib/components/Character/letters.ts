@@ -65,6 +65,15 @@ export function letterBelow(
 	return null;
 }
 
+/**
+ * Whether a letter is solid from below. Letters in a link aren't, so a
+ * character can jump up through them to land on the link's underline.
+ */
+export function isSolid(letter: Range) {
+	const parent = letter.startContainer.parentElement;
+	return !parent?.closest('[data-ledge]');
+}
+
 /** The first letter straight up from `bottom` to `top` at `x`, if any */
 export function letterAbove(
 	root: Element,
@@ -103,8 +112,8 @@ type HighlightLike = { add(range: Range): unknown; delete(range: Range): unknown
 export class LetterFader {
 	#highlights: HighlightLike[];
 	#fading: { range: Range; age: number; step: number }[] = [];
-	/** Letters already coloured or on their way, by text node and offset */
-	#seen = new WeakMap<Node, Set<number>>();
+	/** The shade of each letter coloured or on its way, by text node and offset */
+	#shades = new WeakMap<Node, Map<number, number>>();
 
 	constructor(highlights: HighlightLike[]) {
 		this.#highlights = highlights;
@@ -112,15 +121,20 @@ export class LetterFader {
 
 	/** Start fading a letter, unless it's already been coloured */
 	add(range: Range) {
-		const offsets = this.#seen.get(range.startContainer) ?? new Set<number>();
-		if (offsets.has(range.startOffset)) {
+		const shades = this.#shades.get(range.startContainer) ?? new Map<number, number>();
+		if (shades.has(range.startOffset)) {
 			return false;
 		}
-		offsets.add(range.startOffset);
-		this.#seen.set(range.startContainer, offsets);
+		shades.set(range.startOffset, 1);
+		this.#shades.set(range.startContainer, shades);
 		this.#highlights[0].add(range);
 		this.#fading.push({ range, age: 0, step: 1 });
 		return true;
+	}
+
+	/** Which shade a letter is on, from 1 to FADE_STEPS, or 0 if it hasn't been coloured */
+	shadeOf(range: Range) {
+		return this.#shades.get(range.startContainer)?.get(range.startOffset) ?? 0;
 	}
 
 	/** Move each fading letter on by `dt` seconds */
@@ -145,6 +159,7 @@ export class LetterFader {
 			this.#highlights[letter.step - 1].delete(letter.range);
 			this.#highlights[step - 1].add(letter.range);
 			letter.step = step;
+			this.#shades.get(letter.range.startContainer)?.set(letter.range.startOffset, step);
 		}
 	}
 }

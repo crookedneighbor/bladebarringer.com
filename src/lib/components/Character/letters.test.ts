@@ -1,4 +1,4 @@
-import { FADE_STEPS, FADE_TIME, LetterFader, fadeStep } from './letters';
+import { FADE_STEPS, FADE_TIME, LetterFader, fadeStep, isSolid } from './letters';
 
 function makeRange(node: Node, offset: number) {
 	return { startContainer: node, startOffset: offset } as Range;
@@ -52,6 +52,17 @@ describe('LetterFader', () => {
 		expect(fader.add(makeRange(node, 2))).toBe(true);
 	});
 
+	it("knows each letter's shade", () => {
+		const fader = new LetterFader(makeHighlights());
+		const letter = makeRange(node, 4);
+
+		expect(fader.shadeOf(letter)).toBe(0);
+		fader.add(letter);
+		expect(fader.shadeOf(makeRange(node, 4))).toBe(1);
+		fader.tick(FADE_TIME);
+		expect(fader.shadeOf(makeRange(node, 4))).toBe(FADE_STEPS);
+	});
+
 	it('can jump straight to the final colour', () => {
 		const highlights = makeHighlights();
 		const fader = new LetterFader(highlights);
@@ -60,5 +71,25 @@ describe('LetterFader', () => {
 		fader.finish();
 
 		expect(shadeOf(highlights, letter)).toBe(FADE_STEPS);
+	});
+});
+
+describe('isSolid', () => {
+	function letterIn(html: string, selector: string) {
+		const root = document.createElement('h1');
+		root.innerHTML = html;
+		const range = document.createRange();
+		const text = root.querySelector(selector)?.firstChild ?? root.firstChild!;
+		range.setStart(text, 0);
+		range.setEnd(text, 1);
+		return range;
+	}
+
+	it('makes plain letters solid from below', () => {
+		expect(isSolid(letterIn('Hello <a href="#" data-ledge>link</a>', 'none'))).toBe(true);
+	});
+
+	it('lets characters jump up through the letters of a link with an underline to land on', () => {
+		expect(isSolid(letterIn('Hello <a href="#" data-ledge>link</a>', 'a'))).toBe(false);
 	});
 });
