@@ -10,11 +10,13 @@ import {
 	isAirborne,
 	releaseControl,
 	shapeFor,
+	type Ledge,
 	step,
 	type CharacterState,
 	type HeldKeys
 } from './character';
 import { pikuniku, uno } from './characters';
+import { ledgeFor } from './ledges';
 
 // Run many small steps, the way the animation loop does
 function run(
@@ -30,6 +32,8 @@ function run(
 }
 
 function makeState(overrides: Partial<CharacterState> = {}): CharacterState {
+	const y = overrides.y ?? 0;
+	const vy = overrides.vy ?? 0;
 	return {
 		mode: 'idle',
 		facing: 'right',
@@ -37,11 +41,13 @@ function makeState(overrides: Partial<CharacterState> = {}): CharacterState {
 		targetX: 100,
 		elapsed: 0,
 		duration: 1,
-		y: 0,
-		vy: 0,
 		squash: 0,
 		stretch: 0,
-		...overrides
+		// Standing on the grass unless it's given a height or speed
+		grounded: y === 0 && vy === 0,
+		...overrides,
+		y,
+		vy
 	};
 }
 
@@ -411,25 +417,62 @@ describe('Pikuniku', () => {
 		expect(step(state, pikuniku, 1, 500, () => 0.01).mode).toBe('idle');
 	});
 
-	it('ignores the sleep key', () => {
+	it('does not fall asleep when down is held', () => {
 		const next = control(makeState(), pikuniku, { ...none, sleep: true }, 1, 500);
 
 		expect(next.mode).toBe('idle');
 	});
 
-	it('hops on his own now and then while wandering', () => {
-		const state = makeState({ mode: 'walk', x: 100, targetX: 400 });
+	it('runs faster than Uno, wandering and when steered', () => {
+		const walking = makeState({ mode: 'walk', x: 100, targetX: 400 });
+		const right = { ...none, right: true };
 
-		expect(isAirborne(step(state, pikuniku, 0.1, 500, () => 0))).toBe(true);
-		expect(isAirborne(step(state, pikuniku, 0.1, 500, neverHop))).toBe(false);
+		expect(step(walking, pikuniku, 1, 500, () => 0.99).x).toBeGreaterThan(
+			step(walking, uno, 1, 500, () => 0.99).x
+		);
+		expect(control(walking, pikuniku, right, 1, 500).x).toBeGreaterThan(
+			control(walking, uno, right, 1, 500).x
+		);
+	});
+
+	it('hops on his own now and then while under an underline he can reach', () => {
+		const state = makeState({ mode: 'walk', x: 100, targetX: 400 });
+		const above: Ledge = { left: 50, right: 150, height: 60 };
+
+		expect(isAirborne(step(state, pikuniku, 0.1, 500, () => 0, [above]))).toBe(true);
+		expect(isAirborne(step(state, pikuniku, 0.1, 500, neverHop, [above]))).toBe(false);
+	});
+
+	it('does not hop when there is no underline above him', () => {
+		const state = makeState({ mode: 'walk', x: 100, targetX: 400 });
+		const elsewhere: Ledge = { left: 300, right: 400, height: 60 };
+
+		expect(isAirborne(step(state, pikuniku, 0.1, 500, () => 0))).toBe(false);
+		expect(isAirborne(step(state, pikuniku, 0.1, 500, () => 0, [elsewhere]))).toBe(false);
+	});
+
+	it('does not hop at an underline too high to reach', () => {
+		const state = makeState({ mode: 'walk', x: 100, targetX: 400 });
+		const tooHigh: Ledge = { left: 50, right: 150, height: pikuniku.jump.height + 10 };
+
+		expect(isAirborne(step(state, pikuniku, 0.1, 500, () => 0, [tooHigh]))).toBe(false);
+	});
+
+	it('does not hop at the underline he is standing on', () => {
+		const standing = makeState({ mode: 'walk', x: 100, targetX: 400, y: 60, grounded: true });
+		const under: Ledge = { left: 50, right: 150, height: 60 };
+
+		expect(isAirborne(step(standing, pikuniku, 0.1, 500, () => 0, [under]))).toBe(false);
 	});
 
 	it('keeps walking through a hop', () => {
 		const state = makeState({ mode: 'walk', x: 100, targetX: 400 });
+		const above: Ledge = { left: 50, right: 150, height: 60 };
 
-		const next = step(state, pikuniku, 0.1, 500, () => 0);
+		const next = step(state, pikuniku, 0.1, 500, () => 0, [above]);
 
 		expect(next).toMatchObject({ mode: 'walk' });
+		expect(isAirborne(next)).toBe(true);
 		expect(next.x).toBeGreaterThan(100);
 	});
 
@@ -481,6 +524,136 @@ describe('Uno', () => {
 	it('never jumps on his own', () => {
 		const state = makeState({ mode: 'walk', x: 100, targetX: 400 });
 
-		expect(isAirborne(step(state, uno, 0.1, 500, () => 0))).toBe(false);
+		const above: Ledge = { left: 50, right: 150, height: 15 };
+
+		expect(isAirborne(step(state, uno, 0.1, 500, () => 0, [above]))).toBe(false);
+	});
+});
+
+describe('ledges', () => {
+	const none: HeldKeys = { left: false, right: false, sleep: false, jump: false };
+	const ledge: Ledge = { left: 50, right: 150, height: 40 };
+	const fall = (state: CharacterState, seconds: number, ledges = [ledge]) =>
+		run(state, seconds, (s, dt) => control(s, pikuniku, none, dt, 500, ledges));
+
+	it('lands on a ledge when coming down onto it', () => {
+		// Long enough to land, short enough to still be squashed
+		const landed = fall(makeState({ x: 100, y: 60, vy: -10 }), 0.2);
+
+		expect(landed).toMatchObject({ y: 40, vy: 0, grounded: true });
+		expect(shapeFor(landed)).toBe('squash');
+	});
+
+	it('passes up through a ledge from below, then lands on it', () => {
+		const launched = control(makeState({ x: 100 }), pikuniku, { ...none, jump: true }, 0, 500, [
+			ledge
+		]);
+
+		const passing = fall(launched, 0.1);
+		expect(passing.y).toBeGreaterThan(40);
+		expect(passing.vy).toBeGreaterThan(0);
+
+		expect(fall(launched, 2)).toMatchObject({ y: 40, grounded: true });
+	});
+
+	it('falls past a ledge it is not over', () => {
+		const landed = fall(makeState({ x: 300, y: 60, vy: -10 }), 1);
+
+		expect(landed).toMatchObject({ y: 0, grounded: true });
+	});
+
+	it('lands on the highest ledge it falls onto', () => {
+		const lower: Ledge = { left: 0, right: 200, height: 20 };
+
+		expect(fall(makeState({ x: 100, y: 60, vy: -10 }), 1, [lower, ledge]).y).toBe(40);
+	});
+
+	it('stays on a ledge while standing on it', () => {
+		const standing = makeState({ x: 100, y: 40, grounded: true });
+
+		expect(fall(standing, 1)).toMatchObject({ y: 40, grounded: true });
+	});
+
+	it('falls after walking off the end of a ledge', () => {
+		const standing = makeState({ x: 145, y: 40, grounded: true });
+
+		const walkedOff = run(standing, 1, (s, dt) =>
+			control(s, pikuniku, { ...none, right: true }, dt, 500, [ledge])
+		);
+
+		expect(walkedOff).toMatchObject({ y: 0, grounded: true });
+		expect(walkedOff.x).toBeGreaterThan(150);
+	});
+
+	it('follows a ledge that moves a little, like when fonts load', () => {
+		const standing = makeState({ x: 100, y: 40, grounded: true });
+
+		expect(fall(standing, 0.1, [{ ...ledge, height: 42 }]).y).toBe(42);
+	});
+
+	it('can jump again from a ledge', () => {
+		const standing = makeState({ x: 100, y: 40, grounded: true });
+
+		const launched = control(standing, pikuniku, { ...none, jump: true }, 0, 500, [ledge]);
+		const rising = fall(launched, 0.05);
+
+		expect(rising.y).toBeGreaterThan(40);
+		expect(isAirborne(rising)).toBe(true);
+	});
+
+	it('wanders off ledges too', () => {
+		const standing = makeState({ mode: 'walk', x: 140, targetX: 300, y: 40, grounded: true });
+
+		const walked = run(standing, 1, (s, dt) => step(s, uno, dt, 500, () => 0.99, [ledge]));
+
+		expect(walked.y).toBe(0);
+	});
+});
+
+describe('dropping through ledges', () => {
+	const none: HeldKeys = { left: false, right: false, sleep: false, jump: false };
+	const down = { ...none, sleep: true };
+	const ledge: Ledge = { left: 50, right: 150, height: 40 };
+	const standing = makeState({ x: 100, y: 40, grounded: true });
+
+	it('drops Pikuniku through the ledge he is standing on', () => {
+		const dropped = control(standing, pikuniku, down, 0, 500, [ledge]);
+		expect(isAirborne(dropped)).toBe(true);
+
+		const landed = run(dropped, 1, (s, dt) => control(s, pikuniku, none, dt, 500, [ledge]));
+		expect(landed).toMatchObject({ y: 0, grounded: true });
+	});
+
+	it('drops through every ledge below while down is held', () => {
+		const lower: Ledge = { left: 0, right: 200, height: 20 };
+
+		const landed = run(standing, 1, (s, dt) => control(s, pikuniku, down, dt, 500, [lower, ledge]));
+
+		expect(landed.y).toBe(0);
+	});
+
+	it('does nothing on the grass', () => {
+		expect(control(makeState(), pikuniku, down, 0.1, 500)).toMatchObject({ y: 0, grounded: true });
+	});
+
+	it('makes Uno fall asleep on a ledge instead', () => {
+		const next = control(standing, uno, down, 0, 500, [ledge]);
+
+		expect(next).toMatchObject({ mode: 'fallAsleep', y: 40, grounded: true });
+	});
+});
+
+describe('ledgeFor', () => {
+	it('places a ledge over the underline, relative to the strip', () => {
+		const underline = { left: 300, right: 500, top: 400 };
+		const track = { left: 100, ground: 480 };
+
+		expect(ledgeFor(underline, track, 32, 2)).toEqual({
+			// Over the ledge whenever the sprite's middle is
+			left: 300 - 100 - 16,
+			right: 500 - 100 - 16,
+			// Feet sink one sprite pixel into the underline, like the grass
+			height: 480 - 402
+		});
 	});
 });

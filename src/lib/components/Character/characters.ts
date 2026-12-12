@@ -37,11 +37,14 @@ export const pikuniku: CharacterSprite = {
 	columns: 18,
 	rows: 1,
 	idle: { row: 0, start: 0, count: 2, fps: 2.5, faces: 'front' },
-	walk: { row: 0, start: 2, count: 8, fps: 8, faces: 'right' },
+	// Quicker steps to go with his quicker pace
+	walk: { row: 0, start: 2, count: 8, fps: 13, faces: 'right' },
 	air: {
 		rising: { row: 0, start: 10, count: 1, fps: 1, faces: 'right' },
 		falling: { row: 0, start: 11, count: 2, fps: 8, faces: 'right' }
 	},
-	// Much higher than Uno, and now and then on his own (about every 5 seconds)
-	jump: { height: 90, time: 0.63, wanderRate: 0.2 }
+	// Much higher than Uno. On his own, he hops up onto underlines he passes under.
+	jump: { height: 90, time: 0.63, wanderRate: 0.2 },
+	// Faster than Uno, wandering and when steered
+	speed: { wander: 52, controlled: 88 }
 };

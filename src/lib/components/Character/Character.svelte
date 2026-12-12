@@ -13,8 +13,10 @@
 		type CharacterSprite,
 		type CharacterState,
 		type HeldKeys,
+		type Ledge,
 		type Shape
 	} from './character';
+	import { measureLedges } from './ledges';
 
 	let { character }: { character: CharacterSprite } = $props();
 
@@ -26,13 +28,22 @@
 	let current = $state<CharacterState | null>(null);
 	let controlled = $state(false);
 	let button = $state<HTMLButtonElement>();
+	let track = $state<HTMLElement>();
+	// Link underlines to land on. Read every animation frame, so not reactive.
+	let ledges: Ledge[] = [];
 	// Read every animation frame, so it doesn't need to be reactive
 	const held: HeldKeys = { left: false, right: false, sleep: false, jump: false };
 	const hintID = $props.id();
 
-	// Only mention sleeping for characters who can
-	let sleepHint = $derived(character.sleep ? ', hold ↓ or S to sleep' : '');
-	let sleepDescription = $derived(character.sleep ? ', hold the down arrow or S to sleep' : '');
+	// The down key sleeps, or drops through an underline for characters who don't sleep
+	let sleepHint = $derived(
+		character.sleep ? ', hold ↓ or S to sleep' : ', ↓ or S to drop through an underline'
+	);
+	let sleepDescription = $derived(
+		character.sleep
+			? ', hold the down arrow or S to sleep'
+			: ', the down arrow or S to drop through an underline'
+	);
 
 	let maxX = $derived(Math.max(0, width - SIZE));
 	let ready = $derived(width > 0);
@@ -52,6 +63,32 @@
 	let shape = $derived(SHAPE_SCALES[current ? shapeFor(current) : 'normal']);
 	let scaleX = $derived(shape.x);
 	let scaleY = $derived(shape.y);
+
+	function remeasureLedges() {
+		if (track) {
+			// Unlike the grass, the sprite stands right on top of an underline
+			ledges = measureLedges(track, SIZE, 0);
+		}
+	}
+
+	// Re-measure whenever the strip changes size (the sentence reflows with it)
+	// and once web fonts have loaded and moved the text
+	$effect(() => {
+		if (width > 0) {
+			remeasureLedges();
+		}
+	});
+	$effect(() => {
+		let cancelled = false;
+		document.fonts?.ready.then(() => {
+			if (!cancelled) {
+				remeasureLedges();
+			}
+		});
+		return () => {
+			cancelled = true;
+		};
+	});
 
 	function releaseKeys() {
 		held.left = false;
@@ -132,8 +169,8 @@
 			last = now;
 			if (current) {
 				current = controlled
-					? control(current, character, held, dt, maxX)
-					: step(current, character, dt, maxX);
+					? control(current, character, held, dt, maxX, ledges)
+					: step(current, character, dt, maxX, Math.random, ledges);
 				held.jump = false;
 			}
 			id = requestAnimationFrame(tick);
@@ -143,7 +180,13 @@
 	});
 </script>
 
-<svelte:window {onkeydown} {onkeyup} {onpointerdown} onblur={releaseKeys} />
+<svelte:window
+	{onkeydown}
+	{onkeyup}
+	{onpointerdown}
+	onblur={releaseKeys}
+	onresize={remeasureLedges}
+/>
 
 <!-- Sits one sprite pixel low so the character's bottom outline overlaps the top of the grass -->
 <div
@@ -151,6 +194,7 @@
 	style:height="{SIZE}px"
 	style:bottom="calc(100% - {SCALE}px)"
 	bind:clientWidth={width}
+	bind:this={track}
 	data-testid="character-track"
 >
 	{#if current && frame}

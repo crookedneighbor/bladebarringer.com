@@ -33,7 +33,6 @@
 				</span>
 				Blade Barringer
 			</a>
-			<span>Chicago, IL</span>
 		</header>
 
 		<main>

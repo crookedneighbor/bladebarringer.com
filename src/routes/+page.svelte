@@ -14,10 +14,14 @@
 	<div class="flex flex-col gap-16 sm:gap-18">
 		<h1 class="text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em]">
 			Hi, I'm Blade. I write software for Magic players at
-			<a class={linkClass} href="https://github.com/scryfall">Scryfall</a>, make
-			<a class={linkClass} href="https://bladebarringer.itch.io/">tiny games in three hours</a>
+			<a class={linkClass} href="https://github.com/scryfall" data-ledge>Scryfall</a>, make
+			<a class={linkClass} href="https://bladebarringer.itch.io/" data-ledge>
+				tiny games in three hours
+			</a>
 			with friends, and buy far too many
-			<a class={linkClass} href="https://bandcamp.com/crookedneighbor">records on Bandcamp</a>.
+			<a class={linkClass} href="https://bandcamp.com/crookedneighbor" data-ledge>
+				records on Bandcamp
+			</a>.
 		</h1>
 
 		<!-- The grass spans the window; the characters stay within the text column -->

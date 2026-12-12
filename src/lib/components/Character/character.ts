@@ -23,7 +23,28 @@ export type CharacterState = {
 	squash: number;
 	/** Seconds left of the little stretch after taking off */
 	stretch: number;
+	/** Standing on the grass or a ledge, rather than jumping or falling */
+	grounded: boolean;
 };
+
+/**
+ * Something to stand on above the grass, like a link's underline. Ledges are
+ * one-way: characters pass up through them and only land coming down.
+ */
+export type Ledge = {
+	/** The range of `x` (the sprite's left edge) where a character is over the ledge */
+	left: number;
+	right: number;
+	/** How far the top of the ledge is above the grass, in displayed pixels */
+	height: number;
+};
+
+/** How far a ledge can shift (say, as fonts load) before a character standing on it falls */
+const LEDGE_TOLERANCE = 4;
+
+function isOver(ledge: Ledge, x: number) {
+	return x >= ledge.left && x <= ledge.right;
+}
 
 /** Each frame is 16×16 in a sprite sheet */
 export const FRAME_SIZE = 16;
@@ -62,6 +83,8 @@ export type CharacterSprite = {
 		asleep: Directional;
 	};
 	jump: Jump;
+	/** Leave out for the usual walking pace */
+	speed?: Speed;
 	/** Leave out to keep the idle or walk frames while in the air */
 	air?: {
 		/** Played once from takeoff to the top of the jump */
@@ -76,7 +99,10 @@ export type Jump = {
 	height: number;
 	/** Seconds from leaving the grass to landing again */
 	time: number;
-	/** How often they jump on their own while wandering, on average per second */
+	/**
+	 * How often they jump on their own while wandering, on average per second.
+	 * They only do it when there's a ledge right above them to land on.
+	 */
 	wanderRate?: number;
 };
 
@@ -93,17 +119,25 @@ export function sleepTransitionTime(sprite: CharacterSprite, facing: Facing) {
 	return strip.count / strip.fps;
 }
 
-/** Displayed pixels per second */
+/** In displayed pixels per second */
+export type Speed = {
+	/** Walking around on their own. The walk frames' fps are set for this pace. */
+	wander: number;
+	/** A bit quicker when the player is steering */
+	controlled: number;
+};
+
+/** The usual walking pace, in displayed pixels per second */
 export const WALK_SPEED = 32;
-/** A bit quicker when the player is steering, in displayed pixels per second */
 export const CONTROLLED_WALK_SPEED = 48;
+const DEFAULT_SPEED: Speed = { wander: WALK_SPEED, controlled: CONTROLLED_WALK_SPEED };
 /** Shortest walk worth taking, in displayed pixels */
 const MIN_WALK_DISTANCE = 48;
 /** Chance of falling asleep each time a walk ends */
 const SLEEP_CHANCE = 0.35;
 
 export function isAirborne(state: CharacterState) {
-	return state.y > 0 || state.vy > 0;
+	return !state.grounded;
 }
 
 /** How long a character stays squashed after landing, in seconds */
@@ -132,21 +166,51 @@ function gravityFor(jump: Jump) {
 /** Leave the grass with a little stretch */
 function launch(state: CharacterState, jump: Jump): CharacterState {
 	const vy = (4 * jump.height) / jump.time;
-	return { ...state, vy, squash: 0, stretch: JUMP_STRETCH_TIME };
+	return { ...state, vy, grounded: false, squash: 0, stretch: JUMP_STRETCH_TIME };
 }
 
-/** Rise and fall under gravity, squashing a little on landing */
-function applyGravity(state: CharacterState, jump: Jump, dt: number): CharacterState {
+/**
+ * Rise and fall under gravity, landing on the grass or on a ledge on the way
+ * down (squashing a little), and falling when walking off the end of a ledge.
+ */
+function applyGravity(
+	state: CharacterState,
+	jump: Jump,
+	dt: number,
+	ledges: Ledge[]
+): CharacterState {
 	const squash = Math.max(0, state.squash - dt);
 	const stretch = Math.max(0, state.stretch - dt);
-	if (!isAirborne(state)) {
-		return { ...state, squash, stretch };
+
+	if (state.grounded) {
+		if (state.y === 0) {
+			return { ...state, squash, stretch };
+		}
+		// Standing on a ledge: stay on it (following it if it shifted a little),
+		// or step off the end and start falling
+		const ledge = ledges.find(
+			(l) => isOver(l, state.x) && Math.abs(l.height - state.y) <= LEDGE_TOLERANCE
+		);
+		return ledge
+			? { ...state, y: ledge.height, squash, stretch }
+			: { ...state, vy: 0, grounded: false, squash, stretch };
 	}
+
 	const vy = state.vy - gravityFor(jump) * dt;
 	const y = state.y + ((state.vy + vy) / 2) * dt;
-	return y <= 0
-		? { ...state, y: 0, vy: 0, squash: LANDING_SQUASH_TIME, stretch: 0 }
-		: { ...state, y, vy, squash, stretch };
+	const landed = { vy: 0, grounded: true, squash: LANDING_SQUASH_TIME, stretch: 0 };
+
+	// Only land on a ledge while coming down onto it from above
+	if (vy <= 0) {
+		const crossed = ledges.filter(
+			(l) => isOver(l, state.x) && state.y >= l.height && y <= l.height
+		);
+		const highest = Math.max(0, ...crossed.map((l) => l.height));
+		if (y <= highest) {
+			return { ...state, ...landed, y: highest };
+		}
+	}
+	return { ...state, y, vy, squash, stretch };
 }
 
 type Random = () => number;
@@ -181,7 +245,8 @@ export function createCharacter(maxX: number, random: Random = Math.random): Cha
 		y: 0,
 		vy: 0,
 		squash: 0,
-		stretch: 0
+		stretch: 0,
+		grounded: true
 	};
 }
 
@@ -194,7 +259,8 @@ export function step(
 	sprite: CharacterSprite,
 	dt: number,
 	maxX: number,
-	random: Random = Math.random
+	random: Random = Math.random,
+	ledges: Ledge[] = []
 ): CharacterState {
 	const limit = Math.max(0, maxX);
 	// Keep the character on screen if the window got narrower, and land any
@@ -207,21 +273,26 @@ export function step(
 			elapsed: state.elapsed + dt
 		},
 		sprite.jump,
-		dt
+		dt,
+		ledges
 	);
 	const sleepTransition = sleepTransitionTime(sprite, next.facing);
 
-	// Some characters hop now and then while they're up and about
+	// Some characters hop now and then while they're up and about, but only up
+	// onto a ledge right above them that a jump can reach
 	const wanderRate = sprite.jump.wanderRate ?? 0;
 	const awake = next.mode === 'idle' || next.mode === 'walk';
-	if (wanderRate > 0 && awake && !isAirborne(next) && random() < wanderRate * dt) {
+	const ledgeAbove = ledges.some(
+		(l) => isOver(l, next.x) && l.height > next.y && l.height - next.y <= sprite.jump.height
+	);
+	if (wanderRate > 0 && awake && ledgeAbove && !isAirborne(next) && random() < wanderRate * dt) {
 		next = launch(next, sprite.jump);
 	}
 
 	switch (next.mode) {
 		case 'walk': {
 			const distance = next.targetX - next.x;
-			const travel = WALK_SPEED * dt;
+			const travel = (sprite.speed ?? DEFAULT_SPEED).wander * dt;
 			if (Math.abs(distance) > travel) {
 				return { ...next, x: next.x + Math.sign(distance) * travel };
 			}
@@ -252,6 +323,7 @@ export function step(
 export type HeldKeys = {
 	left: boolean;
 	right: boolean;
+	/** The down key: sleep, or drop through a ledge for characters who don't sleep */
 	sleep: boolean;
 	/** True for one step after the jump key is pressed, not while it's held */
 	jump: boolean;
@@ -280,14 +352,15 @@ export function controlKeyFor(key: string): keyof HeldKeys | undefined {
 /**
  * Advance a controlled character by `dt` seconds. Holding sleep wins over
  * moving; holding both directions cancels out. They can steer in the air, but
- * can only jump from the grass and only fall asleep once they've landed.
+ * can only jump while standing and only fall asleep once they've landed.
  */
 export function control(
 	state: CharacterState,
 	sprite: CharacterSprite,
 	keys: HeldKeys,
 	dt: number,
-	maxX: number
+	maxX: number,
+	ledges: Ledge[] = []
 ): CharacterState {
 	const limit = Math.max(0, maxX);
 	let next: CharacterState = applyGravity(
@@ -298,7 +371,8 @@ export function control(
 			elapsed: state.elapsed + dt
 		},
 		sprite.jump,
-		dt
+		dt,
+		ledges
 	);
 	const sleepTransition = sleepTransitionTime(sprite, next.facing);
 
@@ -307,7 +381,12 @@ export function control(
 		next = launch(next, sprite.jump);
 	}
 
-	// Characters who don't sleep ignore the sleep key
+	// Characters who don't sleep use the down key to drop through the ledge
+	// they're standing on. Starting just below it means they don't land on it again.
+	if (keys.sleep && !sprite.sleep && !isAirborne(next) && next.y > 0) {
+		next = { ...next, y: next.y - 0.01, vy: 0, grounded: false };
+	}
+
 	if (keys.sleep && sprite.sleep && !isAirborne(next)) {
 		switch (next.mode) {
 			case 'asleep':
@@ -332,7 +411,8 @@ export function control(
 	const direction = Number(keys.right) - Number(keys.left);
 	if (direction !== 0) {
 		const facing = direction < 0 ? 'left' : 'right';
-		const x = Math.min(Math.max(next.x + direction * CONTROLLED_WALK_SPEED * dt, 0), limit);
+		const speed = sprite.speed ?? DEFAULT_SPEED;
+		const x = Math.min(Math.max(next.x + direction * speed.controlled * dt, 0), limit);
 		// Pushing against the edge: face that way but stand still
 		if (x === next.x) {
 			return next.mode === 'idle' && next.facing === facing
@@ -342,7 +422,7 @@ export function control(
 		// Play the walk frames faster to match the faster pace
 		const elapsed =
 			next.mode === 'walk' && next.facing === facing
-				? state.elapsed + dt * (CONTROLLED_WALK_SPEED / WALK_SPEED)
+				? state.elapsed + dt * (speed.controlled / speed.wander)
 				: 0;
 		return { ...next, mode: 'walk', facing, x, targetX: x, elapsed, duration: 0 };
 	}
