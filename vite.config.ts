@@ -5,8 +5,6 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import adapter from '@sveltejs/adapter-static';
 import { mdsvex } from 'mdsvex';
 
-const IGNORABLE_WARNINGS = ['Error: Not implemented: HTMLCanvasElement.prototype.getContext'];
-
 export default defineConfig(({ mode }) => ({
 	plugins: [
 		tailwindcss(),
@@ -25,14 +23,11 @@ export default defineConfig(({ mode }) => ({
 
 	test: {
 		environment: 'jsdom',
-		setupFiles: ['./vitest-setup.ts'],
+		// reuse one jsdom per worker while keeping each test file isolated
+		pool: 'vmThreads',
+		setupFiles: ['./vitest-setup-canvas.ts', './vitest-setup.ts'],
 		include: ['src/**/*.test.{js,ts}', 'src/**/*.test.svelte.{js,ts}'],
 		restoreMocks: true,
-		globals: true,
-		onConsoleLog(log: string) {
-			if (IGNORABLE_WARNINGS.find((warning) => log.includes(warning))) {
-				return false;
-			}
-		}
+		globals: true
 	}
 }));
