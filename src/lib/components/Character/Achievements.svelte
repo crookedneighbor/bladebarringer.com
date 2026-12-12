@@ -9,7 +9,7 @@
 
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { ACHIEVEMENTS, hasPlayerAchievement, stickersFor } from './achievements';
+	import { ACHIEVEMENTS, PLAYER, hasPlayerAchievement, stickersFor } from './achievements';
 	import type { AchievementTracker } from './achievementTracker.svelte';
 
 	let {
@@ -28,7 +28,9 @@
 	// Achievements are a surprise: the book only turns up once the player's earned one
 	let revealed = $derived(hasPlayerAchievement(tracker.earned));
 	let tab = $state(0);
-	let page = $derived(stickersFor(owners[tab]?.name ?? '', tracker.earned));
+	let owner = $derived(owners[tab]);
+	let page = $derived(stickersFor(owner?.name ?? '', tracker.earned));
+	let heading = $derived(owner?.name === PLAYER ? 'Your stickers' : `${owner?.label}'s stickers`);
 	let dialog = $state<HTMLDialogElement>();
 	let tabs = $state<HTMLButtonElement[]>([]);
 	/** Whether the clear button is asking to be sure, since clearing can't be undone */
@@ -85,9 +87,14 @@
 		}
 	});
 
-	/** Left and right arrows move between the tabs, as in any tab list */
+	/** Up and down arrows move between the ribbons (left and right too), as in any tab list */
 	function onTabKey(event: KeyboardEvent) {
-		const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
+		const steps: Record<string, number> = {
+			ArrowUp: -1,
+			ArrowDown: 1,
+			ArrowLeft: -1,
+			ArrowRight: 1
+		};
 		const step = steps[event.key];
 		if (!step) {
 			return;
@@ -124,91 +131,97 @@
 		}
 	}}
 >
-	<div class="header">
-		<h2 id="{id}-title">Sticker book</h2>
-		<button class="close" type="button" aria-label="Close" onclick={() => (open = false)}>×</button>
-	</div>
-	<div class="tabs" role="tablist" aria-label="Whose stickers">
-		{#each owners as owner, index (owner.name)}
-			<button
-				bind:this={tabs[index]}
-				class="tab"
-				type="button"
-				role="tab"
-				id="{id}-tab-{index}"
-				aria-selected={tab === index}
-				aria-controls="{id}-page"
-				tabindex={tab === index ? 0 : -1}
-				onclick={() => (tab = index)}
-				onkeydown={onTabKey}
-			>
-				{#if owner.icon}
-					<span
-						class="icon"
-						aria-hidden="true"
-						style:width="{owner.icon.width}px"
-						style:height="{owner.icon.height}px"
-						style:background-image="url('{owner.icon.src}')"
-						style:background-size={owner.icon.size}
-					></span>
-				{:else}
-					<span aria-hidden="true">★</span>
-				{/if}
-				{owner.label}
-			</button>
-		{/each}
-	</div>
-	<div class="page" role="tabpanel" id="{id}-page" aria-labelledby="{id}-tab-{tab}">
-		{#if page.found.length === 0 && page.hidden === 0}
-			<p class="empty">Nothing here yet.</p>
-		{:else}
-			<ul class="stickers">
-				{#each page.found as achievement, index (achievement.id)}
-					<li class="sticker" style:rotate="{index % 2 ? 1.5 : -2}deg">
-						<svg width="28" height="28" viewBox="0 0 9 9" aria-hidden="true">
-							<path d="M4 0h1v2h1v1h3v1H8v1H7v1h1v3H7V8H6V7H3v1H2v1H1V6h1V5H1V4H0V3h3V2h1z" />
-						</svg>
-						<strong>{achievement.title}</strong>
-						<span>{achievement.description}</span>
-					</li>
-				{/each}
-				{#each { length: page.hidden }, index (index)}
-					<li class="sticker missing" aria-label="Not found yet">?</li>
-				{/each}
-			</ul>
-		{/if}
-	</div>
-	<div class="footer">
-		<p class="summary">
-			{found} of {ACHIEVEMENTS.length} found.{found < ACHIEVEMENTS.length
-				? ' The rest are a surprise.'
-				: ''}
-		</p>
-		{#if confirming}
-			<div class="confirm" role="group" aria-label="Clear every achievement?">
-				<span>Clear them all?</span>
-				<button
-					bind:this={confirmButton}
-					class="clear danger"
-					type="button"
-					data-testid="confirm-clear"
-					onclick={clearAll}
-				>
-					Clear
+	<div class="spread">
+		<div class="sheet">
+			<div class="header">
+				<div class="titles">
+					<p class="eyebrow">Sticker book</p>
+					<h2 id="{id}-title">{heading}</h2>
+				</div>
+				<button class="close" type="button" aria-label="Close" onclick={() => (open = false)}>
+					×
 				</button>
-				<button class="clear" type="button" onclick={keep}>Keep</button>
 			</div>
-		{:else}
-			<button
-				bind:this={clearButton}
-				class="clear"
-				type="button"
-				data-testid="clear-achievements"
-				onclick={() => (confirming = true)}
-			>
-				Clear achievements
-			</button>
-		{/if}
+			<div class="page" role="tabpanel" id="{id}-page" aria-labelledby="{id}-tab-{tab}">
+				{#if page.found.length === 0 && page.hidden === 0}
+					<p class="empty">Nothing here yet.</p>
+				{:else}
+					<ul class="stickers">
+						{#each page.found as achievement, index (achievement.id)}
+							<li class="sticker" style:rotate="{index % 2 ? 1.5 : -2}deg">
+								<svg width="28" height="28" viewBox="0 0 9 9" aria-hidden="true">
+									<path d="M4 0h1v2h1v1h3v1H8v1H7v1h1v3H7V8H6V7H3v1H2v1H1V6h1V5H1V4H0V3h3V2h1z" />
+								</svg>
+								<strong>{achievement.title}</strong>
+								<span>{achievement.description}</span>
+							</li>
+						{/each}
+						{#each { length: page.hidden }, index (index)}
+							<li class="sticker missing" aria-label="Not found yet">?</li>
+						{/each}
+					</ul>
+				{/if}
+			</div>
+			<div class="footer">
+				<p class="summary">{found} of {ACHIEVEMENTS.length} found.</p>
+				{#if confirming}
+					<div class="confirm" role="group" aria-label="Clear every achievement?">
+						<span>Clear them all?</span>
+						<button
+							bind:this={confirmButton}
+							class="clear danger"
+							type="button"
+							data-testid="confirm-clear"
+							onclick={clearAll}
+						>
+							Clear
+						</button>
+						<button class="clear" type="button" onclick={keep}>Keep</button>
+					</div>
+				{:else}
+					<button
+						bind:this={clearButton}
+						class="clear"
+						type="button"
+						data-testid="clear-achievements"
+						onclick={() => (confirming = true)}
+					>
+						Clear achievements
+					</button>
+				{/if}
+			</div>
+		</div>
+		<!-- Bookmark ribbons down the right edge, one per owner; the open one joins the page -->
+		<div class="ribbons" role="tablist" aria-label="Whose stickers" aria-orientation="vertical">
+			{#each owners as owner, index (owner.name)}
+				<button
+					bind:this={tabs[index]}
+					class="ribbon"
+					type="button"
+					role="tab"
+					id="{id}-tab-{index}"
+					aria-selected={tab === index}
+					aria-controls="{id}-page"
+					tabindex={tab === index ? 0 : -1}
+					onclick={() => (tab = index)}
+					onkeydown={onTabKey}
+				>
+					{#if owner.icon}
+						<span
+							class="icon"
+							aria-hidden="true"
+							style:width="{owner.icon.width}px"
+							style:height="{owner.icon.height}px"
+							style:background-image="url('{owner.icon.src}')"
+							style:background-size={owner.icon.size}
+						></span>
+					{:else}
+						<span class="star" aria-hidden="true">★</span>
+					{/if}
+					<span class="label">{owner.label}</span>
+				</button>
+			{/each}
+		</div>
 	</div>
 </dialog>
 
@@ -238,23 +251,19 @@
 		background: var(--color-dream-teal);
 	}
 
-	/* A pixel sticker book: cream pages, navy ink, a hard drop shadow */
+	/* A pixel sticker book: a cream page with bookmark ribbons down its right edge */
 	.book {
 		/* Centred on the screen: Tailwind's reset takes away a dialog's own margins */
 		margin: auto;
-		width: min(480px, calc(100vw - 32px));
-		box-sizing: border-box;
-		padding: 20px 22px 22px;
-		border: 4px solid var(--color-dream-navy);
-		background: var(--color-dream-cream);
-		box-shadow: 6px 6px 0 0 var(--color-dream-navy);
+		max-width: calc(100vw - 16px);
+		padding: 0 0 6px;
+		border: none;
+		background: none;
 		color: var(--color-dream-navy);
+		overflow: visible;
 	}
 
 	.book[open] {
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
 		animation: book-in 0.2s steps(3, end) both;
 	}
 
@@ -262,19 +271,64 @@
 		background: color-mix(in oklab, var(--color-dream-navy) 45%, transparent);
 	}
 
+	.spread {
+		display: flex;
+		align-items: flex-start;
+	}
+
+	.sheet {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		width: min(420px, calc(100vw - 16px - var(--ribbon-open)));
+		min-height: 420px;
+		max-height: calc(100vh - 32px);
+		box-sizing: border-box;
+		padding: 22px;
+		overflow-y: auto;
+		border: 4px solid var(--color-dream-navy);
+		background: var(--color-dream-cream);
+		box-shadow: 6px 6px 0 0 var(--color-dream-navy);
+	}
+
+	.spread {
+		--ribbon: 76px;
+		--ribbon-open: 88px;
+	}
+
 	.header {
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.titles {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.eyebrow {
+		margin: 0;
+		color: var(--color-dream-teal);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 	}
 
 	h2 {
 		margin: 0;
-		font-size: 22px;
+		font-size: 30px;
 		font-weight: 700;
+		line-height: 1.1;
 	}
 
 	.close {
+		flex: none;
 		width: 36px;
 		height: 36px;
 		border: 3px solid var(--color-dream-navy);
@@ -285,31 +339,51 @@
 		cursor: pointer;
 	}
 
-	.tabs {
+	.ribbons {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		border-bottom: 3px solid var(--color-dream-navy);
+		flex-direction: column;
+		gap: 8px;
+		margin-top: 30px;
 	}
 
-	.tab {
+	.ribbon {
 		display: flex;
+		flex-direction: column;
 		align-items: center;
-		gap: 6px;
-		min-height: 44px;
-		padding: 0 10px;
+		justify-content: center;
+		gap: 2px;
+		width: var(--ribbon);
+		min-height: 64px;
+		box-sizing: border-box;
+		padding: 4px;
 		border: 3px solid var(--color-dream-navy);
-		border-bottom: none;
-		background: var(--color-dream-cream);
-		color: var(--color-dream-navy);
-		font-size: 14px;
+		border-left: none;
+		background: var(--color-dream-teal);
+		box-shadow: 4px 4px 0 0 var(--color-dream-navy);
+		color: var(--color-dream-cream);
+		font-size: 12px;
 		font-weight: 600;
 		cursor: pointer;
 	}
 
-	.tab[aria-selected='true'] {
-		background: var(--color-dream-navy);
-		color: var(--color-dream-cream);
+	.ribbon:hover,
+	.ribbon:focus-visible {
+		background: color-mix(in oklab, var(--color-dream-teal) 70%, var(--color-dream-navy));
+	}
+
+	/* The open ribbon runs into the page, covering its edge, so they read as one */
+	.ribbon[aria-selected='true'] {
+		position: relative;
+		z-index: 2;
+		width: var(--ribbon-open);
+		margin-left: -4px;
+		background: var(--color-dream-cream);
+		color: var(--color-dream-navy);
+	}
+
+	.star {
+		font-size: 20px;
+		line-height: 32px;
 	}
 
 	.icon {
@@ -320,7 +394,7 @@
 
 	.stickers {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 14px;
 		margin: 0;
 		padding: 0;
@@ -333,7 +407,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: 6px;
-		min-height: 150px;
+		min-height: 140px;
 		box-sizing: border-box;
 		padding: 10px;
 		border: 3px solid var(--color-dream-navy);
@@ -364,6 +438,9 @@
 
 	.footer {
 		display: flex;
+		margin-top: auto;
+		padding-top: 12px;
+		border-top: 3px dashed var(--color-dream-teal);
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
@@ -427,9 +504,23 @@
 		}
 	}
 
+	/* On a phone the ribbons slim down to their icons, leaving the page the room */
 	@media (max-width: 480px) {
-		.stickers {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+		.spread {
+			--ribbon: 56px;
+			--ribbon-open: 64px;
+		}
+
+		.sheet {
+			padding: 16px;
+		}
+
+		h2 {
+			font-size: 24px;
+		}
+
+		.ribbon .label {
+			font-size: 10px;
 		}
 	}
 </style>
