@@ -19,7 +19,7 @@ export const RAIN_TOP = 30;
 
 /** Drifting speed on its own, and a little quicker when steered, in pixels per second */
 const DRIFT_SPEED = 12;
-export const CONTROLLED_DRIFT_SPEED = 16;
+export const CONTROLLED_DRIFT_SPEED = 44;
 /** How fast it floats over to someone it wants to chat with, in pixels per second */
 const APPROACH_SPEED = 30;
 /** Only turn around for a drift that goes this far sideways, not a mostly up-or-down one */

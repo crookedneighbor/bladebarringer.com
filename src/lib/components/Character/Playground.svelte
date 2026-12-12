@@ -78,6 +78,8 @@
 	const BUBBLE_COUNT = Object.keys(BUBBLE_COLUMNS).length;
 	/** The name rained-on letters are styled by, with ::highlight(rained) in app.css */
 	const HIGHLIGHT = 'rained';
+	/** How far the sky reaches above the top of the text, so the cloud can get above the first line */
+	const HEADROOM = CLOUD_HEIGHT + 8;
 
 	let width = $state(0);
 	let actors = $state<CharacterState[]>([]);
@@ -149,10 +151,8 @@
 		ledges = measureLedges(track, SIZE, 0);
 		const ground = track.parentElement;
 		if (heading && ground) {
-			skyHeight = Math.max(
-				0,
-				ground.getBoundingClientRect().top - heading.getBoundingClientRect().top
-			);
+			const top = heading.getBoundingClientRect().top - HEADROOM;
+			skyHeight = Math.max(0, ground.getBoundingClientRect().top - top);
 		}
 	}
 
@@ -493,7 +493,7 @@
 {/snippet}
 
 {#if text}
-	<!-- The cloud's sky: from the top of the text down to the grass. Drawn first,
+	<!-- The cloud's sky: from a little above the top of the text down to the grass. Drawn first,
 	     so the characters stand in front of the cloud. -->
 	<div class="sky" style:height="{skyHeight}px" bind:this={skyElement} data-testid="cloud-sky">
 		{#if cloud}
