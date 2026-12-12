@@ -1,7 +1,14 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	let { children }: { children: Snippet } = $props();
+	let {
+		hero,
+		children
+	}: {
+		/** Shown on the light band under the header, before the rest of the page */
+		hero?: Snippet;
+		children: Snippet;
+	} = $props();
 
 	const links = [
 		{ label: 'GitHub', href: 'https://github.com/crookedneighbor' },
@@ -20,47 +27,62 @@
 	/>
 </svelte:head>
 
-<div
-	class="site min-h-screen overflow-x-clip bg-dream-navy px-[6vw] py-12 text-dream-cream sm:py-18"
->
-	<div class="mx-auto flex max-w-[1100px] flex-col gap-16 sm:gap-18">
-		<header class="flex flex-wrap items-center justify-between gap-4 text-[15px] text-dream-mint">
-			<a href="/" class="flex items-center gap-3 font-semibold text-dream-cream no-underline">
+<div class="site min-h-screen overflow-x-clip bg-dream-navy text-dream-cream">
+	<!-- A light band across the top of the window, carrying on through the hero -->
+	<header class="bg-dream-cream px-[6vw] py-5 text-[15px] text-dream-navy">
+		<div class="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-4">
+			<a href="/" class="flex items-center gap-3 font-semibold no-underline">
 				<span aria-hidden="true" class="flex">
-					<span class="size-2.5 bg-dream-cream"></span>
+					<span class="size-2.5 bg-dream-navy"></span>
 					<span class="size-2.5 bg-dream-teal"></span>
 					<span class="size-2.5 bg-dream-mint"></span>
 				</span>
 				Blade Barringer
 			</a>
-		</header>
+		</div>
+	</header>
 
-		<main>
-			{@render children()}
-		</main>
+	<main>
+		{#if hero}
+			<div class="bg-dream-cream px-[6vw] pt-16 text-dream-navy sm:pt-18">
+				<div class="mx-auto max-w-[1100px]">
+					{@render hero()}
+				</div>
+			</div>
+		{/if}
 
-		<footer
-			class="flex flex-wrap justify-between gap-x-9 gap-y-4 border-t-2 border-dream-teal pt-6 text-base"
-		>
-			<span class="text-dream-mint">
-				Code since 2012: markdown-it plugins, a Scryfall API client, Godot jam templates.
-			</span>
-			<span class="flex flex-wrap gap-x-7 gap-y-3 font-medium">
-				{#each links as link (link.href)}
-					<a href={link.href} class="no-underline hover:text-dream-mint">{link.label} ↗</a>
-				{/each}
-			</span>
-			<p class="w-full text-sm text-dream-mint">
-				Colors from the
-				<a
-					href="https://lospec.com/palette-list/bluedream4"
-					class="underline decoration-dream-teal underline-offset-4 hover:text-dream-cream"
-				>
-					Blue Dream 4
-				</a>
-				palette by Snowy Owl, via Lospec.
-			</p>
-		</footer>
+		<div class="px-[6vw] pt-16 sm:pt-18">
+			<div class="mx-auto max-w-[1100px]">
+				{@render children()}
+			</div>
+		</div>
+	</main>
+
+	<div class="px-[6vw] pt-16 pb-12 sm:pt-18 sm:pb-18">
+		<div class="mx-auto max-w-[1100px]">
+			<footer
+				class="flex flex-wrap justify-between gap-x-9 gap-y-4 border-t-2 border-dream-teal pt-6 text-base"
+			>
+				<span class="text-dream-mint">
+					Code since 2012: markdown-it plugins, a Scryfall API client, Godot jam templates.
+				</span>
+				<span class="flex flex-wrap gap-x-7 gap-y-3 font-medium">
+					{#each links as link (link.href)}
+						<a href={link.href} class="no-underline hover:text-dream-mint">{link.label} ↗</a>
+					{/each}
+				</span>
+				<p class="w-full text-sm text-dream-mint">
+					Colors from the
+					<a
+						href="https://lospec.com/palette-list/bluedream4"
+						class="underline decoration-dream-teal underline-offset-4 hover:text-dream-cream"
+					>
+						Blue Dream 4
+					</a>
+					palette by Snowy Owl, via Lospec.
+				</p>
+			</footer>
+		</div>
 	</div>
 </div>
 

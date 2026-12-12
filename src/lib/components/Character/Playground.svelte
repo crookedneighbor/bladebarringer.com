@@ -55,13 +55,14 @@
 		endChat,
 		findChatPartners,
 		findCloudPartner,
+		showersBeforeChat,
 		gather,
 		isFinished,
 		startConversation,
 		type Conversation
 	} from './conversation';
 	import { measureLedges } from './ledges';
-	import { letterBelow } from './letters';
+	import { FADE_STEPS, LetterFader, letterAbove, letterBelow } from './letters';
 
 	let {
 		characters,
@@ -76,8 +77,10 @@
 	const SCALE = 2;
 	const SIZE = FRAME_SIZE * SCALE;
 	const BUBBLE_COUNT = Object.keys(BUBBLE_COLUMNS).length;
-	/** The name rained-on letters are styled by, with ::highlight(rained) in app.css */
+	/** Coloured letters step through ::highlight(rained-1) to (rained-8), in app.css */
 	const HIGHLIGHT = 'rained';
+	/** How far above a character's feet to look for the letter they're standing under */
+	const REACH_UP = 20;
 	/** How far the sky reaches above the top of the text, so the cloud can get above the first line */
 	const HEADROOM = CLOUD_HEIGHT + 8;
 
@@ -104,10 +107,12 @@
 	const cloudHeld: CloudKeys = { left: false, right: false, up: false, down: false, rain: false };
 	// Seconds until anyone can chat again
 	let cooldown = 0;
+	// Showers the cloud has on its own before it next drops by for a chat
+	let showersLeft = showersBeforeChat();
 	// The letter the rain is landing on, and whether it's been coloured yet
 	let rainTarget: Range | null = null;
 	let rainTargetSoaked = false;
-	let highlight: Highlight | null = null;
+	let fader: LetterFader | null = null;
 	const hintID = $props.id();
 
 	let maxX = $derived(Math.max(0, width - SIZE));
@@ -177,19 +182,44 @@
 		};
 	});
 
-	// Letters the cloud has rained on. Browsers without the highlight API still
-	// get the rain, just not the colour.
+	// Letters the cloud has rained on or the characters have stood on fade to a
+	// new colour. Browsers without the highlight API go without the colour.
 	$effect(() => {
 		if (!text || !('highlights' in CSS)) {
 			return;
 		}
-		highlight = new Highlight();
-		CSS.highlights.set(HIGHLIGHT, highlight);
+		const names = Array.from({ length: FADE_STEPS }, (_, i) => `${HIGHLIGHT}-${i + 1}`);
+		const highlights = names.map((name) => {
+			const highlight = new Highlight();
+			CSS.highlights.set(name, highlight);
+			return highlight;
+		});
+		fader = new LetterFader(highlights);
 		return () => {
-			CSS.highlights.delete(HIGHLIGHT);
-			highlight = null;
+			for (const name of names) {
+				CSS.highlights.delete(name);
+			}
+			fader = null;
 		};
 	});
+
+	/** Colour the letters right above anyone standing on an underline */
+	function markFootprints() {
+		if (!text || !fader || !track) {
+			return;
+		}
+		const area = track.getBoundingClientRect();
+		for (const state of actors) {
+			if (state.y > 0 && state.grounded) {
+				const x = area.left + snap(state.x) + SIZE / 2;
+				const feet = area.bottom - state.y;
+				const letter = letterAbove(text, x, feet, feet - REACH_UP);
+				if (letter) {
+					fader.add(letter);
+				}
+			}
+		}
+	}
 
 	/** In the sky's coordinates, how far down a character's feet are */
 	function feetInSky(state: CharacterState) {
@@ -226,7 +256,7 @@
 		}
 		const next = aimRain(state, length, changed);
 		if (isSoaked(next) && rainTarget && !rainTargetSoaked) {
-			highlight?.add(rainTarget);
+			fader?.add(rainTarget);
 			rainTargetSoaked = true;
 		}
 		return next;
@@ -391,6 +421,7 @@
 				const { length, letter } = aim(next);
 				if (letter) {
 					next = startRain(next, length);
+					showersLeft = Math.max(0, showersLeft - 1);
 				}
 			}
 		}
@@ -409,14 +440,16 @@
 			conversation = startConversation(between, chatSpots(actors[a], actors[b], bounds));
 			return;
 		}
-		// The cloud drops by to chat with someone when it's floating about on its own
-		if (!cloud || controlled === cloudIndex || isShowering(cloud)) {
+		// The cloud drops by to chat with someone when it's floating about on its
+		// own, once it's had its few showers since the last visit
+		if (!cloud || controlled === cloudIndex || isShowering(cloud) || showersLeft > 0) {
 			return;
 		}
 		const partner = findCloudPartner(cloud.x + CLOUD_WIDTH / 2, actors, free, SIZE, dt);
 		if (partner !== null) {
 			const them = actors[partner];
 			hover = chatHover(cloud, them.x, SIZE, feetInSky(them), sky);
+			showersLeft = showersBeforeChat();
 			conversation = startConversation([partner, cloudIndex], [them.x, hover.x]);
 		}
 	}
@@ -434,6 +467,8 @@
 		tickCharacters(dt);
 		tickCloud(dt);
 		startChats(dt);
+		markFootprints();
+		fader?.tick(dt);
 	}
 
 	$effect(() => {
@@ -452,6 +487,8 @@
 			cloud = startCloud && { ...startCloud, mode: 'float', nextBlink: Infinity };
 			conversation = null;
 			hover = null;
+			// Nothing's moving to finish a fade, so settle any on their final colour
+			untrack(() => fader?.finish());
 			return;
 		}
 
@@ -630,7 +667,8 @@
 	}
 
 	.character:focus-visible {
-		outline: 2px solid var(--color-dream-mint);
+		/* Matches the text around them, so it shows on a light or dark background */
+		outline: 2px solid currentColor;
 		outline-offset: 4px;
 	}
 

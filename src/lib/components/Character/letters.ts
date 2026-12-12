@@ -64,3 +64,87 @@ export function letterBelow(
 	}
 	return null;
 }
+
+/** The first letter straight up from `bottom` to `top` at `x`, if any */
+export function letterAbove(
+	root: Element,
+	x: number,
+	bottom: number,
+	top: number,
+	stride = 4
+): Range | null {
+	for (let y = bottom; y >= top; y -= stride) {
+		const letter = letterAt(root, x, y);
+		if (letter) {
+			return letter;
+		}
+	}
+	return null;
+}
+
+/** How many shades a letter steps through on its way to its new colour */
+export const FADE_STEPS = 8;
+/** How long the whole fade takes, in seconds */
+export const FADE_TIME = 2.4;
+
+/** Which shade a letter that started fading `age` seconds ago is on, from 1 to FADE_STEPS */
+export function fadeStep(age: number) {
+	return Math.min(FADE_STEPS, Math.floor((age / FADE_TIME) * FADE_STEPS) + 1);
+}
+
+/** The parts of a CSS Highlight the fader uses, so it can be tested without one */
+type HighlightLike = { add(range: Range): unknown; delete(range: Range): unknown };
+
+/**
+ * Fades letters into a new colour. CSS can't transition a highlight's
+ * colour, so each letter steps through FADE_STEPS highlights, one shade
+ * each, from `highlights[0]` to the last, which it stays in.
+ */
+export class LetterFader {
+	#highlights: HighlightLike[];
+	#fading: { range: Range; age: number; step: number }[] = [];
+	/** Letters already coloured or on their way, by text node and offset */
+	#seen = new WeakMap<Node, Set<number>>();
+
+	constructor(highlights: HighlightLike[]) {
+		this.#highlights = highlights;
+	}
+
+	/** Start fading a letter, unless it's already been coloured */
+	add(range: Range) {
+		const offsets = this.#seen.get(range.startContainer) ?? new Set<number>();
+		if (offsets.has(range.startOffset)) {
+			return false;
+		}
+		offsets.add(range.startOffset);
+		this.#seen.set(range.startContainer, offsets);
+		this.#highlights[0].add(range);
+		this.#fading.push({ range, age: 0, step: 1 });
+		return true;
+	}
+
+	/** Move each fading letter on by `dt` seconds */
+	tick(dt: number) {
+		for (const letter of this.#fading) {
+			letter.age += dt;
+			this.#moveTo(letter, fadeStep(letter.age));
+		}
+		this.#fading = this.#fading.filter((letter) => letter.step < FADE_STEPS);
+	}
+
+	/** Jump every fading letter to its final colour */
+	finish() {
+		for (const letter of this.#fading) {
+			this.#moveTo(letter, FADE_STEPS);
+		}
+		this.#fading = [];
+	}
+
+	#moveTo(letter: { range: Range; step: number }, step: number) {
+		if (step !== letter.step) {
+			this.#highlights[letter.step - 1].delete(letter.range);
+			this.#highlights[step - 1].add(letter.range);
+			letter.step = step;
+		}
+	}
+}

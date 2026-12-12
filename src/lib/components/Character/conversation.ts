@@ -210,6 +210,14 @@ export const CLOUD_CHAT_REACH = 240;
 const CLOUD_CHAT_RATE = 0.06;
 
 /**
+ * How many showers the cloud has before it next drops by for a chat: three to
+ * five, so it rains about four times as often as it chats
+ */
+export function showersBeforeChat(random: Random = Math.random) {
+	return 3 + Math.floor(random() * 3);
+}
+
+/**
  * The character the cloud drops by to chat with, if it feels like it now:
  * the nearest one within reach who's free to chat. `cloudCenter` and the
  * characters' `x` share the same left edge; `size` is a character's width.

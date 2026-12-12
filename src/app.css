@@ -33,9 +33,34 @@
 	}
 }
 
-/* Letters the cloud on the homepage has rained on */
-::highlight(rained) {
-	color: var(--color-dream-mint);
+/*
+  Letters on the homepage the cloud has rained on, or the characters have
+  stood on. They step through these shades from navy to teal, one highlight
+  each, since a highlight's colour can't be transitioned.
+*/
+::highlight(rained-1) {
+	color: color-mix(in oklab, var(--color-dream-teal) 12.5%, var(--color-dream-navy));
+}
+::highlight(rained-2) {
+	color: color-mix(in oklab, var(--color-dream-teal) 25%, var(--color-dream-navy));
+}
+::highlight(rained-3) {
+	color: color-mix(in oklab, var(--color-dream-teal) 37.5%, var(--color-dream-navy));
+}
+::highlight(rained-4) {
+	color: color-mix(in oklab, var(--color-dream-teal) 50%, var(--color-dream-navy));
+}
+::highlight(rained-5) {
+	color: color-mix(in oklab, var(--color-dream-teal) 62.5%, var(--color-dream-navy));
+}
+::highlight(rained-6) {
+	color: color-mix(in oklab, var(--color-dream-teal) 75%, var(--color-dream-navy));
+}
+::highlight(rained-7) {
+	color: color-mix(in oklab, var(--color-dream-teal) 87.5%, var(--color-dream-navy));
+}
+::highlight(rained-8) {
+	color: color-mix(in oklab, var(--color-dream-teal) 100%, var(--color-dream-navy));
 }
 
 @view-transition {

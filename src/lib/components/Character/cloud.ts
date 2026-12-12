@@ -249,8 +249,8 @@ export function cloudKeyFor(key: string): keyof CloudKeys | undefined {
 
 /**
  * Advance a steered cloud by `dt` seconds: it floats wherever the keys say,
- * a little quicker than it drifts on its own, and rains while Shift is held,
- * even on the move
+ * a little quicker than it drifts on its own, and rains in place while Shift
+ * is held
  */
 export function controlCloud(
 	state: CloudState,
@@ -262,8 +262,9 @@ export function controlCloud(
 	let next = tickTimers(state, dt, sky, random);
 	const { maxX, minY, maxY } = limits(sky);
 
-	const dx = Number(keys.right) - Number(keys.left);
-	const dy = Number(keys.down) - Number(keys.up);
+	// Holding Shift to rain keeps it in place
+	const dx = keys.rain ? 0 : Number(keys.right) - Number(keys.left);
+	const dy = keys.rain ? 0 : Number(keys.down) - Number(keys.up);
 	if (dx !== 0 || dy !== 0) {
 		const travel = (CONTROLLED_DRIFT_SPEED * dt) / Math.hypot(dx, dy);
 		const x = clamp(next.x + dx * travel, 0, maxX);

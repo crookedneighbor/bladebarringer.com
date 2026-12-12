@@ -12,6 +12,7 @@ import {
 	gather,
 	findChatPartners,
 	findCloudPartner,
+	showersBeforeChat,
 	isFinished,
 	pickBubble,
 	startConversation
@@ -212,5 +213,13 @@ describe('endChat', () => {
 		const chatting = gather(makeState({ x: 100 }), 100, 140, 40, 0.1);
 
 		expect(endChat(chatting, always).duration).toBe(1);
+	});
+});
+
+describe('showersBeforeChat', () => {
+	it('waits three to five showers, about four on average', () => {
+		expect(showersBeforeChat(always)).toBe(3);
+		expect(showersBeforeChat(() => 0.5)).toBe(4);
+		expect(showersBeforeChat(never)).toBe(5);
 	});
 });

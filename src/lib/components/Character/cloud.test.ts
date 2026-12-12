@@ -228,11 +228,10 @@ describe('steering', () => {
 		expect(inSky(steer(makeCloud({ x: 540, y: 250 }), { right: true, down: true }, 5))).toBe(true);
 	});
 
-	it('rains for as long as Shift is held, even on the move', () => {
-		const raining = steer(makeCloud({ x: 200 }), { rain: true, right: true }, 5);
+	it('rains for as long as Shift is held, staying in place', () => {
+		const raining = steer(makeCloud({ x: 200, y: 150 }), { rain: true, right: true, up: true }, 5);
 
-		expect(raining.mode).toBe('rain');
-		expect(raining.x).toBeGreaterThan(200);
+		expect(raining).toMatchObject({ mode: 'rain', x: 200, y: 150 });
 	});
 
 	it('stops raining when Shift is let go', () => {

@@ -9,11 +9,11 @@
 	let heading = $state<HTMLElement>();
 
 	const linkClass =
-		'underline decoration-dream-mint decoration-3 underline-offset-[6px] hover:text-dream-mint';
+		'underline decoration-dream-teal decoration-3 underline-offset-[6px] hover:text-dream-teal';
 </script>
 
 <SiteShell>
-	<div class="flex flex-col gap-16 sm:gap-18">
+	{#snippet hero()}
 		<!-- Isolated so the scenery can sit behind everything in it, but not behind the page -->
 		<div class="relative isolate flex flex-col gap-16 sm:gap-18">
 			<!-- Scenery standing on the grass at the right edge of the window, behind the
@@ -49,33 +49,33 @@
 				<Playground characters={[uno, pikuniku]} text={heading} />
 			</div>
 		</div>
+	{/snippet}
 
-		{#if data.posts.length > 0}
-			<section aria-labelledby="writing-heading">
-				<h2 id="writing-heading" class="mb-2 text-[15px] font-semibold">Writing</h2>
-				<ul>
-					{#each data.posts as post (post.slug)}
-						<li class="border-b border-dream-teal last:border-b-0">
-							<a
-								href="/writing/{post.slug}"
-								class="group flex flex-wrap gap-x-8 gap-y-1 py-5 no-underline"
-							>
-								<time datetime={post.date} class="w-30 text-[15px] text-dream-mint tabular-nums">
-									{formatPostDate(post.date)}
-								</time>
-								<span class="min-w-70 flex-1">
-									<span class="block text-xl font-medium group-hover:text-dream-mint">
-										{post.title}
-									</span>
-									<span class="mt-1 block text-base text-dream-mint">{post.description}</span>
+	{#if data.posts.length > 0}
+		<section aria-labelledby="writing-heading">
+			<h2 id="writing-heading" class="mb-2 text-[15px] font-semibold">Writing</h2>
+			<ul>
+				{#each data.posts as post (post.slug)}
+					<li class="border-b border-dream-teal last:border-b-0">
+						<a
+							href="/writing/{post.slug}"
+							class="group flex flex-wrap gap-x-8 gap-y-1 py-5 no-underline"
+						>
+							<time datetime={post.date} class="w-30 text-[15px] text-dream-mint tabular-nums">
+								{formatPostDate(post.date)}
+							</time>
+							<span class="min-w-70 flex-1">
+								<span class="block text-xl font-medium group-hover:text-dream-mint">
+									{post.title}
 								</span>
-							</a>
-						</li>
-					{/each}
-				</ul>
-			</section>
-		{/if}
-	</div>
+								<span class="mt-1 block text-base text-dream-mint">{post.description}</span>
+							</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 </SiteShell>
 
 <style>
