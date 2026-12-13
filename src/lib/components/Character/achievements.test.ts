@@ -121,9 +121,10 @@ describe('achievements that take more than once', () => {
 
 		expect(nap(true).map((achievement) => achievement.id)).toEqual(['uno-long-nap']);
 		expect(nap(false).map((achievement) => achievement.id)).toEqual(['uno-long-nap']);
-		expect(
-			newlyEarned({ what: 'rainAll', character: 'Grum', byPlayer: true }, [], ACHIEVEMENTS)
-		).toEqual([]);
+		const soaked = (byPlayer: boolean) =>
+			newlyEarned({ what: 'rainAll', character: 'Grum', byPlayer }, [], ACHIEVEMENTS);
+		expect(soaked(true).map((achievement) => achievement.id)).toEqual(['cloud-rain-all']);
+		expect(soaked(false).map((achievement) => achievement.id)).toEqual(['cloud-rain-all']);
 	});
 
 	it('reads saved tallies, leaving out any that are not for an achievement or not a count', () => {
@@ -217,14 +218,16 @@ describe('achievements that take more than once', () => {
 		}
 	});
 
-	it('only counts Pikuniku carrying Uno across the page', () => {
-		const ride = (character: string, target: string) =>
-			newlyEarned({ what: 'piggyback', character, byPlayer: true, target }, [], ACHIEVEMENTS).map(
+	it('counts Pikuniku holding someone up on their own for 30 seconds in all', () => {
+		const held = (character: string, size: number, byPlayer = false) =>
+			newlyEarned({ what: 'holdTime', character, byPlayer, size }, [], ACHIEVEMENTS).map(
 				(achievement) => achievement.id
 			);
 
-		expect(ride('Pikuniku', 'Uno')).toEqual(['pikuniku-piggyback']);
-		expect(ride('Uno', 'Pikuniku')).toEqual([]);
+		expect(held('Pikuniku', 29)).toEqual([]);
+		expect(held('Pikuniku', 30)).toEqual(['pikuniku-piggyback']);
+		expect(held('Pikuniku', 30, true)).toEqual([]);
+		expect(held('Uno', 30)).toEqual([]);
 	});
 
 	it("earns Uno's sleepy ones whether or not the player was involved", () => {

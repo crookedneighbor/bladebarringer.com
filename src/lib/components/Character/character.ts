@@ -151,6 +151,15 @@ const DEFAULT_SPEED: Speed = { wander: WALK_SPEED, controlled: CONTROLLED_WALK_S
 const MIN_WALK_DISTANCE = 48;
 /** Chance of falling asleep each time a walk ends */
 const SLEEP_CHANCE = 0.35;
+/** Chance a nap's a long one, for a minute or more, rather than a few seconds */
+export const LONG_NAP_CHANCE = 1 / 8;
+/** How likely someone being carried is to nod off, per second */
+export const DOZE_RATE = 0.04;
+
+/** How long a nap lasts, in seconds: usually a few, now and then a minute or more */
+export function napLength(random: Random) {
+	return random() < LONG_NAP_CHANCE ? between(random, 60, 90) : between(random, 5, 10);
+}
 
 export function isAirborne(state: CharacterState) {
 	return !state.grounded;
@@ -348,7 +357,7 @@ export function step(
 			return next.elapsed >= next.duration ? startWalk(next, limit, random) : next;
 		case 'fallAsleep':
 			return next.elapsed >= next.duration
-				? { ...next, mode: 'asleep', elapsed: 0, duration: between(random, 5, 10) }
+				? { ...next, mode: 'asleep', elapsed: 0, duration: napLength(random) }
 				: next;
 		case 'asleep':
 			return next.elapsed >= next.duration
@@ -356,6 +365,41 @@ export function step(
 				: next;
 		case 'wakeUp':
 			return next.elapsed >= next.duration ? idleFor(next, between(random, 1, 2)) : next;
+	}
+}
+
+/**
+ * Someone being carried, and not moving themselves: now and then they nod
+ * off, sleep a while, and wake up again. Only what they're doing changes, as
+ * whoever's carrying them moves them. Awake and not nodding off, they're
+ * given back as they were (the same object), to be moved the usual way.
+ */
+export function doze(
+	state: CharacterState,
+	sprite: CharacterSprite,
+	dt: number,
+	random: Random = Math.random
+): CharacterState {
+	if (!sprite.sleep) {
+		return state;
+	}
+	const sleepTransition = sleepTransitionTime(sprite, state.facing);
+	const next = { ...state, elapsed: state.elapsed + dt };
+	switch (state.mode) {
+		case 'fallAsleep':
+			return next.elapsed >= next.duration
+				? { ...next, mode: 'asleep', elapsed: 0, duration: napLength(random) }
+				: next;
+		case 'asleep':
+			return next.elapsed >= next.duration
+				? { ...next, mode: 'wakeUp', elapsed: 0, duration: sleepTransition }
+				: next;
+		case 'wakeUp':
+			return next.elapsed >= next.duration ? idleFor(next, Infinity) : next;
+		default:
+			return random() < DOZE_RATE * dt
+				? { ...next, mode: 'fallAsleep', elapsed: 0, duration: sleepTransition }
+				: state;
 	}
 }
 

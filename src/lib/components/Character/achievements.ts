@@ -17,9 +17,10 @@ export type Happening = {
 	 * other achievement was earned; someone bonked a letter from below; someone
 	 * fell asleep getting a lift; someone was rained on in their sleep; the
 	 * cloud carried someone (sized by how many different people it has this
-	 * visit); someone carried someone across the page; the player moved letters
-	 * so that Blade, the name in the heading, says something else; the player
-	 * clicked the astronaut; the astronaut flew right past (sized by how many
+	 * visit); someone held others up on their head, on their own (sized by how
+	 * many seconds in all this visit); the player moved letters so that Blade,
+	 * the name in the heading, says something else; the player clicked the
+	 * astronaut; the astronaut flew right past (sized by how many
 	 * times this visit); the player spelled a word from outer space in the
 	 * heading; the cloud caught the astronaut
 	 */
@@ -48,7 +49,7 @@ export type Happening = {
 		| 'sleepCarried'
 		| 'rainedOnAsleep'
 		| 'ferry'
-		| 'piggyback'
+		| 'holdTime'
 		| 'rename'
 		| 'spotAstronaut'
 		| 'flyby'
@@ -247,39 +248,39 @@ export const ACHIEVEMENTS: Achievement[] = [
 		id: 'cloud-rain',
 		title: 'Rain is coming, rain is coming',
 		song: { artist: 'Menomena', title: 'Air Aid' },
-		description: 'Rained on 10 letters on its own',
+		description: 'Rained on 10 letters',
 		what: 'rain',
 		character: 'Grum',
-		by: 'self',
+		by: 'either',
 		count: 10
 	},
 	{
 		id: 'cloud-rain-half',
 		title: 'Everywhere I go I bring the rain',
 		song: { artist: 'Caroline Rose', title: 'Everywhere I Go I Bring the Rain' },
-		description: 'Rained on half the letters on its own',
+		description: 'Rained on half the letters',
 		what: 'rainHalf',
 		character: 'Grum',
-		by: 'self'
+		by: 'either'
 	},
 	{
 		id: 'cloud-rain-all',
 		title: 'A hard rain’s a-gonna fall',
 		song: { artist: 'Bob Dylan', title: 'A Hard Rain’s a-Gonna Fall' },
-		description: 'Rained on every letter on its own',
+		description: 'Rained on every letter',
 		what: 'rainAll',
 		character: 'Grum',
-		by: 'self',
+		by: 'either',
 		secret: true
 	},
 	{
 		id: 'cloud-rain-friend',
 		title: 'Are you serious?',
 		song: { artist: 'Andrew Bird', title: 'Are You Serious' },
-		description: 'Rained on someone on its own',
+		description: 'Rained on someone',
 		what: 'rainOn',
 		character: 'Grum',
-		by: 'self'
+		by: 'either'
 	},
 	{
 		id: 'cloud-ferry',
@@ -314,11 +315,11 @@ export const ACHIEVEMENTS: Achievement[] = [
 		id: 'pikuniku-piggyback',
 		title: 'I will carry you home in my teeth',
 		song: { artist: 'The Mountain Goats', title: 'Grendel’s Mother' },
-		description: 'Carried Uno from one side of the page to the other',
-		what: 'piggyback',
+		description: 'Held someone up on their head for 30 seconds in all, on their own',
+		what: 'holdTime',
 		character: 'Pikuniku',
-		target: 'Uno',
-		by: 'either'
+		size: 30,
+		by: 'self'
 	},
 	{
 		id: 'pikuniku-bonk',

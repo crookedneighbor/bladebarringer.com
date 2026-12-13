@@ -6,7 +6,10 @@ import {
 	bonk,
 	control,
 	controlKeyFor,
+	DOZE_RATE,
 	createCharacter,
+	doze,
+	napLength,
 	frameFor,
 	isAirborne,
 	isRising,
@@ -138,6 +141,49 @@ describe('step', () => {
 
 		expect(next.x).toBeLessThanOrEqual(300);
 		expect(next.targetX).toBeLessThanOrEqual(300);
+	});
+});
+
+describe('napLength', () => {
+	it('is usually a few seconds', () => {
+		const nap = napLength(sequence(0.5, 0.5));
+		expect(nap).toBeGreaterThanOrEqual(5);
+		expect(nap).toBeLessThanOrEqual(10);
+	});
+
+	it('is now and then a minute or more', () => {
+		const nap = napLength(sequence(0.01, 0.5));
+		expect(nap).toBeGreaterThanOrEqual(60);
+		expect(nap).toBeLessThanOrEqual(90);
+	});
+});
+
+describe('doze', () => {
+	it('leaves someone awake as they were, most of the time', () => {
+		const state = makeState({ y: 40, grounded: false });
+		expect(doze(state, uno, 1 / 60, () => 0.99)).toBe(state);
+	});
+
+	it('nods off now and then, without moving', () => {
+		const state = makeState({ x: 120, y: 40, grounded: false });
+		const next = doze(state, uno, 1, () => DOZE_RATE / 2);
+		expect(next).toMatchObject({ mode: 'fallAsleep', x: 120, y: 40, elapsed: 0 });
+	});
+
+	it('sleeps a while, then wakes up', () => {
+		const state = doze(makeState(), uno, 1, () => 0);
+		const modes = new Set<string>();
+		run(state, 200, (current, dt) => {
+			const next = doze(current, uno, dt, sequence(0.5));
+			modes.add(next.mode);
+			return next;
+		});
+		expect([...modes]).toEqual(['fallAsleep', 'asleep', 'wakeUp', 'idle']);
+	});
+
+	it("doesn't for someone who doesn't sleep", () => {
+		const state = makeState();
+		expect(doze(state, pikuniku, 1, () => 0)).toBe(state);
 	});
 });
 

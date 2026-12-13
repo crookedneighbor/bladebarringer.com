@@ -38,7 +38,7 @@
 				/>
 			</div>
 
-			<!-- Now and then an astronaut zooms past, behind the text -->
+			<!-- Now and then an astronaut zooms past, in front of the text -->
 			<Astronaut sky={astronaut} />
 
 			<h1
@@ -127,7 +127,7 @@
 {/if}
 
 <style>
-	/* Behind the astronaut, the text and the characters, and faded together, so
+	/* Behind the text, the astronaut and the characters, and faded together, so
 	   overlapping scenery doesn't show through itself */
 	.scenery-layer {
 		position: absolute;

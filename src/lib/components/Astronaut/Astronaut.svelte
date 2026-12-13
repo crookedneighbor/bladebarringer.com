@@ -36,9 +36,9 @@
 	$effect(() => debug.on('Send grandma flying', () => sky.launch()));
 
 	/**
-	 * It's behind the text, so clicks land on whatever's in front: see whether
-	 * they were on it. One on a character is for the character. Clicking it
-	 * shouldn't also follow a link it's flying behind.
+	 * It lets clicks through to the text it's flying over, so see whether they
+	 * were on it. One on a character is for the character. Clicking it
+	 * shouldn't also follow a link it's flying over.
 	 */
 	function spot(event: PointerEvent) {
 		if (event.target instanceof Element && event.target.closest('button')) {
@@ -74,7 +74,8 @@
 
 <svelte:window onpointerdown={spot} onresize={measureAbove} />
 
-<!-- Behind the text, across the whole window -->
+<!-- In front of the text, across the whole window. Positioned but not raised, it's painted over
+     the text (which isn't positioned) and under the characters and the cloud, which come later. -->
 <div
 	class="sky"
 	aria-hidden="true"
@@ -103,7 +104,6 @@
 	.sky {
 		position: absolute;
 		inset-block: 0;
-		z-index: -1;
 		/* Break out of the centered content column to cross the whole window */
 		width: 100vw;
 		margin-inline: calc(50% - 50vw);

@@ -13,6 +13,7 @@
 		WALK_SPEED,
 		control,
 		controlKeyFor,
+		doze,
 		createCharacter,
 		bonk,
 		dropThrough,
@@ -856,12 +857,13 @@
 	}
 
 	/** Every letter the cloud has rained on on its own this visit, by letterKey */
-	let rainedOnAlone: Record<string, true> = {};
+	let rainedOn: Record<string, true> = {};
 
 	/**
 	 * Keep track of how much of the text the cloud has covered, for its
-	 * achievements: half the letters, and every letter, on its own. Letters
-	 * lifted out of the text can't be rained on, so they don't need to be.
+	 * achievements: half the letters, and every letter, with the player
+	 * steering it or not. Letters lifted out of the text can't be rained on,
+	 * so they don't need to be.
 	 */
 	function countRain(letter: Range) {
 		if (!text) {
@@ -871,18 +873,16 @@
 		if (key === null) {
 			return;
 		}
-		if (controlled === cloudIndex) {
-			return;
-		}
-		rainedOnAlone[key] = true;
+		rainedOn[key] = true;
+		const byPlayer = controlled === cloudIndex;
 		const root = text;
 		const keys = letterKeys(root);
-		if (Object.keys(rainedOnAlone).length * 2 >= keys.length) {
-			achievements.record({ what: 'rainHalf', character: CLOUD_NAME, byPlayer: false });
+		if (Object.keys(rainedOn).length * 2 >= keys.length) {
+			achievements.record({ what: 'rainHalf', character: CLOUD_NAME, byPlayer });
 		}
 		const liftedOut = loose.map((piece) => letterKey(root, piece.letter));
-		if (keys.every((each) => rainedOnAlone[each] || liftedOut.includes(each))) {
-			achievements.record({ what: 'rainAll', character: CLOUD_NAME, byPlayer: false });
+		if (keys.every((each) => rainedOn[each] || liftedOut.includes(each))) {
+			achievements.record({ what: 'rainAll', character: CLOUD_NAME, byPlayer });
 		}
 	}
 
@@ -1954,6 +1954,15 @@
 		return carrierOf(index) !== null || isCarrying(index) || isInLift(index);
 	}
 
+	/**
+	 * Someone getting a lift, sitting tight: they might nod off, and sleep
+	 * through the ride, but otherwise stay put on whoever's carrying them
+	 */
+	function sitTight(index: number, state: CharacterState, character: CharacterSprite, dt: number) {
+		const dozed = reducedMotion ? state : doze(state, character, dt);
+		return dozed === state ? control(state, character, NO_KEYS, dt, maxX, ledgesFor(index)) : dozed;
+	}
+
 	function tickCharacters(dt: number) {
 		const chat = conversation;
 		actors = actors.map((state, index) => {
@@ -1966,9 +1975,9 @@
 				return gather(state, chat.spots[seat], chat.spots[1 - seat], speed, dt);
 			}
 			if (index === hanging) {
-				// Carried along under the cloud, which moves them
+				// Carried along under the cloud, which moves them. They might nod off.
 				delete climbs[index];
-				return state;
+				return reducedMotion ? state : doze(state, character, dt);
 			}
 			if (character.climb) {
 				const climbed = moveByClimbing(index, state, character, dt);
@@ -1982,7 +1991,7 @@
 			}
 			if (lift?.rider === index && lift.phase !== 'fetch' && index !== controlled) {
 				// Getting one: sit tight
-				return control(state, character, NO_KEYS, dt, maxX, ledgesFor(index));
+				return sitTight(index, state, character, dt);
 			}
 			if (index === controlled) {
 				return control(state, character, held, dt, maxX, ledgesFor(index));
@@ -1992,7 +2001,7 @@
 			}
 			if (controlled !== null && carrierOf(index) === controlled) {
 				// Getting a lift from the player: sit tight and enjoy the ride
-				return control(state, character, NO_KEYS, dt, maxX, ledgesFor(index));
+				return sitTight(index, state, character, dt);
 			}
 			if (isCarrying(index)) {
 				// Stand still while someone's riding, so they can hop off
@@ -2077,35 +2086,28 @@
 	}
 
 	/**
-	 * How far each ride has gone, by who's riding: who's carrying them, and the
-	 * furthest left and right they've been carried since getting on
+	 * How long each character has held someone up on their head while not
+	 * being steered, in seconds in all this visit
 	 */
-	let rides: ({ carrier: number; left: number; right: number } | null)[] = [];
-	/** How much of the page a ride has to cross to count as crossing it */
-	const ACROSS = 0.75;
+	let holding: number[] = [];
 
-	/** Count anyone carried most of the way across the page on someone's head */
-	function noticeRides() {
-		rides = actors.map((state, index) => {
-			const carrier = carrierOf(index);
-			if (carrier === null || carrier === cloudIndex) {
-				return null;
+	/** Count how long anyone carries someone on their own, a second at a time */
+	function noticeHolding(dt: number) {
+		holding = actors.map((_, index) => {
+			const before = holding[index] ?? 0;
+			if (index === controlled || !isCarrying(index)) {
+				return before;
 			}
-			const was = rides[index];
-			const ride =
-				was && was.carrier === carrier
-					? { carrier, left: Math.min(was.left, state.x), right: Math.max(was.right, state.x) }
-					: { carrier, left: state.x, right: state.x };
-			const across = maxX * ACROSS;
-			if (ride.right - ride.left >= across && (!was || was.right - was.left < across)) {
+			const total = before + dt;
+			if (Math.floor(total) > Math.floor(before)) {
 				achievements.record({
-					what: 'piggyback',
-					character: nameOf(carrier),
-					byPlayer: carrier === controlled || index === controlled,
-					target: nameOf(index)
+					what: 'holdTime',
+					character: nameOf(index),
+					byPlayer: false,
+					size: Math.floor(total)
 				});
 			}
-			return ride;
+			return total;
 		});
 	}
 
@@ -2291,7 +2293,7 @@
 		noticeUpTop();
 		noticeNaps(dt);
 		noticeSleepwalking(previous);
-		noticeRides();
+		noticeHolding(dt);
 		updateReach();
 		startChats(dt);
 		fader?.tick(dt);
