@@ -120,7 +120,10 @@
 		pickMarkOf,
 		lettersIn,
 		replaceLetter,
-		wordReads
+		wordReads,
+		firstTwitchWait,
+		twitchesDue,
+		twitchWait
 	} from './letters';
 	import type { AstronautSky } from '../Astronaut/astronautSky.svelte';
 	import {
@@ -232,6 +235,8 @@
 		/** How far it leans, in degrees: bonked loose letters lean more each time */
 		tilt: number;
 		age: number;
+		/** A bonk, or just a little twitch from a letter the rain's found can be bonked */
+		kind: 'bonk' | 'twitch';
 	};
 	let pops = $state<Pop[]>([]);
 	let popCount = 0;
@@ -239,7 +244,7 @@
 	 * Letters the player has bonked but not yet knocked out, leaning a little
 	 * further each time: drawn as a copy over the hidden original, like a pop
 	 */
-	type Tilt = Omit<Pop, 'id' | 'age' | 'tilt'> & { key: string; angle: number };
+	type Tilt = Omit<Pop, 'id' | 'age' | 'tilt' | 'kind'> & { key: string; angle: number };
 	let tilts = $state<Tilt[]>([]);
 	/** How a letter looks on the page, to draw a copy of it */
 	type Look = {
@@ -587,15 +592,21 @@
 		return { gap: Math.max(0, height - (baseline + metrics.actualBoundingBoxDescent)), ink };
 	}
 
-	/** Pop a letter up: hide it and draw a copy over it that hops up and settles back */
-	function popLetter(letter: Range) {
-		if (
-			!bonked ||
-			!skyElement ||
-			reducedMotion ||
-			pops.some((pop) => sameLetterAs(pop.letter, letter))
-		) {
+	/** How long a found letter's twitch takes, in seconds */
+	const TWITCH_TIME = 0.4;
+
+	/**
+	 * Pop a letter up: hide it and draw a copy over it that hops up and settles
+	 * back. A twitch is the same, only smaller, and gives way to a real bonk.
+	 */
+	function popLetter(letter: Range, kind: Pop['kind'] = 'bonk') {
+		const already = pops.find((pop) => sameLetterAs(pop.letter, letter));
+		const outdone = already && (already.kind === 'bonk' || kind === 'twitch');
+		if (!bonked || !skyElement || reducedMotion || outdone) {
 			return;
+		}
+		if (already) {
+			pops = pops.filter((pop) => pop !== already);
 		}
 		const rect = letter.getBoundingClientRect();
 		const sky = skyElement.getBoundingClientRect();
@@ -610,7 +621,8 @@
 			font,
 			color,
 			tilt: tiltOf(letter),
-			age: 0
+			age: 0,
+			kind
 		});
 		bonked.add(letter);
 	}
@@ -621,11 +633,62 @@
 		}
 		for (const pop of pops) {
 			pop.age += dt;
-			if (pop.age >= POP_TIME && !tiltOf(pop.letter)) {
+			if (pop.age >= popTime(pop) && !tiltOf(pop.letter)) {
 				unhighlight(bonked, pop.letter);
 			}
 		}
-		pops = pops.filter((pop) => pop.age < POP_TIME);
+		pops = pops.filter((pop) => pop.age < popTime(pop));
+	}
+
+	function popTime(pop: Pop) {
+		return pop.kind === 'twitch' ? TWITCH_TIME : POP_TIME;
+	}
+
+	/**
+	 * Words with letters that can be bonked the rain's found: now and then the
+	 * found ones twitch, one after another along the word, so it's easier to
+	 * see which to jump up into, climb and stack. Not letters lifted out of
+	 * the text, leaving a gap. `wave` is how far into a twitch it is, if it is.
+	 */
+	let twitching: { mark: HTMLElement; letters: Range[]; wait: number; wave: number | null }[] = [];
+
+	/** Start twitching a letter the rain's found, along with the rest found in its word */
+	function twitchLater(letter: Range, mark: HTMLElement) {
+		const first = firstTwitchWait(Math.random());
+		const word = twitching.find((each) => each.mark === mark);
+		if (!word) {
+			twitching.push({ mark, letters: [letter], wait: first, wave: null });
+			return;
+		}
+		word.letters = [...word.letters, letter].sort((a, b) =>
+			a.compareBoundaryPoints(Range.START_TO_START, b)
+		);
+		// Soon, so the letter just found is noticed
+		word.wait = Math.min(word.wait, first);
+	}
+
+	function tickTwitches(dt: number) {
+		for (const word of twitching) {
+			if (word.wave === null) {
+				word.wait -= dt;
+				if (word.wait > 0) {
+					continue;
+				}
+				word.wait = twitchWait(Math.random());
+				word.wave = 0;
+			}
+			const from = word.wave;
+			word.wave += dt;
+			for (const index of twitchesDue(from, word.wave, word.letters.length)) {
+				const letter = word.letters[index];
+				if (!isLoose(letter)) {
+					popLetter(letter, 'twitch');
+				}
+			}
+			if (twitchesDue(word.wave, Infinity, word.letters.length).length === 0) {
+				word.wave = null;
+			}
+		}
 	}
 
 	/** How many bonks from the player it takes to knock a letter out: one to three, decided at the first */
@@ -933,7 +996,10 @@
 			rainTargetSoaked = true;
 			// Each letter it soaks counts
 			for (const letter of rainTargets) {
-				fader?.add(letter);
+				const mark = pickMarkOf(letter);
+				if (fader?.add(letter) && mark) {
+					twitchLater(letter, mark);
+				}
 				achievements.record({
 					what: 'rain',
 					character: CLOUD_NAME,
@@ -2314,6 +2380,7 @@
 		tickCharacters(dt);
 		checkBonks();
 		tickPops(dt);
+		tickTwitches(dt);
 		tickCloud(dt);
 		catchAstronaut();
 		knockLetters();
@@ -2426,6 +2493,7 @@
 		{#each pops as pop (pop.id)}
 			<span
 				class="popped"
+				class:twitch={pop.kind === 'twitch'}
 				aria-hidden="true"
 				data-testid="popped-letter"
 				style:left="{pop.left}px"
@@ -2437,7 +2505,7 @@
 				style:font-weight={pop.font.weight}
 				style:color={pop.color}
 				style:rotate="{pop.tilt}deg"
-				style:animation-duration="{POP_TIME}s"
+				style:animation-duration="{popTime(pop)}s"
 			>
 				{pop.text}
 			</span>
@@ -2817,6 +2885,22 @@
 		animation-name: letter-pop;
 		animation-timing-function: ease-out;
 		animation-fill-mode: both;
+	}
+
+	/* A found letter's twitch: the same hop, barely off the line */
+	.popped.twitch {
+		animation-name: letter-twitch;
+		animation-timing-function: ease-in-out;
+	}
+
+	@keyframes letter-twitch {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		40% {
+			transform: translateY(-2px);
+		}
 	}
 
 	@keyframes letter-pop {

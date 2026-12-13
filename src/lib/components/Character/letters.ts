@@ -179,6 +179,36 @@ export const FADE_STEPS = 8;
 /** How long the whole fade takes, in seconds */
 export const FADE_TIME = 2.4;
 
+/**
+ * How long a letter that can be bonked waits between the little twitches
+ * that show the rain's found it, in seconds: long enough to stay subtle
+ */
+export const TWITCH_GAP = { min: 6, max: 12 };
+
+/** How long until a found letter's next twitch, given a random number from 0 to 1 */
+export function twitchWait(random: number) {
+	return TWITCH_GAP.min + random * (TWITCH_GAP.max - TWITCH_GAP.min);
+}
+
+/** How long until a letter just found twitches first: soon after it's done fading, so it's noticed */
+export function firstTwitchWait(random: number) {
+	return FADE_TIME + random * 2;
+}
+
+/** How far behind the letter before it each letter in a word twitches, in seconds, so it runs along the word */
+export const TWITCH_STAGGER = 0.09;
+
+/**
+ * Which letters of a word twitching in a wave start between `from` and `to`
+ * seconds into it, by their place in the word
+ */
+export function twitchesDue(from: number, to: number, count: number) {
+	return Array.from({ length: count }, (_, index) => index).filter((index) => {
+		const start = index * TWITCH_STAGGER;
+		return start >= from && start < to;
+	});
+}
+
 /** Which shade a letter that started fading `age` seconds ago is on, from 1 to FADE_STEPS */
 export function fadeStep(age: number) {
 	return Math.min(FADE_STEPS, Math.floor((age / FADE_TIME) * FADE_STEPS) + 1);

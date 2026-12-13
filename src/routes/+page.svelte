@@ -48,7 +48,7 @@
 				bind:this={heading}
 				class="text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em] phone-landscape:text-[clamp(20px,3.08vw,26px)] phone-landscape:leading-[1.4] narrow-phone-landscape:leading-[1.6]"
 			>
-				<h1>Hi, my <span data-pick>name</span> is <span data-pick>Blade</span>.</h1>
+				<h1>Hi, my name is <span data-pick>Blade</span>.</h1>
 
 				<p class="mt-[1lh]">
 					<span data-pick>During</span> the day, I write <span data-pick>software</span> for a

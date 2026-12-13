@@ -3,6 +3,11 @@ import {
 	FADE_TIME,
 	LetterFader,
 	fadeStep,
+	firstTwitchWait,
+	TWITCH_GAP,
+	TWITCH_STAGGER,
+	twitchesDue,
+	twitchWait,
 	letterKey,
 	letterKeys,
 	pickMarkOf,
@@ -184,5 +189,27 @@ describe('pick marks', () => {
 		const root = heading('<a href="#" data-ledge><span data-pick>Scryfall</span></a>');
 
 		expect(pickMarkOf(letterIn(root, 1, 'span'))).not.toBeNull();
+	});
+});
+
+describe('twitching found letters', () => {
+	it('waits between the shortest and longest gap', () => {
+		expect(twitchWait(0)).toBe(TWITCH_GAP.min);
+		expect(twitchWait(1)).toBe(TWITCH_GAP.max);
+		expect(twitchWait(0.5)).toBeGreaterThan(TWITCH_GAP.min);
+		expect(twitchWait(0.5)).toBeLessThan(TWITCH_GAP.max);
+	});
+
+	it('twitches first only once the letter has faded to its new colour', () => {
+		expect(firstTwitchWait(0)).toBe(FADE_TIME);
+		expect(firstTwitchWait(1)).toBeLessThan(TWITCH_GAP.min);
+	});
+
+	it('runs along a word, one letter after another', () => {
+		expect(twitchesDue(0, 0.01, 4)).toEqual([0]);
+		expect(twitchesDue(0.01, TWITCH_STAGGER + 0.01, 4)).toEqual([1]);
+		// A long frame catches up on every letter it passed
+		expect(twitchesDue(0.01, 1, 4)).toEqual([1, 2, 3]);
+		expect(twitchesDue(1, 2, 4)).toEqual([]);
 	});
 });
