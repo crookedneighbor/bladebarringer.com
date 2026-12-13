@@ -193,6 +193,50 @@ describe('achievements that take more than once', () => {
 		expect(stack(4).map((achievement) => achievement.id)).toEqual(['stack-3']);
 	});
 
+	it('only earns the taxi once the cloud has carried two different people', () => {
+		const ferry = (size: number) =>
+			newlyEarned(
+				{ what: 'ferry', character: 'Cloud', byPlayer: true, target: 'Uno', size },
+				[],
+				ACHIEVEMENTS
+			).map((achievement) => achievement.id);
+
+		expect(ferry(1)).toEqual([]);
+		expect(ferry(2)).toEqual(['cloud-ferry']);
+	});
+
+	it('takes Pikuniku 10 bonks, with the player helping or not', () => {
+		let tallies = {};
+		for (let i = 1; i <= 10; i++) {
+			const bonk: Happening = { what: 'bonk', character: 'Pikuniku', byPlayer: i % 2 === 0 };
+			const result = progress(bonk, [], tallies);
+			tallies = result.tallies;
+			expect(result.earned.map((achievement) => achievement.id)).toEqual(
+				i === 10 ? ['pikuniku-bonk'] : []
+			);
+		}
+	});
+
+	it('only counts Pikuniku carrying Uno across the page', () => {
+		const ride = (character: string, target: string) =>
+			newlyEarned({ what: 'piggyback', character, byPlayer: true, target }, [], ACHIEVEMENTS).map(
+				(achievement) => achievement.id
+			);
+
+		expect(ride('Pikuniku', 'Uno')).toEqual(['pikuniku-piggyback']);
+		expect(ride('Uno', 'Pikuniku')).toEqual([]);
+	});
+
+	it("earns Uno's sleepy ones whether or not the player was involved", () => {
+		const earned = (what: Happening['what'], byPlayer: boolean) =>
+			newlyEarned({ what, character: 'Uno', byPlayer }, [], ACHIEVEMENTS).map(
+				(achievement) => achievement.id
+			);
+
+		expect(earned('rainedOnAsleep', false)).toEqual(['uno-storm']);
+		expect(earned('sleepCarried', true)).toEqual(['uno-sleepwalker']);
+	});
+
 	it('is complete once everything but the one for finding them all is earned', () => {
 		const others = ACHIEVEMENTS.filter((achievement) => achievement.what !== 'complete').map(
 			(achievement) => achievement.id

@@ -14,7 +14,10 @@ export type Happening = {
 	 * put a letter in someone else's spot; a character got up to the first
 	 * line; the player took control of someone asleep; someone slept a whole
 	 * minute; the cloud rained on someone; a tired cloud dropped someone; every
-	 * other achievement was earned
+	 * other achievement was earned; someone bonked a letter from below; someone
+	 * fell asleep getting a lift; someone was rained on in their sleep; the
+	 * cloud carried someone (sized by how many different people it has this
+	 * visit); someone carried someone across the page
 	 */
 	what:
 		| 'control'
@@ -36,17 +39,25 @@ export type Happening = {
 		| 'longNap'
 		| 'rainOn'
 		| 'droppedByCloud'
-		| 'complete';
+		| 'complete'
+		| 'bonk'
+		| 'sleepCarried'
+		| 'rainedOnAsleep'
+		| 'ferry'
+		| 'piggyback';
 	/** Who it happened to, by name */
 	character: string;
 	/** Whether the player did it, or the character did it on their own */
 	byPlayer: boolean;
 	/**
 	 * What it happened to, for happenings that need saying: the word that was
-	 * emptied or spelled, or who they chatted with or rained on
+	 * emptied or spelled, or who they chatted with, rained on or carried
 	 */
 	target?: string;
-	/** How many it happened with, for happenings that need counting: how tall a stack */
+	/**
+	 * How many it happened with, for happenings that need counting: how tall a
+	 * stack, or how many different people the cloud has carried
+	 */
 	size?: number;
 };
 
@@ -223,6 +234,16 @@ export const ACHIEVEMENTS: Achievement[] = [
 		by: 'self'
 	},
 	{
+		id: 'cloud-ferry',
+		title: 'Carry you all away',
+		song: { artist: 'Andrew Bird', title: 'Nomenclature' },
+		description: 'Carried both Uno and Pikuniku',
+		what: 'ferry',
+		character: 'Cloud',
+		by: 'either',
+		size: 2
+	},
+	{
 		id: 'pikuniku-platforms',
 		title: 'Did he jump or did he fall',
 		song: { artist: 'Andrew Bird', title: 'Sisyphus' },
@@ -231,6 +252,26 @@ export const ACHIEVEMENTS: Achievement[] = [
 		character: 'Pikuniku',
 		by: 'self',
 		count: 3
+	},
+	{
+		id: 'pikuniku-piggyback',
+		title: 'I will carry you home in my teeth',
+		song: { artist: 'The Mountain Goats', title: 'Grendel’s Mother' },
+		description: 'Carried Uno from one side of the page to the other',
+		what: 'piggyback',
+		character: 'Pikuniku',
+		target: 'Uno',
+		by: 'either'
+	},
+	{
+		id: 'pikuniku-bonk',
+		title: 'A bump on the head',
+		song: { artist: 'Radiohead', title: 'Morning Bell' },
+		description: 'Bonked 10 letters',
+		what: 'bonk',
+		character: 'Pikuniku',
+		by: 'either',
+		count: 10
 	},
 	{
 		id: 'uno-sleep',
@@ -248,6 +289,24 @@ export const ACHIEVEMENTS: Achievement[] = [
 		song: { artist: 'The Mountain Goats', title: 'No Children' },
 		description: 'Slept for a whole minute',
 		what: 'longNap',
+		character: 'Uno',
+		by: 'either'
+	},
+	{
+		id: 'uno-storm',
+		title: 'The revolution happened when I was sleeping',
+		song: { artist: 'Breathe Owl Breathe', title: 'Linda' },
+		description: 'Got rained on while asleep',
+		what: 'rainedOnAsleep',
+		character: 'Uno',
+		by: 'either'
+	},
+	{
+		id: 'uno-sleepwalker',
+		title: 'You’ve been sleepwalking',
+		song: { artist: 'Cloud Cult', title: 'Sleepwalker' },
+		description: 'Fell asleep while getting a lift',
+		what: 'sleepCarried',
 		character: 'Uno',
 		by: 'either'
 	},

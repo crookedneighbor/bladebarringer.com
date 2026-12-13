@@ -543,6 +543,11 @@
 				return;
 			}
 			actors[index] = bonk(state);
+			achievements.record({
+				what: 'bonk',
+				character: nameOf(index),
+				byPlayer: index === controlled
+			});
 			if (carrying && sameLetterAs(letter, carrying.letter)) {
 				putLetterBack(carrying);
 				achievements.record({
@@ -672,6 +677,13 @@
 				byPlayer: controlled === cloudIndex,
 				target: nameOf(rainFriend)
 			});
+			if (isSleeping(actors[rainFriend])) {
+				achievements.record({
+					what: 'rainedOnAsleep',
+					character: nameOf(rainFriend),
+					byPlayer: controlled === cloudIndex || controlled === rainFriend
+				});
+			}
 		}
 		if (isSoaked(next) && rainTarget && !rainTargetSoaked) {
 			fader?.add(rainTarget);
@@ -920,6 +932,9 @@
 	}
 
 	/** Pick someone up: onto the player's character's head, or up under the cloud */
+	/** Everyone the cloud has carried this visit, by name */
+	let passengers: string[] = [];
+
 	function pickUpPerson(picker: number, picked: number) {
 		// Being picked up interrupts their chat
 		if (conversation?.between.includes(picked)) {
@@ -930,6 +945,16 @@
 			if (underside) {
 				hanging = picked;
 				actors[picked] = hangFrom(actors[picked], underside);
+				if (!passengers.includes(nameOf(picked))) {
+					passengers = [...passengers, nameOf(picked)];
+				}
+				achievements.record({
+					what: 'ferry',
+					character: CLOUD_NAME,
+					byPlayer: true,
+					target: nameOf(picked),
+					size: passengers.length
+				});
 			}
 		} else if (carrierOf(picker) === picked) {
 			// Standing on them: swap places, so they end up on top
@@ -1281,6 +1306,56 @@
 		upTop = now;
 	}
 
+	function isSleeping(state: CharacterState | undefined) {
+		return state?.mode === 'fallAsleep' || state?.mode === 'asleep';
+	}
+
+	/** Count anyone nodding off while getting a lift, given how everyone was before this tick */
+	function noticeSleepwalking(before: CharacterState[]) {
+		actors.forEach((state, index) => {
+			if (state.mode === 'fallAsleep' && !isSleeping(before[index]) && carrierOf(index) !== null) {
+				achievements.record({
+					what: 'sleepCarried',
+					character: nameOf(index),
+					byPlayer: index === controlled || carrierOf(index) === controlled
+				});
+			}
+		});
+	}
+
+	/**
+	 * How far each ride has gone, by who's riding: who's carrying them, and the
+	 * furthest left and right they've been carried since getting on
+	 */
+	let rides: ({ carrier: number; left: number; right: number } | null)[] = [];
+	/** How much of the page a ride has to cross to count as crossing it */
+	const ACROSS = 0.75;
+
+	/** Count anyone carried most of the way across the page on someone's head */
+	function noticeRides() {
+		rides = actors.map((state, index) => {
+			const carrier = carrierOf(index);
+			if (carrier === null || carrier === cloudIndex) {
+				return null;
+			}
+			const was = rides[index];
+			const ride =
+				was && was.carrier === carrier
+					? { carrier, left: Math.min(was.left, state.x), right: Math.max(was.right, state.x) }
+					: { carrier, left: state.x, right: state.x };
+			const across = maxX * ACROSS;
+			if (ride.right - ride.left >= across && (!was || was.right - was.left < across)) {
+				achievements.record({
+					what: 'piggyback',
+					character: nameOf(carrier),
+					byPlayer: carrier === controlled || index === controlled,
+					target: nameOf(index)
+				});
+			}
+			return ride;
+		});
+	}
+
 	/** How long each character has been asleep, in seconds */
 	let napping: number[] = [];
 	/** How long a nap has to be to count as a long one, in seconds */
@@ -1439,6 +1514,7 @@
 
 		const before = measurePlatforms();
 		platforms = before;
+		const previous = actors;
 		tickCharacters(dt);
 		checkBonks();
 		tickPops(dt);
@@ -1458,6 +1534,8 @@
 		noticeStacks();
 		noticeUpTop();
 		noticeNaps(dt);
+		noticeSleepwalking(previous);
+		noticeRides();
 		updateReach();
 		startChats(dt);
 		fader?.tick(dt);
