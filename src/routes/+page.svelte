@@ -29,16 +29,16 @@
 				class="text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em]"
 			>Hi, my name is <span data-pick>Blade</span>.<br /><br />
 
-During the day, I <span data-pick>write software</span> for a
-<a class={linkClass} href="https://splice.com" data-ledge>music technology company</a>. 
-In my spare time, I help <a class={linkClass} href="https://magic.wizards.com/" data-ledge>Magic</a> players
-<a class={linkClass} href="https://tagger.scryfall.com/" data-ledge>categorize artwork and cards</a>
+<span data-pick>During</span> the day, I write <span data-pick>software</span> for a
+<a class={linkClass} href="https://splice.com" target="_blank" rel="noreferrer" data-ledge>music technology company</a>. 
+In my spare time, I help <a class={linkClass} href="https://magic.wizards.com/" target="_blank" rel="noreferrer" data-ledge>Magic</a> players
+<a class={linkClass} href="https://tagger.scryfall.com/" target="_blank" rel="noreferrer" data-ledge>categorize artwork and cards</a>
 and make 
-<a class={linkClass} href="https://bladebarringer.itch.io/" data-ledge>
+<a class={linkClass} href="https://bladebarringer.itch.io/" target="_blank" rel="noreferrer" data-ledge>
 	very tiny games
 </a>
 with my <span data-pick>friends</span>.<br/>
-Find me <a class={linkClass} href="https://bandcamp.com/crookedneighbor" data-ledge>listening to music</a>, reading <a class={linkClass} href="https://en.wikipedia.org/wiki/The_Unbeatable_Squirrel_Girl" data-ledge>Squirrel Girl</a> or playing <a class={linkClass} href="https://deltarune.com/" data-ledge>Deltarune</a>.</h1>
+Find me <a class={linkClass} href="https://bandcamp.com/crookedneighbor" target="_blank" rel="noreferrer" data-ledge>listening to music</a>, reading <a class={linkClass} href="https://en.wikipedia.org/wiki/The_Unbeatable_Squirrel_Girl" target="_blank" rel="noreferrer" data-ledge>Squirrel Girl</a> or playing <a class={linkClass} href="https://deltarune.com/" target="_blank" rel="noreferrer" data-ledge>Deltarune</a>.</h1>
 
 			<!-- The grass spans the window; the characters stay within the text column -->
 			<div class="relative h-8">

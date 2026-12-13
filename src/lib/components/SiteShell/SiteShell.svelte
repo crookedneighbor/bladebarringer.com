@@ -71,13 +71,22 @@
 				</span>
 				<span class="flex flex-wrap gap-x-7 gap-y-3 font-medium">
 					{#each links as link (link.href)}
-						<a href={link.href} class="no-underline hover:text-dream-mint">{link.label} ↗</a>
+						<a
+							href={link.href}
+							target="_blank"
+							rel="noreferrer"
+							class="no-underline hover:text-dream-mint"
+						>
+							{link.label} ↗
+						</a>
 					{/each}
 				</span>
 				<p class="w-full text-sm text-dream-mint">
 					Colors from the
 					<a
 						href="https://lospec.com/palette-list/bluedream4"
+						target="_blank"
+						rel="noreferrer"
 						class="underline decoration-dream-teal underline-offset-4 hover:text-dream-cream"
 					>
 						Blue Dream 4
