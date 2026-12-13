@@ -218,6 +218,17 @@ describe('achievements that take more than once', () => {
 		}
 	});
 
+	it('counts Pikuniku giving Uno a lift, with the player riding along or not', () => {
+		const lift = (character: string, target: string, byPlayer = false) =>
+			newlyEarned({ what: 'lift', character, byPlayer, target }, [], ACHIEVEMENTS).map(
+				(achievement) => achievement.id
+			);
+
+		expect(lift('Pikuniku', 'Uno')).toEqual(['pikuniku-lift']);
+		expect(lift('Pikuniku', 'Uno', true)).toEqual(['pikuniku-lift']);
+		expect(lift('Uno', 'Pikuniku')).toEqual([]);
+	});
+
 	it('counts Pikuniku holding someone up on their own for 30 seconds in all', () => {
 		const held = (character: string, size: number, byPlayer = false) =>
 			newlyEarned({ what: 'holdTime', character, byPlayer, size }, [], ACHIEVEMENTS).map(

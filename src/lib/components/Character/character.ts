@@ -149,6 +149,8 @@ export const CONTROLLED_WALK_SPEED = 48;
 const DEFAULT_SPEED: Speed = { wander: WALK_SPEED, controlled: CONTROLLED_WALK_SPEED };
 /** Shortest walk worth taking, in displayed pixels */
 const MIN_WALK_DISTANCE = 48;
+/** Chance a walk that starts up on a ledge stays on it, rather than heading anywhere and falling off */
+export const STAY_ON_LEDGE = 0.85;
 /** Chance of falling asleep each time a walk ends */
 const SLEEP_CHANCE = 0.35;
 /** Chance a nap's a long one, for a minute or more, rather than a few seconds */
@@ -274,7 +276,22 @@ function idleFor(state: CharacterState, duration: number): CharacterState {
 	return { ...state, mode: 'idle', elapsed: 0, duration };
 }
 
-function startWalk(state: CharacterState, maxX: number, random: Random): CharacterState {
+function startWalk(
+	state: CharacterState,
+	maxX: number,
+	random: Random,
+	ledges: Ledge[] = []
+): CharacterState {
+	// Up on something, they mostly walk along it, so they don't get up only to fall straight off
+	const footing =
+		state.grounded && state.y > 0
+			? ledges.find((l) => isOver(l, state.x) && Math.abs(l.height - state.y) < 1)
+			: undefined;
+	if (footing && random() < STAY_ON_LEDGE) {
+		const targetX = between(random, Math.max(0, footing.left), Math.min(maxX, footing.right));
+		const facing = targetX < state.x ? 'left' : 'right';
+		return { ...state, mode: 'walk', facing, targetX, elapsed: 0, duration: 0 };
+	}
 	let targetX = between(random, 0, maxX);
 	// Walking a few pixels looks like a twitch, so head further when there's room
 	if (Math.abs(targetX - state.x) < MIN_WALK_DISTANCE && maxX > MIN_WALK_DISTANCE * 2) {
@@ -330,11 +347,12 @@ export function step(
 	const sleepTransition = sleepTransitionTime(sprite, next.facing);
 
 	// Some characters hop now and then while they're up and about, but only up
-	// onto a ledge right above them that a jump can reach
+	// onto a ledge right above them that a jump can reach, pulling up included
 	const wanderRate = sprite.jump.wanderRate ?? 0;
 	const awake = next.mode === 'idle' || next.mode === 'walk';
+	const reach = sprite.jump.height + (sprite.jump.mantle ?? 0);
 	const ledgeAbove = ledges.some(
-		(l) => isOver(l, next.x) && l.height > next.y && l.height - next.y <= sprite.jump.height
+		(l) => isOver(l, next.x) && l.height > next.y && l.height - next.y <= reach
 	);
 	if (wanderRate > 0 && awake && ledgeAbove && !isAirborne(next) && random() < wanderRate * dt) {
 		next = launch(next, sprite.jump);
@@ -354,7 +372,7 @@ export function step(
 			return idleFor(next, between(random, 1.5, 4));
 		}
 		case 'idle':
-			return next.elapsed >= next.duration ? startWalk(next, limit, random) : next;
+			return next.elapsed >= next.duration ? startWalk(next, limit, random, ledges) : next;
 		case 'fallAsleep':
 			return next.elapsed >= next.duration
 				? { ...next, mode: 'asleep', elapsed: 0, duration: napLength(random) }

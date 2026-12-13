@@ -1707,7 +1707,7 @@
 	/** Who's climbing up a letter, and which, by index */
 	let climbs: Record<number, Wall> = {};
 	/** How likely someone who climbs is to start up a letter in front of them on their own, per second */
-	const CLIMB_RATE = 0.12;
+	const CLIMB_RATE = 0.6;
 
 	/**
 	 * Someone who climbs, oozing up a letter: the player pressing up in front
@@ -1827,6 +1827,14 @@
 			// Set them down on whatever it's standing on
 			if (carrierOf(rider) === lifter) {
 				actors[rider] = dropThrough(passenger);
+				if (carrier.y > 0) {
+					achievements.record({
+						what: 'lift',
+						character: nameOf(lifter),
+						byPlayer: rider === controlled,
+						target: nameOf(rider)
+					});
+				}
 			}
 			lift = null;
 			return;

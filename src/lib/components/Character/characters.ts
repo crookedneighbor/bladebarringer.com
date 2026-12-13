@@ -26,9 +26,9 @@ export const uno: CharacterSprite = {
 	held: { row: 5, start: 0, count: 1, fps: 1, faces: 'front' },
 	// His body's only 11 sprite pixels tall under his crown, so anyone riding sits down into it
 	rideHeight: 20,
-	// A small hop, and only when the player asks for one, but he can pull himself up a
-	// little higher than that, and ooze up the side of a letter
-	jump: { height: 32, time: 0.36, mantle: 12 },
+	// A small hop, now and then on his own when there's something within reach above him,
+	// but he can pull himself up a little higher than that, and ooze up the side of a letter
+	jump: { height: 32, time: 0.36, mantle: 12, wanderRate: 0.5 },
 	climb: { speed: 36 }
 };
 

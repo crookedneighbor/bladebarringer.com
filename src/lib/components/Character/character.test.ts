@@ -597,12 +597,27 @@ describe('Uno', () => {
 		expect(frameFor(midAir, uno).row).toBe(2);
 	});
 
-	it('never jumps on his own', () => {
+	it('hops on his own now and then, up to what he can pull himself onto', () => {
 		const state = makeState({ mode: 'walk', x: 100, targetX: 400 });
+		const reach = uno.jump.height + (uno.jump.mantle ?? 0);
+		const within: Ledge = { left: 50, right: 150, height: reach - 2 };
+		const beyond: Ledge = { left: 50, right: 150, height: reach + 2 };
 
-		const above: Ledge = { left: 50, right: 150, height: 15 };
+		expect(isAirborne(step(state, uno, 0.1, 500, () => 0, [within]))).toBe(true);
+		expect(isAirborne(step(state, uno, 0.1, 500, () => 0, [beyond]))).toBe(false);
+	});
 
-		expect(isAirborne(step(state, uno, 0.1, 500, () => 0, [above]))).toBe(false);
+	it('mostly walks along a ledge he is up on, rather than off it', () => {
+		const ledge: Ledge = { left: 80, right: 160, height: 40 };
+		const resting = makeState({ x: 100, targetX: 100, y: 40, elapsed: 2, duration: 1 });
+
+		const stays = step(resting, uno, 0, 500, () => 0.5, [ledge]);
+		expect(stays.mode).toBe('walk');
+		expect(stays.targetX).toBeGreaterThanOrEqual(80);
+		expect(stays.targetX).toBeLessThanOrEqual(160);
+
+		const wanders = step(resting, uno, 0, 500, sequence(0.99, 0.95, 0.95), [ledge]);
+		expect(wanders.targetX).toBeGreaterThan(160);
 	});
 });
 

@@ -18,7 +18,8 @@ export type Happening = {
 	 * fell asleep getting a lift; someone was rained on in their sleep; the
 	 * cloud carried someone (sized by how many different people it has this
 	 * visit); someone held others up on their head, on their own (sized by how
-	 * many seconds in all this visit); the player moved letters so that Blade,
+	 * many seconds in all this visit); someone gave someone stuck on the grass a
+	 * lift up onto the text; the player moved letters so that Blade,
 	 * the name in the heading, says something else; the player clicked the
 	 * astronaut; the astronaut flew right past (sized by how many
 	 * times this visit); the player spelled a word from outer space in the
@@ -50,6 +51,7 @@ export type Happening = {
 		| 'rainedOnAsleep'
 		| 'ferry'
 		| 'holdTime'
+		| 'lift'
 		| 'rename'
 		| 'spotAstronaut'
 		| 'flyby'
@@ -320,6 +322,16 @@ export const ACHIEVEMENTS: Achievement[] = [
 		character: 'Pikuniku',
 		size: 30,
 		by: 'self'
+	},
+	{
+		id: 'pikuniku-lift',
+		title: 'I get by with a little help from my friends',
+		song: { artist: 'The Beatles', title: 'With a Little Help from My Friends' },
+		description: 'Gave Uno a lift up off the grass',
+		what: 'lift',
+		character: 'Pikuniku',
+		target: 'Uno',
+		by: 'either'
 	},
 	{
 		id: 'pikuniku-bonk',
