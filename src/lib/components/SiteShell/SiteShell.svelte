@@ -53,7 +53,7 @@
 			<div
 				class={[
 					'bg-dream-cream px-[6vw] text-dream-navy',
-					header ? 'pt-16 sm:pt-18' : 'pt-32 sm:pt-34 phone-landscape:pt-22'
+					header ? 'pt-16 sm:pt-18' : 'pt-32 sm:pt-34 phone-landscape:pt-12'
 				]}
 			>
 				<div class="mx-auto max-w-[1100px]">

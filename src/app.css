@@ -11,6 +11,9 @@
 
 /* A phone on its side: too short to see the whole playground at the usual sizes */
 @custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 500px));
+/* A small phone on its side, like an iPhone SE: its text can't get bigger without wrapping onto
+   another line, so it spreads its lines out instead. After phone-landscape, so it wins. */
+@custom-variant narrow-phone-landscape (@media (orientation: landscape) and (max-height: 500px) and (max-width: 700px));
 
 /*
   Tailwind v4 changed a few base styles from v3. These keep the v3 behavior:
