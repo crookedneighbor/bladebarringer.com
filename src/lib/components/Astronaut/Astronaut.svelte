@@ -1,78 +1,85 @@
 <script lang="ts">
 	import { prefersReducedMotion } from 'svelte/motion';
+	import type { AstronautSky } from './astronautSky.svelte';
+	import { positionOf } from './flight';
+
+	let { sky }: { sky: AstronautSky } = $props();
 
 	/** How long to wait between flights, in seconds */
 	const WAIT = { min: 15, max: 35 };
-	/** How long a flight across the window takes, in seconds */
-	const FLIGHT = { min: 3.5, max: 5 };
 
-	type Flight = {
-		id: number;
-		/** How far down the heading it flies, as a fraction of its height */
-		top: number;
-		/** Flying right to left, so facing left */
-		leftward: boolean;
-		duration: number;
-		/** How far up or down it ends from where it started, in pixels */
-		rise: number;
-		/** How far it sways up and down along the way, in pixels, and how long each sway takes */
-		sway: number;
-		swayTime: number;
-	};
-
-	let flight = $state<Flight | null>(null);
-	let count = 0;
-
-	const between = (range: { min: number; max: number }) =>
-		range.min + Math.random() * (range.max - range.min);
-
-	function launch() {
-		flight = {
-			id: count++,
-			top: Math.random() * 0.6,
-			leftward: Math.random() < 0.5,
-			duration: between(FLIGHT),
-			rise: between({ min: -80, max: 60 }),
-			sway: between({ min: 25, max: 60 }),
-			swayTime: between({ min: 0.7, max: 1.4 })
-		};
-	}
+	let flying = $derived(sky.flight !== null);
+	let position = $derived(sky.flight && positionOf(sky.flight));
 
 	// Now and then, an astronaut zooms past in the background. Not at all for
 	// anyone who'd rather things didn't move.
 	$effect(() => {
-		if (prefersReducedMotion.current || flight) {
+		if (prefersReducedMotion.current || flying) {
 			return;
 		}
-		const timer = setTimeout(launch, between(WAIT) * 1000);
+		const wait = WAIT.min + Math.random() * (WAIT.max - WAIT.min);
+		const timer = setTimeout(() => sky.launch(), wait * 1000);
 		return () => clearTimeout(timer);
+	});
+
+	/**
+	 * It's behind the text, so clicks land on whatever's in front: see whether
+	 * they were on it. One on a character is for the character. Clicking it
+	 * shouldn't also follow a link it's flying behind.
+	 */
+	function spot(event: PointerEvent) {
+		if (event.target instanceof Element && event.target.closest('button')) {
+			return;
+		}
+		if (!sky.click(event.clientX, event.clientY)) {
+			return;
+		}
+		const stop = (click: MouseEvent) => click.preventDefault();
+		window.addEventListener('click', stop, { capture: true, once: true });
+		// In case no click follows, say the pointer was dragged away
+		setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 1000);
+	}
+
+	// Flying along, a frame at a time
+	$effect(() => {
+		if (!flying) {
+			return;
+		}
+		let last = performance.now();
+		let id = requestAnimationFrame(function frame(now) {
+			// Cap the step so returning to a background tab doesn't teleport it
+			const dt = Math.min((now - last) / 1000, 0.1);
+			last = now;
+			sky.step(dt);
+			id = requestAnimationFrame(frame);
+		});
+		return () => cancelAnimationFrame(id);
 	});
 </script>
 
-<!-- Behind the text, across the whole window, and nothing to interact with -->
-<div class="sky" aria-hidden="true">
-	{#if flight && !prefersReducedMotion.current}
-		{#key flight.id}
-			<div
-				class="flight"
-				class:leftward={flight.leftward}
-				style:top="{flight.top * 100}%"
-				style:animation-duration="{flight.duration}s"
-				style:--rise="{flight.rise}px"
-				style:--sway="{flight.sway}px"
-				style:--sway-time="{flight.swayTime}s"
-				onanimationend={(event) => {
-					if (event.animationName.endsWith('across')) {
-						flight = null;
-					}
-				}}
-				data-testid="astronaut"
-			>
-				<div class="drift">
+<svelte:window onpointerdown={spot} />
+
+<!-- Behind the text, across the whole window -->
+<div
+	class="sky"
+	aria-hidden="true"
+	bind:this={sky.element}
+	bind:clientWidth={sky.width}
+	bind:clientHeight={sky.height}
+>
+	{#if sky.flight && position}
+		<div
+			class="flight"
+			class:leftward={sky.flight.leftward}
+			style:translate="{position.x}px {position.y}px"
+			data-testid="astronaut"
+		>
+			{#key sky.spins}
+				<div class="spin" class:spinning={sky.spins > 0}>
 					<div class="astronaut"></div>
 				</div>
-			</div>
-		{/key}
+			{/key}
+		</div>
 	{/if}
 </div>
 
@@ -90,14 +97,8 @@
 
 	.flight {
 		position: absolute;
+		top: 0;
 		left: 0;
-		animation-name: across;
-		animation-timing-function: linear;
-		animation-fill-mode: both;
-	}
-
-	.leftward {
-		animation-name: back-across;
 	}
 
 	/* 7 frames of 132×219, kicking along, at half size: on a high-density screen
@@ -112,39 +113,22 @@
 			bob 2.4s ease-in-out infinite alternate;
 	}
 
-	/* Swaying up and down as it goes, so it doesn't fly in a straight line */
-	.drift {
-		animation: sway var(--sway-time) ease-in-out infinite alternate;
-	}
-
 	.leftward .astronaut {
 		scale: -1 1;
 	}
 
-	@keyframes across {
-		from {
-			translate: -70px 0;
-		}
-		to {
-			translate: 100vw var(--rise);
-		}
+	/* Spotted, it does a little somersault */
+	.spinning {
+		animation: spin 0.6s ease-in-out;
 	}
 
-	@keyframes back-across {
-		from {
-			translate: 100vw 0;
-		}
-		to {
-			translate: -70px var(--rise);
-		}
+	.leftward .spinning {
+		animation-direction: reverse;
 	}
 
-	@keyframes sway {
-		from {
-			translate: 0 calc(var(--sway) / -2);
-		}
+	@keyframes spin {
 		to {
-			translate: 0 calc(var(--sway) / 2);
+			rotate: 360deg;
 		}
 	}
 

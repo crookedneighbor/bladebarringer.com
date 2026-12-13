@@ -100,9 +100,11 @@
 		letterKey,
 		letterKeys,
 		pickMarkOf,
+		lettersIn,
 		replaceLetter,
 		wordReads
 	} from './letters';
+	import type { AstronautSky } from '../Astronaut/astronautSky.svelte';
 	import {
 		dropLetter,
 		floorBelow,
@@ -118,11 +120,14 @@
 
 	let {
 		characters,
-		text
+		text,
+		astronaut
 	}: {
 		characters: CharacterSprite[];
 		/** The text above the grass. When given, a cloud floats over it and rains on it. */
 		text?: HTMLElement;
+		/** The astronaut flying past behind the text, if there is one, to catch and play with */
+		astronaut?: AstronautSky;
 	} = $props();
 
 	// Sprites are drawn at 2× so each sheet pixel is a crisp 2×2 block
@@ -274,6 +279,23 @@
 	// What was earned on earlier visits, once in the browser
 	$effect(() => {
 		achievements.load();
+	});
+	/** Who achievements for spotting the astronaut, or watching it, are about */
+	const ASTRONAUT = 'Astronaut';
+	// Clicked as it flies past, or seen right across
+	$effect(() => {
+		return astronaut?.listen((event) => {
+			if (event.type === 'spotted') {
+				achievements.record({ what: 'spotAstronaut', character: ASTRONAUT, byPlayer: true });
+			} else {
+				achievements.record({
+					what: 'flyby',
+					character: ASTRONAUT,
+					byPlayer: true,
+					size: event.watched
+				});
+			}
+		});
 	});
 
 	let maxX = $derived(Math.max(0, width - SIZE));
@@ -556,6 +578,7 @@
 					character: nameOf(index),
 					byPlayer: index === controlled
 				});
+				noticeSpaceWord(letter, index);
 			} else if (carrying && isLoose(letter)) {
 				putLetterIn(carrying, letter);
 				achievements.record({
@@ -564,6 +587,7 @@
 					byPlayer: index === controlled
 				});
 				noticeRename(letter, index);
+				noticeSpaceWord(letter, index);
 			}
 			popLetter(letter);
 		});
@@ -832,6 +856,118 @@
 		}
 	}
 
+	/** Words from outer space: spelled in the heading, the astronaut can't resist them */
+	const SPACE_WORDS = ['star', 'stars', 'astro', 'orbit', 'sun'];
+	/** The spacey word the astronaut is on its way to knock down, if any */
+	let knocking: HTMLElement | null = null;
+	/** How fast a knocked letter hops up before it falls, in pixels per second */
+	const KNOCK_HOP = 260;
+
+	/** Whether the word a letter's in now says something spacey: then here comes the astronaut */
+	function noticeSpaceWord(letter: Range, index: number) {
+		const word = pickMarkOf(letter);
+		const reads = word && wordReads(word, isLoose).toLowerCase();
+		if (!word || !reads || !SPACE_WORDS.includes(reads)) {
+			return;
+		}
+		achievements.record({
+			what: 'spaceWord',
+			character: nameOf(index),
+			byPlayer: index === controlled,
+			target: reads
+		});
+		const rect = word.getBoundingClientRect();
+		knocking = word;
+		astronaut?.launch(rect.top + rect.height / 2);
+	}
+
+	/** The astronaut, on its way through a spacey word, knocks down every letter it runs into */
+	function knockLetters() {
+		const word = knocking;
+		if (!word) {
+			return;
+		}
+		if (!astronaut?.flight?.aimed) {
+			knocking = null;
+			return;
+		}
+		const box = astronaut.box();
+		if (!box) {
+			return;
+		}
+		for (const letter of lettersIn(word)) {
+			const rect = letter.getBoundingClientRect();
+			const hit =
+				rect.right > box.left &&
+				rect.left < box.right &&
+				rect.bottom > box.top &&
+				rect.top < box.bottom;
+			if (hit && !isLoose(letter)) {
+				knockLetter(letter);
+			}
+		}
+	}
+
+	/** Knock a letter out of the text: it hops up and falls to the grass, leaving a ghost behind */
+	function knockLetter(letter: Range) {
+		if (!track) {
+			return;
+		}
+		const area = track.getBoundingClientRect();
+		const rect = letter.getBoundingClientRect();
+		const id = looseCount++;
+		const look = letterLook(letter);
+		looks[id] = look;
+		const x = rect.left + rect.width / 2 - area.left;
+		const y = area.bottom - rect.bottom + look.gap;
+		// Knocked clean out of the text, it falls past the underlines all the way down
+		const floor = floorBelow(letterLedges, x - SIZE / 2, y);
+		const piece = { id, letter, text: letter.toString(), holder: null, x, y, vy: KNOCK_HOP, floor };
+		loose = [...loose, piece];
+		picked?.add(letter);
+		remeasureBlocks();
+	}
+
+	/** How long the cloud carries the astronaut once it's caught it, in seconds */
+	const HITCH_TIME = 4;
+
+	/**
+	 * The cloud floating into the astronaut catches it, if its hands aren't
+	 * full, and carries it for a while before it kicks off again. Not one on
+	 * its way to knock a word down: it's busy.
+	 */
+	function catchAstronaut() {
+		if (!astronaut?.flight || !cloud || !skyElement) {
+			return;
+		}
+		const area = skyElement.getBoundingClientRect();
+		const left = area.left + cloud.x;
+		const top = area.top + cloud.y + bobOffset(cloud);
+		// Hanging on just under it, the top of its helmet tucked in
+		const underside = { x: left + CLOUD_WIDTH / 2, y: top + CLOUD_HEIGHT - 4 };
+		if (astronaut.isHeld) {
+			astronaut.carryTo(underside);
+			return;
+		}
+		const box = astronaut.box();
+		if (!box || !astronaut.canBeCaught || astronaut.flight.aimed || hanging !== null) {
+			return;
+		}
+		const touching =
+			box.left < left + CLOUD_WIDTH &&
+			box.right > left &&
+			box.top < top + CLOUD_HEIGHT &&
+			box.bottom > top;
+		if (touching) {
+			astronaut.catch(HITCH_TIME, underside);
+			achievements.record({
+				what: 'hitchhike',
+				character: CLOUD_NAME,
+				byPlayer: controlled === cloudIndex
+			});
+		}
+	}
+
 	/** Lift a letter out of the text onto someone's head, leaving a ghost of it behind */
 	function liftLetter(letter: Range, holder: number) {
 		const head = headOf(holder);
@@ -844,6 +980,7 @@
 		loose = [...loose, piece];
 		picked?.add(letter);
 		remeasureBlocks();
+		noticeSpaceWord(letter, holder);
 		const word = pickMarkOf(letter);
 		if (word && isEmptied(word)) {
 			achievements.record({
@@ -1127,6 +1264,19 @@
 	 * bottom of the strip
 	 */
 	function toastAnchor(name: string): { center: number; bottom: number } | null {
+		if (name === ASTRONAUT) {
+			const box = astronaut?.box();
+			const area = track?.getBoundingClientRect();
+			if (box && area) {
+				return {
+					center: (box.left + box.right) / 2 - area.left,
+					bottom: area.bottom - box.top + 6
+				};
+			}
+			// Flown off, so over whoever's being played, or the first character
+			const player = controlled !== null && controlled !== cloudIndex ? controlled : 0;
+			return characters[player] ? toastAnchor(characters[player].name) : null;
+		}
 		if (name === CLOUD_NAME) {
 			return cloud
 				? {
@@ -1541,6 +1691,8 @@
 		checkBonks();
 		tickPops(dt);
 		tickCloud(dt);
+		catchAstronaut();
+		knockLetters();
 		// Riders move with whatever they're riding. Picking someone up is E's job.
 		actors = carry(actors, before, measurePlatforms(), maxX);
 		platforms = measurePlatforms();

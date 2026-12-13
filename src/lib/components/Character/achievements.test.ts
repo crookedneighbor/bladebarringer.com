@@ -237,6 +237,35 @@ describe('achievements that take more than once', () => {
 		expect(earned('sleepCarried', true)).toEqual(['uno-sleepwalker']);
 	});
 
+	it('earns the astronaut ones: spotting it, watching it fly past 10 times, and spelling it over', () => {
+		const earned = (happening: Omit<Happening, 'byPlayer'>) =>
+			newlyEarned({ ...happening, byPlayer: true }, [], ACHIEVEMENTS).map(
+				(achievement) => achievement.id
+			);
+
+		expect(earned({ what: 'spotAstronaut', character: 'Astronaut' })).toEqual([
+			'astronaut-spotted'
+		]);
+		expect(earned({ what: 'flyby', character: 'Astronaut', size: 9 })).toEqual([]);
+		expect(earned({ what: 'flyby', character: 'Astronaut', size: 10 })).toEqual([
+			'astronaut-flybys'
+		]);
+		expect(earned({ what: 'spaceWord', character: 'Uno', target: 'star' })).toEqual([
+			'astronaut-orbit'
+		]);
+	});
+
+	it('gives the astronaut a lift only with Grum, whoever was steering', () => {
+		const hitch = (character: string, byPlayer: boolean) =>
+			newlyEarned({ what: 'hitchhike', character, byPlayer }, [], ACHIEVEMENTS).map(
+				(achievement) => achievement.id
+			);
+
+		expect(hitch('Grum', false)).toEqual(['cloud-hitchhiker']);
+		expect(hitch('Grum', true)).toEqual(['cloud-hitchhiker']);
+		expect(hitch('Uno', true)).toEqual([]);
+	});
+
 	it('is complete once everything but the one for finding them all is earned', () => {
 		const others = ACHIEVEMENTS.filter((achievement) => achievement.what !== 'complete').map(
 			(achievement) => achievement.id
@@ -263,12 +292,14 @@ describe('the achievements book', () => {
 		expect(tally(['drive-uno', 'secret'], withSecret)).toEqual({ found: 1, total: 5, secrets: 1 });
 	});
 
-	it('has secret achievements for emptying Blade, renaming it Uno and the cloud raining on every letter', () => {
+	it('has secret achievements for emptying Blade, renaming it Uno, the astronaut and the cloud raining on every letter', () => {
 		const secrets = ACHIEVEMENTS.filter((achievement) => achievement.secret);
 
 		expect(secrets.map((achievement) => achievement.id)).toEqual([
 			'empty-blade',
 			'blade-to-uno',
+			'astronaut-spotted',
+			'astronaut-orbit',
 			'cloud-rain-all'
 		]);
 	});

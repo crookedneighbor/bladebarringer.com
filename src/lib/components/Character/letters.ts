@@ -91,23 +91,29 @@ export function letterKeys(root: Element): string[] {
 	);
 }
 
+/** Each letter of a word in order, as a range over it, leaving out white space */
+export function lettersIn(word: Element): Range[] {
+	return textsIn(word).flatMap((text) =>
+		text.data.split('').flatMap((char, offset) => {
+			if (/\s/.test(char)) {
+				return [];
+			}
+			const letter = document.createRange();
+			letter.setStart(text, offset);
+			letter.setEnd(text, offset + 1);
+			return [letter];
+		})
+	);
+}
+
 /**
- * What a word says now: its letters in order, leaving out white space and
- * any that are out of it, such as ones lifted out leaving an empty spot
+ * What a word says now: its letters in order, leaving out any that are out
+ * of it, such as ones lifted out leaving an empty spot
  */
 export function wordReads(word: Element, isOut: (letter: Range) => boolean): string {
-	return textsIn(word)
-		.flatMap((text) =>
-			text.data.split('').filter((char, offset) => {
-				if (/\s/.test(char)) {
-					return false;
-				}
-				const letter = document.createRange();
-				letter.setStart(text, offset);
-				letter.setEnd(text, offset + 1);
-				return !isOut(letter);
-			})
-		)
+	return lettersIn(word)
+		.filter((letter) => !isOut(letter))
+		.map((letter) => letter.toString())
 		.join('');
 }
 

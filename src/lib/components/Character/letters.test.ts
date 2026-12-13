@@ -7,6 +7,7 @@ import {
 	letterKeys,
 	pickMarkOf,
 	replaceLetter,
+	lettersIn,
 	wordReads
 } from './letters';
 
@@ -135,6 +136,13 @@ describe('what a word reads', () => {
 
 		expect(wordReads(word, () => false)).toBe('Undo');
 		expect(wordReads(word, out)).toBe('Uno');
+	});
+
+	it('gives each letter as a range, across the texts inside it', () => {
+		const word = document.createElement('span');
+		word.innerHTML = 'St <b>ar</b>';
+
+		expect(lettersIn(word).map((letter) => letter.toString())).toEqual(['S', 't', 'a', 'r']);
 	});
 });
 

@@ -2,9 +2,13 @@
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 	import Playground from '#lib/components/Character/Playground.svelte';
 	import Astronaut from '#lib/components/Astronaut/Astronaut.svelte';
+	import Backdrop from '#lib/components/Scenery/Backdrop.svelte';
+	import { AstronautSky } from '#lib/components/Astronaut/astronautSky.svelte.js';
 	import { pikuniku, uno } from '#lib/components/Character/characters.js';
 
 	let heading = $state<HTMLElement>();
+	/** Shared by the astronaut and the characters, who can catch it or draw it over */
+	const astronaut = new AstronautSky();
 
 	const linkClass =
 		'underline decoration-dream-teal decoration-3 underline-offset-[6px] hover:text-dream-teal';
@@ -14,19 +18,26 @@
 	{#snippet hero()}
 		<!-- Isolated so the scenery can sit behind everything in it, but not behind the page -->
 		<div class="relative isolate flex flex-col gap-16 sm:gap-18">
-			<!-- A cyclops sitting on the grass, behind the text and the characters. The toe of
-			     his nearer boot is where the characters' walk ends. -->
-			<img
-				src="/cyclops.png"
-				alt=""
-				width="602"
-				height="327"
-				class="scenery cyclops"
-				data-testid="scenery"
-			/>
+			<!-- The scenery, faded a little as one layer so it reads as backdrop, not something to
+			     play with -->
+			<div class="scenery-layer">
+				<!-- Mountains on the horizon -->
+				<Backdrop />
+
+				<!-- A cyclops sitting on the grass, behind the text and the characters. The toe of
+				     his nearer boot is where the characters' walk ends. -->
+				<img
+					src="/cyclops.png"
+					alt=""
+					width="602"
+					height="327"
+					class="scenery cyclops"
+					data-testid="scenery"
+				/>
+			</div>
 
 			<!-- Now and then an astronaut zooms past, behind the text -->
-			<Astronaut />
+			<Astronaut sky={astronaut} />
 
 			<h1
 				bind:this={heading}
@@ -103,13 +114,23 @@
 			<div class="relative h-8">
 				<div aria-hidden="true" class="grass h-8"></div>
 				<!-- The cloud floats over the heading, down to the grass -->
-				<Playground characters={[uno, pikuniku]} text={heading} />
+				<Playground characters={[uno, pikuniku]} text={heading} {astronaut} />
 			</div>
 		</div>
 	{/snippet}
 </SiteShell>
 
 <style>
+	/* Behind the astronaut, the text and the characters, and faded together, so
+	   overlapping scenery doesn't show through itself */
+	.scenery-layer {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		opacity: 0.7;
+		pointer-events: none;
+	}
+
 	/* Scenery stands on the grass, behind the text and the characters */
 	.scenery {
 		position: absolute;

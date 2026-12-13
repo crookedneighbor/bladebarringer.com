@@ -18,7 +18,10 @@ export type Happening = {
 	 * fell asleep getting a lift; someone was rained on in their sleep; the
 	 * cloud carried someone (sized by how many different people it has this
 	 * visit); someone carried someone across the page; the player moved letters
-	 * so that Blade, the name in the heading, says something else
+	 * so that Blade, the name in the heading, says something else; the player
+	 * clicked the astronaut; the astronaut flew right past (sized by how many
+	 * times this visit); the player spelled a word from outer space in the
+	 * heading; the cloud caught the astronaut
 	 */
 	what:
 		| 'control'
@@ -46,7 +49,11 @@ export type Happening = {
 		| 'rainedOnAsleep'
 		| 'ferry'
 		| 'piggyback'
-		| 'rename';
+		| 'rename'
+		| 'spotAstronaut'
+		| 'flyby'
+		| 'spaceWord'
+		| 'hitchhike';
 	/** Who it happened to, by name */
 	character: string;
 	/** Whether the player did it, or the character did it on their own */
@@ -59,7 +66,8 @@ export type Happening = {
 	target?: string;
 	/**
 	 * How many it happened with, for happenings that need counting: how tall a
-	 * stack, or how many different people the cloud has carried
+	 * stack, how many different people the cloud has carried, or how many
+	 * times the astronaut has flown past
 	 */
 	size?: number;
 };
@@ -173,6 +181,15 @@ export const ACHIEVEMENTS: Achievement[] = [
 		by: 'player'
 	},
 	{
+		id: 'astronaut-flybys',
+		title: 'Watched the stars and the shooting stars',
+		song: { artist: 'WHY?', title: 'This Ole King' },
+		description: 'Watched the astronaut fly past 10 times in one visit',
+		what: 'flyby',
+		by: 'player',
+		size: 10
+	},
+	{
 		id: 'dropped-by-cloud',
 		title: 'And I will jettison all dead weight',
 		song: { artist: 'The Mountain Goats', title: 'Island Garden Song' },
@@ -205,6 +222,24 @@ export const ACHIEVEMENTS: Achievement[] = [
 		description: 'Changed Blade to Uno',
 		what: 'rename',
 		target: 'uno',
+		by: 'player',
+		secret: true
+	},
+	{
+		id: 'astronaut-spotted',
+		title: 'I saw you, I saw you, all right',
+		song: { artist: 'The Mountain Goats', title: 'It Froze Me' },
+		description: 'Clicked the astronaut as it flew past',
+		what: 'spotAstronaut',
+		by: 'player',
+		secret: true
+	},
+	{
+		id: 'astronaut-orbit',
+		title: 'And the stars fell on Alabama',
+		song: { artist: 'The Mountain Goats', title: 'Stars Fell on Alabama' },
+		description: 'Spelled a word from outer space in the heading',
+		what: 'spaceWord',
 		by: 'player',
 		secret: true
 	},
@@ -255,6 +290,15 @@ export const ACHIEVEMENTS: Achievement[] = [
 		character: 'Grum',
 		by: 'either',
 		size: 2
+	},
+	{
+		id: 'cloud-hitchhiker',
+		title: 'Thumbed a ride to Cedar Key',
+		song: { artist: 'The Mountain Goats', title: 'See America Right' },
+		description: 'Gave the astronaut a lift',
+		what: 'hitchhike',
+		character: 'Grum',
+		by: 'either'
 	},
 	{
 		id: 'pikuniku-platforms',
