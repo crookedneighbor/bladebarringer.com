@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { debug } from '#lib/components/Debug/debug.svelte.js';
+	import { pause } from '#lib/components/Pause/pause.svelte.js';
 
 	/** How long to wait between moonrises, in seconds */
 	const MOON_GAP = { least: 120, most: 240 };
@@ -19,9 +20,11 @@
 	let moonrise = $state(0);
 	let rising = $state(false);
 
-	// Now and then the moon rises from behind the mountains. Not with reduced motion.
+	// Now and then the moon rises from behind the mountains. Not with reduced
+	// motion, nor while the page is paused: the wait starts over once it carries on.
+	// A rise under way is a CSS animation, held still by the page's pause styles.
 	$effect(() => {
-		if (rising || prefersReducedMotion.current) {
+		if (rising || prefersReducedMotion.current || pause.paused) {
 			return;
 		}
 		const wait = MOON_GAP.least + Math.random() * (MOON_GAP.most - MOON_GAP.least);

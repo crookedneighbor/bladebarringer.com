@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { debug, substeps } from '#lib/components/Debug/debug.svelte.js';
+	import { pause } from '#lib/components/Pause/pause.svelte.js';
 	import type { AstronautSky } from './astronautSky.svelte';
 	import { positionOf } from './flight';
 
@@ -23,9 +24,10 @@
 	let position = $derived(sky.flight && positionOf(sky.flight));
 
 	// Now and then, an astronaut zooms past in the background. Not at all for
-	// anyone who'd rather things didn't move.
+	// anyone who'd rather things didn't move, or while the page is paused: the
+	// wait starts over once it carries on.
 	$effect(() => {
-		if (prefersReducedMotion.current || flying) {
+		if (prefersReducedMotion.current || flying || pause.paused) {
 			return;
 		}
 		const wait = WAIT.min + Math.random() * (WAIT.max - WAIT.min);
@@ -63,8 +65,11 @@
 			// Cap the step so returning to a background tab doesn't teleport it
 			const dt = Math.min((now - last) / 1000, 0.1);
 			last = now;
-			for (const step of substeps(dt, debug.speed)) {
-				sky.step(step);
+			// Paused, it holds still in mid-flight
+			if (!pause.paused) {
+				for (const step of substeps(dt, debug.speed)) {
+					sky.step(step);
+				}
 			}
 			id = requestAnimationFrame(frame);
 		});

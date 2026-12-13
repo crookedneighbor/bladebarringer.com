@@ -35,21 +35,53 @@
 	/** Which buttons are being touched, to show them pressed */
 	let pressing = $state<Partial<Record<TouchControl, boolean>>>({});
 
-	/** Buttons that act while held: a finger sliding off or the touch ending lets go */
+	/** How long a press that isn't a held touch holds its button down for, in milliseconds */
+	const TAP_TIME = 300;
+	/** Buttons whose last press was a touch, so the click that follows it isn't counted again */
+	const touched: Partial<Record<TouchControl, boolean>> = {};
+	/** When a tap's hold lets go, by button */
+	const taps: Partial<Record<TouchControl, ReturnType<typeof setTimeout>>> = {};
+
+	/**
+	 * Buttons that act while held: a finger sliding off or the touch ending
+	 * lets go. A press that isn't a touch (the keyboard, or a screen reader's
+	 * double tap) holds it down for a moment, as a tap.
+	 */
 	function hold(control: TouchControl) {
 		return {
 			onpointerdown(event: PointerEvent) {
 				event.preventDefault();
 				(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+				touched[control] = true;
 				pressing[control] = true;
 				onhold(control, true);
 			},
 			onlostpointercapture() {
 				pressing[control] = false;
 				onhold(control, false);
+			},
+			onclick() {
+				if (touched[control]) {
+					touched[control] = false;
+					return;
+				}
+				clearTimeout(taps[control]);
+				pressing[control] = true;
+				onhold(control, true);
+				taps[control] = setTimeout(() => {
+					pressing[control] = false;
+					onhold(control, false);
+				}, TAP_TIME);
 			}
 		};
 	}
+
+	// Let go of a tap still being held if the controls go away
+	$effect(() => () => {
+		for (const timer of Object.values(taps)) {
+			clearTimeout(timer);
+		}
+	});
 
 	function labelFor(control: TouchControl) {
 		if (cloud) {
@@ -103,10 +135,7 @@
 			class:ready={canGrab}
 			aria-label="Pick up or put down"
 			data-control="grab"
-			onpointerdown={(event) => {
-				event.preventDefault();
-				ongrab();
-			}}
+			onclick={ongrab}
 		>
 			E
 		</button>

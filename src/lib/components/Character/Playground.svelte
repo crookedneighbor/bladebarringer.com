@@ -8,6 +8,7 @@
 	import TouchControls from './TouchControls.svelte';
 	import { touch, type TouchControl } from './touch';
 	import { debug, substeps } from '#lib/components/Debug/debug.svelte.js';
+	import { pause } from '#lib/components/Pause/pause.svelte.js';
 	import {
 		FRAME_SIZE,
 		WALK_SPEED,
@@ -352,6 +353,17 @@
 	/** A phone or tablet, with no keyboard or mouse: steering's done with buttons on the screen */
 	const touchOnly = new MediaQuery('(hover: none) and (pointer: coarse)');
 	let touchControls = $state<HTMLElement>();
+	let pauseButton = $state<HTMLButtonElement>();
+	/** What E would pick up, said to screen readers as it changes, since the E bubble can't be heard */
+	let grabHint = $state('');
+
+	// Hold everything still while the page isn't in front of the player, and
+	// mark the page paused, so CSS animations hold still too (in app.css)
+	$effect(() => pause.watch(window));
+	$effect(() => {
+		document.documentElement.classList.toggle('paused', pause.paused);
+		return () => document.documentElement.classList.remove('paused');
+	});
 	// With reduced motion they only move while someone is controlling them
 	let animate = $derived(controlled !== null || !reducedMotion);
 	let line = $derived(conversation ? currentLine(conversation) : undefined);
@@ -1452,6 +1464,8 @@
 		const mode = actors[index]?.mode;
 		letGo(index);
 		controlled = index;
+		// Picking someone to steer is wanting to play
+		pause.byPlayer = false;
 		achievements.record({ what: 'control', character: nameOf(index), byPlayer: true });
 		if (mode === 'asleep' || mode === 'fallAsleep') {
 			achievements.record({ what: 'wake', character: nameOf(index), byPlayer: true });
@@ -1476,6 +1490,7 @@
 		controlled = null;
 		releaseKeys();
 		reaching = null;
+		grabHint = '';
 		if (index === cloudIndex) {
 			cloud = cloud && releaseCloud(cloud);
 		} else if (actors[index]) {
@@ -1497,6 +1512,22 @@
 		return (letterToPick() ?? personToPick()) === undefined ? undefined : 'talk';
 	}
 
+	/** Say what E would pick up, if anything, for screen readers */
+	function updateGrabHint() {
+		const letter = letterToPick();
+		const person = letter ? undefined : personToPick();
+		let hint = '';
+		if (letter) {
+			const text = (letter.dropped?.text ?? letter.block?.letter.toString() ?? '').trim();
+			hint = text ? `Press E to pick up the letter ${text}` : 'Press E to pick up the letter';
+		} else if (person !== undefined) {
+			hint = `Press E to pick up ${nameOf(person)}`;
+		}
+		if (hint !== grabHint) {
+			grabHint = hint;
+		}
+	}
+
 	function buttonFor(index: number) {
 		return index === cloudIndex ? cloudButton : buttons[index];
 	}
@@ -1512,9 +1543,10 @@
 			return;
 		}
 		if (event.key === 'Escape') {
+			// Keep the keyboard where it was, on whoever they were steering
 			const button = buttonFor(controlled);
 			letGo();
-			button?.blur();
+			button?.focus();
 			return;
 		}
 		if (controlled === cloudIndex) {
@@ -1565,7 +1597,7 @@
 		// Clicking a character or the cloud takes control of them (in their click
 		// handler); clicking anything else lets go
 		const target = event.target;
-		const ours = [...buttons, cloudButton, touchControls];
+		const ours = [...buttons, cloudButton, touchControls, pauseButton];
 		if (target instanceof Node && ours.some((button) => button?.contains(target))) {
 			return;
 		}
@@ -2336,8 +2368,12 @@
 			// Cap the step so returning to a background tab doesn't teleport them
 			const dt = Math.min((now - last) / 1000, 0.1);
 			last = now;
-			for (const step of substeps(dt, debug.speed)) {
-				tick(step);
+			// Paused, everything holds still where it is
+			if (!pause.paused) {
+				for (const step of substeps(dt, debug.speed)) {
+					tick(step);
+				}
+				updateGrabHint();
 			}
 			if (debug.boxes) {
 				measureHitBoxes();
@@ -2486,6 +2522,27 @@
 {/if}
 
 <Achievements tracker={achievements} {owners} bind:open={achievementsOpen} />
+
+<!-- Everything here keeps moving on its own, so there's a way to hold it still (WCAG 2.2.2) -->
+<button
+	bind:this={pauseButton}
+	class="pause-button"
+	type="button"
+	aria-pressed={pause.byPlayer}
+	data-testid="pause-button"
+	onclick={() => {
+		letGo();
+		pause.toggle();
+	}}
+>
+	{#if pause.byPlayer}
+		<span aria-hidden="true">▶</span> Play
+	{:else}
+		<span aria-hidden="true">❚❚</span> Pause
+	{/if}
+</button>
+
+<div class="sr-only" aria-live="polite" data-testid="grab-hint">{grabHint}</div>
 
 {#if touchOnly.current && controlled !== null && !achievementsOpen}
 	<TouchControls
@@ -2642,6 +2699,27 @@
 	.cloud {
 		top: 0;
 		bottom: auto;
+	}
+
+	/* At the left end of the grass, like the achievements counter at the right */
+	.pause-button {
+		position: absolute;
+		top: 50%;
+		left: 6px;
+		min-height: 28px;
+		padding: 2px 10px;
+		border: 2px solid var(--color-dream-cream);
+		background: var(--color-dream-navy);
+		color: var(--color-dream-cream);
+		font-size: 12px;
+		line-height: 1.4;
+		cursor: pointer;
+		transform: translateY(-50%);
+	}
+
+	.pause-button:hover,
+	.pause-button:focus-visible {
+		background: var(--color-dream-teal);
 	}
 
 	/* The debug menu's hit boxes: walls to climb, ledges to stand on, heads to ride */

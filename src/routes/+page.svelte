@@ -18,8 +18,9 @@
 
 <SiteShell header={false}>
 	{#snippet hero()}
-		<!-- Isolated so the scenery can sit behind everything in it, but not behind the page -->
-		<div class="relative isolate flex flex-col gap-16 sm:gap-18">
+		<!-- Isolated so the scenery can sit behind everything in it, but not behind the page.
+		     `game` marks what pausing holds still (in app.css). -->
+		<div class="game relative isolate flex flex-col gap-16 sm:gap-18">
 			<!-- The scenery, faded a little as one layer so it reads as backdrop, not something to
 			     play with -->
 			<div class="scenery-layer">

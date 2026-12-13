@@ -41,37 +41,47 @@
 
 /*
   Letters on the homepage the cloud has rained on, or the characters have
-  stood on. They step through these shades from navy to teal, one highlight
-  each, since a highlight's colour can't be transitioned.
+  stood on. They step through these shades from navy toward teal, one
+  highlight each, since a highlight's colour can't be transitioned. They stop
+  at 80% teal, which still contrasts 4.5:1 with the cream for smaller text.
 */
 ::highlight(rained-1) {
-	color: color-mix(in oklab, var(--color-dream-teal) 12.5%, var(--color-dream-navy));
+	color: color-mix(in oklab, var(--color-dream-teal) 10%, var(--color-dream-navy));
 }
 ::highlight(rained-2) {
-	color: color-mix(in oklab, var(--color-dream-teal) 25%, var(--color-dream-navy));
+	color: color-mix(in oklab, var(--color-dream-teal) 20%, var(--color-dream-navy));
 }
 ::highlight(rained-3) {
-	color: color-mix(in oklab, var(--color-dream-teal) 37.5%, var(--color-dream-navy));
+	color: color-mix(in oklab, var(--color-dream-teal) 30%, var(--color-dream-navy));
 }
 ::highlight(rained-4) {
-	color: color-mix(in oklab, var(--color-dream-teal) 50%, var(--color-dream-navy));
+	color: color-mix(in oklab, var(--color-dream-teal) 40%, var(--color-dream-navy));
 }
 ::highlight(rained-5) {
-	color: color-mix(in oklab, var(--color-dream-teal) 62.5%, var(--color-dream-navy));
+	color: color-mix(in oklab, var(--color-dream-teal) 50%, var(--color-dream-navy));
 }
 ::highlight(rained-6) {
-	color: color-mix(in oklab, var(--color-dream-teal) 75%, var(--color-dream-navy));
+	color: color-mix(in oklab, var(--color-dream-teal) 60%, var(--color-dream-navy));
 }
 ::highlight(rained-7) {
-	color: color-mix(in oklab, var(--color-dream-teal) 87.5%, var(--color-dream-navy));
+	color: color-mix(in oklab, var(--color-dream-teal) 70%, var(--color-dream-navy));
 }
 ::highlight(rained-8) {
-	color: color-mix(in oklab, var(--color-dream-teal) 100%, var(--color-dream-navy));
+	color: color-mix(in oklab, var(--color-dream-teal) 80%, var(--color-dream-navy));
 }
 
 /* A letter popping up after a character bonks it from below: a copy hops in its place */
 ::highlight(bonked) {
 	color: transparent;
+}
+
+/* Paused (with the pause button, or the window out of focus), the game's CSS
+   animations hold still too: the moon rising, letters popping, sprites kicking.
+   Not the achievements book, which is open to be read. */
+.paused .game *:not(dialog, dialog *),
+.paused .game *:not(dialog, dialog *)::before,
+.paused .game *:not(dialog, dialog *)::after {
+	animation-play-state: paused !important;
 }
 
 /* A faint ghost where a letter was picked up, until it's put back */
