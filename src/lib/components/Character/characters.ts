@@ -26,8 +26,10 @@ export const uno: CharacterSprite = {
 	held: { row: 5, start: 0, count: 1, fps: 1, faces: 'front' },
 	// His body's only 11 sprite pixels tall under his crown, so anyone riding sits down into it
 	rideHeight: 20,
-	// A small hop, and only when the player asks for one
-	jump: { height: 32, time: 0.36 }
+	// A small hop, and only when the player asks for one, but he can pull himself up a
+	// little higher than that, and ooze up the side of a letter
+	jump: { height: 32, time: 0.36, mantle: 12 },
+	climb: { speed: 36 }
 };
 
 /**
@@ -52,5 +54,7 @@ export const pikuniku: CharacterSprite = {
 	// Much higher than Uno. On his own, he hops up onto underlines he passes under.
 	jump: { height: 90, time: 0.63, wanderRate: 0.2 },
 	// Faster than Uno, wandering and when steered
-	speed: { wander: 52, controlled: 88 }
+	speed: { wander: 52, controlled: 88 },
+	// And kind: Uno can't jump far, so Pikuniku comes and gives him a lift when he's stuck
+	givesLifts: true
 };

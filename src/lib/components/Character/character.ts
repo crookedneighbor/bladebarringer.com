@@ -83,6 +83,10 @@ export type CharacterSprite = {
 		asleep: Directional;
 	};
 	jump: Jump;
+	/** For characters who can ooze up the side of a letter, how fast, in displayed pixels per second */
+	climb?: { speed: number };
+	/** Whether they go and give friends who can't jump high a lift, when they're stuck on the grass */
+	givesLifts?: boolean;
 	/** Leave out for the usual walking pace */
 	speed?: Speed;
 	/**
@@ -111,6 +115,11 @@ export type Jump = {
 	 * They only do it when there's a ledge right above them to land on.
 	 */
 	wanderRate?: number;
+	/**
+	 * How far above the top of their jump they can still pull themselves up
+	 * onto a ledge, in displayed pixels; leave out for none
+	 */
+	mantle?: number;
 };
 
 export function stripFor(animation: Directional, facing: Facing): Strip {
@@ -221,6 +230,17 @@ function applyGravity(
 	const vy = state.vy - gravityFor(jump) * dt;
 	const y = state.y + ((state.vy + vy) / 2) * dt;
 	const landed = { vy: 0, grounded: true, squash: LANDING_SQUASH_TIME, stretch: 0 };
+
+	// At the top of the jump, pull up onto a ledge just out of reach
+	const mantle = jump.mantle ?? 0;
+	if (mantle > 0 && state.vy > 0 && vy <= 0) {
+		const ledge = ledges
+			.filter((l) => isOver(l, state.x) && l.height > y && l.height <= y + mantle)
+			.reduce<Ledge | undefined>((low, l) => (!low || l.height < low.height ? l : low), undefined);
+		if (ledge) {
+			return { ...state, ...landed, y: ledge.height };
+		}
+	}
 
 	// Only land on a ledge while coming down onto it from above
 	if (vy <= 0) {

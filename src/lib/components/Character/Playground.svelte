@@ -93,7 +93,18 @@
 		pickUpFrom,
 		type Platform
 	} from './carry';
-	import { measureBlocks, measureLedges, type Block } from './ledges';
+	import { measureBlocks, measureLedges, measureWalls, type Block } from './ledges';
+	import { climbUp, joinWalls, wallAhead, type Wall } from './climb';
+	import {
+		LIFT_TIME,
+		PICK_UP_REACH,
+		STUCK_TIME,
+		isThere,
+		keysToward,
+		nextLedgeUp,
+		startLift,
+		type Lift
+	} from './lift';
 	import {
 		FADE_STEPS,
 		LetterFader,
@@ -374,6 +385,10 @@
 		// Unlike the grass, the sprite stands right on top of an underline
 		underlines = measureLedges(track, SIZE, 0);
 		remeasureBlocks(heading);
+		textWalls =
+			heading && track
+				? joinWalls(untrack(() => measureWalls(heading, track!, SIZE, isLoose)))
+				: [];
 		replaceTilts();
 		firstLine = heading ? measureFirstLine(heading, track) : Infinity;
 		const ground = track.parentElement;
@@ -1616,7 +1631,217 @@
 	/** What someone can stand on: the underlines, and anything they could ride */
 	function ledgesFor(index: number): Ledge[] {
 		const riding = platforms.filter((platform) => platform.carrier !== index);
-		return [...ledges, ...letterLedges, ...riding];
+		return [...footingFor(index), ...riding];
+	}
+
+	/**
+	 * What someone can stand on that isn't anyone: the underlines and letters
+	 * to stand on, and for anyone who climbs, the tops of the letters too
+	 */
+	function footingFor(index: number): Ledge[] {
+		const perches = characters[index]?.climb ? wallsToClimb() : [];
+		return [...ledges, ...letterLedges, ...perches];
+	}
+
+	/** The letters in the text, in runs along each line, and those lying on the floor, to climb */
+	let textWalls: Wall[] = [];
+
+	function wallsToClimb(): Wall[] {
+		const fallen = letterLedges.map((ledge) => ({
+			...ledge,
+			bottom: loose.find((piece) => piece.id === ledge.id)?.floor ?? 0
+		}));
+		return [...textWalls, ...fallen];
+	}
+
+	/** Who's climbing up a letter, and which, by index */
+	let climbs: Record<number, Wall> = {};
+	/** How likely someone who climbs is to start up a letter in front of them on their own, per second */
+	const CLIMB_RATE = 0.12;
+
+	/**
+	 * Someone who climbs, oozing up a letter: the player pressing up in front
+	 * of one, or now and then on their own. Gives back where they are now, or
+	 * null to move them the usual way.
+	 */
+	function moveByClimbing(
+		index: number,
+		state: CharacterState,
+		character: CharacterSprite,
+		dt: number
+	): CharacterState | null {
+		const speed = character.climb?.speed ?? 0;
+		const wall = climbs[index];
+		const mine = index === controlled;
+		if (wall) {
+			if (carrierOf(index) !== null || (mine && held.sleep)) {
+				// Picked up, or the player letting go: drop off it
+				delete climbs[index];
+				return { ...state, vy: 0, grounded: false };
+			}
+			const next = climbUp(state, wall, speed, dt);
+			if (next.grounded) {
+				delete climbs[index];
+			}
+			return next;
+		}
+		const awake = state.mode === 'idle' || state.mode === 'walk';
+		const wants = mine
+			? held.jump
+			: !reducedMotion &&
+				awake &&
+				carrierOf(index) === null &&
+				!isCarrying(index) &&
+				Math.random() < CLIMB_RATE * dt;
+		const ahead = wants ? wallAhead(state, wallsToClimb()) : null;
+		if (!ahead) {
+			return null;
+		}
+		climbs[index] = ahead;
+		return climbUp(state, ahead, speed, dt);
+	}
+
+	/** A lift one character's giving another who's stuck on the grass, if any */
+	let lift: Lift | null = null;
+	/** How long each character who can't jump high has been stuck down on the grass, in seconds */
+	let stuckFor: Record<number, number> = {};
+	/** Jumps lower than this leave someone stuck on the grass */
+	const SHORT_JUMP = 48;
+
+	/** Whether someone's in the middle of giving or getting a lift */
+	function isInLift(index: number) {
+		return !!lift && (lift.lifter === index || lift.rider === index);
+	}
+
+	/**
+	 * Keep an eye on who's stuck on the grass, and have someone who gives lifts
+	 * go and give them one; and carry on with a lift that's under way
+	 */
+	function tickLift(dt: number) {
+		if (!lift) {
+			noticeStuck(dt);
+			return;
+		}
+		const current: Lift = { ...lift, time: lift.time + dt };
+		const { lifter, rider } = current;
+		const carrier = actors[lifter];
+		const passenger = actors[rider];
+		const interrupted =
+			!carrier ||
+			!passenger ||
+			controlled === lifter ||
+			hanging === lifter ||
+			hanging === rider ||
+			!!conversation?.between.some((index) => index === lifter || index === rider) ||
+			current.time > LIFT_TIME;
+		if (interrupted) {
+			lift = null;
+			return;
+		}
+		if (current.phase === 'fetch') {
+			// Not stuck after all: they've got up, been picked up, or nodded off
+			if (passenger.y > 0 || carrierOf(rider) !== null || isSleeping(passenger)) {
+				lift = null;
+				return;
+			}
+			const level = carrier.grounded && Math.abs(carrier.y - passenger.y) < 1;
+			if (level && isThere(carrier, passenger.x, PICK_UP_REACH)) {
+				actors = grab(actors, lifter, rider, rideHeightOf(lifter));
+				platforms = measurePlatforms();
+				lift = { ...current, phase: 'climb', height: carrier.y };
+				return;
+			}
+		} else if (current.phase === 'climb') {
+			// They hopped off
+			if (carrierOf(rider) !== lifter && passenger.grounded) {
+				lift = null;
+				return;
+			}
+			if (carrier.grounded && carrier.y > current.height + 1) {
+				const hops = current.hops + 1;
+				lift = {
+					...current,
+					hops,
+					height: carrier.y,
+					phase: hops >= current.goal ? 'setDown' : 'climb'
+				};
+				return;
+			}
+			const stuck =
+				carrier.grounded && !nextLedgeUp(carrier, [...ledges, ...letterLedges], jumpOf(lifter));
+			if (stuck) {
+				lift = { ...current, phase: 'setDown' };
+				return;
+			}
+		} else if (carrier.grounded) {
+			// Set them down on whatever it's standing on
+			if (carrierOf(rider) === lifter) {
+				actors[rider] = dropThrough(passenger);
+			}
+			lift = null;
+			return;
+		}
+		lift = current;
+	}
+
+	function jumpOf(index: number) {
+		return characters[index]?.jump.height ?? 0;
+	}
+
+	/** Count how long anyone who can't jump high has been stuck on the grass, and send help */
+	function noticeStuck(dt: number) {
+		actors.forEach((state, index) => {
+			const stuck =
+				jumpOf(index) < SHORT_JUMP &&
+				state.grounded &&
+				state.y === 0 &&
+				!(index in climbs) &&
+				carrierOf(index) === null &&
+				index !== hanging &&
+				!isSleeping(state) &&
+				!conversation?.between.includes(index);
+			stuckFor[index] = stuck ? (stuckFor[index] ?? 0) + dt : 0;
+		});
+		if (reducedMotion) {
+			return;
+		}
+		const lifter = characters.findIndex((character) => character.givesLifts);
+		const helper = actors[lifter];
+		const rider = actors.findIndex((_, index) => (stuckFor[index] ?? 0) >= STUCK_TIME);
+		const free =
+			!!helper &&
+			lifter !== controlled &&
+			lifter !== rider &&
+			helper.grounded &&
+			!isLifting(lifter) &&
+			!(lifter in climbs) &&
+			lifter !== hanging &&
+			!conversation?.between.includes(lifter);
+		if (free && rider !== -1) {
+			lift = startLift(lifter, rider, Math.random);
+			stuckFor[rider] = 0;
+		}
+	}
+
+	/** The keys the one giving a lift is pressing: over to their friend, then up the ledges */
+	function liftKeys(): HeldKeys {
+		const carrier = lift && actors[lift.lifter];
+		const passenger = lift && actors[lift.rider];
+		if (!lift || !carrier || !passenger) {
+			return NO_KEYS;
+		}
+		if (lift.phase === 'fetch') {
+			// Up on something: drop down to them first
+			if (carrier.grounded && carrier.y > passenger.y + 1) {
+				return { ...NO_KEYS, sleep: true };
+			}
+			return keysToward(carrier, passenger.x);
+		}
+		if (lift.phase === 'climb') {
+			const next = nextLedgeUp(carrier, [...ledges, ...letterLedges], jumpOf(lift.lifter));
+			return next ? keysToward(carrier, next.x, true) : NO_KEYS;
+		}
+		return NO_KEYS;
 	}
 
 	/** Whether someone has someone else riding on them, or hanging from the cloud */
@@ -1653,7 +1878,7 @@
 
 	/** Whether someone is giving or getting a lift, so shouldn't wander off to chat */
 	function isLifting(index: number) {
-		return carrierOf(index) !== null || isCarrying(index);
+		return carrierOf(index) !== null || isCarrying(index) || isInLift(index);
 	}
 
 	function tickCharacters(dt: number) {
@@ -1669,7 +1894,22 @@
 			}
 			if (index === hanging) {
 				// Carried along under the cloud, which moves them
+				delete climbs[index];
 				return state;
+			}
+			if (character.climb) {
+				const climbed = moveByClimbing(index, state, character, dt);
+				if (climbed) {
+					return climbed;
+				}
+			}
+			if (lift?.lifter === index) {
+				// Giving a friend a lift
+				return control(state, character, liftKeys(), dt, maxX, ledgesFor(index));
+			}
+			if (lift?.rider === index && lift.phase !== 'fetch' && index !== controlled) {
+				// Getting one: sit tight
+				return control(state, character, NO_KEYS, dt, maxX, ledgesFor(index));
 			}
 			if (index === controlled) {
 				return control(state, character, held, dt, maxX, ledgesFor(index));
@@ -1686,7 +1926,7 @@
 				return control(state, character, NO_KEYS, dt, maxX, ledgesFor(index));
 			}
 			// On their own they only hop up onto underlines, not onto anyone
-			const footing = carrierOf(index) === null ? [...ledges, ...letterLedges] : ledgesFor(index);
+			const footing = carrierOf(index) === null ? footingFor(index) : ledgesFor(index);
 			const next = step(state, character, dt, maxX, Math.random, footing);
 			noticeOnTheirOwn(character.name, state, next);
 			return next;
@@ -1955,6 +2195,7 @@
 		const before = measurePlatforms();
 		platforms = before;
 		const previous = actors;
+		tickLift(dt);
 		tickCharacters(dt);
 		checkBonks();
 		tickPops(dt);
@@ -2194,7 +2435,7 @@
 			aria-describedby="{hintID}-{index}"
 			title={pressed
 				? undefined
-				: `Click to control ${character.name}: ← → or A D to walk, ↑, W or Space to jump${downHint(character)}, E to pick up someone close by`}
+				: `Click to control ${character.name}: ← → or A D to walk, ↑, W or Space to jump${character.climb ? ' or climb a letter in front' : ''}${downHint(character)}, E to pick up someone close by`}
 			onclick={() => takeControl(index)}
 			style:width="{SIZE}px"
 			style:height="{SIZE}px"
@@ -2213,9 +2454,10 @@
 		</button>
 		<span id="{hintID}-{index}" class="sr-only">
 			Press to control {character.name}. Then use the left and right arrows or A and D to walk, and
-			the up arrow, W or Space to jump{downDescription(character)}. When an E bubble shows over
-			them, press E to pick up whoever's close by, or the letter they're standing on. Press Escape
-			to let go.
+			the up arrow, W or Space to jump{character.climb
+				? ', or to climb the letter in front of them'
+				: ''}{downDescription(character)}. When an E bubble shows over them, press E to pick up
+			whoever's close by, or the letter they're standing on. Press Escape to let go.
 		</span>
 	{/each}
 	{#if achievementToast}

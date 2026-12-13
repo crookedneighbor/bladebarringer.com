@@ -2,6 +2,7 @@
 // Mark a link with `data-ledge` to make its underline a ledge.
 
 import type { Ledge } from './character';
+import type { Wall } from './climb';
 
 export type UnderlineBox = {
 	/** Left and right of one line of the link, in page pixels */
@@ -72,6 +73,48 @@ export function measureLedges(trackElement: HTMLElement, size: number, sink: num
 
 /** A letter that can be picked up, as a block to stand on: a ledge across its top */
 export type Block = Ledge & { letter: Range };
+
+/**
+ * Every letter (not space) in `root` as a wall for a character on `track` to
+ * climb, `size` wide: from the letter's foot, on its line's baseline, up to
+ * the height of a lowercase letter, as its blocks are. Not any `gone`.
+ */
+export function measureWalls(
+	root: Element,
+	trackElement: HTMLElement,
+	size: number,
+	gone: (letter: Range) => boolean
+): Wall[] {
+	const trackRect = trackElement.getBoundingClientRect();
+	const track = { left: trackRect.left, ground: trackRect.bottom };
+	const walls: Wall[] = [];
+	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+		const text = node.textContent ?? '';
+		if (!/\S/.test(text) || !node.parentElement) {
+			continue;
+		}
+		const { descent, xHeight } = metricsOf(getComputedStyle(node.parentElement));
+		for (let offset = 0; offset < text.length; offset++) {
+			if (!/\S/.test(text[offset])) {
+				continue;
+			}
+			const letter = document.createRange();
+			letter.setStart(node, offset);
+			letter.setEnd(node, offset + 1);
+			if (gone(letter)) {
+				continue;
+			}
+			const rect = letter.getBoundingClientRect();
+			const top = blockTop(rect.bottom, descent, xHeight);
+			walls.push({
+				...ledgeFor({ left: rect.left, right: rect.right, top }, track, size, 0),
+				bottom: track.ground - (rect.bottom - descent)
+			});
+		}
+	}
+	return walls;
+}
 
 /**
  * The top of a block, in page pixels: the height of a lowercase letter above

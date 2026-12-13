@@ -343,6 +343,20 @@ describe('jumping', () => {
 		expect(state).toMatchObject({ y: 0, vy: 0 });
 	});
 
+	it('pulls himself up onto a ledge just above the top of his jump', () => {
+		const letter: Ledge = { left: 90, right: 110, height: uno.jump.height + 8 };
+		let state = control(makeState({ x: 100 }), uno, jump, 0, 500);
+		state = run(state, uno.jump.time, (s, dt) => control(s, uno, none, dt, 500, [letter]));
+		expect(state).toMatchObject({ y: letter.height, grounded: true });
+	});
+
+	it("can't pull himself up onto one further out of reach", () => {
+		const letter: Ledge = { left: 90, right: 110, height: uno.jump.height + 20 };
+		let state = control(makeState({ x: 100 }), uno, jump, 0, 500);
+		state = run(state, uno.jump.time, (s, dt) => control(s, uno, none, dt, 500, [letter]));
+		expect(state.y).toBe(0);
+	});
+
 	it('cannot jump again while in the air', () => {
 		const midAir = makeState({ y: 10, vy: -50 });
 
