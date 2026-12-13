@@ -5,6 +5,7 @@
 	import Backdrop from '#lib/components/Scenery/Backdrop.svelte';
 	import { AstronautSky } from '#lib/components/Astronaut/astronautSky.svelte.js';
 	import DebugMenu from '#lib/components/Debug/DebugMenu.svelte';
+	import PauseOverlay from '#lib/components/Pause/PauseOverlay.svelte';
 	import { dev } from '$app/env';
 	import { pikuniku, uno } from '#lib/components/Character/characters.js';
 
@@ -128,6 +129,9 @@
 				<!-- The cloud floats over the heading, down to the grass -->
 				<Playground characters={[uno, pikuniku]} text={heading} {astronaut} />
 			</div>
+
+			<!-- Over the playground while the game's paused, with a way to carry on -->
+			<PauseOverlay />
 		</div>
 	{/snippet}
 </SiteShell>
