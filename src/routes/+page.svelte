@@ -4,7 +4,7 @@
 	import Astronaut from '#lib/components/Astronaut/Astronaut.svelte';
 	import Backdrop from '#lib/components/Scenery/Backdrop.svelte';
 	import { AstronautSky } from '#lib/components/Astronaut/astronautSky.svelte.js';
-	import { pikuniku, uno } from '#lib/components/Character/characters.js';
+	import { moog, pikuniku, uno } from '#lib/components/Character/characters.js';
 
 	let heading = $state<HTMLElement>();
 	/** Shared by the astronaut and the characters, who can catch it or draw it over */
@@ -114,7 +114,7 @@
 			<div class="relative h-8">
 				<div aria-hidden="true" class="grass h-8"></div>
 				<!-- The cloud floats over the heading, down to the grass -->
-				<Playground characters={[uno, pikuniku]} text={heading} {astronaut} />
+				<Playground characters={[uno, pikuniku, moog]} text={heading} {astronaut} />
 			</div>
 		</div>
 	{/snippet}

@@ -92,6 +92,21 @@ export type CharacterSprite = {
 	rideHeight?: number;
 	/** Shown while someone's carrying them; leave out to keep their other frames */
 	held?: Directional;
+	/**
+	 * For characters who get about by shooting their ears out to catch hold of
+	 * something above, rather than walking and jumping: how far their ears
+	 * reach, in displayed pixels, and their sheet of ears, a pair of frames
+	 * (left ear, right ear) for each stage of curling up
+	 */
+	grapple?: { reach: number; ears: string };
+	/**
+	 * How big each frame is drawn, in displayed pixels; leave out for the usual
+	 * size. Bigger characters are drawn centred over the usual footprint, which
+	 * is what they stand, walk and get carried by.
+	 */
+	size?: number;
+	/** How far up from their feet the top of their head is; leave out for the usual height */
+	headHeight?: number;
 	/** Leave out to keep the idle or walk frames while in the air */
 	air?: {
 		/** Played once from takeoff to the top of the jump */
@@ -325,7 +340,13 @@ export function step(
 			return idleFor(next, between(random, 1.5, 4));
 		}
 		case 'idle':
-			return next.elapsed >= next.duration ? startWalk(next, limit, random) : next;
+			if (next.elapsed < next.duration) {
+				return next;
+			}
+			// Those who can't walk just look about some more
+			return sprite.grapple
+				? idleFor(next, between(random, 1.5, 4))
+				: startWalk(next, limit, random);
 		case 'fallAsleep':
 			return next.elapsed >= next.duration
 				? { ...next, mode: 'asleep', elapsed: 0, duration: between(random, 5, 10) }
@@ -410,7 +431,7 @@ export function control(
 	const sleepTransition = sleepTransitionTime(sprite, next.facing);
 
 	const awake = next.mode === 'idle' || next.mode === 'walk';
-	if (keys.jump && awake && !isAirborne(next)) {
+	if (keys.jump && awake && !isAirborne(next) && !sprite.grapple) {
 		next = launch(next, sprite.jump);
 	}
 
@@ -441,7 +462,8 @@ export function control(
 		return next;
 	}
 
-	const direction = Number(keys.right) - Number(keys.left);
+	// Those who can't walk stay put: their ears get them about
+	const direction = sprite.grapple ? 0 : Number(keys.right) - Number(keys.left);
 	if (direction !== 0) {
 		const facing = direction < 0 ? 'left' : 'right';
 		const speed = sprite.speed ?? DEFAULT_SPEED;

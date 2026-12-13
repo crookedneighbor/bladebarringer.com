@@ -54,3 +54,27 @@ export const pikuniku: CharacterSprite = {
 	// Faster than Uno, wandering and when steered
 	speed: { wander: 52, controlled: 88 }
 };
+
+/**
+ * Moog is a dust bunny with its ears on top of its head. Its sheet is one row
+ * of 64×64 frames, drawn at full size, so it's twice as tall as the others:
+ * five looking about, then squinting and
+ * squinching its eyes shut as it curls up its ears. It can't walk or jump: it
+ * curls its ears up and lets them go, and they shoot out to catch hold of
+ * something above and reel it up. Its ears are a sheet of their own.
+ */
+export const moog: CharacterSprite = {
+	name: 'Moog',
+	src: '/moog.png',
+	columns: 7,
+	rows: 1,
+	size: 64,
+	// The top of its head, under its ears, and where anyone riding on it stands
+	headHeight: 55,
+	rideHeight: 52,
+	idle: { row: 0, start: 0, count: 5, fps: 1.5, faces: 'front' },
+	walk: { row: 0, start: 0, count: 5, fps: 1.5, faces: 'front' },
+	// Never jumps, but falls like everyone else when it drops down
+	jump: { height: 32, time: 0.4 },
+	grapple: { reach: 130, ears: '/moog-ears.png' }
+};
