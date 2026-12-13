@@ -17,7 +17,7 @@ import {
 	type CharacterState,
 	type HeldKeys
 } from './character';
-import { moog, pikuniku, uno } from './characters';
+import { pikuniku, uno } from './characters';
 import { ledgeFor } from './ledges';
 
 // Run many small steps, the way the animation loop does
@@ -69,14 +69,6 @@ describe('createCharacter', () => {
 });
 
 describe('step', () => {
-	it('never sets Moog off walking: it just looks about', () => {
-		const done = makeState({ x: 100, elapsed: 5, duration: 1 });
-
-		const next = step(done, moog, 0.01, 500, () => 0.9);
-
-		expect(next).toMatchObject({ mode: 'idle', x: 100 });
-	});
-
 	it('walks toward the target at walking speed', () => {
 		const state = makeState({ mode: 'walk', x: 100, targetX: 300 });
 
@@ -248,23 +240,6 @@ describe('controlKeyFor', () => {
 
 describe('control', () => {
 	const none: HeldKeys = { left: false, right: false, sleep: false, jump: false };
-
-	it("doesn't walk or jump Moog: its ears get it about", () => {
-		const still = makeState({ x: 100 });
-
-		expect(control(still, moog, { ...none, left: true }, 1, 500)).toMatchObject({ x: 100 });
-		expect(isAirborne(control(still, moog, { ...none, jump: true }, 0.01, 500))).toBe(false);
-	});
-
-	it('lets Moog drop down from a ledge', () => {
-		const onLedge = makeState({ x: 100, y: 60, grounded: true });
-		const ledges = [{ left: 0, right: 500, height: 60 }];
-
-		const next = control(onLedge, moog, { ...none, sleep: true }, 0.05, 500, ledges);
-
-		expect(isAirborne(next)).toBe(true);
-		expect(next.y).toBeLessThan(60);
-	});
 
 	it('walks in the held direction', () => {
 		const next = control(makeState({ x: 100 }), uno, { ...none, left: true }, 1, 500);

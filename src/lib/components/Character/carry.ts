@@ -235,19 +235,15 @@ const GRIP = 4;
 
 /**
  * Hang someone from the underside of the cloud (`cloud`, its platform),
- * in the middle, with their head (`headHeight` above their feet) tucked up into it
+ * in the middle, with their head tucked up into it
  */
-export function hangFrom(
-	state: CharacterState,
-	cloud: Platform,
-	headHeight = HEAD_HEIGHT
-): CharacterState {
+export function hangFrom(state: CharacterState, cloud: Platform): CharacterState {
 	const x = (cloud.left + cloud.right) / 2;
 	return {
 		...state,
 		x,
 		targetX: x,
-		y: cloud.bottom - headHeight + GRIP,
+		y: cloud.bottom - HEAD_HEIGHT + GRIP,
 		vy: 0,
 		grounded: false
 	};

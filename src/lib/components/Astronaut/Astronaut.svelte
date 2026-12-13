@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { prefersReducedMotion } from 'svelte/motion';
+	import { debug, substeps } from '#lib/components/Debug/debug.svelte.js';
 	import type { AstronautSky } from './astronautSky.svelte';
 	import { positionOf } from './flight';
 
@@ -18,9 +19,11 @@
 			return;
 		}
 		const wait = WAIT.min + Math.random() * (WAIT.max - WAIT.min);
-		const timer = setTimeout(() => sky.launch(), wait * 1000);
+		const timer = setTimeout(() => sky.launch(), debug.wait(wait));
 		return () => clearTimeout(timer);
 	});
+
+	$effect(() => debug.on('Send grandma flying', () => sky.launch()));
 
 	/**
 	 * It's behind the text, so clicks land on whatever's in front: see whether
@@ -50,7 +53,9 @@
 			// Cap the step so returning to a background tab doesn't teleport it
 			const dt = Math.min((now - last) / 1000, 0.1);
 			last = now;
-			sky.step(dt);
+			for (const step of substeps(dt, debug.speed)) {
+				sky.step(step);
+			}
 			id = requestAnimationFrame(frame);
 		});
 		return () => cancelAnimationFrame(id);

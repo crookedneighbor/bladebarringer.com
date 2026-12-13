@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Achievements, { type Owner } from './Achievements.svelte';
-	import { ACHIEVEMENTS, PLAYER, ownerOf } from './achievements';
+	import { PLAYER } from './achievements';
 	import { AchievementTracker } from './achievementTracker.svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
+	import { debug, substeps } from '#lib/components/Debug/debug.svelte.js';
 	import {
 		FRAME_SIZE,
-		LANDING_SQUASH_TIME,
 		WALK_SPEED,
 		control,
 		controlKeyFor,
@@ -25,18 +25,6 @@
 		type Ledge,
 		type Shape
 	} from './character';
-	import {
-		advance as advanceGrapple,
-		curl,
-		curled,
-		earsTo,
-		findHold,
-		reeledTo,
-		release,
-		type Aim,
-		type Grapple,
-		type Point
-	} from './grapple';
 	import {
 		CLOUD_FRAMES,
 		CLOUD_HEIGHT,
@@ -147,24 +135,6 @@
 	const SCALE = 2;
 	const SIZE = FRAME_SIZE * SCALE;
 	const BUBBLE_COUNT = Object.keys(BUBBLE_COLUMNS).length;
-	/**
-	 * Moog's ears, at full size like its body: each frame of the ear sheet is
-	 * 24×21. Where each ear's foot sits across its 64px drawing, how far down
-	 * from the top of it, and how far down each body frame's head sits.
-	 */
-	const EAR_WIDTH = 24;
-	const EAR_HEIGHT = 21;
-	const EAR_BASES = [26, 37];
-	/** Where the foot of each ear is in its own frame: the left ear's is further right */
-	const EAR_FEET = [13, 10];
-	const EAR_TOP = 15;
-	const HEAD_DROP = [0, 1, 2, 0, 0, 0, 2];
-	/** How much of a stretched ear is its curly tip, drawn from the ear sheet, in pixels */
-	const EAR_TIP_LENGTH = 14;
-	/** How far Moog's ears lean over on its head while the player holds left or right, in degrees */
-	const EAR_LEAN = 30;
-	/** How wide an ear's stalk is, stretched out */
-	const STALK_WIDTH = 5;
 	/** Coloured letters step through ::highlight(rained-1) to (rained-8), in app.css */
 	const HIGHLIGHT = 'rained';
 	/** How far the sky reaches above the top of the text, so the cloud can get above the first line */
@@ -212,12 +182,6 @@
 	let firstLine = Infinity;
 	// Read every animation frame, so these don't need to be reactive
 	const held: HeldKeys = { left: false, right: false, sleep: false, jump: false };
-	/** Which way Moog's ears lean on its head: -1 left, 1 right, kept in step with `held` */
-	let earLean = $state(0);
-	/** Whether the jump key's held down, for Moog curling its ears up until it's let go */
-	let jumpHeld = false;
-	/** Moog's ears, while it's curling them up, shooting them out or being reeled in, by index */
-	let grapples = $state<Record<number, Grapple>>({});
 	const NO_KEYS: HeldKeys = { left: false, right: false, sleep: false, jump: false };
 	const cloudHeld: CloudKeys = { left: false, right: false, up: false, down: false, rain: false };
 	/**
@@ -292,7 +256,7 @@
 	/** The achievements book's tabs: yours, then each character's, with their sprite */
 	let owners = $derived<Owner[]>([
 		{ name: PLAYER, label: 'You' },
-		...characters.filter(hasAchievements).map((character) => ({
+		...characters.map((character) => ({
 			name: character.name,
 			label: character.name,
 			icon: {
@@ -317,11 +281,6 @@
 				]
 			: [])
 	]);
-	/** Whether there's anything in the book for a character: there's no page for one without */
-	function hasAchievements(character: CharacterSprite) {
-		return ACHIEVEMENTS.some((achievement) => ownerOf(achievement) === character.name);
-	}
-
 	// The book takes over the keyboard while it's open, so let go of any held keys
 	$effect(() => {
 		if (achievementsOpen) {
@@ -375,22 +334,6 @@
 	// The down key sleeps, or drops through an underline for characters who don't sleep
 	function downHint(character: CharacterSprite) {
 		return character.sleep ? ', hold ↓ or S to sleep' : ', ↓ or S to drop through an underline';
-	}
-
-	/** How to steer a character, for the tooltip */
-	function controlsHint(character: CharacterSprite) {
-		if (character.grapple) {
-			return `Click to control ${character.name}: hold ↑, W or Space to curl its ears, aim with ← → or A D, and let go to shoot them out; ↓ or S to drop down, E to pick up someone close by`;
-		}
-		return `Click to control ${character.name}: ← → or A D to walk, ↑, W or Space to jump${downHint(character)}, E to pick up someone close by`;
-	}
-
-	/** How to steer a character, read out once it's focused */
-	function controlsDescription(character: CharacterSprite) {
-		if (character.grapple) {
-			return `Hold the up arrow, W or Space to curl ${character.name}'s ears, aim with the left and right arrows or A and D, and let go to shoot them out to catch hold of what's above. The down arrow or S drops down.`;
-		}
-		return `Use the left and right arrows or A and D to walk, and the up arrow, W or Space to jump${downDescription(character)}.`;
 	}
 
 	function downDescription(character: CharacterSprite) {
@@ -846,7 +789,7 @@
 		const x = state.x + CLOUD_WIDTH / 2;
 		const heads = actors.flatMap((other, index) => {
 			const left = snap(other.x);
-			const head = feetInSky(other) - (characters[index]?.headHeight ?? SIZE - HEAD);
+			const head = feetInSky(other) - SIZE + HEAD;
 			// The middle half of the sprite, where their head is
 			const under = x >= left + SIZE / 4 && x <= left + (SIZE * 3) / 4;
 			return under && head >= top && head < bottom ? [{ index, head }] : [];
@@ -936,7 +879,6 @@
 		held.right = false;
 		held.sleep = false;
 		held.jump = false;
-		earLean = 0;
 		cloudHeld.left = false;
 		cloudHeld.right = false;
 		cloudHeld.up = false;
@@ -983,7 +925,7 @@
 	/** Where a carried letter sits: on top of its holder's head */
 	function headOf(holder: number) {
 		const state = actors[holder];
-		return state ? { x: snap(state.x) + SIZE / 2, y: snap(state.y) + headHeightOf(holder) } : null;
+		return state ? { x: snap(state.x) + SIZE / 2, y: snap(state.y) + HEAD_HEIGHT } : null;
 	}
 
 	/** E with nothing else to do: drop the letter they're carrying */
@@ -1183,6 +1125,20 @@
 	const HITCH_CHANCE = 1 / 5;
 	/** The flight the cloud last bumped into on its own: one chance to catch it a flight */
 	let bumped: number | null = null;
+	/** Set from the debug menu: the cloud catches the astronaut straight away, wherever it is */
+	let catchNow = false;
+
+	$effect(() =>
+		debug.on('Make Grum catch grandma', () => {
+			if (!astronaut) {
+				return;
+			}
+			if (!astronaut.flight) {
+				astronaut.launch();
+			}
+			catchNow = !!astronaut.flight;
+		})
+	);
 
 	/**
 	 * The cloud floating into the astronaut catches it, if its hands aren't
@@ -1201,6 +1157,13 @@
 		const underside = { x: left + CLOUD_WIDTH / 2, y: top + CLOUD_HEIGHT - 4 };
 		if (astronaut.isHeld) {
 			astronaut.carryTo(underside);
+			return;
+		}
+		if (catchNow) {
+			catchNow = false;
+			if (astronaut.canBeCaught) {
+				astronaut.catch(HITCH_TIME, underside);
+			}
 			return;
 		}
 		const box = astronaut.box();
@@ -1368,7 +1331,7 @@
 			const underside = cloudUnderside();
 			if (underside) {
 				hanging = picked;
-				actors[picked] = hangFrom(actors[picked], underside, headHeightOf(picked));
+				actors[picked] = hangFrom(actors[picked], underside);
 				if (!passengers.includes(nameOf(picked))) {
 					passengers = [...passengers, nameOf(picked)];
 				}
@@ -1492,10 +1455,6 @@
 			if (key !== 'jump' || !event.repeat) {
 				held[key] = true;
 			}
-			earLean = Number(held.right) - Number(held.left);
-			if (key === 'jump') {
-				jumpHeld = true;
-			}
 		}
 	}
 
@@ -1513,10 +1472,6 @@
 		// A jump is cleared once it's used, so a quick tap still counts
 		if (key && key !== 'jump') {
 			held[key] = false;
-		}
-		earLean = Number(held.right) - Number(held.left);
-		if (key === 'jump') {
-			jumpHeld = false;
 		}
 	}
 
@@ -1564,8 +1519,7 @@
 			return null;
 		}
 		const above = bubbleFor(index) ? SIZE + 8 : 6;
-		const top = sizeOf(characters[index]);
-		return { center: snap(state.x) + SIZE / 2, bottom: snap(state.y) + top + above };
+		return { center: snap(state.x) + SIZE / 2, bottom: snap(state.y) + SIZE + above };
 	}
 
 	/** Whether everyone in the chat has reached their spot */
@@ -1586,26 +1540,6 @@
 	/** How high above someone's feet anyone riding on their head stands */
 	function rideHeightOf(index: number) {
 		return characters[index]?.rideHeight ?? RIDE_HEIGHT;
-	}
-
-	/** How big a character's drawn: bigger ones are centred over the usual footprint */
-	function sizeOf(character: CharacterSprite) {
-		return character.size ?? SIZE;
-	}
-
-	/** How far a bigger character's drawing hangs out past each side of its footprint */
-	function overhangOf(character: CharacterSprite) {
-		return (sizeOf(character) - SIZE) / 2;
-	}
-
-	/** How far up from someone's feet the top of their head is */
-	function headHeightOf(index: number) {
-		return characters[index]?.headHeight ?? HEAD_HEIGHT;
-	}
-
-	/** Moog's body, for its ears: what it stands on, and how far up its head is */
-	function bodyOf(index: number) {
-		return { width: SIZE, height: characters[index]?.headHeight ?? SIZE };
 	}
 
 	/** The cloud, as a platform: its underside is what someone hangs from */
@@ -1630,7 +1564,7 @@
 		if (hanging === null || !actors[hanging] || !underside) {
 			return;
 		}
-		const hung = hangFrom(actors[hanging], underside, headHeightOf(hanging));
+		const hung = hangFrom(actors[hanging], underside);
 		if (hung.y <= 0) {
 			actors[hanging] = { ...hung, y: 0, grounded: true };
 			hanging = null;
@@ -1695,14 +1629,7 @@
 			}
 			if (index === hanging) {
 				// Carried along under the cloud, which moves them
-				letGoOfGrapple(index);
 				return state;
-			}
-			if (character.grapple) {
-				const moved = moveByEars(index, state, character, dt);
-				if (moved) {
-					return moved;
-				}
 			}
 			if (index === controlled) {
 				return control(state, character, held, dt, maxX, ledgesFor(index));
@@ -1725,142 +1652,6 @@
 			return next;
 		});
 		held.jump = false;
-	}
-
-	/** How likely Moog is, on its own, to shoot its ears out at something in reach, or drop down, per second */
-	const GRAPPLE_RATE = 0.15;
-	const DROP_RATE = 0.05;
-	/** How long Moog holds its ears curled up on its own before letting go, in seconds */
-	const CURL_HOLD = 0.5;
-
-	function letGoOfGrapple(index: number) {
-		if (index in grapples) {
-			grapples = Object.fromEntries(
-				Object.entries(grapples).filter(([other]) => Number(other) !== index)
-			);
-		}
-	}
-
-	/** Which way the player's aiming Moog's ears: off to the side if they're holding one */
-	function heldAim(): Aim {
-		if (held.left === held.right) {
-			return 'up';
-		}
-		return held.left ? 'left' : 'right';
-	}
-
-	/**
-	 * Moog getting about by its ears: curling them up (the player holding the
-	 * jump key, or now and then on its own), then shooting them out to catch
-	 * hold of something above and being reeled up onto it. Gives back where it
-	 * is now, or null to move it the usual way (falling, dropping down, idling).
-	 */
-	function moveByEars(
-		index: number,
-		state: CharacterState,
-		character: CharacterSprite,
-		dt: number
-	): CharacterState | null {
-		const reach = character.grapple?.reach ?? 0;
-		const mine = index === controlled;
-		const grapple = grapples[index];
-		// Lifted, riding or chatting, its ears stay put
-		if (carrierOf(index) !== null || conversation?.between.includes(index)) {
-			letGoOfGrapple(index);
-			return null;
-		}
-		if (!grapple) {
-			if (state.grounded && (mine ? held.jump : wantsToGrapple(index, state, reach, dt))) {
-				const aim = mine ? heldAim() : (randomAim(index, state, reach) ?? 'up');
-				grapples = { ...grapples, [index]: curl(aim) };
-				return { ...state, mode: 'idle', elapsed: 0 };
-			}
-			if (
-				!mine &&
-				!reducedMotion &&
-				state.grounded &&
-				state.y > 0 &&
-				Math.random() < DROP_RATE * dt
-			) {
-				return dropThrough(state);
-			}
-			return null;
-		}
-		const body = bodyOf(index);
-		let next: Grapple | null = advanceGrapple(grapple, dt, body);
-		if (next?.phase === 'curl') {
-			next = { ...next, aim: mine ? heldAim() : next.aim };
-			const letGo = mine ? !jumpHeld : next.time >= CURL_HOLD;
-			if (letGo) {
-				const from = { x: state.x, y: state.y };
-				const hold = findHold(from, next.aim, ledgesFor(index), reach, maxX);
-				next = release(next, from, hold, reach, body);
-			}
-		}
-		if (!next) {
-			letGoOfGrapple(index);
-			const landed = grapple.phase === 'reel' && grapple.hold;
-			return landed
-				? { ...state, ...grapple.hold, vy: 0, grounded: true, squash: LANDING_SQUASH_TIME }
-				: state;
-		}
-		grapples = { ...grapples, [index]: next };
-		const reeled = reeledTo(next, body);
-		return reeled ? { ...state, ...reeled, vy: 0, grounded: false } : state;
-	}
-
-	/** Whether Moog, on its own and standing about, feels like catching hold of something in reach */
-	function wantsToGrapple(index: number, state: CharacterState, reach: number, dt: number) {
-		return (
-			!reducedMotion &&
-			state.mode === 'idle' &&
-			!isCarrying(index) &&
-			Math.random() < GRAPPLE_RATE * dt &&
-			randomAim(index, state, reach) !== null
-		);
-	}
-
-	/** A way to aim with something in reach that way, picked at random; or null for none */
-	function randomAim(index: number, state: CharacterState, reach: number): Aim | null {
-		const from = { x: state.x, y: state.y };
-		const aims = (['up', 'left', 'right'] as const).filter(
-			(aim) => findHold(from, aim, ledgesFor(index), reach, maxX) !== null
-		);
-		return aims.length > 0 ? aims[Math.floor(Math.random() * aims.length)] : null;
-	}
-
-	/** Where Moog's two ears start, at the top of its head, standing at `at` */
-	function earBases(character: CharacterSprite, at: Point): Point[] {
-		const left = at.x - overhangOf(character);
-		const top = at.y + sizeOf(character) - EAR_TOP;
-		return EAR_BASES.map((base) => ({ x: left + base, y: top }));
-	}
-
-	/** Moog's ears stretched out from its head toward `tip`, a little apart, as a stalk and a tip each */
-	function stretchedEars(character: CharacterSprite, state: CharacterState, tip: Point) {
-		return earBases(character, { x: snap(state.x), y: snap(state.y) }).map((base, side) => {
-			const end = { x: tip.x + (side === 0 ? -5 : 5), y: tip.y };
-			const across = end.x - base.x;
-			const up = end.y - base.y;
-			return {
-				side,
-				base,
-				length: Math.max(0, Math.hypot(across, up) - EAR_TIP_LENGTH),
-				angle: Math.atan2(across, up)
-			};
-		});
-	}
-
-	/** Which frame of Moog's body to show while it's using its ears: squinting, then squinched shut */
-	function grappleColumn(grapple: Grapple | undefined): number | null {
-		if (!grapple) {
-			return null;
-		}
-		const amount = curled(grapple);
-		if (amount < 0.5) {
-			return null;
-		}
-		return amount < 1 ? 5 : 6;
 	}
 
 	/** Who someone is riding on, who that's riding on, and so on down */
@@ -2084,9 +1875,7 @@
 			return;
 		}
 		const free = actors.map((_, index) => index !== controlled && !isLifting(index));
-		// Chatting on the ground means walking over to each other, which Moog can't
-		const walkers = free.map((ok, index) => ok && !characters[index].grapple);
-		const between = findChatPartners(actors, walkers, dt);
+		const between = findChatPartners(actors, free, dt);
 		if (between) {
 			const [a, b] = between;
 			const bounds = chatBounds(actors[a], ledges, maxX);
@@ -2183,7 +1972,9 @@
 			// Cap the step so returning to a background tab doesn't teleport them
 			const dt = Math.min((now - last) / 1000, 0.1);
 			last = now;
-			tick(dt);
+			for (const step of substeps(dt, debug.speed)) {
+				tick(step);
+			}
 			id = requestAnimationFrame(frame);
 		});
 
@@ -2347,34 +2138,7 @@
 	{/each}
 	{#each actors as current, index (characters[index].name)}
 		{@const character = characters[index]}
-		{@const earTip = grapples[index] && earsTo(grapples[index], current, bodyOf(index))}
-		{#if character.grapple && earTip}
-			<!-- Moog's ears, shot out to catch hold of something: a stalk each, ending in its curly tip -->
-			{#each stretchedEars(character, current, earTip) as ear (ear.side)}
-				<span
-					class="ear-stalk"
-					aria-hidden="true"
-					style:left="{ear.base.x - STALK_WIDTH / 2}px"
-					style:width="{STALK_WIDTH}px"
-					style:bottom="{ear.base.y}px"
-					style:height="{ear.length}px"
-					style:rotate="{ear.angle}rad"
-				>
-					<span
-						class="ear ear-tip"
-						style:background-image="url('{character.grapple.ears}')"
-						style:background-size="{EAR_WIDTH * 8}px {EAR_HEIGHT}px"
-						style:background-position="{-ear.side * EAR_WIDTH}px 0"
-						style:width="{EAR_WIDTH}px"
-						style:height="{EAR_HEIGHT}px"
-						style:left="{STALK_WIDTH / 2 - EAR_FEET[ear.side]}px"
-					></span>
-				</span>
-			{/each}
-		{/if}
-		{@const baseFrame = frameFor(current, character, carrierOf(index) !== null)}
-		{@const grapple = grapples[index]}
-		{@const frame = { ...baseFrame, column: grappleColumn(grapple) ?? baseFrame.column }}
+		{@const frame = frameFor(current, character, carrierOf(index) !== null)}
 		{@const shape = SHAPE_SCALES[shapeFor(current)]}
 		{@const pressed = controlled === index}
 		{@const bubble = bubbleFor(index)}
@@ -2388,49 +2152,30 @@
 			aria-pressed={pressed}
 			aria-label={character.name}
 			aria-describedby="{hintID}-{index}"
-			title={pressed ? undefined : controlsHint(character)}
+			title={pressed
+				? undefined
+				: `Click to control ${character.name}: ← → or A D to walk, ↑, W or Space to jump${downHint(character)}, E to pick up someone close by`}
 			onclick={() => takeControl(index)}
-			style:width="{sizeOf(character)}px"
-			style:height="{sizeOf(character)}px"
-			style:transform="translate({snap(current.x) - overhangOf(character)}px, {-snap(current.y)}px)"
+			style:width="{SIZE}px"
+			style:height="{SIZE}px"
+			style:transform="translate({snap(current.x)}px, {-snap(current.y)}px)"
 		>
-			{#if character.grapple && !(grapple && earsTo(grapple, current, bodyOf(index)))}
-				<!-- Its ears on top of its head, curling up as it gets ready to shoot them out -->
-				{@const stage =
-					grapple?.phase === 'curl' ? Math.min(3, Math.floor(curled(grapple) * 4)) : 0}
-				{@const lean = controlled === index ? earLean * EAR_LEAN : 0}
-				{#each [0, 1] as side (side)}
-					<span
-						class="ear head-ear"
-						style:rotate="{lean}deg"
-						style:transform-origin="{EAR_FEET[side]}px {EAR_HEIGHT}px"
-						style:background-image="url('{character.grapple.ears}')"
-						style:background-size="{EAR_WIDTH * 8}px {EAR_HEIGHT}px"
-						style:background-position="{-(stage * 2 + side) * EAR_WIDTH}px 0"
-						style:width="{EAR_WIDTH}px"
-						style:height="{EAR_HEIGHT}px"
-						style:left="{EAR_BASES[side] - EAR_FEET[side]}px"
-						style:top="{EAR_TOP - EAR_HEIGHT + HEAD_DROP[frame.column]}px"
-					></span>
-				{/each}
-			{/if}
 			<span
 				class="sprite"
 				style:background-image="url('{character.src}')"
-				style:background-size="{character.columns * sizeOf(character)}px {character.rows *
-					sizeOf(character)}px"
-				style:background-position="{-frame.column * sizeOf(character)}px {-frame.row *
-					sizeOf(character)}px"
+				style:background-size="{character.columns * SIZE}px {character.rows * SIZE}px"
+				style:background-position="{-frame.column * SIZE}px {-frame.row * SIZE}px"
 				style:transform="scale({frame.mirror ? -shape.x : shape.x}, {shape.y})"
 			></span>
 			{#if bubble}
-				{@render speechBubble(bubble, overhangOf(character))}
+				{@render speechBubble(bubble, 0)}
 			{/if}
 		</button>
 		<span id="{hintID}-{index}" class="sr-only">
-			Press to control {character.name}. {controlsDescription(character)} When an E bubble shows over
-			them, press E to pick up whoever's close by, or the letter they're standing on. Press Escape to
-			let go.
+			Press to control {character.name}. Then use the left and right arrows or A and D to walk, and
+			the up arrow, W or Space to jump{downDescription(character)}. When an E bubble shows over
+			them, press E to pick up whoever's close by, or the letter they're standing on. Press Escape
+			to let go.
 		</span>
 	{/each}
 	{#if achievementToast}
@@ -2506,8 +2251,6 @@
 	}
 
 	.sprite {
-		/* Positioned, so it's drawn over Moog's ears, whose feet tuck behind its head */
-		position: relative;
 		display: block;
 		width: 100%;
 		height: 100%;
@@ -2515,44 +2258,6 @@
 		image-rendering: pixelated;
 		/* Squash down into the grass, not toward the middle */
 		transform-origin: bottom center;
-	}
-
-	/* Moog's ears, from their own sheet */
-	.ear {
-		position: absolute;
-		background-repeat: no-repeat;
-		image-rendering: pixelated;
-	}
-
-	/* An ear shot out: a stalk, outlined, white with a pink stripe down it, from
-	   the top of Moog's head, tipped with its curly end */
-	/* Leaning over toward where the player's aiming */
-	.head-ear {
-		transition: rotate 0.12s ease-out;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.head-ear {
-			transition: none;
-		}
-	}
-
-	.ear-stalk {
-		position: absolute;
-		background: linear-gradient(
-			to right,
-			#222034 0 1px,
-			#fff 1px 2px,
-			#ffdada 2px 3px,
-			#fff 3px 4px,
-			#222034 4px
-		);
-		transform-origin: bottom center;
-		pointer-events: none;
-	}
-
-	.ear-tip {
-		bottom: 100%;
 	}
 
 	/* A bonked letter hopping up and settling back, over the hidden original */
