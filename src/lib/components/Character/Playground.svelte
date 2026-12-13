@@ -963,11 +963,16 @@
 
 	/** How long the cloud carries the astronaut once it's caught it, in seconds */
 	const HITCH_TIME = 4;
+	/** How likely the cloud is to catch the astronaut on its own, when they touch */
+	const HITCH_CHANCE = 1 / 5;
+	/** The flight the cloud last bumped into on its own: one chance to catch it a flight */
+	let bumped: number | null = null;
 
 	/**
 	 * The cloud floating into the astronaut catches it, if its hands aren't
-	 * full, and carries it for a while before it kicks off again. Not one on
-	 * its way to knock a word down: it's busy.
+	 * full, and carries it for a while before it kicks off again. Steered, it
+	 * always does; on its own, only now and then, deciding the first time they
+	 * touch. Not one on its way to knock a word down: it's busy.
 	 */
 	function catchAstronaut() {
 		if (!astronaut?.flight || !cloud || !skyElement) {
@@ -991,14 +996,21 @@
 			box.right > left &&
 			box.top < top + CLOUD_HEIGHT &&
 			box.bottom > top;
-		if (touching) {
-			astronaut.catch(HITCH_TIME, underside);
-			achievements.record({
-				what: 'hitchhike',
-				character: CLOUD_NAME,
-				byPlayer: controlled === cloudIndex
-			});
+		if (!touching) {
+			return;
 		}
+		const steered = controlled === cloudIndex;
+		if (!steered) {
+			if (bumped === astronaut.flight.id) {
+				return;
+			}
+			bumped = astronaut.flight.id;
+			if (Math.random() >= HITCH_CHANCE) {
+				return;
+			}
+		}
+		astronaut.catch(HITCH_TIME, underside);
+		achievements.record({ what: 'hitchhike', character: CLOUD_NAME, byPlayer: steered });
 	}
 
 	/** Lift a letter out of the text onto someone's head, leaving a ghost of it behind */
