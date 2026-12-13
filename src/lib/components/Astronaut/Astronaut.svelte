@@ -7,7 +7,7 @@
 	let { sky }: { sky: AstronautSky } = $props();
 
 	/** How long to wait between flights, in seconds */
-	const WAIT = { min: 15, max: 35 };
+	const WAIT = { min: 45, max: 100 };
 
 	let flying = $derived(sky.flight !== null);
 	let position = $derived(sky.flight && positionOf(sky.flight));

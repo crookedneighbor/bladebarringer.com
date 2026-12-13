@@ -376,7 +376,9 @@
 		firstLine = heading ? measureFirstLine(heading, track) : Infinity;
 		const ground = track.parentElement;
 		if (heading && ground) {
-			const top = heading.getBoundingClientRect().top - HEADROOM;
+			// Up to the top of the page, or at least a little above the text
+			const pageTop = -window.scrollY;
+			const top = Math.min(heading.getBoundingClientRect().top - HEADROOM, pageTop);
 			skyHeight = Math.max(0, ground.getBoundingClientRect().top - top);
 		}
 	}

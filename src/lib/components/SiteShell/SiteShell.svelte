@@ -2,9 +2,12 @@
 	import type { Snippet } from 'svelte';
 
 	let {
+		header = true,
 		hero,
 		children
 	}: {
+		/** Whether to show the header; without it, the hero starts as far down as it would anyway */
+		header?: boolean;
 		/** Shown on the light band under the header, before the rest of the page */
 		hero?: Snippet;
 		/** The rest of the page; leave out for a page that's only the hero */
@@ -30,22 +33,29 @@
 
 <div class="site min-h-screen overflow-x-clip bg-dream-navy text-dream-cream">
 	<!-- A light band across the top of the window, carrying on through the hero -->
-	<header class="bg-dream-cream px-[6vw] py-5 text-[15px] text-dream-navy">
-		<div class="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-4">
-			<a href="/" class="flex items-center gap-3 font-semibold no-underline">
-				<span aria-hidden="true" class="flex">
-					<span class="size-2.5 bg-dream-navy"></span>
-					<span class="size-2.5 bg-dream-teal"></span>
-					<span class="size-2.5 bg-dream-mint"></span>
-				</span>
-				Blade Barringer
-			</a>
-		</div>
-	</header>
+	{#if header}
+		<header class="bg-dream-cream px-[6vw] py-5 text-[15px] text-dream-navy">
+			<div class="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-4">
+				<a href="/" class="flex items-center gap-3 font-semibold no-underline">
+					<span aria-hidden="true" class="flex">
+						<span class="size-2.5 bg-dream-navy"></span>
+						<span class="size-2.5 bg-dream-teal"></span>
+						<span class="size-2.5 bg-dream-mint"></span>
+					</span>
+					Blade Barringer
+				</a>
+			</div>
+		</header>
+	{/if}
 
 	<main>
 		{#if hero}
-			<div class="bg-dream-cream px-[6vw] pt-16 text-dream-navy sm:pt-18">
+			<div
+				class={[
+					'bg-dream-cream px-[6vw] text-dream-navy',
+					header ? 'pt-16 sm:pt-18' : 'pt-32 sm:pt-34'
+				]}
+			>
 				<div class="mx-auto max-w-[1100px]">
 					{@render hero()}
 				</div>

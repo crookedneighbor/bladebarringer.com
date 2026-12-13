@@ -3,11 +3,18 @@
 	import { debug } from '#lib/components/Debug/debug.svelte.js';
 
 	/** How long to wait between moonrises, in seconds */
-	const MOON_GAP = { least: 45, most: 120 };
-	/** How long the moon takes to rise from behind the mountains up out of the sky, in seconds */
-	const MOON_RISE_TIME = 45;
+	const MOON_GAP = { least: 120, most: 240 };
+	/** How long the moon takes to rise from behind the mountains up out of the top of the page, in seconds */
+	const MOON_RISE_TIME = 60;
+	const MOON_HEIGHT = 378;
+	/** How far the moon's top starts below the bottom of the backdrop: at the top of the grass */
+	const GRASS_HEIGHT = 32;
 
-	let height = $state(0);
+	let backdrop = $state<HTMLElement>();
+	/** How far the bottom of the backdrop is below the top of the page, in pixels */
+	let depth = $state(0);
+	/** How far the moon rises to be out of sight above the top of the page, in pixels */
+	let rise = $derived(depth - GRASS_HEIGHT + MOON_HEIGHT + 8);
 	/** Counts moonrises, so each one starts its rise afresh */
 	let moonrise = $state(0);
 	let rising = $state(false);
@@ -24,6 +31,7 @@
 
 	/** Start the moon rising, afresh if it's already up */
 	function raiseMoon() {
+		depth = (backdrop?.getBoundingClientRect().bottom ?? 0) + window.scrollY;
 		moonrise += 1;
 		rising = true;
 	}
@@ -33,29 +41,33 @@
 
 <!-- Far behind everything: two ranges of mountains, across the whole window, and now and then
      the moon rising from behind them, with Moog at home on it -->
-<div class="backdrop" aria-hidden="true" data-testid="backdrop" bind:clientHeight={height}>
+<div class="backdrop" aria-hidden="true" data-testid="backdrop" bind:this={backdrop}>
 	{#if rising}
-		{#key moonrise}
-			<div
-				class="moon"
-				data-testid="moon"
-				style:--rise="{height}px"
-				style:animation-duration="{MOON_RISE_TIME}s"
-				onanimationend={(event) => {
-					// Only the moon's own rise, not Moog's idling
-					if (event.target === event.currentTarget) {
-						rising = false;
-					}
-				}}
-			>
-				<img src="/moon.png" alt="" width="300" height="378" />
-				<!-- Moog, standing by the front door -->
-				<span class="moog">
-					<span class="ear"></span>
-					<span class="ear right"></span>
-				</span>
-			</div>
-		{/key}
+		<!-- The moon's own patch of sky, from the top of the page down to the bottom of the
+		     backdrop, so it's cut off below the grass without making the page any taller -->
+		<div class="moon-sky" style:height="{depth}px">
+			{#key moonrise}
+				<div
+					class="moon"
+					data-testid="moon"
+					style:--rise="{rise}px"
+					style:animation-duration="{MOON_RISE_TIME}s"
+					onanimationend={(event) => {
+						// Only the moon's own rise, not Moog's idling
+						if (event.target === event.currentTarget) {
+							rising = false;
+						}
+					}}
+				>
+					<img src="/moon.png" alt="" width="300" height="378" />
+					<!-- Moog, standing by the front door -->
+					<span class="moog">
+						<span class="ear"></span>
+						<span class="ear right"></span>
+					</span>
+				</div>
+			{/key}
+		</div>
 	{/if}
 	<div class="mountains far"></div>
 	<div class="mountains"></div>
@@ -69,12 +81,20 @@
 		/* Break out of the centered content column to cross the whole window */
 		width: 100vw;
 		margin-inline: calc(50% - 50vw);
-		overflow: hidden;
 		pointer-events: none;
 	}
 
+	/* Reaches up past the top of the backdrop to the top of the page, and cuts
+	   off what's below the backdrop and off its sides */
+	.moon-sky {
+		position: absolute;
+		inset-inline: 0;
+		bottom: 0;
+		overflow: hidden;
+	}
+
 	/* Starts hidden behind the mountains on the right, its top at their feet, then
-	   drifts slowly up and a little left, fading out before it reaches the top.
+	   drifts slowly up and a little left, right out of the top of the page.
 	   See-through, so it reads as far off and not something to play with. */
 	.moon {
 		position: absolute;
@@ -82,6 +102,7 @@
 		bottom: calc(var(--spacing) * 8 - 378px);
 		width: 300px;
 		height: 378px;
+		opacity: 0.55;
 		animation-name: moonrise;
 		animation-timing-function: linear;
 		animation-fill-mode: forwards;
@@ -95,14 +116,9 @@
 	@keyframes moonrise {
 		from {
 			translate: 0 0;
-			opacity: 0.55;
-		}
-		75% {
-			opacity: 0.55;
 		}
 		to {
 			translate: -80px calc(-1 * var(--rise));
-			opacity: 0;
 		}
 	}
 

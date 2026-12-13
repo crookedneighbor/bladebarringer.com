@@ -16,7 +16,7 @@
 		'underline decoration-dream-teal decoration-3 underline-offset-[6px] hover:text-dream-teal';
 </script>
 
-<SiteShell>
+<SiteShell header={false}>
 	{#snippet hero()}
 		<!-- Isolated so the scenery can sit behind everything in it, but not behind the page -->
 		<div class="relative isolate flex flex-col gap-16 sm:gap-18">
