@@ -43,7 +43,7 @@
 
 			<h1
 				bind:this={heading}
-				class="text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em]"
+				class="text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em] phone-landscape:text-[26px]"
 			>
 				Hi, my name is <span data-pick>Blade</span>.<br /><br />
 

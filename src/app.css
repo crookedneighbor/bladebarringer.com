@@ -9,6 +9,9 @@
 	--color-dream-cream: #ecf2cb;
 }
 
+/* A phone on its side: too short to see the whole playground at the usual sizes */
+@custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 500px));
+
 /*
   Tailwind v4 changed a few base styles from v3. These keep the v3 behavior:
   https://tailwindcss.com/docs/upgrade-guide#changes-from-v3
