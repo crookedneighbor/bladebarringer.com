@@ -19,12 +19,8 @@
 		open = $bindable(false)
 	}: { tracker: AchievementTracker; owners: Owner[]; open?: boolean } = $props();
 
-	/** How long each toast stays up, in milliseconds (the bubble over their head, in Playground) */
-	const TOAST_TIME = 4000;
 	const id = $props.id();
 
-	// One toast at a time: the next shows once this one's gone
-	let toast = $derived(tracker.toasts[0]);
 	let count = $derived(tally(tracker.earned));
 	let summary = $derived.by(() => {
 		const { found, total, secrets } = count;
@@ -86,15 +82,6 @@
 		confirming = false;
 		open = false;
 	}
-
-	$effect(() => {
-		if (!toast) {
-			return;
-		}
-		const shown = toast.id;
-		const timer = setTimeout(() => tracker.dismiss(shown), TOAST_TIME);
-		return () => clearTimeout(timer);
-	});
 
 	// Open and close the dialog to match `open`, as a modal so the page behind can't be used
 	$effect(() => {
@@ -264,10 +251,6 @@
 		</div>
 	</div>
 </dialog>
-
-<div class="sr-only" aria-live="polite">
-	{toast ? `Achievement: ${toast.achievement.title}. ${toast.achievement.description}.` : ''}
-</div>
 
 <style>
 	/* At the right end of the grass, once something's been found */

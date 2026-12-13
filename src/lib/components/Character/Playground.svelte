@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Achievements, { type Owner } from './Achievements.svelte';
+	import AchievementToasts from './AchievementToasts.svelte';
 	import { ACHIEVEMENTS, PLAYER } from './achievements';
 	import { AchievementTracker } from './achievementTracker.svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
@@ -292,9 +293,6 @@
 
 	/** Whether the achievements book is open */
 	let achievementsOpen = $state(false);
-	/** The newest achievement to announce, in a bubble over whoever it's about */
-	let achievementToast = $derived(achievements.toasts[0]);
-	let toastWidth = $state(0);
 	/** The achievements book's tabs: yours, then each character's, with their sprite */
 	let owners = $derived<Owner[]>([
 		{ name: PLAYER, label: 'You' },
@@ -1682,42 +1680,6 @@
 		letGo();
 	}
 
-	/**
-	 * Where an achievement's bubble goes: centred over the head of whoever it's
-	 * about (above any speech bubble), in pixels from the left and up from the
-	 * bottom of the strip
-	 */
-	function toastAnchor(name: string): { center: number; bottom: number } | null {
-		if (name === ASTRONAUT) {
-			const box = astronaut?.box();
-			const area = track?.getBoundingClientRect();
-			if (box && area) {
-				return {
-					center: (box.left + box.right) / 2 - area.left,
-					bottom: area.bottom - box.top + 6
-				};
-			}
-			// Flown off, so over whoever's being played, or the first character
-			const player = controlled !== null && controlled !== cloudIndex ? controlled : 0;
-			return characters[player] ? toastAnchor(characters[player].name) : null;
-		}
-		if (name === CLOUD_NAME) {
-			return cloud
-				? {
-						center: cloud.x + CLOUD_WIDTH / 2,
-						bottom: skyHeight + SCALE - (cloud.y + bobOffset(cloud)) + 6
-					}
-				: null;
-		}
-		const index = characters.findIndex((character) => character.name === name);
-		const state = actors[index];
-		if (!state) {
-			return null;
-		}
-		const above = bubbleFor(index) ? SIZE + 8 : 6;
-		return { center: snap(state.x) + SIZE / 2, bottom: snap(state.y) + SIZE + above };
-	}
-
 	/** Whether everyone in the chat has reached their spot */
 	function hasGathered(chat: Conversation) {
 		return chat.between.every((index, seat) => {
@@ -2502,6 +2464,8 @@
 	<!-- The cloud's sky: from a little above the top of the text down to the grass. Drawn first,
 	     so the characters stand in front of the cloud. -->
 	<div class="sky" style:height="{skyHeight}px" bind:this={skyElement} data-testid="cloud-sky">
+		<!-- Achievements just earned, in the top right -->
+		<AchievementToasts tracker={achievements} />
 		{#each pops as pop (pop.id)}
 			<span
 				class="popped"
@@ -2725,29 +2689,6 @@
 			whoever's close by, or the letter they're standing on. Press Escape to let go.
 		</span>
 	{/each}
-	{#if achievementToast}
-		{@const anchor = toastAnchor(achievementToast.character)}
-		{#if anchor}
-			{@const left = Math.min(Math.max(anchor.center - toastWidth / 2, 0), width - toastWidth)}
-			{#key achievementToast.id}
-				<div
-					class="achievement-toast"
-					aria-hidden="true"
-					data-testid="achievement-toast"
-					bind:offsetWidth={toastWidth}
-					style:left="{left}px"
-					style:bottom="{anchor.bottom}px"
-				>
-					<span class="toast-star" aria-hidden="true">★</span>
-					<span class="toast-text">
-						<span class="toast-label">Achievement</span>
-						<span class="toast-title">{achievementToast.achievement.title}</span>
-					</span>
-					<span class="toast-tail" style:left="{anchor.center - left}px"></span>
-				</div>
-			{/key}
-		{/if}
-	{/if}
 </div>
 
 <style>
@@ -2975,68 +2916,6 @@
 		pointer-events: none;
 	}
 
-	/* An achievement, in a bubble over whoever it's about, pointing down at them */
-	.achievement-toast {
-		position: absolute;
-		z-index: 2;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		padding: 6px 12px;
-		border: 3px solid var(--color-dream-navy);
-		background: var(--color-dream-cream);
-		color: var(--color-dream-navy);
-		white-space: nowrap;
-		pointer-events: none;
-		transform-origin: bottom center;
-		animation:
-			bubble-in 0.24s steps(4, end) both,
-			toast-out 0.2s steps(3, end) 3.8s forwards;
-	}
-
-	.toast-star {
-		flex-shrink: 0;
-		color: var(--color-dream-teal);
-		font-size: 18px;
-		line-height: 1;
-	}
-
-	.toast-text {
-		display: flex;
-		flex-direction: column;
-		line-height: 1.25;
-	}
-
-	.toast-label {
-		color: var(--color-dream-teal);
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
-	}
-
-	.toast-title {
-		font-size: 15px;
-		font-weight: 600;
-	}
-
-	.toast-tail {
-		position: absolute;
-		bottom: -9px;
-		width: 12px;
-		height: 12px;
-		border-right: 3px solid var(--color-dream-navy);
-		border-bottom: 3px solid var(--color-dream-navy);
-		background: var(--color-dream-cream);
-		transform: translateX(-50%) rotate(45deg);
-	}
-
-	@keyframes toast-out {
-		100% {
-			opacity: 0;
-		}
-	}
-
 	/* Floats just above their head, unaffected by facing or squashing */
 	.bubble {
 		position: absolute;
@@ -3068,8 +2947,7 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.bubble,
-		.sweat,
-		.achievement-toast {
+		.sweat {
 			animation: none;
 		}
 	}
