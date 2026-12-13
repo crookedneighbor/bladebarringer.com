@@ -19,12 +19,19 @@ export function substeps(dt: number, speed: number): number[] {
 }
 
 export type DebugEvent = { name: string; run: () => void };
+export type DebugItem = { title: string; detail?: string };
+/** Something to look over in the menu; `items` is read as it's shown, so it stays up to date */
+export type DebugList = { name: string; items: () => DebugItem[] };
 
 class Debug {
 	/** How fast the page's time runs */
 	speed = $state(1);
 	/** What can be set off from the menu */
 	events = $state<DebugEvent[]>([]);
+	/** What can be looked over in the menu */
+	lists = $state<DebugList[]>([]);
+	/** Whether to draw what characters can stand on, climb and bonk */
+	boxes = $state(false);
 
 	/**
 	 * Offer `run` in the menu as `name`. Gives back a way to take it away
@@ -39,6 +46,21 @@ class Debug {
 		untrack(() => (this.events = [...this.events, event]));
 		return () => {
 			untrack(() => (this.events = this.events.filter((other) => other !== event)));
+		};
+	}
+
+	/**
+	 * Show what `items` gives in the menu as `name`. Gives back a way to take
+	 * it away again, so it can be returned from an effect.
+	 */
+	list(name: string, items: () => DebugItem[]): () => void {
+		if (!dev) {
+			return () => {};
+		}
+		const list = { name, items };
+		untrack(() => (this.lists = [...this.lists, list]));
+		return () => {
+			untrack(() => (this.lists = this.lists.filter((other) => other !== list)));
 		};
 	}
 

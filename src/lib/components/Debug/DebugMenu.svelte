@@ -17,6 +17,13 @@
 		const timer = setInterval(match, 200);
 		return () => clearInterval(timer);
 	});
+
+	// The letters to bonk and the underlines to stand on are the page's own,
+	// so they're outlined from here (see the styles below)
+	$effect(() => {
+		document.documentElement.classList.toggle('debug-boxes', debug.boxes);
+		return () => document.documentElement.classList.remove('debug-boxes');
+	});
 </script>
 
 <details class="debug-menu" data-testid="debug-menu">
@@ -36,6 +43,14 @@
 		</div>
 	</fieldset>
 	<fieldset>
+		<legend>Show</legend>
+		<div class="row">
+			<button type="button" aria-pressed={debug.boxes} onclick={() => (debug.boxes = !debug.boxes)}>
+				Hit boxes
+			</button>
+		</div>
+	</fieldset>
+	<fieldset>
 		<legend>Make it happen</legend>
 		<div class="row">
 			{#each debug.events as event (event)}
@@ -45,6 +60,22 @@
 			{/each}
 		</div>
 	</fieldset>
+	{#each debug.lists as list (list)}
+		{@const items = list.items()}
+		<details class="list">
+			<summary>{list.name} ({items.length})</summary>
+			<ol>
+				{#each items as item, i (i)}
+					<li>
+						<strong>{item.title}</strong>
+						{#if item.detail}<span>{item.detail}</span>{/if}
+					</li>
+				{:else}
+					<li>None</li>
+				{/each}
+			</ol>
+		</details>
+	{/each}
 </details>
 
 <style>
@@ -67,6 +98,27 @@
 	summary {
 		cursor: pointer;
 		font-weight: 600;
+	}
+
+	.list {
+		margin-top: 6px;
+	}
+
+	.list ol {
+		max-height: 40vh;
+		margin: 4px 0 0;
+		padding-left: 2.2em;
+		overflow-y: auto;
+		list-style: decimal;
+	}
+
+	.list li {
+		margin-bottom: 4px;
+	}
+
+	.list li span {
+		display: block;
+		opacity: 0.7;
 	}
 
 	fieldset {
@@ -97,5 +149,15 @@
 	button[aria-pressed='true'] {
 		background: var(--color-dream-navy);
 		color: var(--color-dream-cream);
+	}
+
+	/* Hit boxes: letters that can be bonked or picked up, and links to stand on */
+	:global(.debug-boxes [data-pick]) {
+		outline: 1px dashed #e0399a;
+		outline-offset: -1px;
+	}
+
+	:global(.debug-boxes [data-ledge]) {
+		outline: 1px dashed #1c9c5b;
 	}
 </style>

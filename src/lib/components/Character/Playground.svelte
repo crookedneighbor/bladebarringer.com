@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Achievements, { type Owner } from './Achievements.svelte';
-	import { PLAYER } from './achievements';
+	import { ACHIEVEMENTS, PLAYER } from './achievements';
 	import { AchievementTracker } from './achievementTracker.svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { debug, substeps } from '#lib/components/Debug/debug.svelte.js';
@@ -260,6 +260,24 @@
 	let measureCanvas: HTMLCanvasElement | null = null;
 	const hintID = $props.id();
 	const achievements = new AchievementTracker();
+	// For the debug menu: what's still to find, and who by
+	$effect(() =>
+		debug.list('Missing achievements', () =>
+			ACHIEVEMENTS.filter((achievement) => !achievements.earned.includes(achievement.id)).map(
+				(achievement) => ({
+					title: achievement.title,
+					detail: [
+						achievement.character ?? 'Anyone',
+						achievement.description,
+						achievement.secret ? 'secret' : ''
+					]
+						.filter(Boolean)
+						.join(' · ')
+				})
+			)
+		)
+	);
+
 	/** Whether the achievements book is open */
 	let achievementsOpen = $state(false);
 	/** The newest achievement to announce, in a bubble over whoever it's about */
@@ -1654,6 +1672,25 @@
 		return [...textWalls, ...fallen];
 	}
 
+	/** What the debug menu's hit boxes draw: a copy of what's measured, taken each frame while shown */
+	type HitBoxes = { ledges: Ledge[]; walls: Wall[]; heads: Platform[] };
+	let hitBoxes = $state.raw<HitBoxes | null>(null);
+
+	function measureHitBoxes() {
+		hitBoxes = debug.boxes
+			? { ledges: [...ledges, ...letterLedges], walls: wallsToClimb(), heads: platforms }
+			: null;
+	}
+
+	// Drawn straight away when switched on, even if nothing's moving
+	$effect(() => {
+		if (debug.boxes) {
+			untrack(measureHitBoxes);
+		} else {
+			hitBoxes = null;
+		}
+	});
+
 	/** Who's climbing up a letter, and which, by index */
 	let climbs: Record<number, Wall> = {};
 	/** How likely someone who climbs is to start up a letter in front of them on their own, per second */
@@ -1787,6 +1824,29 @@
 	function jumpOf(index: number) {
 		return characters[index]?.jump.height ?? 0;
 	}
+
+	// From the debug menu: whoever gives lifts gives one to whoever can't jump high, right away.
+	// Anyone up off the grass is set down on it first, as they'd be stuck there.
+	$effect(() =>
+		debug.on('Pikuniku gives Uno a lift', () => {
+			const lifter = characters.findIndex((character) => character.givesLifts);
+			const rider = characters.findIndex((character) => character.jump.height < SHORT_JUMP);
+			if (lifter === -1 || rider === -1 || !actors[lifter] || !actors[rider]) {
+				return;
+			}
+			if (controlled === lifter) {
+				letGo();
+			}
+			if (hanging === rider || hanging === lifter) {
+				letGoOfHanging();
+			}
+			stopChatting();
+			delete climbs[rider];
+			const grass = { y: 0, vy: 0, grounded: true };
+			actors[rider] = { ...actors[rider], ...grass, mode: 'idle' };
+			lift = startLift(lifter, rider, Math.random);
+		})
+	);
 
 	/** Count how long anyone who can't jump high has been stuck on the grass, and send help */
 	function noticeStuck(dt: number) {
@@ -2256,6 +2316,9 @@
 			for (const step of substeps(dt, debug.speed)) {
 				tick(step);
 			}
+			if (debug.boxes) {
+				measureHitBoxes();
+			}
 			id = requestAnimationFrame(frame);
 		});
 
@@ -2282,6 +2345,18 @@
 		style:height="{SIZE}px"
 		style:background-size="{BUBBLE_COUNT * SIZE}px {SIZE}px"
 		style:background-position="{-BUBBLE_COLUMNS[bubble] * SIZE}px 0"
+	></span>
+{/snippet}
+
+<!-- A ledge or wall spans where a sprite's left edge can be while over it, so its
+     surface runs half a sprite further right -->
+{#snippet hitBox(kind: string, box: Ledge, bottom: number)}
+	<span
+		class="hit-box {kind}"
+		style:left="{box.left + SIZE / 2}px"
+		style:width="{Math.max(1, box.right - box.left)}px"
+		style:bottom="{bottom}px"
+		style:height="{Math.max(0, box.height - bottom)}px"
 	></span>
 {/snippet}
 
@@ -2398,6 +2473,19 @@
 	bind:this={track}
 	data-testid="character-track"
 >
+	{#if hitBoxes}
+		<div class="hit-boxes" aria-hidden="true" data-testid="hit-boxes">
+			{#each hitBoxes.walls as wall, i (i)}
+				{@render hitBox('wall', wall, wall.bottom)}
+			{/each}
+			{#each hitBoxes.ledges as ledge, i (i)}
+				{@render hitBox('ledge', ledge, ledge.height)}
+			{/each}
+			{#each hitBoxes.heads as head, i (i)}
+				{@render hitBox('head', head, head.height)}
+			{/each}
+		</div>
+	{/if}
 	{#each loose as piece (piece.id)}
 		{@const look = looks[piece.id]}
 		<span
@@ -2519,6 +2607,31 @@
 	.cloud {
 		top: 0;
 		bottom: auto;
+	}
+
+	/* The debug menu's hit boxes: walls to climb, ledges to stand on, heads to ride */
+	.hit-box {
+		position: absolute;
+		box-sizing: border-box;
+		min-height: 2px;
+	}
+
+	.hit-box.wall {
+		border: 1px solid rgb(240 140 30 / 0.8);
+		background: rgb(240 140 30 / 0.12);
+	}
+
+	.hit-box.ledge {
+		border-top: 2px solid rgb(28 156 91);
+	}
+
+	.hit-box.head {
+		border-top: 2px solid rgb(40 110 230);
+	}
+
+	:global(.debug-boxes) .character {
+		outline: 1px dashed rgb(200 40 40 / 0.8);
+		outline-offset: -1px;
 	}
 
 	.character:focus-visible {
