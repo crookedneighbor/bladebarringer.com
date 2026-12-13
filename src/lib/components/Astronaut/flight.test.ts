@@ -40,6 +40,11 @@ describe('an astronaut flight', () => {
 			const flight = launch(0, sky, null, () => roll);
 			expect(flight.y).toBeGreaterThanOrEqual(0);
 			expect(flight.y).toBeLessThanOrEqual(sky.height * 0.6);
+			// Never swaying up out of the top of the sky, even drifting up as far as it goes
+			expect(flight.y - flight.sway / 2).toBeGreaterThanOrEqual(0);
+			expect(
+				flight.y + flight.vy * (sky.width / Math.abs(flight.vx)) - flight.sway / 2
+			).toBeGreaterThanOrEqual(0);
 		}
 	});
 

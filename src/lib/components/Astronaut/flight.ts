@@ -56,14 +56,18 @@ export function launch(
 	const duration = aimed ? AIMED_FLIGHT : between(FLIGHT.min, FLIGHT.max, random);
 	const across = sky.width + ASTRONAUT_WIDTH;
 	const rise = aimed ? 0 : between(-80, 60, random);
+	const sway = aimed ? 6 : between(25, 60, random);
+	// Low enough that drifting up and swaying never takes its head out of the top
+	const highest = Math.max(0, -rise) + sway / 2;
+	const lowest = Math.max(highest, 0.6 * sky.height);
 	return {
 		id,
 		leftward,
 		x: leftward ? sky.width : -ASTRONAUT_WIDTH,
-		y: aimed ? aim - ASTRONAUT_HEIGHT / 2 : random() * 0.6 * sky.height,
+		y: aimed ? aim - ASTRONAUT_HEIGHT / 2 : between(highest, lowest, random),
 		vx: (leftward ? -across : across) / duration,
 		vy: rise / duration,
-		sway: aimed ? 6 : between(25, 60, random),
+		sway,
 		swayTime: between(0.7, 1.4, random),
 		time: 0,
 		held: 0,

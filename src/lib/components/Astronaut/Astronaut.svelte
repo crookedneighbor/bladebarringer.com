@@ -10,6 +10,16 @@
 	const WAIT = { min: 45, max: 100 };
 
 	let flying = $derived(sky.flight !== null);
+	/** How far the top of the page is above where the sky would start, the top of the text */
+	let above = $state(0);
+
+	/** Reach the sky up to the top of the page, so there's room to fly above the text */
+	function measureAbove() {
+		const parent = sky.element?.parentElement;
+		above = parent ? parent.getBoundingClientRect().top + window.scrollY : 0;
+	}
+
+	$effect(measureAbove);
 	let position = $derived(sky.flight && positionOf(sky.flight));
 
 	// Now and then, an astronaut zooms past in the background. Not at all for
@@ -62,7 +72,7 @@
 	});
 </script>
 
-<svelte:window onpointerdown={spot} />
+<svelte:window onpointerdown={spot} onresize={measureAbove} />
 
 <!-- Behind the text, across the whole window -->
 <div
@@ -71,6 +81,7 @@
 	bind:this={sky.element}
 	bind:clientWidth={sky.width}
 	bind:clientHeight={sky.height}
+	style:top="{-above}px"
 >
 	{#if sky.flight && position}
 		<div
