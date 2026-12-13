@@ -3,7 +3,7 @@
 // to chat with the characters on the ground. Kept free of the DOM, like the
 // other characters' logic.
 
-export const CLOUD_NAME = 'Cloud';
+export const CLOUD_NAME = 'Grum';
 
 /** Each cloud frame is 48×40, drawn at its native size */
 export const CLOUD_WIDTH = 48;

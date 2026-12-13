@@ -75,7 +75,7 @@ describe('earning achievements', () => {
 	});
 
 	it('has one achievement for taking control of any character', () => {
-		for (const character of ['Uno', 'Pikuniku', 'Cloud']) {
+		for (const character of ['Uno', 'Pikuniku', 'Grum']) {
 			const earned = newlyEarned({ what: 'control', character, byPlayer: true }, [], ACHIEVEMENTS);
 			expect(earned.map((achievement) => achievement.id)).toEqual(['control']);
 		}
@@ -122,7 +122,7 @@ describe('achievements that take more than once', () => {
 		expect(nap(true).map((achievement) => achievement.id)).toEqual(['uno-long-nap']);
 		expect(nap(false).map((achievement) => achievement.id)).toEqual(['uno-long-nap']);
 		expect(
-			newlyEarned({ what: 'rainAll', character: 'Cloud', byPlayer: true }, [], ACHIEVEMENTS)
+			newlyEarned({ what: 'rainAll', character: 'Grum', byPlayer: true }, [], ACHIEVEMENTS)
 		).toEqual([]);
 	});
 
@@ -163,30 +163,30 @@ describe('achievements that take more than once', () => {
 		};
 
 		expect(counts('emptyWord', 'Uno', 1, 'Blade')).toEqual(['empty-blade']);
-		expect(counts('pickUp', 'Cloud', 1)).toEqual(['pick-up']);
+		expect(counts('pickUp', 'Grum', 1)).toEqual(['pick-up']);
 		expect(counts('putBack', 'Uno', 1)).toEqual(['put-back']);
 		expect(counts('drop', 'Uno', 1)).toEqual(['drop']);
-		expect(counts('rainHalf', 'Cloud', 1)).toEqual(['cloud-rain-half']);
-		expect(counts('rain', 'Cloud', 9)).toEqual([]);
-		expect(counts('rain', 'Cloud', 10)).toEqual(['cloud-rain']);
+		expect(counts('rainHalf', 'Grum', 1)).toEqual(['cloud-rain-half']);
+		expect(counts('rain', 'Grum', 9)).toEqual([]);
+		expect(counts('rain', 'Grum', 10)).toEqual(['cloud-rain']);
 		expect(counts('land', 'Pikuniku', 3)).toEqual(['pikuniku-platforms']);
 		expect(counts('land', 'Uno', 3)).toEqual([]);
 		expect(counts('sleep', 'Uno', 5)).toEqual(['uno-sleep']);
 		expect(counts('chat', 'Uno', 1, 'Pikuniku')).toEqual(['uno-chat-pikuniku']);
-		expect(counts('chat', 'Pikuniku', 1, 'Cloud')).toEqual(['pikuniku-chat-cloud']);
-		expect(counts('chat', 'Cloud', 1, 'Uno')).toEqual(['cloud-chat-uno']);
+		expect(counts('chat', 'Pikuniku', 1, 'Grum')).toEqual(['pikuniku-chat-cloud']);
+		expect(counts('chat', 'Grum', 1, 'Uno')).toEqual(['cloud-chat-uno']);
 		expect(counts('spell', 'Uno', 1, 'Magic')).toEqual(['spell']);
 		expect(counts('rearrange', 'Pikuniku', 1)).toEqual(['rearrange']);
 		expect(counts('upTop', 'Uno', 1)).toEqual(['up-top']);
 		expect(counts('wake', 'Uno', 1)).toEqual(['wake']);
 		expect(counts('droppedByCloud', 'Uno', 1)).toEqual(['dropped-by-cloud']);
-		expect(counts('rainOn', 'Cloud', 1, 'Uno')).toEqual(['cloud-rain-friend']);
+		expect(counts('rainOn', 'Grum', 1, 'Uno')).toEqual(['cloud-rain-friend']);
 		expect(counts('longNap', 'Uno', 1)).toEqual(['uno-long-nap']);
 	});
 
 	it('only counts a stack that is tall enough', () => {
 		const stack = (size: number) =>
-			newlyEarned({ what: 'stack', character: 'Cloud', byPlayer: true, size }, [], ACHIEVEMENTS);
+			newlyEarned({ what: 'stack', character: 'Grum', byPlayer: true, size }, [], ACHIEVEMENTS);
 
 		expect(stack(2)).toEqual([]);
 		expect(stack(3).map((achievement) => achievement.id)).toEqual(['stack-3']);
@@ -196,7 +196,7 @@ describe('achievements that take more than once', () => {
 	it('only earns the taxi once the cloud has carried two different people', () => {
 		const ferry = (size: number) =>
 			newlyEarned(
-				{ what: 'ferry', character: 'Cloud', byPlayer: true, target: 'Uno', size },
+				{ what: 'ferry', character: 'Grum', byPlayer: true, target: 'Uno', size },
 				[],
 				ACHIEVEMENTS
 			).map((achievement) => achievement.id);

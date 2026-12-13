@@ -176,7 +176,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		id: 'dropped-by-cloud',
 		title: 'And I will jettison all dead weight',
 		song: { artist: 'The Mountain Goats', title: 'Island Garden Song' },
-		description: 'Got dropped by a tired cloud',
+		description: 'Got dropped when Grum got tired',
 		what: 'droppedByCloud',
 		by: 'player'
 	},
@@ -214,7 +214,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		song: { artist: 'Menomena', title: 'Air Aid' },
 		description: 'Rained on 10 letters on its own',
 		what: 'rain',
-		character: 'Cloud',
+		character: 'Grum',
 		by: 'self',
 		count: 10
 	},
@@ -224,7 +224,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		song: { artist: 'Caroline Rose', title: 'Everywhere I Go I Bring the Rain' },
 		description: 'Rained on half the letters on its own',
 		what: 'rainHalf',
-		character: 'Cloud',
+		character: 'Grum',
 		by: 'self'
 	},
 	{
@@ -233,7 +233,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		song: { artist: 'Bob Dylan', title: 'A Hard Rain’s a-Gonna Fall' },
 		description: 'Rained on every letter on its own',
 		what: 'rainAll',
-		character: 'Cloud',
+		character: 'Grum',
 		by: 'self',
 		secret: true
 	},
@@ -243,7 +243,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		song: { artist: 'Andrew Bird', title: 'Are You Serious' },
 		description: 'Rained on someone on its own',
 		what: 'rainOn',
-		character: 'Cloud',
+		character: 'Grum',
 		by: 'self'
 	},
 	{
@@ -252,7 +252,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		song: { artist: 'Andrew Bird', title: 'Nomenclature' },
 		description: 'Carried both Uno and Pikuniku',
 		what: 'ferry',
-		character: 'Cloud',
+		character: 'Grum',
 		by: 'either',
 		size: 2
 	},
@@ -331,9 +331,9 @@ export const ACHIEVEMENTS: Achievement[] = [
 			{ artist: 'The Mountain Goats', title: 'Pure Intentions' }
 		],
 		[
-			'Cloud',
+			'Grum',
 			'About the weather',
-			'Chatted with the cloud',
+			'Chatted with Grum',
 			{ artist: 'The Mountain Goats', title: 'Guys on Every Corner' }
 		]
 	]),
@@ -345,13 +345,13 @@ export const ACHIEVEMENTS: Achievement[] = [
 			{ artist: 'The Mountain Goats', title: 'The Hot Garden Stomp' }
 		],
 		[
-			'Cloud',
+			'Grum',
 			'And chat across the sky',
-			'Chatted with the cloud',
+			'Chatted with Grum',
 			{ artist: 'Andrew Bird', title: 'So Much Wine' }
 		]
 	]),
-	...chatsWith('Cloud', [
+	...chatsWith('Grum', [
 		[
 			'Uno',
 			'Weather systems',
@@ -368,12 +368,20 @@ export const ACHIEVEMENTS: Achievement[] = [
 ];
 
 /** A character's achievements for chatting with each of the others on their own */
+/**
+ * A name as it appears in achievement ids. Grum was once just "Cloud", and its
+ * ids stay that way so achievements already earned aren't lost
+ */
+function idName(name: string) {
+	return name === 'Grum' ? 'cloud' : name.toLowerCase();
+}
+
 function chatsWith(
 	character: string,
 	partners: [partner: string, title: string, description: string, song: Song][]
 ): Achievement[] {
 	return partners.map(([partner, title, description, song]) => ({
-		id: `${character}-chat-${partner}`.toLowerCase(),
+		id: `${idName(character)}-chat-${idName(partner)}`,
 		title,
 		song,
 		description,
