@@ -67,7 +67,7 @@
 				class="flex flex-wrap justify-between gap-x-9 gap-y-4 border-t-2 border-dream-teal pt-6 text-base"
 			>
 				<span class="text-dream-mint">
-					Code since 2012: markdown-it plugins, a Scryfall API client, Godot jam templates.
+					Open Source Code since 2012
 				</span>
 				<span class="flex flex-wrap gap-x-7 gap-y-3 font-medium">
 					{#each links as link (link.href)}
