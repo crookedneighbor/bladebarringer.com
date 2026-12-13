@@ -1,6 +1,7 @@
 <script lang="ts">
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 	import Playground from '#lib/components/Character/Playground.svelte';
+	import Astronaut from '#lib/components/Astronaut/Astronaut.svelte';
 	import { pikuniku, uno } from '#lib/components/Character/characters.js';
 
 	let heading = $state<HTMLElement>();
@@ -23,6 +24,9 @@
 				class="scenery cyclops"
 				data-testid="scenery"
 			/>
+
+			<!-- Now and then an astronaut zooms past, behind the text -->
+			<Astronaut />
 
 			<h1
 				bind:this={heading}
