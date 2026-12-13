@@ -4,6 +4,9 @@
 	import { ACHIEVEMENTS, PLAYER } from './achievements';
 	import { AchievementTracker } from './achievementTracker.svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
+	import { MediaQuery } from 'svelte/reactivity';
+	import TouchControls from './TouchControls.svelte';
+	import { touch, type TouchControl } from './touch';
 	import { debug, substeps } from '#lib/components/Debug/debug.svelte.js';
 	import {
 		FRAME_SIZE,
@@ -345,6 +348,9 @@
 	// Wait for the sky to be measured too, if there's to be a cloud
 	let ready = $derived(width > 0 && (!text || skyHeight > 0));
 	let reducedMotion = $derived(prefersReducedMotion.current);
+	/** A phone or tablet, with no keyboard or mouse: steering's done with buttons on the screen */
+	const touchOnly = new MediaQuery('(hover: none) and (pointer: coarse)');
+	let touchControls = $state<HTMLElement>();
 	// With reduced motion they only move while someone is controlling them
 	let animate = $derived(controlled !== null || !reducedMotion);
 	let line = $derived(conversation ? currentLine(conversation) : undefined);
@@ -1548,11 +1554,18 @@
 		}
 	}
 
+	/** A button on the screen touched or let go of, for whoever's being steered */
+	function onTouch(control: TouchControl, down: boolean) {
+		if (controlled !== null) {
+			touch(control, down, controlled === cloudIndex, held, cloudHeld);
+		}
+	}
+
 	function onpointerdown(event: PointerEvent) {
 		// Clicking a character or the cloud takes control of them (in their click
 		// handler); clicking anything else lets go
 		const target = event.target;
-		const ours = [...buttons, cloudButton];
+		const ours = [...buttons, cloudButton, touchControls];
 		if (target instanceof Node && ours.some((button) => button?.contains(target))) {
 			return;
 		}
@@ -2463,6 +2476,18 @@
 {/if}
 
 <Achievements tracker={achievements} {owners} bind:open={achievementsOpen} />
+
+{#if touchOnly.current && controlled !== null && !achievementsOpen}
+	<TouchControls
+		bind:element={touchControls}
+		cloud={controlled === cloudIndex}
+		name={nameOf(controlled)}
+		canGrab={(letterToPick() ?? personToPick()) !== undefined}
+		onhold={onTouch}
+		ongrab={interact}
+		onletgo={() => letGo()}
+	/>
+{/if}
 
 <!-- Sits one sprite pixel low so the characters' bottom outline overlaps the top of the grass -->
 <div

@@ -95,6 +95,14 @@
 			monospace;
 	}
 
+	/* Out of the way of the on-screen controls along the bottom */
+	@media (hover: none) and (pointer: coarse) {
+		.debug-menu {
+			top: 12px;
+			bottom: auto;
+		}
+	}
+
 	summary {
 		cursor: pointer;
 		font-weight: 600;
