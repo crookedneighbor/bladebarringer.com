@@ -470,6 +470,19 @@
 		return a.startContainer === b.startContainer && a.startOffset === b.startOffset;
 	}
 
+	/**
+	 * Take a letter out of a highlight. Highlights hold ranges, not letters,
+	 * and the same letter can be in one by way of different ranges (say, one
+	 * found by bonking it), so take out every range over it.
+	 */
+	function unhighlight(highlight: Highlight | null, letter: Range) {
+		for (const range of highlight ?? []) {
+			if (range instanceof Range && sameLetterAs(range, letter)) {
+				highlight?.delete(range);
+			}
+		}
+	}
+
 	/** How a letter on the page looks: its font, its colour (rained on or not) and its line box */
 	function letterLook(letter: Range): Look {
 		const rect = letter.getBoundingClientRect();
@@ -552,7 +565,7 @@
 		for (const pop of pops) {
 			pop.age += dt;
 			if (pop.age >= POP_TIME && !tiltOf(pop.letter)) {
-				bonked?.delete(pop.letter);
+				unhighlight(bonked, pop.letter);
 			}
 		}
 		pops = pops.filter((pop) => pop.age < POP_TIME);
@@ -644,7 +657,7 @@
 		}
 		if (tiltOf(letter)) {
 			tilts = tilts.filter((tilt) => !sameLetterAs(tilt.letter, letter));
-			bonked?.delete(letter);
+			unhighlight(bonked, letter);
 		}
 	}
 
@@ -968,7 +981,7 @@
 
 	/** Fill an empty spot in the text with a letter, in place of its ghost */
 	function fillSpot(spot: Range, letter: string) {
-		picked?.delete(spot);
+		unhighlight(picked, spot);
 		if (spot.toString() !== letter) {
 			replaceLetter(spot, letter);
 			remeasure();
