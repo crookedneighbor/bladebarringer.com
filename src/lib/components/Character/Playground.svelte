@@ -2535,11 +2535,16 @@
 		pause.toggle();
 	}}
 >
-	{#if pause.byPlayer}
-		<span aria-hidden="true">▶</span> Play
-	{:else}
-		<span aria-hidden="true">❚❚</span> Pause
-	{/if}
+	<!-- Drawn rather than typed, so the bars sit clearly apart whatever the font -->
+	<svg class="pause-icon" viewBox="0 0 10 10" aria-hidden="true">
+		{#if pause.byPlayer}
+			<path d="M2 1 L9 5 L2 9 Z" />
+		{:else}
+			<rect x="1.5" y="1" width="2.5" height="8" />
+			<rect x="6" y="1" width="2.5" height="8" />
+		{/if}
+	</svg>
+	{pause.byPlayer ? 'Play' : 'Pause'}
 </button>
 
 <div class="sr-only" aria-live="polite" data-testid="grab-hint">{grabHint}</div>
@@ -2706,6 +2711,9 @@
 		position: absolute;
 		top: 50%;
 		left: 6px;
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
 		min-height: 28px;
 		padding: 2px 10px;
 		border: 2px solid var(--color-dream-cream);
@@ -2720,6 +2728,12 @@
 	.pause-button:hover,
 	.pause-button:focus-visible {
 		background: var(--color-dream-teal);
+	}
+
+	.pause-icon {
+		width: 10px;
+		height: 10px;
+		fill: currentColor;
 	}
 
 	/* The debug menu's hit boxes: walls to climb, ledges to stand on, heads to ride */

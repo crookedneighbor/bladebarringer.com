@@ -80,8 +80,9 @@
 
 <style>
 	.debug-menu {
+		/* Top left, out of the way of the pause button on the grass and the on-screen controls */
 		position: fixed;
-		bottom: 12px;
+		top: 12px;
 		left: 12px;
 		z-index: 1000;
 		max-width: 320px;
@@ -93,14 +94,6 @@
 		font:
 			13px/1.4 ui-monospace,
 			monospace;
-	}
-
-	/* Out of the way of the on-screen controls along the bottom */
-	@media (hover: none) and (pointer: coarse) {
-		.debug-menu {
-			top: 12px;
-			bottom: auto;
-		}
 	}
 
 	summary {

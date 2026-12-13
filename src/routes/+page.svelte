@@ -42,76 +42,85 @@
 			<!-- Now and then an astronaut zooms past, in front of the text -->
 			<Astronaut sky={astronaut} />
 
-			<h1
+			<!-- The text the characters play on: the heading, then a blank line, then the rest -->
+			<div
 				bind:this={heading}
 				class="text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em] phone-landscape:text-[clamp(20px,3.08vw,26px)] phone-landscape:leading-[1.4] narrow-phone-landscape:leading-[1.6]"
 			>
-				Hi, my name is <span data-pick>Blade</span>.<br /><br />
+				<h1>Hi, my name is <span data-pick>Blade</span>.</h1>
 
-				<span data-pick>During</span> the day, I write <span data-pick>software</span> for a
-				<a class={linkClass} href="https://splice.com" target="_blank" rel="noreferrer" data-ledge>
-					music technology company
-				</a>. In my spare time, I help
-				<a
-					class={linkClass}
-					href="https://magic.wizards.com/"
-					target="_blank"
-					rel="noreferrer"
-					data-ledge
-				>
-					Magic
-				</a>
-				players
-				<a
-					class={linkClass}
-					href="https://tagger.scryfall.com/"
-					target="_blank"
-					rel="noreferrer"
-					data-ledge
-				>
-					categorize artwork and cards
-				</a>
-				and make
-				<a
-					class={linkClass}
-					href="https://bladebarringer.itch.io/"
-					target="_blank"
-					rel="noreferrer"
-					data-ledge
-				>
-					very tiny games
-				</a>
-				with my <span data-pick>friends</span>.<br />
-				Find me
-				<a
-					class={linkClass}
-					href="https://bandcamp.com/crookedneighbor"
-					target="_blank"
-					rel="noreferrer"
-					data-ledge
-				>
-					listening to music
-				</a>, <span data-pick>reading</span>
-				<a
-					class={linkClass}
-					href="https://en.wikipedia.org/wiki/The_Unbeatable_Squirrel_Girl"
-					target="_blank"
-					rel="noreferrer"
-					data-ledge
-				>
-					Squirrel Girl
-				</a>
-				or <span data-pick>playing</span>
-				<a
-					class={linkClass}
-					href="https://deltarune.com/"
-					target="_blank"
-					rel="noreferrer"
-					data-ledge
-				>
-					Deltarune
-				</a>.
-			</h1>
+				<p class="mt-[1lh]">
+					<span data-pick>During</span> the day, I write <span data-pick>software</span> for a
+					<a
+						class={linkClass}
+						href="https://splice.com"
+						target="_blank"
+						rel="noreferrer"
+						data-ledge
+					>
+						music technology company
+					</a>. In my spare time, I help
+					<a
+						class={linkClass}
+						href="https://magic.wizards.com/"
+						target="_blank"
+						rel="noreferrer"
+						data-ledge
+					>
+						Magic
+					</a>
+					players
+					<a
+						class={linkClass}
+						href="https://tagger.scryfall.com/"
+						target="_blank"
+						rel="noreferrer"
+						data-ledge
+					>
+						categorize artwork and cards
+					</a>
+					and make
+					<a
+						class={linkClass}
+						href="https://bladebarringer.itch.io/"
+						target="_blank"
+						rel="noreferrer"
+						data-ledge
+					>
+						very tiny games
+					</a>
+					with my <span data-pick>friends</span>.<br />
+					Find me
+					<a
+						class={linkClass}
+						href="https://bandcamp.com/crookedneighbor"
+						target="_blank"
+						rel="noreferrer"
+						data-ledge
+					>
+						listening to music
+					</a>, <span data-pick>reading</span>
+					<a
+						class={linkClass}
+						href="https://en.wikipedia.org/wiki/The_Unbeatable_Squirrel_Girl"
+						target="_blank"
+						rel="noreferrer"
+						data-ledge
+					>
+						Squirrel Girl
+					</a>
+					or <span data-pick>playing</span>
+					<a
+						class={linkClass}
+						href="https://deltarune.com/"
+						target="_blank"
+						rel="noreferrer"
+						data-ledge
+					>
+						Deltarune
+					</a>.
+				</p>
+			</div>
 
 			<!-- The grass spans the window; the characters stay within the text column -->
 			<div class="relative h-8">
