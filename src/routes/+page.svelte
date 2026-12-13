@@ -90,7 +90,7 @@
 					data-ledge
 				>
 					listening to music
-				</a>, reading
+				</a>, <span data-pick>reading</span>
 				<a
 					class={linkClass}
 					href="https://en.wikipedia.org/wiki/The_Unbeatable_Squirrel_Girl"
@@ -100,7 +100,7 @@
 				>
 					Squirrel Girl
 				</a>
-				or playing
+				or <span data-pick>playing</span>
 				<a
 					class={linkClass}
 					href="https://deltarune.com/"
