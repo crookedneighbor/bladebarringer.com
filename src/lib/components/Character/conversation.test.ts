@@ -15,6 +15,7 @@ import {
 	showersBeforeChat,
 	isFinished,
 	pickBubble,
+	placeFromChat,
 	startConversation
 } from './conversation';
 
@@ -221,5 +222,37 @@ describe('showersBeforeChat', () => {
 		expect(showersBeforeChat(always)).toBe(3);
 		expect(showersBeforeChat(() => 0.5)).toBe(4);
 		expect(showersBeforeChat(never)).toBe(5);
+	});
+});
+
+describe('placeFromChat', () => {
+	const SIZE = 32;
+	const chat = [
+		{ center: 100, y: 0 },
+		{ center: 140, y: 0 }
+	];
+
+	it('finds someone standing between the two talking', () => {
+		expect(placeFromChat({ center: 120, y: 0 }, chat, SIZE)).toBe('between');
+	});
+
+	it('finds someone close by, either side, as near enough to hear', () => {
+		expect(placeFromChat({ center: 60, y: 0 }, chat, SIZE)).toBe('near');
+		expect(placeFromChat({ center: 140 + SIZE * 3, y: 0 }, chat, SIZE)).toBe('near');
+	});
+
+	it('finds someone further off as too far', () => {
+		expect(placeFromChat({ center: 140 + SIZE * 3 + 1, y: 0 }, chat, SIZE)).toBe('far');
+	});
+
+	it('lets someone pass over the top of a chat without walking into it', () => {
+		expect(placeFromChat({ center: 120, y: SIZE * 1.5 }, chat, SIZE)).toBe('near');
+		expect(placeFromChat({ center: 120, y: SIZE * 3 }, chat, SIZE)).toBe('far');
+	});
+
+	it('goes by the height of whoever is on the ground in a chat with the cloud', () => {
+		const withCloud = [{ center: 100, y: 40 }, { center: 130 }];
+		expect(placeFromChat({ center: 115, y: 40 }, withCloud, SIZE)).toBe('between');
+		expect(placeFromChat({ center: 115, y: 0 }, withCloud, SIZE)).toBe('near');
 	});
 });

@@ -81,8 +81,11 @@
 		gather,
 		isFinished,
 		startConversation,
+		canChat,
+		placeFromChat,
 		type Bubble,
-		type Conversation
+		type Conversation,
+		type Placed
 	} from './conversation';
 	import {
 		HEAD_HEIGHT,
@@ -1040,6 +1043,7 @@
 		conversation = null;
 		hover = null;
 		cooldown = CHAT_COOLDOWN;
+		listener = undefined;
 	}
 
 	function nameOf(index: number) {
@@ -1681,6 +1685,57 @@
 	}
 
 	/** Whether everyone in the chat has reached their spot */
+	/**
+	 * Who the player's had listening in on the chat since the talking began,
+	 * close by but not butting in: undefined until it begins, and null once
+	 * they've wandered off, stepped in, or weren't there to start with
+	 */
+	let listener: number | null | undefined = undefined;
+
+	/** Where someone in a chat, or near one, is */
+	function placed(index: number): Placed {
+		if (index === cloudIndex) {
+			return { center: (cloud?.x ?? 0) + CLOUD_WIDTH / 2 };
+		}
+		const state = actors[index];
+		return { center: state.x + SIZE / 2, y: state.y };
+	}
+
+	/**
+	 * The player's character and a chat they're not in: walking into the middle
+	 * of it breaks it up; staying close by the whole time is listening in
+	 */
+	function noticeChatNearby(chat: Conversation) {
+		const player = controlled;
+		if (!chat.gathered || player === null || player === cloudIndex) {
+			return;
+		}
+		const where = placeFromChat(placed(player), chat.between.map(placed), SIZE);
+		if (where === 'between') {
+			achievements.record({ what: 'interrupt', character: nameOf(player), byPlayer: true });
+			stopChatting();
+			return;
+		}
+		if (listener === undefined) {
+			listener = where === 'near' ? player : null;
+		} else if (listener !== player || where !== 'near') {
+			listener = null;
+		}
+	}
+
+	/** A chat's run all the way through: who heard it, and who had it up off the grass */
+	function noticeChatFinished(chat: Conversation) {
+		if (typeof listener === 'number' && listener === controlled) {
+			achievements.record({ what: 'eavesdrop', character: nameOf(listener), byPlayer: true });
+		}
+		for (const index of chat.between) {
+			if (index !== cloudIndex && actors[index].y > 0) {
+				// Chats only start on their own, and the player stepping in stops them
+				achievements.record({ what: 'chatUpHigh', character: nameOf(index), byPlayer: false });
+			}
+		}
+	}
+
 	function hasGathered(chat: Conversation) {
 		return chat.between.every((index, seat) => {
 			if (index === cloudIndex) {
@@ -2305,6 +2360,23 @@
 		letGoOfHanging();
 	}
 
+	// From the debug menu: the cloud drops by to chat with whoever's first and
+	// free right away, without waiting for its showers or the last chat to rest
+	$effect(() =>
+		debug.on('Grum drops by for a chat', () => {
+			const partner = actors.findIndex(
+				(state, index) => index !== controlled && !isLifting(index) && canChat(state)
+			);
+			if (!cloud || partner === -1 || controlled === cloudIndex) {
+				return;
+			}
+			stopChatting();
+			const them = actors[partner];
+			hover = chatHover(cloud, them.x, SIZE, feetInSky(them), sky);
+			conversation = startConversation([partner, cloudIndex], [them.x, hover.x]);
+		})
+	);
+
 	function startChats(dt: number) {
 		if (conversation || cooldown > 0 || reducedMotion) {
 			return;
@@ -2337,12 +2409,9 @@
 
 		if (conversation) {
 			conversation = advanceConversation(conversation, hasGathered(conversation), dt);
-			if (isFinished(conversation)) {
-				// Chats only start on their own, and the player stepping in stops
-				// them, so one that runs to the end was had all on their own
-				const [a, b] = conversation.between.map(nameOf);
-				achievements.record({ what: 'chat', character: a, target: b, byPlayer: false });
-				achievements.record({ what: 'chat', character: b, target: a, byPlayer: false });
+			noticeChatNearby(conversation);
+			if (conversation && isFinished(conversation)) {
+				noticeChatFinished(conversation);
 				stopChatting();
 			}
 		}
@@ -2397,6 +2466,7 @@
 			cloud = startCloud && { ...startCloud, mode: 'float', nextBlink: Infinity };
 			conversation = null;
 			hover = null;
+			listener = undefined;
 			// Nothing's moving to finish a fade, so settle any on their final colour
 			untrack(() => fader?.finish());
 			return;

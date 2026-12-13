@@ -260,3 +260,37 @@ export function findCloudPartner(
 export function endChat(state: CharacterState, random: Random = Math.random) {
 	return releaseControl(state, random);
 }
+
+/**
+ * Someone in a chat, or near one: the middle of their sprite across, in
+ * displayed pixels, and how high their feet are above the grass. The cloud's
+ * height is left out, as it hovers over whoever it's talking to.
+ */
+export type Placed = { center: number; y?: number };
+
+/** How far either side of a chat someone can stand and still hear it all, in sprite widths */
+export const EARSHOT = 3;
+
+/**
+ * Where someone is from a chat: right in the middle of it, between the two
+ * talking at about their height; close enough to hear it; or too far away.
+ * `size` is a sprite's width.
+ */
+export function placeFromChat(
+	someone: Placed,
+	speakers: Placed[],
+	size: number
+): 'between' | 'near' | 'far' {
+	const centers = speakers.map((speaker) => speaker.center);
+	const left = Math.min(...centers);
+	const right = Math.max(...centers);
+	const heights = speakers.flatMap((speaker) => (speaker.y === undefined ? [] : [speaker.y]));
+	const across =
+		someone.center < left ? left - someone.center : Math.max(0, someone.center - right);
+	const below = (reach: number) =>
+		heights.some((height) => Math.abs((someone.y ?? 0) - height) < reach);
+	if (across === 0 && below(size)) {
+		return 'between';
+	}
+	return across <= size * EARSHOT && below(size * 2) ? 'near' : 'far';
+}

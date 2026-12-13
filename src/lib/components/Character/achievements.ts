@@ -7,7 +7,8 @@ export type Happening = {
 	/**
 	 * What happened: the player took control of someone, or took every letter
 	 * of a word; the cloud rained on a letter; someone jumped onto a platform;
-	 * someone fell asleep; two characters had a chat all the way through; the
+	 * someone fell asleep; someone had a chat all the way through up on the
+	 * text; the player listened in on a whole chat, or walked into one; the
 	 * player picked someone up; a letter was put back where it came from, or
 	 * dropped; the cloud has rained on half the letters, or every one; the
 	 * player stacked characters up, spelled a word with letters they moved, or
@@ -31,7 +32,9 @@ export type Happening = {
 		| 'rain'
 		| 'land'
 		| 'sleep'
-		| 'chat'
+		| 'chatUpHigh'
+		| 'eavesdrop'
+		| 'interrupt'
 		| 'pickUp'
 		| 'putBack'
 		| 'drop'
@@ -63,7 +66,7 @@ export type Happening = {
 	byPlayer: boolean;
 	/**
 	 * What it happened to, for happenings that need saying: the word that was
-	 * emptied or spelled, who they chatted with, rained on or carried, or
+	 * emptied or spelled, who they rained on or carried, or
 	 * what the name says now, in lowercase
 	 */
 	target?: string;
@@ -334,6 +337,24 @@ export const ACHIEVEMENTS: Achievement[] = [
 		by: 'either'
 	},
 	{
+		id: 'pikuniku-eavesdrop',
+		title: 'There’s someone listening in',
+		song: { artist: 'Radiohead', title: 'Life in a Glasshouse' },
+		description: 'Stood close by for a whole chat without butting in',
+		what: 'eavesdrop',
+		character: 'Pikuniku',
+		by: 'player'
+	},
+	{
+		id: 'pikuniku-interrupt',
+		title: 'Don’t interrupt me',
+		song: { artist: 'The National', title: 'All Dolled-Up in Straps' },
+		description: 'Walked right into the middle of a chat',
+		what: 'interrupt',
+		character: 'Pikuniku',
+		by: 'player'
+	},
+	{
 		id: 'pikuniku-bonk',
 		title: 'A bump on the head',
 		song: { artist: 'Radiohead', title: 'Morning Bell' },
@@ -380,71 +401,16 @@ export const ACHIEVEMENTS: Achievement[] = [
 		character: 'Uno',
 		by: 'either'
 	},
-	...chatsWith('Uno', [
-		[
-			'Pikuniku',
-			'And I wonder, who’s gonna talk first',
-			'Chatted with Pikuniku',
-			{ artist: 'The Mountain Goats', title: 'Pure Intentions' }
-		],
-		[
-			'Grum',
-			'About the weather',
-			'Chatted with Grum',
-			{ artist: 'The Mountain Goats', title: 'Guys on Every Corner' }
-		]
-	]),
-	...chatsWith('Pikuniku', [
-		[
-			'Uno',
-			'I hear you talking',
-			'Chatted with Uno',
-			{ artist: 'The Mountain Goats', title: 'The Hot Garden Stomp' }
-		],
-		[
-			'Grum',
-			'And chat across the sky',
-			'Chatted with Grum',
-			{ artist: 'Andrew Bird', title: 'So Much Wine' }
-		]
-	]),
-	...chatsWith('Grum', [
-		[
-			'Uno',
-			'Weather systems',
-			'Chatted with Uno',
-			{ artist: 'Andrew Bird', title: 'Weather Systems' }
-		],
-		[
-			'Pikuniku',
-			'You talk so much your voice is raw',
-			'Chatted with Pikuniku',
-			{ artist: 'Menomena', title: 'Don’t Mess With Latexas' }
-		]
-	])
-];
-
-/** A name as it appears in achievement ids */
-function idName(name: string) {
-	return name.toLowerCase();
-}
-
-/** A character's achievements for chatting with each of the others on their own */
-function chatsWith(
-	character: string,
-	partners: [partner: string, title: string, description: string, song: Song][]
-): Achievement[] {
-	return partners.map(([partner, title, description, song]) => ({
-		id: `${idName(character)}-chat-${idName(partner)}`,
-		title,
-		song,
-		description,
-		what: 'chat',
-		character,
-		target: partner,
+	{
+		id: 'uno-chat-up-high',
+		title: 'It’s heaven up here',
+		song: { artist: 'The Mountain Goats', title: 'Going to Spain' },
+		description: 'Had a chat up on the text, off the grass',
+		what: 'chatUpHigh',
+		character: 'Uno',
 		by: 'self'
-	}));
-}
+	}
+];
 
 /** Whether a happening counts toward an achievement */
 function countsToward(achievement: Achievement, happening: Happening) {

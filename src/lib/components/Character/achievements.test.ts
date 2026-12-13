@@ -146,7 +146,9 @@ describe('achievements that take more than once', () => {
 			'rearrange',
 			'upTop',
 			'wake',
-			'droppedByCloud'
+			'droppedByCloud',
+			'eavesdrop',
+			'interrupt'
 		];
 		const counts = (what: Happening['what'], character: string, times: number, target?: string) => {
 			let tallies = {};
@@ -173,9 +175,12 @@ describe('achievements that take more than once', () => {
 		expect(counts('land', 'Pikuniku', 3)).toEqual(['pikuniku-platforms']);
 		expect(counts('land', 'Uno', 3)).toEqual([]);
 		expect(counts('sleep', 'Uno', 5)).toEqual(['uno-sleep']);
-		expect(counts('chat', 'Uno', 1, 'Pikuniku')).toEqual(['uno-chat-pikuniku']);
-		expect(counts('chat', 'Pikuniku', 1, 'Grum')).toEqual(['pikuniku-chat-grum']);
-		expect(counts('chat', 'Grum', 1, 'Uno')).toEqual(['grum-chat-uno']);
+		expect(counts('chatUpHigh', 'Uno', 1)).toEqual(['uno-chat-up-high']);
+		expect(counts('chatUpHigh', 'Pikuniku', 1)).toEqual([]);
+		expect(counts('eavesdrop', 'Pikuniku', 1)).toEqual(['pikuniku-eavesdrop']);
+		expect(counts('eavesdrop', 'Uno', 1)).toEqual([]);
+		expect(counts('interrupt', 'Pikuniku', 1)).toEqual(['pikuniku-interrupt']);
+		expect(counts('interrupt', 'Uno', 1)).toEqual([]);
 		expect(counts('spell', 'Uno', 1, 'Magic')).toEqual(['spell']);
 		expect(counts('rearrange', 'Pikuniku', 1)).toEqual(['rearrange']);
 		expect(counts('upTop', 'Uno', 1)).toEqual(['up-top']);
