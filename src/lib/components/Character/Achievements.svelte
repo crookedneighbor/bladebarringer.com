@@ -9,6 +9,7 @@
 
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { PLAYER, hasPlayerAchievement, pageFor, tally } from './achievements';
 	import type { AchievementTracker } from './achievementTracker.svelte';
 
@@ -46,11 +47,22 @@
 	let confirming = $state(false);
 	let confirmButton = $state<HTMLButtonElement>();
 	let clearButton = $state<HTMLButtonElement>();
+	/** The stickers turned over to show the song their title comes from */
+	const flipped = new SvelteSet<string>();
+
+	function flip(id: string) {
+		if (flipped.has(id)) {
+			flipped.delete(id);
+		} else {
+			flipped.add(id);
+		}
+	}
 
 	// Ask afresh each time the book opens
 	$effect(() => {
 		if (!open) {
 			confirming = false;
+			flipped.clear();
 		}
 	});
 
@@ -154,17 +166,34 @@
 				{:else}
 					<ul class="list">
 						{#each page.found as achievement, index (achievement.id)}
-							<li
-								class="achievement"
-								class:secret={achievement.secret}
-								style:rotate="{index % 2 ? 1.5 : -2}deg"
-							>
-								<span class="badge" aria-hidden="true">★</span>
-								<strong>{achievement.title}</strong>
-								<span>{achievement.description}</span>
-								{#if achievement.secret}
-									<span class="secret-label">Secret</span>
-								{/if}
+							{@const turned = flipped.has(achievement.id)}
+							<li class="sticker" style:rotate="{index % 2 ? 1.5 : -2}deg">
+								<button
+									type="button"
+									class="flip"
+									class:turned
+									aria-pressed={turned}
+									onclick={() => flip(achievement.id)}
+								>
+									<span
+										class="achievement face"
+										class:secret={achievement.secret}
+										aria-hidden={turned}
+									>
+										<span class="badge" aria-hidden="true">★</span>
+										<strong>{achievement.title}</strong>
+										<span>{achievement.description}</span>
+										{#if achievement.secret}
+											<span class="secret-label">Secret</span>
+										{/if}
+									</span>
+									<!-- The back, like a record sleeve, credits the song -->
+									<span class="achievement face back" aria-hidden={!turned}>
+										<span class="note" aria-hidden="true">♪</span>
+										<strong>{achievement.song.title}</strong>
+										<span>{achievement.song.artist}</span>
+									</span>
+								</button>
 							</li>
 						{/each}
 						{#each { length: page.hidden }, index (index)}
@@ -413,6 +442,49 @@
 		text-align: center;
 	}
 
+	.sticker {
+		perspective: 600px;
+	}
+
+	/* A sticker turns over on a click to show the song on its back */
+	.flip {
+		display: grid;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+		transform-style: preserve-3d;
+		transition: transform 0.35s;
+	}
+
+	.flip.turned {
+		transform: rotateY(180deg);
+	}
+
+	.flip:focus-visible {
+		outline: 3px solid var(--color-dream-teal);
+		outline-offset: 4px;
+	}
+
+	.face {
+		grid-area: 1 / 1;
+		backface-visibility: hidden;
+	}
+
+	.back {
+		transform: rotateY(180deg);
+		background: var(--color-dream-cream);
+	}
+
+	.note {
+		font-size: 24px;
+		line-height: 1;
+	}
+
 	.achievement strong {
 		font-size: 14px;
 		line-height: 1.2;
@@ -517,6 +589,10 @@
 	@media (prefers-reduced-motion: reduce) {
 		.book[open] {
 			animation: none;
+		}
+
+		.flip {
+			transition: none;
 		}
 	}
 

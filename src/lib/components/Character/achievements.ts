@@ -50,9 +50,14 @@ export type Happening = {
 	size?: number;
 };
 
+/** The song an achievement's title comes from */
+export type Song = { artist: string; title: string };
+
 export type Achievement = {
 	id: string;
+	/** A lyric line, credited to its song */
 	title: string;
+	song: Song;
 	description: string;
 	what: Happening['what'];
 	/** Only for this character, by name; left out, for anyone */
@@ -82,35 +87,40 @@ export type Achievement = {
 export const ACHIEVEMENTS: Achievement[] = [
 	{
 		id: 'control',
-		title: 'At the controls',
+		title: 'I don’t even know who’s at the wheel',
+		song: { artist: 'Cloud Cult', title: 'The Battles: Room Full of People in Your Head' },
 		description: 'Took control of a character',
 		what: 'control',
 		by: 'player'
 	},
 	{
 		id: 'pick-up',
-		title: 'Heavy lifting',
+		title: 'Two-headed boy',
+		song: { artist: 'Neutral Milk Hotel', title: 'Two-Headed Boy' },
 		description: 'Picked up another character',
 		what: 'pickUp',
 		by: 'player'
 	},
 	{
 		id: 'put-back',
-		title: 'Where it belongs',
+		title: 'Help me get where I belong',
+		song: { artist: 'Radiohead', title: 'Motion Picture Soundtrack' },
 		description: 'Put a letter back',
 		what: 'putBack',
 		by: 'player'
 	},
 	{
 		id: 'drop',
-		title: 'Butterfingers',
+		title: 'If you don’t love me, let me go',
+		song: { artist: 'The Decemberists', title: 'The Engine Driver' },
 		description: 'Dropped a letter',
 		what: 'drop',
 		by: 'player'
 	},
 	{
 		id: 'stack-3',
-		title: "Stack 'em",
+		title: 'Their shoulders are forming a mountain range',
+		song: { artist: 'Andrew Bird', title: 'Shoulder Mountain' },
 		description: 'Stacked three characters',
 		what: 'stack',
 		size: 3,
@@ -118,49 +128,56 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'spell',
-		title: 'Spell it out',
+		title: 'You took apart the alphabet letter by letter',
+		song: { artist: 'The Mountain Goats', title: 'Snow Owl' },
 		description: 'Lined up the letters of a word somewhere else',
 		what: 'spell',
 		by: 'player'
 	},
 	{
 		id: 'rearrange',
-		title: 'Rearranged',
+		title: 'I can change, I can change',
+		song: { artist: 'LCD Soundsystem', title: 'I Can Change' },
 		description: 'Put a letter in a different spot',
 		what: 'rearrange',
 		by: 'player'
 	},
 	{
 		id: 'up-top',
-		title: 'Up top',
+		title: 'Livin’ it up on top',
+		song: { artist: 'Anaïs Mitchell', title: 'Livin’ It Up on Top' },
 		description: 'Got a character up to the first line',
 		what: 'upTop',
 		by: 'player'
 	},
 	{
 		id: 'wake',
-		title: 'Rude awakening',
+		title: 'Rise if you’re sleeping, stay awake',
+		song: { artist: 'The Mountain Goats', title: 'High Hawk Season' },
 		description: 'Took control of a sleeping character',
 		what: 'wake',
 		by: 'player'
 	},
 	{
 		id: 'dropped-by-cloud',
-		title: 'Dead weight',
+		title: 'And I will jettison all dead weight',
+		song: { artist: 'The Mountain Goats', title: 'Island Garden Song' },
 		description: 'Got dropped by a tired cloud',
 		what: 'droppedByCloud',
 		by: 'player'
 	},
 	{
 		id: 'complete',
-		title: 'Completionist',
+		title: 'Expert in a dying field',
+		song: { artist: 'The Beths', title: 'Expert in a Dying Field' },
 		description: 'Found every other achievement',
 		what: 'complete',
 		by: 'player'
 	},
 	{
 		id: 'empty-blade',
-		title: 'Nameless',
+		title: 'Scatter my name to the wind',
+		song: { artist: 'Peter Mulvey', title: 'Every Word Except Goodbye' },
 		description: 'Took all the letters from Blade',
 		what: 'emptyWord',
 		target: 'Blade',
@@ -169,7 +186,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'cloud-rain',
-		title: 'Rainmaker',
+		title: 'Rain is coming, rain is coming',
+		song: { artist: 'Menomena', title: 'Air Aid' },
 		description: 'Rained on 10 letters on its own',
 		what: 'rain',
 		character: 'Cloud',
@@ -178,7 +196,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'cloud-rain-half',
-		title: 'Scattered showers',
+		title: 'Everywhere I go I bring the rain',
+		song: { artist: 'Caroline Rose', title: 'Everywhere I Go I Bring the Rain' },
 		description: 'Rained on half the letters on its own',
 		what: 'rainHalf',
 		character: 'Cloud',
@@ -186,7 +205,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'cloud-rain-all',
-		title: 'Monsoon season',
+		title: 'A hard rain’s a-gonna fall',
+		song: { artist: 'Bob Dylan', title: 'A Hard Rain’s a-Gonna Fall' },
 		description: 'Rained on every letter on its own',
 		what: 'rainAll',
 		character: 'Cloud',
@@ -195,7 +215,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'cloud-rain-friend',
-		title: 'Drizzle on a friend',
+		title: 'Are you serious?',
+		song: { artist: 'Andrew Bird', title: 'Are You Serious' },
 		description: 'Rained on someone on its own',
 		what: 'rainOn',
 		character: 'Cloud',
@@ -203,7 +224,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'pikuniku-platforms',
-		title: 'Platformer',
+		title: 'Did he jump or did he fall',
+		song: { artist: 'Andrew Bird', title: 'Sisyphus' },
 		description: 'Jumped onto 3 platforms on their own',
 		what: 'land',
 		character: 'Pikuniku',
@@ -212,7 +234,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'uno-sleep',
-		title: 'Nap time',
+		title: 'It’s oh so quiet',
+		song: { artist: 'Björk', title: 'It’s Oh So Quiet' },
 		description: 'Fell asleep 5 times',
 		what: 'sleep',
 		character: 'Uno',
@@ -221,34 +244,66 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'uno-long-nap',
-		title: 'Long nap',
+		title: 'I hope it stays dark forever',
+		song: { artist: 'The Mountain Goats', title: 'No Children' },
 		description: 'Slept for a whole minute',
 		what: 'longNap',
 		character: 'Uno',
 		by: 'either'
 	},
 	...chatsWith('Uno', [
-		['Pikuniku', 'Small talk', 'Chatted with Pikuniku'],
-		['Cloud', 'Weather report', 'Chatted with the cloud']
+		[
+			'Pikuniku',
+			'And I wonder, who’s gonna talk first',
+			'Chatted with Pikuniku',
+			{ artist: 'The Mountain Goats', title: 'Pure Intentions' }
+		],
+		[
+			'Cloud',
+			'About the weather',
+			'Chatted with the cloud',
+			{ artist: 'The Mountain Goats', title: 'Guys on Every Corner' }
+		]
 	]),
 	...chatsWith('Pikuniku', [
-		['Uno', 'Good listener', 'Chatted with Uno'],
-		['Cloud', 'Up in the air', 'Chatted with the cloud']
+		[
+			'Uno',
+			'I hear you talking',
+			'Chatted with Uno',
+			{ artist: 'The Mountain Goats', title: 'The Hot Garden Stomp' }
+		],
+		[
+			'Cloud',
+			'And chat across the sky',
+			'Chatted with the cloud',
+			{ artist: 'Andrew Bird', title: 'So Much Wine' }
+		]
 	]),
 	...chatsWith('Cloud', [
-		['Uno', 'Slow drizzle', 'Chatted with Uno'],
-		['Pikuniku', 'Shower of words', 'Chatted with Pikuniku']
+		[
+			'Uno',
+			'Weather systems',
+			'Chatted with Uno',
+			{ artist: 'Andrew Bird', title: 'Weather Systems' }
+		],
+		[
+			'Pikuniku',
+			'You talk so much your voice is raw',
+			'Chatted with Pikuniku',
+			{ artist: 'Menomena', title: 'Don’t Mess With Latexas' }
+		]
 	])
 ];
 
 /** A character's achievements for chatting with each of the others on their own */
 function chatsWith(
 	character: string,
-	partners: [partner: string, title: string, description: string][]
+	partners: [partner: string, title: string, description: string, song: Song][]
 ): Achievement[] {
-	return partners.map(([partner, title, description]) => ({
+	return partners.map(([partner, title, description, song]) => ({
 		id: `${character}-chat-${partner}`.toLowerCase(),
 		title,
+		song,
 		description,
 		what: 'chat',
 		character,

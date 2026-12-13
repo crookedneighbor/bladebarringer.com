@@ -15,20 +15,39 @@ import {
 } from './achievements';
 import { AchievementTracker, type Toast } from './achievementTracker.svelte';
 
+const song = { artist: '', title: '' };
+
 const list: Achievement[] = [
-	{ id: 'drive-uno', title: 'A', description: '', what: 'control', character: 'Uno', by: 'player' },
-	{ id: 'drive-any', title: 'B', description: '', what: 'control', by: 'player' },
-	{ id: 'uno-alone', title: 'C', description: '', what: 'control', character: 'Uno', by: 'self' },
+	{
+		id: 'drive-uno',
+		title: 'A',
+		song,
+		description: '',
+		what: 'control',
+		character: 'Uno',
+		by: 'player'
+	},
+	{ id: 'drive-any', title: 'B', song, description: '', what: 'control', by: 'player' },
+	{
+		id: 'uno-alone',
+		title: 'C',
+		song,
+		description: '',
+		what: 'control',
+		character: 'Uno',
+		by: 'self'
+	},
 	{
 		id: 'naps',
 		title: 'D',
+		song,
 		description: '',
 		what: 'sleep',
 		character: 'Uno',
 		by: 'self',
 		count: 3
 	},
-	{ id: 'empty-a', title: 'E', description: '', what: 'emptyWord', target: 'A', by: 'player' }
+	{ id: 'empty-a', title: 'E', song, description: '', what: 'emptyWord', target: 'A', by: 'player' }
 ];
 
 /** The achievements a happening earns now, from scratch */
