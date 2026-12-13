@@ -311,15 +311,15 @@ describe('the achievements book', () => {
 		expect(tally(['drive-uno', 'secret'], withSecret)).toEqual({ found: 1, total: 5, secrets: 1 });
 	});
 
-	it('has secret achievements for emptying Blade, renaming it Uno, the astronaut and the cloud raining on every letter', () => {
+	it('has secret achievements for emptying Blade, renaming it Uno, a space word, the cloud raining on every letter and Uno rained on asleep', () => {
 		const secrets = ACHIEVEMENTS.filter((achievement) => achievement.secret);
 
 		expect(secrets.map((achievement) => achievement.id)).toEqual([
 			'empty-blade',
 			'blade-to-uno',
-			'astronaut-spotted',
 			'astronaut-orbit',
-			'grum-rain-all'
+			'grum-rain-all',
+			'uno-storm'
 		]);
 	});
 

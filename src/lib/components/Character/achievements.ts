@@ -115,8 +115,8 @@ export type Achievement = {
 export const ACHIEVEMENTS: Achievement[] = [
 	{
 		id: 'control',
-		title: 'I don’t even know who’s at the wheel',
-		song: { artist: 'Cloud Cult', title: 'The Battles: Room Full of People in Your Head' },
+		title: 'I promise, I’ll keep this under my control',
+		song: { artist: 'Menomena', title: 'Strongest Man in the World' },
 		description: 'Took control of a character',
 		what: 'control',
 		by: 'player'
@@ -131,16 +131,16 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'put-back',
-		title: 'Help me get where I belong',
-		song: { artist: 'Radiohead', title: 'Motion Picture Soundtrack' },
-		description: 'Put a letter back',
+		title: 'Everything in Its Right Place',
+		song: { artist: 'Radiohead', title: 'Everything in Its Right Place' },
+		description: 'Put a letter back where it came from',
 		what: 'putBack',
 		by: 'player'
 	},
 	{
 		id: 'drop',
-		title: 'If you don’t love me, let me go',
-		song: { artist: 'The Decemberists', title: 'The Engine Driver' },
+		title: 'Let go, let go, let go, let go',
+		song: { artist: 'Son Lux', title: 'Let Go' },
 		description: 'Dropped a letter',
 		what: 'drop',
 		by: 'player'
@@ -149,15 +149,15 @@ export const ACHIEVEMENTS: Achievement[] = [
 		id: 'stack-3',
 		title: 'Their shoulders are forming a mountain range',
 		song: { artist: 'Andrew Bird', title: 'Shoulder Mountain' },
-		description: 'Stacked three characters',
+		description: 'Stacked three characters on top of each other',
 		what: 'stack',
 		size: 3,
 		by: 'player'
 	},
 	{
 		id: 'spell',
-		title: 'You took apart the alphabet letter by letter',
-		song: { artist: 'The Mountain Goats', title: 'Snow Owl' },
+		title: 'All of them, all of them all lined up',
+		song: { artist: 'The Mountain Goats', title: 'Idylls of the King' },
 		description: 'Lined up the letters of a word somewhere else',
 		what: 'spell',
 		by: 'player'
@@ -174,7 +174,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		id: 'up-top',
 		title: 'Livin’ it up on top',
 		song: { artist: 'Anaïs Mitchell', title: 'Livin’ It Up on Top' },
-		description: 'Got a character up to the first line',
+		description: 'Got a character up to the top line',
 		what: 'upTop',
 		by: 'player'
 	},
@@ -182,14 +182,17 @@ export const ACHIEVEMENTS: Achievement[] = [
 		id: 'wake',
 		title: 'Rise if you’re sleeping, stay awake',
 		song: { artist: 'The Mountain Goats', title: 'High Hawk Season' },
-		description: 'Took control of a sleeping character',
+		description: 'Took control while a character was sleeping',
 		what: 'wake',
 		by: 'player'
 	},
 	{
 		id: 'astronaut-flybys',
-		title: 'Watched the stars and the shooting stars',
-		song: { artist: 'WHY?', title: 'This Ole King' },
+		title: 'Some mysterious chunk of space debris',
+		song: {
+			artist: 'The Mountain Goats',
+			title: 'Pigs That Ran Straightaway Into the Water, Triumph Of'
+		},
 		description: 'Watched the astronaut fly past 10 times in one visit',
 		what: 'flyby',
 		by: 'player',
@@ -213,8 +216,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'empty-blade',
-		title: 'Scatter my name to the wind',
-		song: { artist: 'Peter Mulvey', title: 'Every Word Except Goodbye' },
+		title: 'I am a faceless, nameless acolyte',
+		song: { artist: 'The Mountain Goats', title: 'Rat Queen' },
 		description: 'Took all the letters from Blade',
 		what: 'emptyWord',
 		target: 'Blade',
@@ -233,18 +236,17 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'astronaut-spotted',
-		title: 'I saw you, I saw you, all right',
-		song: { artist: 'The Mountain Goats', title: 'It Froze Me' },
-		description: 'Clicked the astronaut as it flew past',
+		title: 'We’re out looking for astronauts',
+		song: { artist: 'The National', title: 'Looking for Astronauts' },
+		description: 'Interrupted the astronaut as it flew through',
 		what: 'spotAstronaut',
-		by: 'player',
-		secret: true
+		by: 'player'
 	},
 	{
 		id: 'astronaut-orbit',
-		title: 'And the stars fell on Alabama',
-		song: { artist: 'The Mountain Goats', title: 'Stars Fell on Alabama' },
-		description: 'Spelled a word from outer space in the heading',
+		title: 'Nothing comes of wishing on stars',
+		song: { artist: 'Anaïs Mitchell', title: 'Hades & Persephone' },
+		description: 'Spelled a space themed word',
 		what: 'spaceWord',
 		by: 'player',
 		secret: true
@@ -280,8 +282,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'grum-rain-friend',
-		title: 'Are you serious?',
-		song: { artist: 'Andrew Bird', title: 'Are You Serious' },
+		title: 'The rain was light and it felt soft on my face',
+		song: { artist: 'The Mountain Goats', title: 'Historiography' },
 		description: 'Rained on someone',
 		what: 'rainOn',
 		character: 'Grum',
@@ -291,7 +293,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		id: 'grum-ferry',
 		title: 'Carry you all away',
 		song: { artist: 'Andrew Bird', title: 'Nomenclature' },
-		description: 'Carried both Uno and Pikuniku',
+		description: 'Carried at least two characters',
 		what: 'ferry',
 		character: 'Grum',
 		by: 'either',
@@ -299,8 +301,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'grum-hitchhiker',
-		title: 'Thumbed a ride to Cedar Key',
-		song: { artist: 'The Mountain Goats', title: 'See America Right' },
+		title: 'All roads lead toward the same blocked intersection',
+		song: { artist: 'The Mountain Goats', title: 'Sax Rohmer #1' },
 		description: 'Gave the astronaut a lift',
 		what: 'hitchhike',
 		character: 'Grum',
@@ -310,7 +312,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		id: 'pikuniku-platforms',
 		title: 'Did he jump or did he fall',
 		song: { artist: 'Andrew Bird', title: 'Sisyphus' },
-		description: 'Jumped onto 3 platforms on their own',
+		description: 'Jumped onto 3 platforms without your help',
 		what: 'land',
 		character: 'Pikuniku',
 		by: 'self',
@@ -318,9 +320,9 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'pikuniku-piggyback',
-		title: 'I will carry you home in my teeth',
-		song: { artist: 'The Mountain Goats', title: 'Grendel’s Mother' },
-		description: 'Held someone up on their head for 30 seconds in all, on their own',
+		title: 'Make me cry and carry on',
+		song: { artist: 'Anaïs Mitchell', title: 'Young Man in America' },
+		description: 'Carried someone for a total of 30 seconds',
 		what: 'holdTime',
 		character: 'Pikuniku',
 		size: 30,
@@ -347,8 +349,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'pikuniku-interrupt',
-		title: 'Don’t interrupt me',
-		song: { artist: 'The National', title: 'All Dolled-Up in Straps' },
+		title: 'Shocked to see us interrupting their delight',
+		song: { artist: 'Spoon', title: 'Was It You?' },
 		description: 'Walked right into the middle of a chat',
 		what: 'interrupt',
 		character: 'Pikuniku',
@@ -356,8 +358,8 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'pikuniku-bonk',
-		title: 'A bump on the head',
-		song: { artist: 'Radiohead', title: 'Morning Bell' },
+		title: 'I squint my eyes, I reach out my arms - I would bump into things',
+		song: { artist: 'Breathe Owl Breathe', title: 'House of Gold' },
 		description: 'Bonked 10 letters',
 		what: 'bonk',
 		character: 'Pikuniku',
@@ -385,12 +387,13 @@ export const ACHIEVEMENTS: Achievement[] = [
 	},
 	{
 		id: 'uno-storm',
-		title: 'The revolution happened when I was sleeping',
-		song: { artist: 'Breathe Owl Breathe', title: 'Linda' },
+		title: 'Soaked with surroundings that just make me yawn',
+		song: { artist: 'John K. Samson', title: 'Sunday Afternoon' },
 		description: 'Got rained on while asleep',
 		what: 'rainedOnAsleep',
 		character: 'Uno',
-		by: 'either'
+		by: 'either',
+		secret: true
 	},
 	{
 		id: 'uno-sleepwalker',
