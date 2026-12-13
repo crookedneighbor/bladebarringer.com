@@ -291,7 +291,7 @@ describe('a lift for Uno', () => {
 });
 
 describe('riding the cloud', () => {
-	const sky = { width: 500, height: 120 };
+	const sky = { width: 500, height: 200 };
 	/** Where feet on the grass are, down the sky */
 	const ground = sky.height + 2;
 	const CLOUD = 2;
@@ -304,7 +304,7 @@ describe('riding the cloud', () => {
 	it('is a platform as high as the top of the cloud', () => {
 		const platform = cloudPlatform(makeCloud({ x: 100, y: 20 }), CLOUD, ground, SIZE);
 
-		expect(platform).toMatchObject({ carrier: CLOUD, height: ground - 22, bottom: ground - 57 });
+		expect(platform).toMatchObject({ carrier: CLOUD, height: ground - 24, bottom: ground - 94 });
 		expect(platform.left).toBeLessThan(100);
 		expect(platform.right).toBeGreaterThan(100);
 	});

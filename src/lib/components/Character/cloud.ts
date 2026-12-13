@@ -5,26 +5,31 @@
 
 export const CLOUD_NAME = 'Grum';
 
-/** Each cloud frame is 48×40, drawn at its native size */
-export const CLOUD_WIDTH = 48;
-export const CLOUD_HEIGHT = 40;
+/** How many times its art's size it's drawn, like the characters, whose 16px frames are drawn at 32 */
+export const CLOUD_SCALE = 2;
+/** Each cloud frame is 48×40 in the art, drawn at twice that */
+export const CLOUD_WIDTH = 48 * CLOUD_SCALE;
+export const CLOUD_HEIGHT = 40 * CLOUD_SCALE;
 export const CLOUD_FRAMES = 6;
 /** The last frame: worn out from carrying someone, a little darker */
 const TIRED_FRAME = 5;
-/** The top and bottom rows of each frame's cloud, which shrinks as it squeezes out rain */
-export const CLOUD_TOPS = [2, 2, 5, 8, 8, 2];
-export const CLOUD_BOTTOMS = [37, 37, 36, 34, 32, 37];
-/** The columns its edges are in, whichever way it faces */
-export const CLOUD_SIDES = { left: 4, right: 44 };
+/**
+ * How far down each frame's cloud starts and stops, which shrinks as it
+ * squeezes out rain: the rows in the art, as drawn
+ */
+export const CLOUD_TOPS = [2, 2, 5, 8, 8, 2].map((row) => row * CLOUD_SCALE);
+export const CLOUD_BOTTOMS = [37, 37, 36, 34, 32, 37].map((row) => row * CLOUD_SCALE);
+/** How far across its edges are, whichever way it faces: the columns in the art, as drawn */
+export const CLOUD_SIDES = { left: 4 * CLOUD_SCALE, right: 44 * CLOUD_SCALE };
 
-/** The rain sheet's frames are 32×16; the rain tiles downward under the cloud */
-export const RAIN_WIDTH = 32;
-export const RAIN_HEIGHT = 16;
+/** The rain sheet's frames are 32×16 in the art; the rain tiles downward under the cloud */
+export const RAIN_WIDTH = 32 * CLOUD_SCALE;
+export const RAIN_HEIGHT = 16 * CLOUD_SCALE;
 export const RAIN_FRAMES = 4;
 const RAIN_FPS = 10;
 /** Where the rain starts, in the cloud's frame: under its middle, tucked behind its base */
 export const RAIN_LEFT = (CLOUD_WIDTH - RAIN_WIDTH) / 2;
-export const RAIN_TOP = 30;
+export const RAIN_TOP = 30 * CLOUD_SCALE;
 
 /** Drifting speed on its own, and a little quicker when steered, in pixels per second */
 const DRIFT_SPEED = 12;

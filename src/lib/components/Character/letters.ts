@@ -65,6 +65,38 @@ export function letterBelow(
 	return null;
 }
 
+/**
+ * Every letter in `root` that something falling between `left` and `right`
+ * on the screen, from `top` down to `bottom`, lands on first: the letters
+ * on the highest line it reaches, looking every `step` pixels across
+ */
+export function lettersBelow(
+	root: Element,
+	left: number,
+	right: number,
+	top: number,
+	bottom: number,
+	step = 6
+): Range[] {
+	const found: { letter: Range; rect: DOMRect }[] = [];
+	for (let x = left; x <= right; x += step) {
+		const letter = letterBelow(root, x, top, bottom);
+		if (letter && !found.some((each) => sameSpot(each.letter, letter))) {
+			found.push({ letter, rect: letter.getBoundingClientRect() });
+		}
+	}
+	const highest = Math.min(...found.map(({ rect }) => rect.top));
+	// The rain stops on the highest line, so not on anything on a line below it
+	return found
+		.filter(({ rect }) => rect.top < highest + rect.height / 2)
+		.map(({ letter }) => letter);
+}
+
+/** Whether two ranges start at the same place: the same letter */
+function sameSpot(a: Range, b: Range) {
+	return a.startContainer === b.startContainer && a.startOffset === b.startOffset;
+}
+
 /** The text in `root`, in reading order */
 function textsIn(root: Element): Text[] {
 	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

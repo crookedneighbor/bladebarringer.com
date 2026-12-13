@@ -27,6 +27,7 @@
 	} from './character';
 	import {
 		CLOUD_FRAMES,
+		CLOUD_SCALE,
 		CLOUD_HEIGHT,
 		CLOUD_NAME,
 		CLOUD_WIDTH,
@@ -97,7 +98,7 @@
 		FADE_STEPS,
 		LetterFader,
 		letterAt,
-		letterBelow,
+		lettersBelow,
 		letterKey,
 		letterKeys,
 		pickMarkOf,
@@ -194,8 +195,8 @@
 	let cooldown = 0;
 	// Showers the cloud has on its own before it next drops by for a chat
 	let showersLeft = showersBeforeChat();
-	// The letter the rain is landing on, and whether it's been coloured yet
-	let rainTarget: Range | null = null;
+	// The letters the rain is landing on, and whether they've been coloured yet
+	let rainTargets: Range[] = [];
 	/** Or who it's landing on */
 	let rainFriend: number | null = null;
 	let rainTargetSoaked = false;
@@ -272,10 +273,11 @@
 						name: CLOUD_NAME,
 						label: CLOUD_NAME,
 						icon: {
+							// At the art's own size, to fit its ribbon
 							src: '/cloud.png',
-							width: CLOUD_WIDTH,
-							height: CLOUD_HEIGHT,
-							size: `${CLOUD_FRAMES * CLOUD_WIDTH}px ${CLOUD_HEIGHT}px`
+							width: CLOUD_WIDTH / CLOUD_SCALE,
+							height: CLOUD_HEIGHT / CLOUD_SCALE,
+							size: `${(CLOUD_FRAMES * CLOUD_WIDTH) / CLOUD_SCALE}px ${CLOUD_HEIGHT / CLOUD_SCALE}px`
 						}
 					}
 				]
@@ -752,31 +754,43 @@
 	}
 
 	/**
-	 * Where the rain would land now: on the first letter below or someone's
-	 * head, whichever's higher, or else the grass
+	 * Where the rain would land now: on the letters on the first line below,
+	 * as many as it's wide enough to cover, or someone's head, whichever's
+	 * higher, or else the grass
 	 */
-	function aim(state: CloudState): { length: number; letter: Range | null; friend: number | null } {
+	function aim(state: CloudState): { length: number; letters: Range[]; friend: number | null } {
 		const area = skyElement?.getBoundingClientRect();
 		if (!area) {
-			return { length: 0, letter: null, friend: null };
+			return { length: 0, letters: [], friend: null };
 		}
 		const top = area.top + state.y + bobOffset(state);
-		const x = area.left + state.x + CLOUD_WIDTH / 2;
-		const letter = text
-			? seeThrough(() => letterBelow(text, x, top + CLOUD_HEIGHT, area.bottom))
-			: null;
+		const left = area.left + state.x + RAIN_LEFT + RAIN_INSET;
+		const right = area.left + state.x + RAIN_LEFT + RAIN_WIDTH - RAIN_INSET;
+		const letters = text
+			? seeThrough(() => lettersBelow(text, left, right, top + CLOUD_HEIGHT, area.bottom))
+			: [];
 		// Splash a little way into a letter, not on the empty space above it
-		const rect = letter?.getBoundingClientRect();
+		const rect = letters[0]?.getBoundingClientRect();
 		const landing = rect ? rect.top + rect.height * 0.35 : area.bottom;
 		const friend = friendBelow(state, top + CLOUD_HEIGHT - area.top, landing - area.top);
 		if (friend) {
 			return {
 				length: Math.round(area.top + friend.head - (top + RAIN_TOP)),
-				letter: null,
+				letters: [],
 				friend: friend.index
 			};
 		}
-		return { length: Math.round(landing - (top + RAIN_TOP)), letter, friend: null };
+		return { length: Math.round(landing - (top + RAIN_TOP)), letters, friend: null };
+	}
+
+	/** How far in from each side of the rain sheet its outermost drops fall, in pixels */
+	const RAIN_INSET = 6;
+
+	/** Whether the rain's landing on the same letters as before */
+	function sameLetters(a: Range[], b: Range[]) {
+		return (
+			a.length === b.length && a.every((letter) => b.some((other) => sameLetter(letter, other)))
+		);
 	}
 
 	/**
@@ -839,10 +853,11 @@
 
 	/** Keep the rain pointed at whatever's below, and colour letters it soaks */
 	function water(state: CloudState): CloudState {
-		const { length, letter, friend } = aim(state);
-		const changed = friend !== rainFriend || (friend === null && !sameLetter(letter, rainTarget));
+		const { length, letters, friend } = aim(state);
+		const changed =
+			friend !== rainFriend || (friend === null && !sameLetters(letters, rainTargets));
 		if (changed) {
-			rainTarget = letter;
+			rainTargets = letters;
 			rainFriend = friend;
 			rainTargetSoaked = false;
 		}
@@ -863,15 +878,18 @@
 				});
 			}
 		}
-		if (isSoaked(next) && rainTarget && !rainTargetSoaked) {
-			fader?.add(rainTarget);
+		if (isSoaked(next) && rainTargets.length > 0 && !rainTargetSoaked) {
 			rainTargetSoaked = true;
-			achievements.record({
-				what: 'rain',
-				character: CLOUD_NAME,
-				byPlayer: controlled === cloudIndex
-			});
-			countRain(rainTarget);
+			// Each letter it soaks counts
+			for (const letter of rainTargets) {
+				fader?.add(letter);
+				achievements.record({
+					what: 'rain',
+					character: CLOUD_NAME,
+					byPlayer: controlled === cloudIndex
+				});
+				countRain(letter);
+			}
 		}
 		return next;
 	}
@@ -1841,8 +1859,8 @@
 			next = stepCloud(next, dt, sky);
 			// Now and then it rains on its own, but only on a letter or a friend
 			if (wantsToRain(next, dt)) {
-				const { length, letter, friend } = aim(next);
-				if (letter || friend !== null) {
+				const { length, letters, friend } = aim(next);
+				if (letters.length > 0 || friend !== null) {
 					next = startRain(next, length);
 					showersLeft = Math.max(0, showersLeft - 1);
 				}
@@ -2324,30 +2342,31 @@
 		inset: 0;
 		background-image: url('/cloud.png');
 		background-repeat: no-repeat;
+		image-rendering: pixelated;
 	}
 
 	/* Worn out from carrying someone: a bead of sweat by its face, which turns with it */
 	.sweat {
 		position: absolute;
-		left: 20px;
-		top: 16px;
-		width: 8px;
-		height: 7px;
-		background-image: url('/cloud-sweat.png');
+		left: 40px;
+		top: 32px;
+		width: 16px;
+		height: 14px;
+		background: url('/cloud-sweat.png') 0 0 / 16px 14px;
 		image-rendering: pixelated;
 		animation: sweat 1.2s steps(1, end) infinite;
 	}
 
-	/* Slides down a pixel at a time, then starts again */
+	/* Slides down a pixel of the art at a time, then starts again */
 	@keyframes sweat {
 		0% {
 			transform: translateY(0);
 		}
 		33% {
-			transform: translateY(1px);
+			transform: translateY(2px);
 		}
 		66% {
-			transform: translateY(2px);
+			transform: translateY(4px);
 		}
 	}
 
