@@ -802,37 +802,71 @@
 		letterLedges = restingLedges(loose, (id) => looks[id]?.ink, SIZE);
 	}
 
+	/**
+	 * What each spot in the text said to begin with, by letterKey: an empty
+	 * spot's ghost always shows that, whichever letter it's waiting for
+	 */
+	const originals: Record<string, string> = {};
+
+	/**
+	 * Leave a ghost where a letter's been taken out of the text, showing what
+	 * the spot said to begin with. A spot's only filled once it's been emptied,
+	 * so the first time it's emptied it still says that.
+	 */
+	function leaveGhost(spot: Range) {
+		const key = text ? letterKey(text, spot) : null;
+		if (key !== null) {
+			originals[key] ??= spot.toString();
+		}
+		picked?.add(spot);
+		const original = key === null ? undefined : originals[key];
+		if (original !== undefined && original !== spot.toString()) {
+			replaceLetter(spot, original);
+			// The letters are different widths, so the text may have moved
+			remeasure();
+		} else {
+			remeasureBlocks();
+		}
+	}
+
+	/** Fill an empty spot in the text with a letter, in place of its ghost */
+	function fillSpot(spot: Range, letter: string) {
+		picked?.delete(spot);
+		if (spot.toString() !== letter) {
+			replaceLetter(spot, letter);
+			remeasure();
+		} else {
+			remeasureBlocks();
+		}
+	}
+
 	/** Put a carried letter back in the text where it came from */
 	function putLetterBack(piece: LooseLetter<Range>) {
-		picked?.delete(piece.letter);
 		loose = loose.filter((other) => other.id !== piece.id);
+		fillSpot(piece.letter, piece.text);
 		delete looks[piece.id];
-		remeasureBlocks();
 		updateLetterLedges();
 	}
 
 	/**
 	 * Put a carried letter in someone else's empty spot. That letter, wherever
 	 * it is, takes the carried one's spot instead, so every letter out of the
-	 * text still has a spot to go back to.
+	 * text still has a spot to go back to. That spot's ghost already shows
+	 * what it said to begin with.
 	 */
 	function putLetterIn(piece: LooseLetter<Range>, spot: Range) {
 		const owner = loose.find((other) => sameLetterAs(other.letter, spot));
 		if (!owner) {
 			return;
 		}
-		replaceLetter(owner.letter, piece.text);
-		replaceLetter(piece.letter, owner.text);
-		picked?.delete(owner.letter);
 		loose = loose.flatMap((other) => {
 			if (other.id === piece.id) {
 				return [];
 			}
 			return other.id === owner.id ? [{ ...other, letter: piece.letter }] : [other];
 		});
+		fillSpot(spot, piece.text);
 		delete looks[piece.id];
-		// The letters are different widths, so the text may have moved
-		remeasure();
 		updateLetterLedges();
 	}
 
@@ -924,8 +958,7 @@
 		const floor = floorBelow(letterLedges, x - SIZE / 2, y);
 		const piece = { id, letter, text: letter.toString(), holder: null, x, y, vy: KNOCK_HOP, floor };
 		loose = [...loose, piece];
-		picked?.add(letter);
-		remeasureBlocks();
+		leaveGhost(letter);
 	}
 
 	/** How long the cloud carries the astronaut once it's caught it, in seconds */
@@ -978,8 +1011,7 @@
 		looks[id] = letterLook(letter);
 		const piece = { id, letter, text: letter.toString(), holder, ...head, vy: 0, floor: 0 };
 		loose = [...loose, piece];
-		picked?.add(letter);
-		remeasureBlocks();
+		leaveGhost(letter);
 		noticeSpaceWord(letter, holder);
 		const word = pickMarkOf(letter);
 		if (word && isEmptied(word)) {
