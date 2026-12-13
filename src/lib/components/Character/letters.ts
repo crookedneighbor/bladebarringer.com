@@ -92,6 +92,26 @@ export function letterKeys(root: Element): string[] {
 }
 
 /**
+ * What a word says now: its letters in order, leaving out white space and
+ * any that are out of it, such as ones lifted out leaving an empty spot
+ */
+export function wordReads(word: Element, isOut: (letter: Range) => boolean): string {
+	return textsIn(word)
+		.flatMap((text) =>
+			text.data.split('').filter((char, offset) => {
+				if (/\s/.test(char)) {
+					return false;
+				}
+				const letter = document.createRange();
+				letter.setStart(text, offset);
+				letter.setEnd(text, offset + 1);
+				return !isOut(letter);
+			})
+		)
+		.join('');
+}
+
+/**
  * Change the letter a range is over to `char`, in place. Every range over the
  * text, this one included, stays over the same letter: replacing it outright
  * would leave a range over it empty, so the new letter goes in first.

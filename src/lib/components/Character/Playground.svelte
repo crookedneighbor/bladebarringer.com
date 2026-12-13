@@ -100,7 +100,8 @@
 		letterKey,
 		letterKeys,
 		pickMarkOf,
-		replaceLetter
+		replaceLetter,
+		wordReads
 	} from './letters';
 	import {
 		dropLetter,
@@ -562,6 +563,7 @@
 					character: nameOf(index),
 					byPlayer: index === controlled
 				});
+				noticeRename(letter, index);
 			}
 			popLetter(letter);
 		});
@@ -808,6 +810,26 @@
 		// The letters are different widths, so the text may have moved
 		remeasure();
 		updateLetterLedges();
+	}
+
+	/** The word in the heading that's a name: changing what it says is renaming someone */
+	const NAME = 'Blade';
+
+	/** Count the player changing the name in the heading to something else */
+	function noticeRename(spot: Range, index: number) {
+		const word = pickMarkOf(spot);
+		if (!word || wordOf(word) !== NAME) {
+			return;
+		}
+		const reads = wordReads(word, isLoose).toLowerCase();
+		if (reads !== NAME.toLowerCase()) {
+			achievements.record({
+				what: 'rename',
+				character: nameOf(index),
+				byPlayer: index === controlled,
+				target: reads
+			});
+		}
 	}
 
 	/** Lift a letter out of the text onto someone's head, leaving a ghost of it behind */

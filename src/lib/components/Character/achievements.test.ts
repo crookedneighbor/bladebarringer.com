@@ -263,10 +263,26 @@ describe('the achievements book', () => {
 		expect(tally(['drive-uno', 'secret'], withSecret)).toEqual({ found: 1, total: 5, secrets: 1 });
 	});
 
-	it('has secret achievements for emptying Blade and the cloud raining on every letter', () => {
+	it('has secret achievements for emptying Blade, renaming it Uno and the cloud raining on every letter', () => {
 		const secrets = ACHIEVEMENTS.filter((achievement) => achievement.secret);
 
-		expect(secrets.map((achievement) => achievement.id)).toEqual(['empty-blade', 'cloud-rain-all']);
+		expect(secrets.map((achievement) => achievement.id)).toEqual([
+			'empty-blade',
+			'blade-to-uno',
+			'cloud-rain-all'
+		]);
+	});
+
+	it('only earns the rename for changing Blade to Uno', () => {
+		const rename = (target: string) =>
+			newlyEarned(
+				{ what: 'rename', character: 'Uno', byPlayer: true, target },
+				[],
+				ACHIEVEMENTS
+			).map((achievement) => achievement.id);
+
+		expect(rename('uno')).toEqual(['blade-to-uno']);
+		expect(rename('bade')).toEqual([]);
 	});
 
 	it("doesn't need the secret ones to have found them all", () => {

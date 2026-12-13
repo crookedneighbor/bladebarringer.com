@@ -17,7 +17,8 @@ export type Happening = {
 	 * other achievement was earned; someone bonked a letter from below; someone
 	 * fell asleep getting a lift; someone was rained on in their sleep; the
 	 * cloud carried someone (sized by how many different people it has this
-	 * visit); someone carried someone across the page
+	 * visit); someone carried someone across the page; the player moved letters
+	 * so that Blade, the name in the heading, says something else
 	 */
 	what:
 		| 'control'
@@ -44,14 +45,16 @@ export type Happening = {
 		| 'sleepCarried'
 		| 'rainedOnAsleep'
 		| 'ferry'
-		| 'piggyback';
+		| 'piggyback'
+		| 'rename';
 	/** Who it happened to, by name */
 	character: string;
 	/** Whether the player did it, or the character did it on their own */
 	byPlayer: boolean;
 	/**
 	 * What it happened to, for happenings that need saying: the word that was
-	 * emptied or spelled, or who they chatted with, rained on or carried
+	 * emptied or spelled, who they chatted with, rained on or carried, or
+	 * what the name says now, in lowercase
 	 */
 	target?: string;
 	/**
@@ -192,6 +195,16 @@ export const ACHIEVEMENTS: Achievement[] = [
 		description: 'Took all the letters from Blade',
 		what: 'emptyWord',
 		target: 'Blade',
+		by: 'player',
+		secret: true
+	},
+	{
+		id: 'blade-to-uno',
+		title: 'But that’s not my name anymore',
+		song: { artist: 'The Mountain Goats', title: 'Going to Cleveland' },
+		description: 'Changed Blade to Uno',
+		what: 'rename',
+		target: 'uno',
 		by: 'player',
 		secret: true
 	},

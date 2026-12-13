@@ -6,7 +6,8 @@ import {
 	letterKey,
 	letterKeys,
 	pickMarkOf,
-	replaceLetter
+	replaceLetter,
+	wordReads
 } from './letters';
 
 function makeRange(node: Node, offset: number) {
@@ -122,6 +123,18 @@ describe('replacing a letter', () => {
 
 		expect(word.textContent).toBe('Bxade');
 		expect([b, l, a, d].map((range) => range.toString())).toEqual(['B', 'x', 'a', 'd']);
+	});
+});
+
+describe('what a word reads', () => {
+	it('reads its letters in order, leaving out empty spots and white space', () => {
+		const word = document.createElement('span');
+		word.textContent = 'Un do';
+		const text = word.firstChild!;
+		const out = (letter: Range) => letter.startContainer === text && letter.startOffset === 3;
+
+		expect(wordReads(word, () => false)).toBe('Undo');
+		expect(wordReads(word, out)).toBe('Uno');
 	});
 });
 
