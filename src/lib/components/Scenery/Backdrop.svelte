@@ -1,5 +1,6 @@
-<!-- Far behind everything: mountains on the horizon, across the whole window -->
+<!-- Far behind everything: two ranges of mountains, across the whole window -->
 <div class="backdrop" aria-hidden="true" data-testid="backdrop">
+	<div class="mountains far"></div>
 	<div class="mountains"></div>
 </div>
 
@@ -16,13 +17,22 @@
 	}
 
 	/* A 640×64 strip of mountains, repeated across at their own size like the
-	   cyclops, standing on the grass below the text */
+	   cyclops, below the text. Their feet are sunk behind the grass. */
 	.mountains {
 		position: absolute;
 		inset-inline: 0;
-		bottom: calc(var(--spacing) * 8);
+		bottom: calc(var(--spacing) * 8 - 6px);
 		height: 64px;
 		background: url('/mountains.png') center bottom / 640px 64px repeat-x;
 		image-rendering: pixelated;
+	}
+
+	/* A farther range behind it: the same strip mirrored and faded to look distant,
+	   lifted so its peaks rise between the nearer ones, and shifted so they don't
+	   line up */
+	.far {
+		bottom: calc(var(--spacing) * 8 + 18px);
+		background-image: url('/mountains-far.png');
+		background-position: calc(50% + 170px) bottom;
 	}
 </style>
