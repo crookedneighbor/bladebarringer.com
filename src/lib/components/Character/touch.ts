@@ -10,7 +10,7 @@ export type TouchControl = 'left' | 'right' | 'up' | 'down' | 'rain';
 /**
  * Press (`down`) or let go of a button, for a character or the cloud.
  * For a character, up jumps (once per press, as the jump is used up when
- * it's taken) and down is held to sleep or drop through an underline; the
+ * it's taken, going higher the longer it's held) and down is held to sleep or drop through an underline; the
  * cloud floats whichever way is held.
  */
 export function touch(
@@ -25,10 +25,12 @@ export function touch(
 		return;
 	}
 	if (control === 'up') {
-		// Letting go doesn't cancel a jump that's not been taken yet, so a quick tap still counts
+		// Letting go doesn't cancel a jump that's not been taken yet, so a quick
+		// tap still counts. It does cut short one on its way up.
 		if (down) {
 			held.jump = true;
 		}
+		held.jumpHeld = down;
 	} else if (control === 'down') {
 		held.sleep = down;
 	} else if (control !== 'rain') {

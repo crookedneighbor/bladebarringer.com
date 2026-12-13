@@ -1,5 +1,9 @@
 import {
+	ACCELERATION_TIME,
+	COYOTE_TIME,
 	CONTROLLED_WALK_SPEED,
+	DECELERATION_TIME,
+	JUMP_BUFFER,
 	JUMP_STRETCH_TIME,
 	LANDING_SQUASH_TIME,
 	WALK_SPEED,
@@ -782,5 +786,161 @@ describe('bonking', () => {
 		const falling = makeState({ y: 30, vy: -100 });
 
 		expect(bonk(falling)).toBe(falling);
+	});
+});
+
+describe("the player's controls", () => {
+	const none: HeldKeys = { left: false, right: false, sleep: false, jump: false, jumpHeld: false };
+	const right = { ...none, right: true };
+	const player = (keys: HeldKeys) => (s: CharacterState, dt: number) =>
+		control(s, uno, keys, dt, 500, [], true);
+
+	it('speeds up to full speed rather than starting at it', () => {
+		const first = control(makeState({ x: 100 }), uno, right, 1 / 60, 500, [], true);
+		expect(first.vx).toBeGreaterThan(0);
+		expect(first.vx).toBeLessThan(CONTROLLED_WALK_SPEED);
+		expect(first.mode).toBe('walk');
+
+		const going = run(makeState({ x: 100 }), ACCELERATION_TIME + 0.02, player(right));
+		expect(going.vx).toBe(CONTROLLED_WALK_SPEED);
+	});
+
+	it('slides a little to a stop once let go', () => {
+		const going = run(makeState({ x: 100 }), 0.5, player(right));
+		const stopped = run(going, DECELERATION_TIME + 0.05, player(none));
+
+		expect(stopped.x).toBeGreaterThan(going.x);
+		expect(stopped.x - going.x).toBeLessThan(CONTROLLED_WALK_SPEED * DECELERATION_TIME);
+		expect(stopped).toMatchObject({ mode: 'idle', vx: 0 });
+	});
+
+	it('turns around quickly, facing the new way straight away', () => {
+		const going = run(makeState({ x: 100 }), 0.5, player(right));
+		const turning = control(going, uno, { ...none, left: true }, 1 / 60, 500, [], true);
+		expect(turning.facing).toBe('left');
+
+		const back = run(
+			turning,
+			DECELERATION_TIME + ACCELERATION_TIME,
+			player({ ...none, left: true })
+		);
+		expect(back.vx).toBe(-CONTROLLED_WALK_SPEED);
+	});
+
+	it('has less grip in the air', () => {
+		const onGrass = control(makeState(), uno, right, 1 / 60, 500, [], true);
+		const inAir = control(makeState({ y: 50, vy: 1 }), uno, right, 1 / 60, 500, [], true);
+
+		expect(inAir.vx).toBeLessThan(onGrass.vx!);
+	});
+
+	it('stops dead against the edge of the strip', () => {
+		const going = run(makeState({ x: 400 }), 3, player(right));
+		expect(going).toMatchObject({ x: 500, vx: 0, mode: 'idle', facing: 'right' });
+	});
+
+	it('jumps to full height while the key is held, and lower for a tap', () => {
+		const top = (keys: HeldKeys) => {
+			let state = control(makeState(), pikuniku, { ...keys, jump: true }, 0, 500, [], true);
+			let highest = 0;
+			for (let t = 0; t < pikuniku.jump.time; t += 1 / 120) {
+				state = control(state, pikuniku, keys, 1 / 120, 500, [], true);
+				highest = Math.max(highest, state.y);
+			}
+			return highest;
+		};
+		const held = top({ ...none, jumpHeld: true });
+		const tapped = top(none);
+
+		expect(held).toBeCloseTo(pikuniku.jump.height, 0);
+		expect(tapped).toBeCloseTo(pikuniku.jump.height / 3, 0);
+	});
+
+	it('jumps to full height on their own, without holding anything', () => {
+		let state = control(makeState(), pikuniku, { ...none, jump: true }, 0, 500);
+		state = run(state, pikuniku.jump.time / 2, (s, dt) => control(s, pikuniku, none, dt, 500));
+		expect(state.y).toBeCloseTo(pikuniku.jump.height, 0);
+	});
+
+	it('can still jump just after walking off the edge of a ledge', () => {
+		const ledge: Ledge = { left: 0, right: 100, height: 40 };
+		const onLedge = makeState({ x: 99, y: 40, grounded: true });
+		// Walk off the end
+		const state = run(onLedge, 0.1, (s, dt) =>
+			control(s, uno, { ...right, jumpHeld: true }, dt, 500, [ledge], true)
+		);
+		expect(isAirborne(state)).toBe(true);
+		expect(state.vy).toBeLessThanOrEqual(0);
+
+		const late = control(
+			state,
+			uno,
+			{ ...none, jump: true, jumpHeld: true },
+			1 / 120,
+			500,
+			[ledge],
+			true
+		);
+		expect(isRising(late)).toBe(true);
+	});
+
+	it("can't once they've been falling a while", () => {
+		const ledge: Ledge = { left: 0, right: 100, height: 40 };
+		let state = control(
+			makeState({ x: 101, y: 40, grounded: true }),
+			uno,
+			none,
+			1 / 120,
+			500,
+			[ledge],
+			true
+		);
+		state = run(state, COYOTE_TIME + 0.02, player(none));
+
+		const tooLate = control(state, uno, { ...none, jump: true }, 1 / 120, 500, [], true);
+		expect(isRising(tooLate)).toBe(false);
+	});
+
+	it('jumps on landing when jump was pressed just before', () => {
+		// Coming down, a few pixels above the grass
+		const falling = makeState({ y: 3, vy: -100 });
+		const pressed = control(
+			falling,
+			uno,
+			{ ...none, jump: true, jumpHeld: true },
+			1 / 120,
+			500,
+			[],
+			true
+		);
+		expect(isRising(pressed)).toBe(false);
+
+		const landed = run(pressed, JUMP_BUFFER / 2, player({ ...none, jumpHeld: true }));
+		expect(isRising(landed)).toBe(true);
+	});
+
+	it('forgets a jump pressed too long before landing', () => {
+		const falling = makeState({ y: 40, vy: -100 });
+		const pressed = control(falling, uno, { ...none, jump: true }, 1 / 120, 500, [], true);
+
+		const landed = run(pressed, 1, player(none));
+		expect(landed).toMatchObject({ grounded: true, y: 0 });
+	});
+
+	it("doesn't buffer jumps for characters moving on their own", () => {
+		const falling = makeState({ y: 3, vy: -100 });
+		const pressed = control(falling, uno, { ...none, jump: true }, 1 / 120, 500);
+
+		const landed = run(pressed, JUMP_BUFFER / 2, (s, dt) => control(s, uno, none, dt, 500));
+		expect(isRising(landed)).toBe(false);
+	});
+
+	it("can't jump again in the air after a jump", () => {
+		let state = control(makeState(), uno, { ...none, jump: true }, 0, 500, [], true);
+		state = run(state, 0.05, player({ ...none, jumpHeld: true }));
+		const vy = state.vy;
+
+		const again = control(state, uno, { ...none, jump: true, jumpHeld: true }, 0, 500, [], true);
+		expect(again.vy).toBe(vy);
 	});
 });

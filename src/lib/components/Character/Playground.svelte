@@ -201,7 +201,9 @@
 	/** How high the bottom of the text's first line is above the grass, to stand up on */
 	let firstLine = Infinity;
 	// Read every animation frame, so these don't need to be reactive
-	const held: HeldKeys = { left: false, right: false, sleep: false, jump: false };
+	const held: HeldKeys = { left: false, right: false, sleep: false, jump: false, jumpHeld: false };
+	/** Which physical jump keys are down (up, W and Space all jump), so letting go of one doesn't cut a jump another's holding */
+	let jumpKeysDown: Record<string, true> = {};
 	const NO_KEYS: HeldKeys = { left: false, right: false, sleep: false, jump: false };
 	const cloudHeld: CloudKeys = { left: false, right: false, up: false, down: false, rain: false };
 	/**
@@ -1016,6 +1018,8 @@
 		held.right = false;
 		held.sleep = false;
 		held.jump = false;
+		held.jumpHeld = false;
+		jumpKeysDown = {};
 		cloudHeld.left = false;
 		cloudHeld.right = false;
 		cloudHeld.up = false;
@@ -1632,6 +1636,10 @@
 			if (key !== 'jump' || !event.repeat) {
 				held[key] = true;
 			}
+			if (key === 'jump') {
+				jumpKeysDown[event.code] = true;
+				held.jumpHeld = true;
+			}
 		}
 	}
 
@@ -1646,8 +1654,12 @@
 			cloudHeld[cloudKey] = Object.values(cloudKeysDown).includes(cloudKey);
 		}
 		const key = controlKeyFor(event.key);
-		// A jump is cleared once it's used, so a quick tap still counts
-		if (key && key !== 'jump') {
+		// A jump is cleared once it's used, so a quick tap still counts. Letting
+		// go cuts it short, though.
+		if (key === 'jump') {
+			delete jumpKeysDown[event.code];
+			held.jumpHeld = Object.keys(jumpKeysDown).length > 0;
+		} else if (key) {
 			held[key] = false;
 		}
 	}
@@ -2100,7 +2112,7 @@
 				return sitTight(index, state, character, dt);
 			}
 			if (index === controlled) {
-				return control(state, character, held, dt, maxX, ledgesFor(index));
+				return control(state, character, held, dt, maxX, ledgesFor(index), true);
 			}
 			if (reducedMotion) {
 				return state;

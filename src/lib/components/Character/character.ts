@@ -25,6 +25,15 @@ export type CharacterState = {
 	stretch: number;
 	/** Standing on the grass or a ledge, rather than jumping or falling */
 	grounded: boolean;
+	/**
+	 * Sideways speed while the player steers, in displayed pixels per second,
+	 * so they speed up and slow down rather than starting and stopping dead
+	 */
+	vx?: number;
+	/** Seconds left to jump anyway, just after walking off the edge of something */
+	coyote?: number;
+	/** Seconds left of a jump the player pressed a moment before they could take it, say just before landing */
+	buffered?: number;
 };
 
 /**
@@ -185,6 +194,28 @@ export function shapeFor(state: CharacterState): Shape {
 	return 'normal';
 }
 
+/**
+ * How long after walking off the edge of something a jump still works, in
+ * seconds, so a jump pressed a moment too late isn't lost
+ */
+export const COYOTE_TIME = 0.1;
+/**
+ * How long before landing a jump the player presses still counts, in
+ * seconds: it happens as they land, rather than being lost
+ */
+export const JUMP_BUFFER = 0.1;
+/** How long the player's character takes to get up to full speed, in seconds */
+export const ACCELERATION_TIME = 0.15;
+/** How long they take to stop, or to turn around, in seconds */
+export const DECELERATION_TIME = 0.1;
+/** How much less grip they have in the air, speeding up and slowing down */
+export const AIR_CONTROL = 0.6;
+/**
+ * How much harder gravity pulls once the player lets go of jump on the way
+ * up: let go at once, and the jump reaches a third of its full height
+ */
+export const JUMP_CUT = 3;
+
 // The gravity and launch speed that give a jump its height and airtime
 function gravityFor(jump: Jump) {
 	return (8 * jump.height) / jump.time ** 2;
@@ -203,7 +234,15 @@ export function bonk(state: CharacterState): CharacterState {
 /** Leave the grass with a little stretch */
 function launch(state: CharacterState, jump: Jump): CharacterState {
 	const vy = (4 * jump.height) / jump.time;
-	return { ...state, vy, grounded: false, squash: 0, stretch: JUMP_STRETCH_TIME };
+	return {
+		...state,
+		vy,
+		grounded: false,
+		squash: 0,
+		stretch: JUMP_STRETCH_TIME,
+		coyote: 0,
+		buffered: 0
+	};
 }
 
 /**
@@ -214,7 +253,8 @@ function applyGravity(
 	state: CharacterState,
 	jump: Jump,
 	dt: number,
-	ledges: Ledge[]
+	ledges: Ledge[],
+	gravityScale = 1
 ): CharacterState {
 	const squash = Math.max(0, state.squash - dt);
 	const stretch = Math.max(0, state.stretch - dt);
@@ -235,10 +275,11 @@ function applyGravity(
 			);
 		return ledge
 			? { ...state, y: ledge.height, squash, stretch }
-			: { ...state, vy: 0, grounded: false, squash, stretch };
+			: { ...state, vy: 0, grounded: false, squash, stretch, coyote: COYOTE_TIME };
 	}
 
-	const vy = state.vy - gravityFor(jump) * dt;
+	const vy = state.vy - gravityFor(jump) * gravityScale * dt;
+	const coyote = Math.max(0, (state.coyote ?? 0) - dt);
 	const y = state.y + ((state.vy + vy) / 2) * dt;
 	const landed = { vy: 0, grounded: true, squash: LANDING_SQUASH_TIME, stretch: 0 };
 
@@ -263,7 +304,7 @@ function applyGravity(
 			return { ...state, ...landed, y: highest };
 		}
 	}
-	return { ...state, y, vy, squash, stretch };
+	return { ...state, y, vy, squash, stretch, coyote };
 }
 
 type Random = () => number;
@@ -427,7 +468,7 @@ export function doze(
  */
 export function dropThrough(state: CharacterState): CharacterState {
 	return state.grounded && state.y > 0
-		? { ...state, y: state.y - 0.01, vy: 0, grounded: false }
+		? { ...state, y: state.y - 0.01, vy: 0, grounded: false, coyote: 0 }
 		: state;
 }
 
@@ -441,6 +482,11 @@ export type HeldKeys = {
 	sleep: boolean;
 	/** True for one step after the jump key is pressed, not while it's held */
 	jump: boolean;
+	/**
+	 * Whether the jump key is still held down: let go on the way up, and the
+	 * player's jump is cut short. Only the player's jumps are.
+	 */
+	jumpHeld?: boolean;
 };
 
 const CONTROL_KEYS: Record<string, keyof HeldKeys> = {
@@ -464,10 +510,35 @@ export function controlKeyFor(key: string): keyof HeldKeys | undefined {
 	return Object.hasOwn(CONTROL_KEYS, key) ? CONTROL_KEYS[key] : undefined;
 }
 
+/** Move `speed` toward `target` by at most `change` */
+function approach(speed: number, target: number, change: number) {
+	return speed < target ? Math.min(target, speed + change) : Math.max(target, speed - change);
+}
+
+/**
+ * The player's character's sideways speed after `dt` seconds of heading for
+ * `target`: speeding up, or slowing down to stop or turn around, with less
+ * grip in the air
+ */
+export function accelerate(
+	speed: number,
+	target: number,
+	fullSpeed: number,
+	airborne: boolean,
+	dt: number
+) {
+	const slowing = target === 0 || Math.sign(target) !== Math.sign(speed);
+	const time = slowing && speed !== 0 ? DECELERATION_TIME : ACCELERATION_TIME;
+	const grip = airborne ? AIR_CONTROL : 1;
+	return approach(speed, target, (fullSpeed / time) * grip * dt);
+}
+
 /**
  * Advance a controlled character by `dt` seconds. Holding sleep wins over
  * moving; holding both directions cancels out. They can steer in the air, but
- * can only jump while standing and only fall asleep once they've landed.
+ * can only jump while standing (or just after stepping off something) and only
+ * fall asleep once they've landed. The `player` speeds up and slows down, and
+ * jumps lower for a tap of the key than for holding it.
  */
 export function control(
 	state: CharacterState,
@@ -475,9 +546,11 @@ export function control(
 	keys: HeldKeys,
 	dt: number,
 	maxX: number,
-	ledges: Ledge[] = []
+	ledges: Ledge[] = [],
+	player = false
 ): CharacterState {
 	const limit = Math.max(0, maxX);
+	const cut = player && !keys.jumpHeld && isRising(state);
 	let next: CharacterState = applyGravity(
 		{
 			...state,
@@ -487,13 +560,19 @@ export function control(
 		},
 		sprite.jump,
 		dt,
-		ledges
+		ledges,
+		cut ? JUMP_CUT : 1
 	);
 	const sleepTransition = sleepTransitionTime(sprite, next.facing);
 
 	const awake = next.mode === 'idle' || next.mode === 'walk';
-	if (keys.jump && awake && !isAirborne(next)) {
+	const footed = !isAirborne(next) || (next.coyote ?? 0) > 0;
+	// The player's jump keeps a moment for when they can take it
+	const buffered = player ? Math.max(keys.jump ? JUMP_BUFFER : 0, (state.buffered ?? 0) - dt) : 0;
+	if ((keys.jump || buffered > 0) && awake && footed) {
 		next = launch(next, sprite.jump);
+	} else if (buffered > 0 || next.buffered) {
+		next = { ...next, buffered };
 	}
 
 	// Characters who don't sleep use the down key to drop through the ledge
@@ -503,6 +582,7 @@ export function control(
 	}
 
 	if (keys.sleep && sprite.sleep && !isAirborne(next)) {
+		next = { ...next, vx: 0 };
 		switch (next.mode) {
 			case 'asleep':
 				return next;
@@ -524,6 +604,9 @@ export function control(
 	}
 
 	const direction = Number(keys.right) - Number(keys.left);
+	if (player) {
+		return steer(state, next, sprite, direction, dt, limit);
+	}
 	if (direction !== 0) {
 		const facing = direction < 0 ? 'left' : 'right';
 		const speed = sprite.speed ?? DEFAULT_SPEED;
@@ -545,11 +628,49 @@ export function control(
 	return next.mode === 'idle' ? { ...next, duration: Infinity } : idleFor(next, Infinity);
 }
 
+/** The player walking: speeding up, slowing down, and turning around */
+function steer(
+	state: CharacterState,
+	next: CharacterState,
+	sprite: CharacterSprite,
+	direction: number,
+	dt: number,
+	limit: number
+): CharacterState {
+	const speed = sprite.speed ?? DEFAULT_SPEED;
+	const vx = accelerate(
+		next.vx ?? 0,
+		direction * speed.controlled,
+		speed.controlled,
+		isAirborne(next),
+		dt
+	);
+	let facing = next.facing;
+	if (direction !== 0) {
+		facing = direction < 0 ? 'left' : 'right';
+	}
+	const x = Math.min(Math.max(next.x + vx * dt, 0), limit);
+	// Stopped, or pushing against the edge: face that way but stand still
+	if (x === next.x) {
+		const stopped = { ...next, vx: 0 };
+		return stopped.mode === 'idle' && stopped.facing === facing
+			? { ...stopped, duration: Infinity }
+			: { ...idleFor(stopped, Infinity), facing };
+	}
+	// Play the walk frames as fast as they're going
+	const elapsed =
+		next.mode === 'walk' && next.facing === facing
+			? state.elapsed + dt * (Math.abs(vx) / speed.wander)
+			: 0;
+	return { ...next, mode: 'walk', facing, x, targetX: x, vx, elapsed, duration: 0 };
+}
+
 /** Hand a character back to wandering on their own after the player lets go */
 export function releaseControl(
 	state: CharacterState,
 	random: Random = Math.random
 ): CharacterState {
+	state = { ...state, vx: 0 };
 	switch (state.mode) {
 		case 'walk':
 			return idleFor(state, between(random, 1, 2.5));

@@ -3,7 +3,7 @@ import { touch } from './touch';
 
 function keys() {
 	return {
-		held: { left: false, right: false, sleep: false, jump: false },
+		held: { left: false, right: false, sleep: false, jump: false, jumpHeld: false },
 		cloudHeld: { left: false, right: false, up: false, down: false, rain: false }
 	};
 }
@@ -22,6 +22,14 @@ describe('touch', () => {
 		touch('up', true, false, held, cloudHeld);
 		touch('up', false, false, held, cloudHeld);
 		expect(held.jump).toBe(true);
+	});
+
+	it('knows how long up is held, for how high to jump', () => {
+		const { held, cloudHeld } = keys();
+		touch('up', true, false, held, cloudHeld);
+		expect(held.jumpHeld).toBe(true);
+		touch('up', false, false, held, cloudHeld);
+		expect(held.jumpHeld).toBe(false);
 	});
 
 	it('holds down to sleep or drop', () => {
