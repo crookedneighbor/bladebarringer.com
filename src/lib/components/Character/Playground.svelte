@@ -1348,6 +1348,7 @@
 			stopChatting();
 		}
 		if (picker === cloudIndex) {
+			liftClearOf(picked);
 			const underside = cloudUnderside();
 			if (underside) {
 				hanging = picked;
@@ -1372,6 +1373,25 @@
 		reaching = null;
 		platforms = measurePlatforms();
 		achievements.record({ what: 'pickUp', character: nameOf(picker), byPlayer: true });
+	}
+
+	/**
+	 * Sunk down low over someone to grab them, the cloud's underside can be
+	 * below the top of their head. Hanging from it there, they'd be at or
+	 * under what they're standing on, and be set straight back down, so it
+	 * rises just enough to hold them up off it.
+	 */
+	function liftClearOf(picked: number) {
+		const underside = cloudUnderside();
+		const state = actors[picked];
+		if (!cloud || !underside || !state) {
+			return;
+		}
+		const short = state.y + 1 - hangFrom(state, underside).y;
+		if (short > 0) {
+			const y = Math.max(0, cloud.y - short);
+			cloud = { ...cloud, y, targetY: Math.min(cloud.targetY, y) };
+		}
 	}
 
 	/** E while carrying someone: let them down, to fall to whatever's below */
