@@ -211,10 +211,18 @@
 		height: number;
 		font: { family: string; size: string; weight: string };
 		color: string;
+		/** How far it leans, in degrees: bonked loose letters lean more each time */
+		tilt: number;
 		age: number;
 	};
 	let pops = $state<Pop[]>([]);
 	let popCount = 0;
+	/**
+	 * Letters the player has bonked but not yet knocked out, leaning a little
+	 * further each time: drawn as a copy over the hidden original, like a pop
+	 */
+	type Tilt = Omit<Pop, 'id' | 'age' | 'tilt'> & { key: string; angle: number };
+	let tilts = $state<Tilt[]>([]);
 	/** How a letter looks on the page, to draw a copy of it */
 	type Look = {
 		font: { family: string; size: string; weight: string };
@@ -224,6 +232,8 @@
 		gap: number;
 		/** The size of the letter itself, to stand on once it's dropped */
 		ink: Ink;
+		/** How far it's tipped as it falls, in degrees: it rights itself once it lands */
+		tilt?: number;
 	};
 	/** Letters lifted out of the text, carried or lying on the floor */
 	let loose = $state.raw<LooseLetter<Range>[]>([]);
@@ -361,6 +371,7 @@
 		// Unlike the grass, the sprite stands right on top of an underline
 		underlines = measureLedges(track, SIZE, 0);
 		remeasureBlocks(heading);
+		replaceTilts();
 		firstLine = heading ? measureFirstLine(heading, track) : Infinity;
 		const ground = track.parentElement;
 		if (heading && ground) {
@@ -463,17 +474,24 @@
 	function letterLook(letter: Range): Look {
 		const rect = letter.getBoundingClientRect();
 		const style = getComputedStyle(letter.startContainer.parentElement ?? document.body);
-		const shade = fader?.shadeOf(letter) ?? 0;
-		const color = shade
-			? `color-mix(in oklab, var(--color-dream-teal) ${(shade / FADE_STEPS) * 100}%, var(--color-dream-navy))`
-			: style.color;
 		const font = { family: style.fontFamily, size: style.fontSize, weight: style.fontWeight };
 		return {
 			font,
-			color,
+			color: letterColor(letter, style),
 			height: rect.height,
 			...measureGlyph(letter.toString(), font, rect.height)
 		};
+	}
+
+	/** A letter's colour on the page: its own, or as rained on as it is */
+	function letterColor(
+		letter: Range,
+		style = getComputedStyle(letter.startContainer.parentElement ?? document.body)
+	) {
+		const shade = fader?.shadeOf(letter) ?? 0;
+		return shade
+			? `color-mix(in oklab, var(--color-dream-teal) ${(shade / FADE_STEPS) * 100}%, var(--color-dream-navy))`
+			: style.color;
 	}
 
 	/**
@@ -521,6 +539,7 @@
 			height: rect.height,
 			font,
 			color,
+			tilt: tiltOf(letter),
 			age: 0
 		});
 		bonked.add(letter);
@@ -532,18 +551,126 @@
 		}
 		for (const pop of pops) {
 			pop.age += dt;
-			if (pop.age >= POP_TIME) {
+			if (pop.age >= POP_TIME && !tiltOf(pop.letter)) {
 				bonked?.delete(pop.letter);
 			}
 		}
 		pops = pops.filter((pop) => pop.age < POP_TIME);
 	}
 
+	/** How many bonks from the player it takes to knock a letter out: one to three, decided at the first */
+	const BONKS_TO_FALL = { min: 1, max: 3 };
+	/** How much further a bonked letter leans each time, in degrees */
+	const LEAN = 9;
+	/** Bonks so far on letters the player hasn't knocked out yet, by letterKey, and which way each leans */
+	let loosening: Record<string, { bonks: number; needed: number; side: 1 | -1 }> = {};
+
+	/** How far a letter in the text leans, in degrees: 0 unless it's been bonked */
+	function tiltOf(letter: Range) {
+		return tilts.find((tilt) => sameLetterAs(tilt.letter, letter))?.angle ?? 0;
+	}
+
+	/**
+	 * The player bonks a letter: it comes a little looser, leaning further,
+	 * until it's had enough and is knocked out. Says whether it's knocked out,
+	 * and how far it leans now.
+	 */
+	function loosen(letter: Range): { knocked: boolean; angle: number } {
+		const key = text ? letterKey(text, letter) : null;
+		if (key === null) {
+			return { knocked: true, angle: 0 };
+		}
+		const { min, max } = BONKS_TO_FALL;
+		const was = loosening[key] ?? {
+			bonks: 0,
+			needed: min + Math.floor(Math.random() * (max - min + 1)),
+			side: Math.random() < 0.5 ? -1 : 1
+		};
+		const now = { ...was, bonks: was.bonks + 1 };
+		const angle = now.side * LEAN * now.bonks;
+		if (now.bonks >= now.needed) {
+			return { knocked: true, angle };
+		}
+		loosening = { ...loosening, [key]: now };
+		lean(letter, key, angle);
+		return { knocked: false, angle };
+	}
+
+	/** Keep the tilted copies the colour of their letters, as the rain on them fades */
+	function recolorTilts() {
+		if (tilts.length === 0) {
+			return;
+		}
+		const colors = tilts.map((tilt) => letterColor(tilt.letter));
+		if (colors.some((color, index) => color !== tilts[index].color)) {
+			tilts = tilts.map((tilt, index) => ({ ...tilt, color: colors[index] }));
+		}
+	}
+
+	/** Lean a letter in the text: hide it and draw a tilted copy over it */
+	function lean(letter: Range, key: string, angle: number) {
+		const placed = placeTilt(letter);
+		if (!placed || !bonked) {
+			return;
+		}
+		tilts = [...tilts.filter((tilt) => tilt.key !== key), { ...placed, key, angle }];
+		bonked.add(letter);
+	}
+
+	/** Where a tilted copy of a letter goes over it, and how it looks */
+	function placeTilt(letter: Range): Omit<Tilt, 'key' | 'angle'> | null {
+		if (!skyElement) {
+			return null;
+		}
+		const rect = letter.getBoundingClientRect();
+		const sky = skyElement.getBoundingClientRect();
+		const { font, color } = letterLook(letter);
+		return {
+			letter,
+			text: letter.toString(),
+			left: rect.left - sky.left,
+			top: rect.top - sky.top,
+			height: rect.height,
+			font,
+			color
+		};
+	}
+
+	/** Stand a letter back up straight, forgetting its bonks: it's been taken out of the text */
+	function straighten(letter: Range) {
+		const key = text ? letterKey(text, letter) : null;
+		if (key !== null && key in loosening) {
+			loosening = Object.fromEntries(Object.entries(loosening).filter(([other]) => other !== key));
+		}
+		if (tiltOf(letter)) {
+			tilts = tilts.filter((tilt) => !sameLetterAs(tilt.letter, letter));
+			bonked?.delete(letter);
+		}
+	}
+
+	/**
+	 * Put the tilted copies back over their letters, once the text has moved.
+	 * Not reactive: this runs inside the effects that re-measure.
+	 */
+	function replaceTilts() {
+		untrack(() => {
+			if (tilts.length === 0) {
+				return;
+			}
+			tilts = tilts.flatMap((tilt) => {
+				const placed = placeTilt(tilt.letter);
+				return placed ? [{ ...tilt, ...placed }] : [];
+			});
+		});
+	}
+
 	/**
 	 * Anyone jumping up into a letter marked with data-pick bonks it, like a
-	 * block: they stop and fall back down, and it pops. Carrying a letter,
-	 * bonking its empty spot puts it back, and bonking another empty spot puts
-	 * it there instead. Every other letter lets them through.
+	 * block: they stop and fall back down. Bonked by the player one to three
+	 * times, leaning further each time, it's knocked out and falls; on their
+	 * own, it just pops and settles back. Carrying a
+	 * letter, bonking its empty spot puts it back, and bonking another empty
+	 * spot puts it there instead. Every other letter lets them through.
 	 */
 	function checkBonks() {
 		if (!text || !track) {
@@ -588,6 +715,15 @@
 				});
 				noticeRename(letter, index);
 				noticeSpaceWord(letter, index);
+			} else if (index === controlled) {
+				const { knocked, angle } = loosen(letter);
+				if (knocked) {
+					// Knocked loose, it falls to whatever's below, still leaning. Only
+					// when the player does it: on their own, they'd slowly empty the heading.
+					knockLetter(letter, 'below', angle);
+					noticeTakenOut(letter, index, true);
+					return;
+				}
 			}
 			popLetter(letter);
 		});
@@ -814,6 +950,7 @@
 	 * so the first time it's emptied it still says that.
 	 */
 	function leaveGhost(spot: Range) {
+		straighten(spot);
 		const key = text ? letterKey(text, spot) : null;
 		if (key !== null) {
 			originals[key] ??= spot.toString();
@@ -937,25 +1074,32 @@
 				rect.bottom > box.top &&
 				rect.top < box.bottom;
 			if (hit && !isLoose(letter)) {
-				knockLetter(letter);
+				// Shoved over the way it's flying, each by a different amount
+				const way = astronaut.flight.leftward ? -1 : 1;
+				knockLetter(letter, 'grass', way * (12 + Math.random() * 18));
 			}
 		}
 	}
 
-	/** Knock a letter out of the text: it hops up and falls to the grass, leaving a ghost behind */
-	function knockLetter(letter: Range) {
+	/**
+	 * Knock a letter out of the text: it hops up and falls, leaving a ghost
+	 * behind. Knocked clean through by the astronaut, it falls past the
+	 * underlines all the way to the grass; bonked from below, it falls to
+	 * whatever's below, like one that's dropped.
+	 */
+	function knockLetter(letter: Range, to: 'grass' | 'below' = 'grass', tilt = 0) {
 		if (!track) {
 			return;
 		}
 		const area = track.getBoundingClientRect();
 		const rect = letter.getBoundingClientRect();
 		const id = looseCount++;
-		const look = letterLook(letter);
+		const look = { ...letterLook(letter), tilt };
 		looks[id] = look;
 		const x = rect.left + rect.width / 2 - area.left;
 		const y = area.bottom - rect.bottom + look.gap;
-		// Knocked clean out of the text, it falls past the underlines all the way down
-		const floor = floorBelow(letterLedges, x - SIZE / 2, y);
+		const below = to === 'grass' ? letterLedges : [...ledges, ...letterLedges];
+		const floor = floorBelow(below, x - SIZE / 2, y);
 		const piece = { id, letter, text: letter.toString(), holder: null, x, y, vy: KNOCK_HOP, floor };
 		loose = [...loose, piece];
 		leaveGhost(letter);
@@ -1024,13 +1168,18 @@
 		const piece = { id, letter, text: letter.toString(), holder, ...head, vy: 0, floor: 0 };
 		loose = [...loose, piece];
 		leaveGhost(letter);
-		noticeSpaceWord(letter, holder);
+		noticeTakenOut(letter, holder, true);
+	}
+
+	/** Count someone taking a letter out of a word: it might empty it, or leave it saying something spacey */
+	function noticeTakenOut(letter: Range, index: number, byPlayer: boolean) {
+		noticeSpaceWord(letter, index);
 		const word = pickMarkOf(letter);
 		if (word && isEmptied(word)) {
 			achievements.record({
 				what: 'emptyWord',
-				character: nameOf(holder),
-				byPlayer: true,
+				character: nameOf(index),
+				byPlayer,
 				target: wordOf(word)
 			});
 		}
@@ -1757,6 +1906,7 @@
 		updateReach();
 		startChats(dt);
 		fader?.tick(dt);
+		recolorTilts();
 	}
 
 	$effect(() => {
@@ -1834,10 +1984,32 @@
 				style:font-size={pop.font.size}
 				style:font-weight={pop.font.weight}
 				style:color={pop.color}
+				style:rotate="{pop.tilt}deg"
 				style:animation-duration="{POP_TIME}s"
 			>
 				{pop.text}
 			</span>
+		{/each}
+		{#each tilts as tilt (tilt.key)}
+			<!-- Out of sight while it pops: the pop's drawn leaning too -->
+			{#if !pops.some((pop) => sameLetterAs(pop.letter, tilt.letter))}
+				<span
+					class="tilted"
+					aria-hidden="true"
+					data-testid="tilted-letter"
+					style:left="{tilt.left}px"
+					style:top="{tilt.top}px"
+					style:height="{tilt.height}px"
+					style:line-height="{tilt.height}px"
+					style:font-family={tilt.font.family}
+					style:font-size={tilt.font.size}
+					style:font-weight={tilt.font.weight}
+					style:color={tilt.color}
+					style:rotate="{tilt.angle}deg"
+				>
+					{tilt.text}
+				</span>
+			{/if}
 		{/each}
 		{#if cloud}
 			{@const fallen = rainHeight(cloud)}
@@ -1916,6 +2088,7 @@
 			data-testid="loose-letter"
 			style:left="{piece.x}px"
 			style:bottom="{piece.y - look.gap}px"
+			style:rotate="{piece.holder === null && piece.y > piece.floor ? (look.tilt ?? 0) : 0}deg"
 			style:height="{look.height}px"
 			style:line-height="{look.height}px"
 			style:font-family={look.font.family}
@@ -2056,6 +2229,27 @@
 		position: absolute;
 		white-space: pre;
 		transform: translateX(-50%);
+		/* Falling still leaning, it rights itself once it lands */
+		transform-origin: 50% 80%;
+		transition: rotate 0.3s ease-out;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.loose-letter {
+			transition: none;
+		}
+	}
+
+	/* A bonked letter leaning, coming loose, over the hidden original. It tips
+	   from near its foot, like it's working its way out. */
+	.tilted,
+	.popped {
+		transform-origin: 50% 80%;
+	}
+
+	.tilted {
+		position: absolute;
+		white-space: pre;
 	}
 
 	.popped {
