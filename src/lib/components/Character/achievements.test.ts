@@ -123,8 +123,8 @@ describe('achievements that take more than once', () => {
 		expect(nap(false).map((achievement) => achievement.id)).toEqual(['uno-long-nap']);
 		const soaked = (byPlayer: boolean) =>
 			newlyEarned({ what: 'rainAll', character: 'Grum', byPlayer }, [], ACHIEVEMENTS);
-		expect(soaked(true).map((achievement) => achievement.id)).toEqual(['cloud-rain-all']);
-		expect(soaked(false).map((achievement) => achievement.id)).toEqual(['cloud-rain-all']);
+		expect(soaked(true).map((achievement) => achievement.id)).toEqual(['grum-rain-all']);
+		expect(soaked(false).map((achievement) => achievement.id)).toEqual(['grum-rain-all']);
 	});
 
 	it('reads saved tallies, leaving out any that are not for an achievement or not a count', () => {
@@ -167,21 +167,21 @@ describe('achievements that take more than once', () => {
 		expect(counts('pickUp', 'Grum', 1)).toEqual(['pick-up']);
 		expect(counts('putBack', 'Uno', 1)).toEqual(['put-back']);
 		expect(counts('drop', 'Uno', 1)).toEqual(['drop']);
-		expect(counts('rainHalf', 'Grum', 1)).toEqual(['cloud-rain-half']);
+		expect(counts('rainHalf', 'Grum', 1)).toEqual(['grum-rain-half']);
 		expect(counts('rain', 'Grum', 9)).toEqual([]);
-		expect(counts('rain', 'Grum', 10)).toEqual(['cloud-rain']);
+		expect(counts('rain', 'Grum', 10)).toEqual(['grum-rain']);
 		expect(counts('land', 'Pikuniku', 3)).toEqual(['pikuniku-platforms']);
 		expect(counts('land', 'Uno', 3)).toEqual([]);
 		expect(counts('sleep', 'Uno', 5)).toEqual(['uno-sleep']);
 		expect(counts('chat', 'Uno', 1, 'Pikuniku')).toEqual(['uno-chat-pikuniku']);
-		expect(counts('chat', 'Pikuniku', 1, 'Grum')).toEqual(['pikuniku-chat-cloud']);
-		expect(counts('chat', 'Grum', 1, 'Uno')).toEqual(['cloud-chat-uno']);
+		expect(counts('chat', 'Pikuniku', 1, 'Grum')).toEqual(['pikuniku-chat-grum']);
+		expect(counts('chat', 'Grum', 1, 'Uno')).toEqual(['grum-chat-uno']);
 		expect(counts('spell', 'Uno', 1, 'Magic')).toEqual(['spell']);
 		expect(counts('rearrange', 'Pikuniku', 1)).toEqual(['rearrange']);
 		expect(counts('upTop', 'Uno', 1)).toEqual(['up-top']);
 		expect(counts('wake', 'Uno', 1)).toEqual(['wake']);
 		expect(counts('droppedByCloud', 'Uno', 1)).toEqual(['dropped-by-cloud']);
-		expect(counts('rainOn', 'Grum', 1, 'Uno')).toEqual(['cloud-rain-friend']);
+		expect(counts('rainOn', 'Grum', 1, 'Uno')).toEqual(['grum-rain-friend']);
 		expect(counts('longNap', 'Uno', 1)).toEqual(['uno-long-nap']);
 	});
 
@@ -203,7 +203,7 @@ describe('achievements that take more than once', () => {
 			).map((achievement) => achievement.id);
 
 		expect(ferry(1)).toEqual([]);
-		expect(ferry(2)).toEqual(['cloud-ferry']);
+		expect(ferry(2)).toEqual(['grum-ferry']);
 	});
 
 	it('takes Pikuniku 10 bonks, with the player helping or not', () => {
@@ -275,8 +275,8 @@ describe('achievements that take more than once', () => {
 				(achievement) => achievement.id
 			);
 
-		expect(hitch('Grum', false)).toEqual(['cloud-hitchhiker']);
-		expect(hitch('Grum', true)).toEqual(['cloud-hitchhiker']);
+		expect(hitch('Grum', false)).toEqual(['grum-hitchhiker']);
+		expect(hitch('Grum', true)).toEqual(['grum-hitchhiker']);
 		expect(hitch('Uno', true)).toEqual([]);
 	});
 
@@ -314,7 +314,7 @@ describe('the achievements book', () => {
 			'blade-to-uno',
 			'astronaut-spotted',
 			'astronaut-orbit',
-			'cloud-rain-all'
+			'grum-rain-all'
 		]);
 	});
 

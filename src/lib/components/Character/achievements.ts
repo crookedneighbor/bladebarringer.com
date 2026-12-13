@@ -247,7 +247,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		secret: true
 	},
 	{
-		id: 'cloud-rain',
+		id: 'grum-rain',
 		title: 'Rain is coming, rain is coming',
 		song: { artist: 'Menomena', title: 'Air Aid' },
 		description: 'Rained on 10 letters',
@@ -257,7 +257,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		count: 10
 	},
 	{
-		id: 'cloud-rain-half',
+		id: 'grum-rain-half',
 		title: 'Everywhere I go I bring the rain',
 		song: { artist: 'Caroline Rose', title: 'Everywhere I Go I Bring the Rain' },
 		description: 'Rained on half the letters',
@@ -266,7 +266,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		by: 'either'
 	},
 	{
-		id: 'cloud-rain-all',
+		id: 'grum-rain-all',
 		title: 'A hard rain’s a-gonna fall',
 		song: { artist: 'Bob Dylan', title: 'A Hard Rain’s a-Gonna Fall' },
 		description: 'Rained on every letter',
@@ -276,7 +276,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		secret: true
 	},
 	{
-		id: 'cloud-rain-friend',
+		id: 'grum-rain-friend',
 		title: 'Are you serious?',
 		song: { artist: 'Andrew Bird', title: 'Are You Serious' },
 		description: 'Rained on someone',
@@ -285,7 +285,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		by: 'either'
 	},
 	{
-		id: 'cloud-ferry',
+		id: 'grum-ferry',
 		title: 'Carry you all away',
 		song: { artist: 'Andrew Bird', title: 'Nomenclature' },
 		description: 'Carried both Uno and Pikuniku',
@@ -295,7 +295,7 @@ export const ACHIEVEMENTS: Achievement[] = [
 		size: 2
 	},
 	{
-		id: 'cloud-hitchhiker',
+		id: 'grum-hitchhiker',
 		title: 'Thumbed a ride to Cedar Key',
 		song: { artist: 'The Mountain Goats', title: 'See America Right' },
 		description: 'Gave the astronaut a lift',
@@ -424,15 +424,12 @@ export const ACHIEVEMENTS: Achievement[] = [
 	])
 ];
 
-/** A character's achievements for chatting with each of the others on their own */
-/**
- * A name as it appears in achievement ids. Grum was once just "Cloud", and its
- * ids stay that way so achievements already earned aren't lost
- */
+/** A name as it appears in achievement ids */
 function idName(name: string) {
-	return name === 'Grum' ? 'cloud' : name.toLowerCase();
+	return name.toLowerCase();
 }
 
+/** A character's achievements for chatting with each of the others on their own */
 function chatsWith(
 	character: string,
 	partners: [partner: string, title: string, description: string, song: Song][]
