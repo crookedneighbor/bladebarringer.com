@@ -13,6 +13,8 @@ popularity: 1
 previousLink: /playlists/2024/hat-guy
 nextLink: 
 buyLink: https://sunraykin.bandcamp.com/track/all-the-weworks-are-dead
+bandcampID: 2710392489
+appleMusicLink: https://music.apple.com/us/album/all-the-weworks-are-dead/1811706418?i=1811706433
 lines: [
    { position: 16986, words: "All the WeWorks are dead", share: true },
    { position: 21502, words: "We play now", share: true },

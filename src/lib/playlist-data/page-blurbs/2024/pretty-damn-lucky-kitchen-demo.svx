@@ -12,6 +12,7 @@ yearReleased: 2022
 popularity: 1
 previousLink: /playlists/2024/suck-the-blood-from-my-wound
 nextLink: /playlists/2024/albatross
+appleMusicLink: https://music.apple.com/us/album/pretty-damn-lucky-kitchen-demo/1643769457?i=1643769460
 lines: [
    { position: 31738, words: "skin my knuckles every day, every day", share: true },
    { position: 37050, words: "stings as it tells me", share: true },

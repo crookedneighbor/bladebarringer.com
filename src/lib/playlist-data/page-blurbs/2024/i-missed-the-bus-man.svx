@@ -13,6 +13,8 @@ popularity: 4
 previousLink: /playlists/2024/feline-wave-race
 nextLink: /playlists/2024/pressed-2-death
 buyLink: https://jonnysdayout.bandcamp.com/track/i-missed-the-bus-man
+bandcampID: 2206516452
+appleMusicLink: https://music.apple.com/us/album/i-missed-the-bus-man/1684736156?i=1684736163
 lines: [
    { position: 19656, words: "Tonight she chose to leave her wings" },
    { position: 23110, words: "At the appointment with her things" },

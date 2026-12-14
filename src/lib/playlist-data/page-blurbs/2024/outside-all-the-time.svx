@@ -13,6 +13,8 @@ popularity: 1
 previousLink: /playlists/2024/talk-is-cheap
 nextLink: /playlists/2024/dividual-individual
 buyLink: https://steveslagg.bandcamp.com/track/outside-all-the-time-2
+bandcampID: 3730156176
+appleMusicLink: https://music.apple.com/us/album/outside-all-the-time/1750829137?i=1750829145
 lines: [
    { position: 3640, words: "Doors don't open anymore", share: true },
    { position: 6570, words: "Not like they ever did before", share: true },

@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import type { Track } from '#lib/playlists/playlist.js';
 
 export async function load({ params }) {
 	const { id } = params;
@@ -6,7 +7,7 @@ export async function load({ params }) {
 	try {
 		const { metadata } = await import(`#lib/playlist-data/page-blurbs/${id}/index.svx`);
 		const trackIDs = (metadata.tracks as string).split('|');
-		const tracks = await Promise.all(
+		const tracks: Track[] = await Promise.all(
 			trackIDs.map(async (trackID) => {
 				const { metadata } = await import(`#lib/playlist-data/page-blurbs/${id}/${trackID}.svx`);
 				return metadata;
@@ -21,8 +22,7 @@ export async function load({ params }) {
 			name: metadata.name,
 			description: metadata.description,
 			art: metadata.image,
-			permalink: `/playlists/${id}`,
-			spotifyLink: `https://open.spotify.com/playlist/${metadata.id}`
+			permalink: `/playlists/${id}`
 		};
 
 		return {

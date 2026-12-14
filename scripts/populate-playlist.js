@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { getPlaylist } from './spotify/playlist.js';
-import { lookupArtist } from './bandcamp/lookup-artist.js';
+import { lookupTrack } from './bandcamp/lookup-track.js';
+import { lookupAppleMusicLink } from './apple-music/lookup-song.js';
 import { writeFileSync, readFileSync, existsSync, createWriteStream, mkdirSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { compile } from 'mdsvex';
@@ -105,9 +106,11 @@ TODO`;
 				// overwrite these fields
 				// becaue we may have made manual edits to these
 				// props after the initial sync
-				if (metadata.buyLink) {
-					// this one can be undefined
-					track.buyLink = metadata.buyLink;
+				// these can be undefined, for songs that aren't on Bandcamp or Apple Music
+				for (const key of ['buyLink', 'bandcampID', 'appleMusicLink']) {
+					if (metadata[key]) {
+						track[key] = metadata[key];
+					}
 				}
 				track = {
 					...track,
@@ -121,9 +124,17 @@ TODO`;
 				name = name.toLowerCase();
 				artist = artist.split(' | ')[0].toLowerCase();
 
-				const bandcampLink = await lookupArtist(artist, name);
-				if (bandcampLink) {
-					track.buyLink = bandcampLink;
+				const bandcampTrack = await lookupTrack(artist, name);
+				if (bandcampTrack) {
+					track.buyLink = bandcampTrack.url;
+					track.bandcampID = bandcampTrack.id;
+				}
+
+				// the iTunes Search API is rate limited, so a miss here just means the
+				// site links to an Apple Music search instead
+				const appleMusicLink = await lookupAppleMusicLink(artist, name).catch(() => undefined);
+				if (appleMusicLink) {
+					track.appleMusicLink = appleMusicLink;
 				}
 
 				const lyrics = await getLyrics(track.spotifyID);

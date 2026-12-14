@@ -13,6 +13,8 @@ popularity: 34
 previousLink: /playlists/2024/borrow-trouble
 nextLink: /playlists/2024/missing-out
 buyLink: https://wednesdayband.bandcamp.com/track/bath-county
+bandcampID: 2383445546
+appleMusicLink: https://music.apple.com/us/album/bath-county/1660028568?i=1660028845
 lines: [
    { position: 1280, words: "I can walk on water", share: true },
    { position: 10190, words: "I can raise the dead", share: true },

@@ -13,6 +13,8 @@ popularity: 45
 previousLink: /playlists/2024/bath-county
 nextLink: /playlists/2024/suck-the-blood-from-my-wound
 buyLink: https://mayahawke.bandcamp.com/track/missing-out
+bandcampID: 3199468898
+appleMusicLink: https://music.apple.com/us/album/missing-out/1887715681?i=1887715684
 lines: [
    { position: 11290, words: "Lucy wants to write the next great, American novel" },
    { position: 15680, words: "She can't even read the bottle" },

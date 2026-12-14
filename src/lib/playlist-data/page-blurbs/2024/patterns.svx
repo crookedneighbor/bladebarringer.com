@@ -13,6 +13,8 @@ popularity: 54
 previousLink: /playlists/2024/air-drumming-fix-you
 nextLink: /playlists/2024/hat-guy
 buyLink: https://lauramarling.bandcamp.com/track/patterns
+bandcampID: 535370761
+appleMusicLink: https://music.apple.com/us/album/patterns/1876636225?i=1876636226
 lines: [
    { position: 19650, words: "Zena, you've squared your toes" },
    { position: 28940, words: "But your family nose hangs around" },

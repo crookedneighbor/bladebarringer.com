@@ -13,6 +13,8 @@ popularity: 6
 previousLink: /playlists/2024/the-insulation
 nextLink: /playlists/2024/nothing-changes
 buyLink: https://creekbedcarter.bandcamp.com/track/lord-make-me-a-scorpion
+bandcampID: 2880485324
+appleMusicLink: https://music.apple.com/us/album/lord-make-me-a-scorpion/1719324985?i=1719325421
 lines: [
    { position: 29915, words: "Lord, make me a scorpion", share: true },
    { position: 36023, words: "Give me a poisonous tale that I can wield", share: true },

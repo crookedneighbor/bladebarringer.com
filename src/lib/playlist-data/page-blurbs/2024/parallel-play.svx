@@ -13,6 +13,8 @@ popularity: 0
 previousLink: /playlists/2024/nothing-changes
 nextLink: /playlists/2024/fire-excape
 buyLink: https://sill-yuh-sweets.bandcamp.com/track/parallel-play
+bandcampID: 1102748960
+appleMusicLink: https://music.apple.com/us/album/parallel-play/1752032604?i=1752032614
 lines: [
    { position: 790, words: "Simple gestures of affection" },
    { position: 5306, words: "Carefully are picked" },

@@ -13,6 +13,8 @@ popularity: 15
 previousLink: /playlists/2024/outside-all-the-time
 nextLink: /playlists/2024/before-you-gotta-go
 buyLink: https://yamawarashi.bandcamp.com/track/dividual-individual
+bandcampID: 1057304949
+appleMusicLink: https://music.apple.com/us/album/dividual-individual/6808559880?i=6808559891
 lines: [
    { position: 31305, words: "What do you need to grow?", share: true },
    { position: 33959, words: "What you need to do?", share: true },

@@ -13,6 +13,8 @@ popularity: 36
 previousLink: /playlists/2024/i-missed-the-bus-man
 nextLink: /playlists/2024/air-drumming-fix-you
 buyLink: https://illuminatihotties.bandcamp.com/track/pressed-2-death
+bandcampID: 3368202177
+appleMusicLink: https://music.apple.com/us/album/pressed-2-death/1345030460?i=1345030472
 lines: [
    { position: 4480, words: "One, two" },
    { position: 5950, words: "Pbbbt" },

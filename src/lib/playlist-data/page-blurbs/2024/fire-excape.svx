@@ -13,6 +13,8 @@ popularity: 24
 previousLink: /playlists/2024/parallel-play
 nextLink: /playlists/2024/light-on
 buyLink: https://zselaofficial.bandcamp.com/track/fire-excape
+bandcampID: 2683102700
+appleMusicLink: https://music.apple.com/us/album/fire-excape/1777787743?i=1777787747
 lines: [
    { position: 2580, words: "It's a pretty old town" },
    { position: 4440, words: "Where the hearts do well" },

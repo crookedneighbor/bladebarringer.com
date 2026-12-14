@@ -1,36 +1,39 @@
 <script lang="ts">
+	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
+
 	let { data } = $props();
 	let { playlists } = $derived(data);
 </script>
 
-<div class="container m-auto py-4">
-	<h1 class="text-8xl">Playlists</h1>
-	<h2>Year Playlists</h2>
-	<ul class="sm:flex w-full">
-		{#each playlists as playlist}
-			<li class="w-full sm:w-1/3 p-4">
-				<a href={playlist.permalink}>
+<SiteShell>
+	{#snippet hero()}
+		<div class="flex flex-col gap-5 pb-14">
+			<h1 class="text-[clamp(44px,5.2vw,72px)] leading-[1.02] font-medium tracking-[-0.03em]">
+				Playlists
+			</h1>
+		</div>
+	{/snippet}
+
+	<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-12">
+		{#each playlists as playlist (playlist.slug)}
+			<li>
+				<a href={playlist.permalink} class="group flex flex-col gap-5 no-underline">
 					<img
-						class="w-full"
+						class="aspect-square w-full shadow-[10px_10px_0_var(--color-dream-teal)]"
 						src={playlist.image}
-						alt={playlist.name}
+						alt=""
 						style:view-transition-name="Art-{playlist.slug}"
 					/>
+					<span class="flex flex-col gap-1">
+						<span
+							class="text-2xl font-medium decoration-dream-mint decoration-2 underline-offset-4 group-hover:underline"
+						>
+							{playlist.name}
+						</span>
+						<span class="text-[15px] text-dream-mint">{playlist.description}</span>
+					</span>
 				</a>
 			</li>
 		{/each}
 	</ul>
-</div>
-
-<style lang="postcss">
-	@reference '../../app.css';
-
-	h1,
-	h2 {
-		@apply px-4;
-	}
-
-	h2 {
-		@apply text-4xl my-2;
-	}
-</style>
+</SiteShell>

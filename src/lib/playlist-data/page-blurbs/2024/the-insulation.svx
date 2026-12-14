@@ -13,6 +13,8 @@ popularity: 7
 previousLink: /playlists/2024/connect
 nextLink: /playlists/2024/lord-make-me-a-scorpion
 buyLink: https://menomena.bandcamp.com/track/the-insulation
+bandcampID: 1862503545
+appleMusicLink: https://music.apple.com/us/album/the-insulation/1737279149?i=1737279158
 lines: [
    { position: 7435, words: "Begin to unwind" },
    { position: 8701, words: "That's a process that's riddled with fear of mankind" },

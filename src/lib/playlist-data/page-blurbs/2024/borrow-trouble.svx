@@ -13,6 +13,7 @@ popularity: 31
 previousLink: /playlists/2024/barley
 nextLink: /playlists/2024/bath-county
 buyLink: https://interscope.com/products/multitudes-cd?srsltid=AfmBOoq32f6DC4KwK1QIQsqTfeh6PIxvRRAmIN2jPsA2jlGdMNy_I06k
+appleMusicLink: https://music.apple.com/us/album/borrow-trouble/1667826684?i=1667827627
 lines: [
    { position: 18380, words: "To sleeping innocent minds" },
    { position: 22820, words: "It happens at the break of day" },

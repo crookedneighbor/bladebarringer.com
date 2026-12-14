@@ -13,6 +13,8 @@ popularity: 38
 previousLink: /playlists/2024/dividual-individual
 nextLink: /playlists/2024/connect
 buyLink: https://courtneybarnett.bandcamp.com/track/before-you-gotta-go
+bandcampID: 614211387
+appleMusicLink: https://music.apple.com/us/album/before-you-gotta-go/1573663472?i=1573663819
 lines: [
    { position: 9140, words: "Before you gotta go, go, go, go" },
    { position: 12500, words: "I wanted you to know, know, know, know" },

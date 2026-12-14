@@ -17,8 +17,6 @@ export async function load({ parent, params }) {
 			image: `/og-shares/playlists/${playlist.slug}/${track.id}.png`
 		},
 		track,
-		spotifyPlayerID: track.spotifyID,
-		hideTrackList: true,
 		pageBlurb: pageBlurb.default
 	};
 }

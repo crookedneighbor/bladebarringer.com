@@ -34,7 +34,11 @@
 <div class="site min-h-screen overflow-x-clip bg-dream-navy text-dream-cream">
 	<!-- A light band across the top of the window, carrying on through the hero -->
 	{#if header}
-		<header class="bg-dream-cream px-[6vw] py-5 text-[15px] text-dream-navy">
+		<!-- Named so it holds still while a view transition changes the page under it -->
+		<header
+			class="bg-dream-cream px-[6vw] py-5 text-[15px] text-dream-navy"
+			style:view-transition-name="site-header"
+		>
 			<div class="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-4">
 				<a href="/" class="flex items-center gap-3 font-semibold no-underline">
 					<span aria-hidden="true" class="flex">
@@ -44,6 +48,9 @@
 					</span>
 					Blade Barringer
 				</a>
+				<nav aria-label="Site" class="font-medium">
+					<a href="/playlists" class="no-underline hover:text-dream-teal">Playlists</a>
+				</nav>
 			</div>
 		</header>
 	{/if}
@@ -73,8 +80,10 @@
 
 	<div class="px-[6vw] pt-16 pb-12 sm:pt-18 sm:pb-18">
 		<div class="mx-auto max-w-[1100px]">
+			<!-- Named so it moves with the page instead of fading out and back in -->
 			<footer
 				class="flex flex-wrap justify-between gap-x-9 gap-y-4 border-t-2 border-dream-teal pt-6 text-base"
+				style:view-transition-name="site-footer"
 			>
 				<span class="text-dream-mint"> Open Source Code since 2012 </span>
 				<span class="flex flex-wrap gap-x-7 gap-y-3 font-medium">
