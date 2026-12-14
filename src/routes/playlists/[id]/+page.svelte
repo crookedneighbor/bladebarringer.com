@@ -53,9 +53,6 @@
 
 	<div class="mb-7 flex flex-wrap items-baseline justify-between gap-3">
 		<h2 class="text-4xl font-medium tracking-[-0.02em]">The songs</h2>
-		<p class="text-[15px] text-dream-mint">
-			Each one has a page with why it's here, and a way to play it.
-		</p>
 	</div>
 	<ol
 		class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,500px),1fr))] gap-x-12 border-t-2 border-dream-teal"

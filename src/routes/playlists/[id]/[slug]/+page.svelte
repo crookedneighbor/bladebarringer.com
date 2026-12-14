@@ -25,7 +25,9 @@
 	/**
 	 * The left and right arrow keys step through the playlist, unless they're
 	 * already doing something else: moving a cursor in a text field, or used
-	 * with a modifier for the browser's own shortcuts (like alt+left for back)
+	 * with a modifier for the browser's own shortcuts (like alt+left for back).
+	 * Past either end (left from the first song, right from the last) goes back
+	 * out to the whole playlist.
 	 */
 	function onkeydown(event: KeyboardEvent) {
 		if (
@@ -45,10 +47,13 @@
 			return;
 		}
 
-		const neighbor = { ArrowLeft: previous, ArrowRight: next }[event.key];
-		if (neighbor) {
+		const href = {
+			ArrowLeft: previous?.permalink ?? playlist.permalink,
+			ArrowRight: next?.permalink ?? playlist.permalink
+		}[event.key];
+		if (href) {
 			event.preventDefault();
-			goto(neighbor.permalink);
+			goto(href);
 		}
 	}
 </script>
