@@ -28,7 +28,7 @@ export async function load({ params }) {
 		return {
 			og: {
 				title: playlist.name,
-				image: `/og-shares/playlists/${playlist.slug}.jpg`,
+				image: `/og-shares/playlists/${playlist.slug}.png`,
 				description: playlist.description
 			},
 			playlist,

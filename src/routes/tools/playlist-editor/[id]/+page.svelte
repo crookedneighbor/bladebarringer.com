@@ -1,13 +1,48 @@
 <script lang="ts">
 	import { deserialize, enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
-	import { CARD_FONTS_URL, renderCard } from '#lib/playlists/share-card.js';
+	import { untrack } from 'svelte';
+	import {
+		CARD_FONTS_URL,
+		playlistCardKey,
+		renderCard,
+		renderPlaylistCard
+	} from '#lib/playlists/share-card.js';
+	import { CardDrawing } from '../card-drawing.svelte.js';
 
 	let { data, form } = $props();
 
 	let saving = $state(false);
 	let justSaved = $state(false);
 	let preview: HTMLIFrameElement;
+
+	// The playlist's share image is drawn here, from the name as it's typed, and
+	// saved with the playlist whenever the saved one doesn't show what it would now
+	let name = $state(untrack(() => data.playlist.name));
+	let card = $derived({ ...data.card, name });
+	let imageKey = $state(
+		untrack(() => (data.shareImage.status === 'current' ? playlistCardKey(data.card) : undefined))
+	);
+	let needsImage = $derived(playlistCardKey(card) !== imageKey);
+
+	const drawing = new CardDrawing();
+	$effect(() => {
+		const drawn = card;
+		drawing.draw(playlistCardKey(drawn), () => renderPlaylistCard(drawn));
+	});
+
+	let imageStatus = $derived.by(() => {
+		if (drawing.error) {
+			return drawing.error;
+		}
+		if (!needsImage) {
+			return 'Saved, and up to date.';
+		}
+		if (imageKey === undefined && data.shareImage.status === 'missing') {
+			return 'Not saved yet. Saving makes it.';
+		}
+		return 'The saved image is out of date. Saving makes a new one.';
+	});
 
 	let done = $derived(
 		data.tracks.filter((track) => track.hasBlurb && (track.hasSharedLines || !track.hasLyrics))
@@ -71,11 +106,18 @@
 			method="POST"
 			action="?/save"
 			class="flex flex-col gap-4"
-			use:enhance={() => {
+			use:enhance={async ({ formData }) => {
 				saving = true;
+				const image = needsImage ? await drawing.current(playlistCardKey(card)) : undefined;
+				if (image) {
+					formData.set('shareImage', image.url);
+				}
 				return async ({ result, update }) => {
 					saving = false;
 					if (result.type === 'success') {
+						if (image) {
+							imageKey = image.key;
+						}
 						justSaved = true;
 						setTimeout(() => (justSaved = false), 1500);
 						preview.contentWindow?.location.reload();
@@ -104,7 +146,7 @@
 			{/if}
 			<label class="flex flex-col gap-1.5">
 				<span class={labelClass}>Name</span>
-				<input name="name" class={fieldClass} value={data.playlist.name} required />
+				<input name="name" class={fieldClass} bind:value={name} required />
 				<span class="text-[14px] text-dream-cream/70">
 					"2024 - Patterns in Repeat" shows as the year over the title "Patterns in Repeat"
 				</span>
@@ -127,6 +169,28 @@
 					value={data.intro}></textarea>
 			</label>
 		</form>
+
+		<section class="flex flex-col gap-3" aria-labelledby="image-heading">
+			<div class="flex items-baseline justify-between gap-4">
+				<h2 id="image-heading" class="text-xl font-medium">Share image</h2>
+				<a
+					href={data.shareImage.url}
+					target="_blank"
+					rel="noreferrer"
+					class="text-[15px] text-dream-mint hover:text-dream-cream"
+				>
+					Saved image ↗
+				</a>
+			</div>
+			<p class="text-[15px] text-dream-cream/70">
+				{imageStatus}
+			</p>
+			<canvas
+				bind:this={drawing.canvas}
+				class="aspect-[1200/630] w-full border-2 border-dream-teal bg-dream-cream"
+				aria-label="The picture shown when the playlist's page is shared"
+			></canvas>
+		</section>
 
 		<section class="flex flex-col gap-3" aria-labelledby="songs-heading">
 			<div class="flex items-baseline justify-between gap-4">

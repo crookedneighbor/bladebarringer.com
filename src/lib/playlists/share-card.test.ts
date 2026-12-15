@@ -3,11 +3,16 @@ import {
 	CARD,
 	CARD_VERSION,
 	cardKey,
+	gridFor,
 	layoutCard,
+	layoutPlaylistCard,
+	playlistCardFor,
+	playlistCardKey,
 	shareCardFor,
 	sharedLines,
 	wrapText,
 	type Measure,
+	type PlaylistCard,
 	type ShareCard
 } from './share-card';
 
@@ -129,7 +134,7 @@ describe('laying out a share image', () => {
 		const layout = layoutCard(long, measure);
 		for (const text of layout.texts) {
 			const right = text.x + measure(text.text, text.size, text.weight);
-			expect(right).toBeLessThanOrEqual(layout.cover.x);
+			expect(right).toBeLessThanOrEqual(layout.pictures[0].x);
 			expect(text.y).toBeGreaterThanOrEqual(0);
 			expect(text.y + text.size).toBeLessThanOrEqual(CARD.height);
 		}
@@ -186,5 +191,73 @@ describe('laying out a share image', () => {
 			'by English Teacher',
 			'bladebarringer.com/playlists/2024'
 		]);
+	});
+});
+
+const playlistCard = (changes: Partial<PlaylistCard> = {}): PlaylistCard => ({
+	...playlistCardFor(
+		{ slug: '2024', name: '2024 - Patterns in Repeat', image: '/covers/2024.jpg' },
+		[
+			{ number: 2, img: '/art/two.jpg' },
+			{ number: 1, img: '/art/one.jpg' },
+			{ number: 3, img: '/art/three.jpg' }
+		]
+	),
+	...changes
+});
+
+describe("a playlist's share image", () => {
+	it("has every song's cover, in order", () => {
+		expect(playlistCard().covers).toEqual(['/art/one.jpg', '/art/two.jpg', '/art/three.jpg']);
+	});
+
+	it('has a key that changes with anything on it', () => {
+		const key = playlistCardKey(playlistCard());
+		expect(playlistCardKey(playlistCard())).toBe(key);
+		expect(playlistCardKey(playlistCard({ name: '2024 - Other' }))).not.toBe(key);
+		expect(playlistCardKey(playlistCard({ covers: ['/art/one.jpg'] }))).not.toBe(key);
+		expect(playlistCardKey(playlistCard({ version: CARD_VERSION + 1 }))).not.toBe(key);
+	});
+
+	it('shows the year and number of songs over the title, and the address', () => {
+		const texts = layoutPlaylistCard(playlistCard(), measure).texts.map((text) => text.text);
+		expect(texts).toEqual([
+			'2024 · 3 SONGS',
+			'Patterns in Repeat',
+			'bladebarringer.com/playlists/2024'
+		]);
+	});
+
+	it('leaves out the year for a name without one', () => {
+		const texts = layoutPlaylistCard(playlistCard({ name: 'Road Trip' }), measure).texts;
+		expect(texts.map((text) => text.text).slice(0, 2)).toEqual(['3 SONGS', 'Road Trip']);
+	});
+
+	it('keeps the covers and text inside the picture, clear of the playlist cover and each other', () => {
+		const covers = Array.from({ length: 40 }, (_, index) => `/art/${index}.jpg`);
+		const layout = layoutPlaylistCard(
+			playlistCard({ covers, name: '2024 - A Very Long Playlist Title That Goes On and On' }),
+			measure
+		);
+		const [cover, ...grid] = layout.pictures;
+		expect(grid).toHaveLength(40);
+		const title = layout.texts.filter((text) => text.weight === 600).at(-1)!;
+		const address = layout.texts.at(-1)!;
+		for (const tile of grid) {
+			expect(tile.x).toBeGreaterThan(cover.x + cover.width);
+			expect(tile.x + tile.width).toBeLessThanOrEqual(CARD.width);
+			expect(tile.y).toBeGreaterThan(title.y + title.size);
+			expect(tile.y + tile.height).toBeLessThan(address.y);
+		}
+		for (const text of layout.texts) {
+			expect(text.x + measure(text.text, text.size, text.weight)).toBeLessThanOrEqual(CARD.width);
+		}
+	});
+});
+
+describe('a grid of covers', () => {
+	it('picks the columns that make the biggest squares', () => {
+		expect(gridFor(4, 200, 200, 0)).toEqual({ columns: 2, rows: 2, size: 100 });
+		expect(gridFor(4, 400, 100, 0)).toEqual({ columns: 4, rows: 1, size: 100 });
 	});
 });

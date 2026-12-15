@@ -1,8 +1,9 @@
-// The picture that shows when a song's page is shared: its number, name and
-// artist, the lines picked from it, and its cover. Laid out here without the
-// DOM, so it can be tested, then drawn on a canvas in the browser.
+// The pictures that show when a page is shared. A song's has its number, name
+// and artist, the lines picked from it, and its cover; a playlist's has its
+// cover, year and title, and every song's cover. Laid out here without the
+// DOM, so they can be tested, then drawn on a canvas in the browser.
 
-import type { LyricLine, Track } from './playlist';
+import { playlistTitle, type LyricLine, type Track } from './playlist';
 
 /**
  * Bumped when the design changes, so every saved picture counts as out of
@@ -79,14 +80,47 @@ export function cardKey(card: ShareCard) {
 	]);
 }
 
+/** Everything on a playlist's picture */
+export type PlaylistCard = {
+	version: number;
+	/** The playlist's slug, for the address at the bottom */
+	playlist: string;
+	name: string;
+	img: string;
+	/** Every song's cover, in the playlist's order */
+	covers: string[];
+};
+
+/** What goes on a playlist's picture */
+export function playlistCardFor(
+	playlist: { slug: string; name: string; image: string },
+	tracks: Pick<Track, 'number' | 'img'>[]
+): PlaylistCard {
+	return {
+		version: CARD_VERSION,
+		playlist: playlist.slug,
+		name: playlist.name,
+		img: playlist.image,
+		covers: tracks.toSorted((a, b) => a.number - b.number).map((track) => track.img)
+	};
+}
+
+/** The same for the same picture, so a saved picture can be checked against the playlist */
+export function playlistCardKey(card: PlaylistCard) {
+	return JSON.stringify([card.version, card.playlist, card.name, card.img, card.covers]);
+}
+
 /** How wide some text is, at a size and weight */
 export type Measure = (text: string, size: number, weight: number) => number;
 
+type Box = { x: number; y: number; width: number; height: number };
 type Text = { text: string; x: number; y: number; size: number; weight: number; color: string };
-type Rect = { x: number; y: number; width: number; height: number; color: string };
+type Rect = Box & { color: string };
+/** A picture, cropped square to fill its box */
+type Picture = Box & { src: string };
 
 /** Where everything goes, in the picture's units, with text placed by its top */
-export type CardLayout = { texts: Text[]; rects: Rect[]; cover: Omit<Rect, 'color'> };
+export type CardLayout = { texts: Text[]; rects: Rect[]; pictures: Picture[] };
 
 const MARGIN = 64;
 const COVER = { size: 470, shadow: 14 };
@@ -103,6 +137,9 @@ const LYRICS = {
 	indent: 24
 };
 const FOOTER = { size: 22, weight: 500, square: 12 };
+const EYEBROW = { size: 22, weight: 600 };
+const PLAYLIST_TITLE = { size: 56, least: 36, weight: 600, lineHeight: 1.08, maxLines: 2 };
+const GRID = { gap: 8 };
 
 /** Breaks text into lines no wider than `width`, between words; a word too long for one line has one to itself */
 export function wrapText(text: string, width: number, measure: (text: string) => number): string[] {
@@ -161,6 +198,43 @@ function heightOf(rows: (string | null)[], size: number) {
 	);
 }
 
+/** The cover, square in the middle of the picture's height, with the site's offset shadow */
+function placeCover(x: number, src: string, rects: Rect[], pictures: Picture[]) {
+	const y = (CARD.height - COVER.size) / 2;
+	rects.push({
+		x: x + COVER.shadow,
+		y: y + COVER.shadow,
+		width: COVER.size,
+		height: COVER.size,
+		color: COLORS.teal
+	});
+	pictures.push({ src, x, y, width: COVER.size, height: COVER.size });
+}
+
+/** The address at the bottom, after the site's three squares; gives the top of the address */
+function placeFooter(left: number, playlist: string, texts: Text[], rects: Rect[]) {
+	const footerY = CARD.height - MARGIN - FOOTER.size;
+	const squareY = footerY + (FOOTER.size - FOOTER.square) / 2 + 1;
+	[COLORS.navy, COLORS.teal, COLORS.mint].forEach((color, index) => {
+		rects.push({
+			x: left + index * FOOTER.square,
+			y: squareY,
+			width: FOOTER.square,
+			height: FOOTER.square,
+			color
+		});
+	});
+	texts.push({
+		text: `bladebarringer.com/playlists/${playlist}`,
+		x: left + FOOTER.square * 3 + 14,
+		y: footerY,
+		size: FOOTER.size,
+		weight: FOOTER.weight,
+		color: COLORS.navy
+	});
+	return footerY;
+}
+
 /**
  * Where everything on the picture goes: the cover on the right, with the
  * site's offset shadow; on the left the number and name (smaller, and over
@@ -173,16 +247,9 @@ export function layoutCard(card: ShareCard, measure: Measure): CardLayout {
 		{ x: 0, y: 0, width: CARD.width, height: CARD.height, color: COLORS.cream }
 	];
 
+	const pictures: Picture[] = [];
 	const coverX = CARD.width - MARGIN - COVER.size;
-	const coverY = (CARD.height - COVER.size) / 2;
-	rects.push({
-		x: coverX + COVER.shadow,
-		y: coverY + COVER.shadow,
-		width: COVER.size,
-		height: COVER.size,
-		color: COLORS.teal
-	});
-	const cover = { x: coverX, y: coverY, width: COVER.size, height: COVER.size };
+	placeCover(coverX, card.img, rects, pictures);
 
 	const left = MARGIN;
 	const width = coverX - GAP - left;
@@ -238,26 +305,7 @@ export function layoutCard(card: ShareCard, measure: Measure): CardLayout {
 	});
 	const lyricsTop = y + ARTIST.size * 1.2 + 36;
 
-	// The address at the bottom, after the site's three squares
-	const footerY = CARD.height - MARGIN - FOOTER.size;
-	const squareY = footerY + (FOOTER.size - FOOTER.square) / 2 + 1;
-	[COLORS.navy, COLORS.teal, COLORS.mint].forEach((color, index) => {
-		rects.push({
-			x: left + index * FOOTER.square,
-			y: squareY,
-			width: FOOTER.square,
-			height: FOOTER.square,
-			color
-		});
-	});
-	texts.push({
-		text: `bladebarringer.com/playlists/${card.playlist}`,
-		x: left + FOOTER.square * 3 + 14,
-		y: footerY,
-		size: FOOTER.size,
-		weight: FOOTER.weight,
-		color: COLORS.navy
-	});
+	const footerY = placeFooter(left, card.playlist, texts, rects);
 	const lyricsBottom = footerY - 36;
 
 	// The lines: as big as fits, then cut short if even the smallest doesn't
@@ -307,7 +355,100 @@ export function layoutCard(card: ShareCard, measure: Measure): CardLayout {
 		}
 	}
 
-	return { texts, rects, cover };
+	return { texts, rects, pictures };
+}
+
+/** The most columns and rows of `count` squares that fit `width` by `height`, with the biggest squares */
+export function gridFor(count: number, width: number, height: number, gap: number) {
+	let best = { columns: 1, rows: count, size: 0 };
+	for (let columns = 1; columns <= count; columns++) {
+		const rows = Math.ceil(count / columns);
+		const size = Math.min(
+			(width - gap * (columns - 1)) / columns,
+			(height - gap * (rows - 1)) / rows
+		);
+		if (size > best.size) {
+			best = { columns, rows, size: Math.floor(size) };
+		}
+	}
+	return best;
+}
+
+/**
+ * Where everything on a playlist's picture goes: its cover on the left, with
+ * the site's offset shadow, as on its page; on the right the year and number
+ * of songs, the title (smaller, and over two lines, if it's long), every
+ * song's cover in as big a grid as fits, and the address at the bottom
+ */
+export function layoutPlaylistCard(card: PlaylistCard, measure: Measure): CardLayout {
+	const texts: Text[] = [];
+	const rects: Rect[] = [
+		{ x: 0, y: 0, width: CARD.width, height: CARD.height, color: COLORS.cream }
+	];
+	const pictures: Picture[] = [];
+	placeCover(MARGIN, card.img, rects, pictures);
+
+	const left = MARGIN + COVER.size + GAP;
+	const width = CARD.width - MARGIN - left;
+	const { year, title } = playlistTitle(card.name);
+	const songs = `${card.covers.length} ${card.covers.length === 1 ? 'song' : 'songs'}`;
+
+	let y = MARGIN;
+	texts.push({
+		text: fit(year ? `${year} · ${songs}`.toUpperCase() : songs.toUpperCase(), width, (text) =>
+			measure(text, EYEBROW.size, EYEBROW.weight)
+		),
+		x: left,
+		y,
+		size: EYEBROW.size,
+		weight: EYEBROW.weight,
+		color: COLORS.teal
+	});
+	y += EYEBROW.size * 1.2 + 14;
+
+	let titleSize = PLAYLIST_TITLE.size;
+	const titleRows = (size: number) =>
+		wrapText(title, width, (text) => measure(text, size, PLAYLIST_TITLE.weight));
+	let rows = titleRows(titleSize);
+	while (rows.length > 1 && titleSize > PLAYLIST_TITLE.least) {
+		titleSize -= 2;
+		rows = titleRows(titleSize);
+	}
+	for (const row of atMost(rows, PLAYLIST_TITLE.maxLines, width, (text) =>
+		measure(text, titleSize, PLAYLIST_TITLE.weight)
+	)) {
+		texts.push({
+			text: row,
+			x: left,
+			y,
+			size: titleSize,
+			weight: PLAYLIST_TITLE.weight,
+			color: COLORS.navy
+		});
+		y += titleSize * PLAYLIST_TITLE.lineHeight;
+	}
+
+	const footerY = placeFooter(left, card.playlist, texts, rects);
+
+	// The songs' covers, between the title and the address
+	if (card.covers.length > 0) {
+		const top = y + 24;
+		const room = footerY - 28 - top;
+		const grid = gridFor(card.covers.length, width, room, GRID.gap);
+		const gridHeight = grid.rows * grid.size + (grid.rows - 1) * GRID.gap;
+		const gridTop = top + (room - gridHeight) / 2;
+		card.covers.forEach((src, index) => {
+			pictures.push({
+				src,
+				x: left + (index % grid.columns) * (grid.size + GRID.gap),
+				y: gridTop + Math.floor(index / grid.columns) * (grid.size + GRID.gap),
+				width: grid.size,
+				height: grid.size
+			});
+		});
+	}
+
+	return { texts, rects, pictures };
 }
 
 /** The font for some text on the picture, as the canvas takes it */
@@ -315,11 +456,13 @@ export function fontFor(size: number, weight: number) {
 	return `${weight} ${size}px ${FONT}`;
 }
 
-/** Draws the picture, at its full size, with the cover cropped square to fill its spot */
+type Loaded = CanvasImageSource & { width: number; height: number };
+
+/** Draws the picture, at its full size, with each image cropped square to fill its spot */
 export function drawCard(
 	ctx: CanvasRenderingContext2D,
 	layout: CardLayout,
-	cover: CanvasImageSource & { width: number; height: number }
+	images: Map<string, Loaded>
 ) {
 	ctx.save();
 	ctx.scale(CARD.scale, CARD.scale);
@@ -327,18 +470,24 @@ export function drawCard(
 		ctx.fillStyle = rect.color;
 		ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
 	}
-	const side = Math.min(cover.width, cover.height);
-	ctx.drawImage(
-		cover,
-		(cover.width - side) / 2,
-		(cover.height - side) / 2,
-		side,
-		side,
-		layout.cover.x,
-		layout.cover.y,
-		layout.cover.width,
-		layout.cover.height
-	);
+	for (const picture of layout.pictures) {
+		const image = images.get(picture.src);
+		if (!image) {
+			continue;
+		}
+		const side = Math.min(image.width, image.height);
+		ctx.drawImage(
+			image,
+			(image.width - side) / 2,
+			(image.height - side) / 2,
+			side,
+			side,
+			picture.x,
+			picture.y,
+			picture.width,
+			picture.height
+		);
+	}
 	ctx.textBaseline = 'top';
 	for (const text of layout.texts) {
 		ctx.font = fontFor(text.size, text.weight);
@@ -360,16 +509,18 @@ async function loadImage(src: string) {
 }
 
 /**
- * Draws a song's picture onto a canvas (a new one, if not given), at the size
- * it's saved, once its fonts and cover have loaded. In the browser only.
+ * Draws a picture onto a canvas (a new one, if not given), at the size it's
+ * saved, once its fonts and images have loaded. In the browser only.
  */
-export async function renderCard(card: ShareCard, canvas = document.createElement('canvas')) {
+async function render(
+	layout: (measure: Measure) => CardLayout,
+	canvas = document.createElement('canvas')
+) {
 	await Promise.all(
-		[TITLE.weight, ARTIST.weight, LYRICS.weight].map((weight) =>
+		[TITLE, ARTIST, LYRICS, FOOTER, EYEBROW, PLAYLIST_TITLE].map(({ weight }) =>
 			document.fonts.load(fontFor(20, weight))
 		)
 	);
-	const cover = await loadImage(card.img);
 	canvas.width = CARD.width * CARD.scale;
 	canvas.height = CARD.height * CARD.scale;
 	const ctx = canvas.getContext('2d');
@@ -380,6 +531,19 @@ export async function renderCard(card: ShareCard, canvas = document.createElemen
 		ctx.font = fontFor(size, weight);
 		return ctx.measureText(text).width;
 	};
-	drawCard(ctx, layoutCard(card, measure), cover);
+	const laidOut = layout(measure);
+	const sources = [...new Set(laidOut.pictures.map((picture) => picture.src))];
+	const loaded = await Promise.all(sources.map(loadImage));
+	drawCard(ctx, laidOut, new Map(sources.map((src, index) => [src, loaded[index]])));
 	return canvas;
+}
+
+/** Draws a song's picture; see `render` */
+export function renderCard(card: ShareCard, canvas?: HTMLCanvasElement) {
+	return render((measure) => layoutCard(card, measure), canvas);
+}
+
+/** Draws a playlist's picture; see `render` */
+export function renderPlaylistCard(card: PlaylistCard, canvas?: HTMLCanvasElement) {
+	return render((measure) => layoutPlaylistCard(card, measure), canvas);
 }
