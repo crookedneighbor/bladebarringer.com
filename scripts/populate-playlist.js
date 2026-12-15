@@ -1,15 +1,22 @@
 import 'dotenv/config';
-import { getPlaylist } from './spotify/playlist.js';
+import { getPlaylist } from './apple-music/playlist.js';
 import { lookupTrack } from './bandcamp/lookup-track.js';
-import { lookupAppleMusicLink } from './apple-music/lookup-song.js';
-import { writeFileSync, readFileSync, existsSync, createWriteStream, mkdirSync } from 'node:fs';
+import {
+	writeFileSync,
+	readFileSync,
+	existsSync,
+	createWriteStream,
+	mkdirSync,
+	copyFileSync
+} from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { compile } from 'mdsvex';
-import { getLyrics } from './spotify/lyrics.js';
+import { getLyrics } from './lrclib/lyrics.js';
 import { Readable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 
-const SPOTIFY_PLAYLIST_ID = process.env.SPOTIFY_PLAYLIST_ID;
+// The name of the playlist in the Music app on this Mac, and the slug for its page
+const { APPLE_MUSIC_PLAYLIST_NAME, PLAYLIST_SLUG } = process.env;
 
 async function parseSVX(pathToFile) {
 	const existingFileData = readFileSync(pathToFile, 'utf-8');
@@ -43,6 +50,10 @@ function formatValue(val) {
 
 async function writeSVX(pathToFile, pageData, obj) {
 	const metadata = Object.keys(obj).reduce((str, key) => {
+		// a song without, say, an Apple Music match leaves the field out
+		if (obj[key] === undefined) {
+			return str;
+		}
 		const value = formatValue(obj[key]);
 		if (str) {
 			str += '\n';
@@ -120,30 +131,29 @@ TODO`;
 					explicit: metadata.explicit
 				};
 			} else {
-				let { name, artist } = track;
-				name = name.toLowerCase();
-				artist = artist.split(' | ')[0].toLowerCase();
-
-				const bandcampTrack = await lookupTrack(artist, name);
+				const bandcampTrack = await lookupTrack(
+					track.artist.toLowerCase(),
+					track.name.toLowerCase()
+				);
 				if (bandcampTrack) {
 					track.buyLink = bandcampTrack.url;
 					track.bandcampID = bandcampTrack.id;
 				}
 
-				// the iTunes Search API is rate limited, so a miss here just means the
-				// site links to an Apple Music search instead
-				const appleMusicLink = await lookupAppleMusicLink(artist, name).catch(() => undefined);
-				if (appleMusicLink) {
-					track.appleMusicLink = appleMusicLink;
-				}
-
-				const lyrics = await getLyrics(track.spotifyID);
+				const lyrics = await getLyrics(track);
 				track.lines = lyrics ?? [];
+				delete track.album;
+
 				const trackArtPath = resolvePath(playlistArtPath, `${track.id}.jpg`);
-				await fetch(track.img).then((res) => {
-					const fileStream = createWriteStream(trackArtPath, { flags: 'wx' });
-					return finished(Readable.fromWeb(res.body).pipe(fileStream));
-				});
+				if (track.artworkFile) {
+					copyFileSync(track.artworkFile, trackArtPath);
+					delete track.artworkFile;
+				} else {
+					await fetch(track.img).then((res) => {
+						const fileStream = createWriteStream(trackArtPath, { flags: 'wx' });
+						return finished(Readable.fromWeb(res.body).pipe(fileStream));
+					});
+				}
 				track.img = `/playlist-art/${playlist.slug}/${track.id}.jpg`;
 			}
 			writeSVX(pathToFile, pageData, track);
@@ -151,11 +161,10 @@ TODO`;
 	);
 }
 
-async function populatePlaylistPage(id) {
-	const slug = process.env.PLAYLIST_SLUG;
-	const playlist = await getPlaylist(id, slug);
+async function populatePlaylistPage() {
+	const playlist = await getPlaylist(APPLE_MUSIC_PLAYLIST_NAME, PLAYLIST_SLUG);
 
 	await populatePageDescriptions(playlist);
 }
 
-populatePlaylistPage(SPOTIFY_PLAYLIST_ID);
+populatePlaylistPage();

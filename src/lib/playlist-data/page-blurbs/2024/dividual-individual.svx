@@ -1,6 +1,5 @@
 ---
 id: dividual-individual
-spotifyID: 3Q74p61vgqdsCBFQlOP1kQ
 permalink: /playlists/2024/dividual-individual
 number: 10
 name: Dividual Individual
@@ -9,7 +8,6 @@ img: /playlist-art/2024/dividual-individual.jpg
 duration: 300866
 explicit: false
 yearReleased: 2022
-popularity: 15
 previousLink: /playlists/2024/outside-all-the-time
 nextLink: /playlists/2024/before-you-gotta-go
 buyLink: https://yamawarashi.bandcamp.com/track/dividual-individual

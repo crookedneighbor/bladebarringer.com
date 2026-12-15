@@ -1,6 +1,5 @@
 ---
 id: borrow-trouble
-spotifyID: 461JI71P8eY2zUWAkyKs7b
 permalink: /playlists/2024/borrow-trouble
 number: 2
 name: Borrow Trouble
@@ -9,7 +8,6 @@ img: /playlist-art/2024/borrow-trouble.jpg
 duration: 245281
 explicit: false
 yearReleased: 2023
-popularity: 31
 previousLink: /playlists/2024/barley
 nextLink: /playlists/2024/bath-county
 buyLink: https://interscope.com/products/multitudes-cd?srsltid=AfmBOoq32f6DC4KwK1QIQsqTfeh6PIxvRRAmIN2jPsA2jlGdMNy_I06k

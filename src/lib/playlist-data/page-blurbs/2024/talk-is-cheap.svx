@@ -1,6 +1,5 @@
 ---
 id: talk-is-cheap
-spotifyID: 2dmsUyyoTUpAzTb0tsbAIZ
 permalink: /playlists/2024/talk-is-cheap
 number: 8
 name: Talk is Cheap
@@ -9,7 +8,6 @@ img: /playlist-art/2024/talk-is-cheap.jpg
 duration: 270937
 explicit: false
 yearReleased: 2024
-popularity: 29
 previousLink: /playlists/2024/albatross
 nextLink: /playlists/2024/outside-all-the-time
 buyLink: https://store.drdogmusic.com/products/dr-dog-lp

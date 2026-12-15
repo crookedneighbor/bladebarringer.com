@@ -1,6 +1,5 @@
 ---
 id: connect
-spotifyID: 3Oko2TgOzXPLlE2dbbsNKV
 permalink: /playlists/2024/connect
 number: 12
 name: Connect
@@ -9,7 +8,6 @@ img: /playlist-art/2024/connect.jpg
 duration: 310066
 explicit: false
 yearReleased: 2024
-popularity: 50
 previousLink: /playlists/2024/before-you-gotta-go
 nextLink: /playlists/2024/the-insulation
 buyLink: https://vampireweekend.store/collections/frontpage/products/only-god-was-above-us-black-vinyl-lp
@@ -58,7 +56,7 @@ lines: [
 artistWebsite: https://vampireweekend.com/
 ---
 
-Vampire Weekend put out a [great album this year](https://vampireweekend.store/collections/frontpage/products/only-god-was-above-us-cd), and there are many songs from it I enjoyed. It was a difficult choice between this one and [Classical](https://open.spotify.com/track/4DlGLD32K7shuL8ub067DL?si=75977d54f86b4f20).
+Vampire Weekend put out a [great album this year](https://vampireweekend.store/collections/frontpage/products/only-god-was-above-us-cd), and there are many songs from it I enjoyed. It was a difficult choice between this one and [Classical](https://music.apple.com/us/album/classical/1728945682?i=1728945686).
 
 Connect won out in the end because I love the piano, the production, the structure, everything.
 

@@ -1,6 +1,5 @@
 ---
 id: outside-all-the-time
-spotifyID: 0c84AMPnviUzGHWuCJUNuI
 permalink: /playlists/2024/outside-all-the-time
 number: 9
 name: Outside All the Time
@@ -9,7 +8,6 @@ img: /playlist-art/2024/outside-all-the-time.jpg
 duration: 228506
 explicit: false
 yearReleased: 2024
-popularity: 1
 previousLink: /playlists/2024/talk-is-cheap
 nextLink: /playlists/2024/dividual-individual
 buyLink: https://steveslagg.bandcamp.com/track/outside-all-the-time-2

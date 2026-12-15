@@ -11,7 +11,6 @@ export interface LyricLine {
 /** A song on a playlist, from the frontmatter of its page */
 export interface Track {
 	id: string;
-	spotifyID: string;
 	permalink: string;
 	number: number;
 	name: string;

@@ -1,6 +1,5 @@
 ---
 id: the-insulation
-spotifyID: 7EtodVcQtO0hMiq6lXtVg7
 permalink: /playlists/2024/the-insulation
 number: 13
 name: The Insulation
@@ -9,7 +8,6 @@ img: /playlist-art/2024/the-insulation.jpg
 duration: 256834
 explicit: false
 yearReleased: 2024
-popularity: 7
 previousLink: /playlists/2024/connect
 nextLink: /playlists/2024/lord-make-me-a-scorpion
 buyLink: https://menomena.bandcamp.com/track/the-insulation

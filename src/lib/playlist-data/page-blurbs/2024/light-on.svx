@@ -1,6 +1,5 @@
 ---
 id: light-on
-spotifyID: 7FcX8pHxQrbYHixaaiCLN3
 permalink: /playlists/2024/light-on
 number: 18
 name: Light On
@@ -9,7 +8,6 @@ img: /playlist-art/2024/light-on.jpg
 duration: 233463
 explicit: false
 yearReleased: 2024
-popularity: 37
 previousLink: /playlists/2024/fire-excape
 nextLink: /playlists/2024/feline-wave-race
 buyLink: https://dehdforever.bandcamp.com/track/light-on

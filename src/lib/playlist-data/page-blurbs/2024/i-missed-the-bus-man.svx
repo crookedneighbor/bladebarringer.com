@@ -1,6 +1,5 @@
 ---
 id: i-missed-the-bus-man
-spotifyID: 4rpKjm5pO1Wjflga7aCuSm
 permalink: /playlists/2024/i-missed-the-bus-man
 number: 20
 name: I Missed the Bus Man
@@ -9,7 +8,6 @@ img: /playlist-art/2024/i-missed-the-bus-man.jpg
 duration: 218491
 explicit: true
 yearReleased: 2023
-popularity: 4
 previousLink: /playlists/2024/feline-wave-race
 nextLink: /playlists/2024/pressed-2-death
 buyLink: https://jonnysdayout.bandcamp.com/track/i-missed-the-bus-man

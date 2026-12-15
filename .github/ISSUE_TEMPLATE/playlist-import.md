@@ -7,16 +7,15 @@ assignees: crookedneighbor
 ---
 
 - [ ] Initial playlist import
-  - [ ] Refresh any expired Spotify env variables
-  - [ ] Set playlist id and slug env variables
+  - [ ] Set the `APPLE_MUSIC_PLAYLIST_NAME` and `PLAYLIST_SLUG` env variables
   - [ ] run script `node ./scripts/populate-playlist.js`
 - [ ] metadata
   - [ ] double check all buy links are for the correct song
   - [ ] add any missing buy links
   - [ ] add artist website links
-  - [ ] verify explicit tag for each
+  - [ ] verify explicit tag for each (songs Apple Music search missed aren't marked)
   - [ ] verify no id requires the populating script to be adjusted
-  - [ ] add missing lyrics using lyrics-parser tool
+  - [ ] add missing lyrics
   - [ ] add blurbs for each song
 - [ ] Playlist metadata
   - [ ] add metadata for playlist

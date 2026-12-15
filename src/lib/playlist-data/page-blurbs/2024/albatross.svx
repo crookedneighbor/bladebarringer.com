@@ -1,6 +1,5 @@
 ---
 id: albatross
-spotifyID: 60sDbx6WosEmzOy2EwdzkI
 permalink: /playlists/2024/albatross
 number: 7
 name: Albatross
@@ -9,7 +8,6 @@ img: /playlist-art/2024/albatross.jpg
 duration: 194456
 explicit: false
 yearReleased: 2024
-popularity: 44
 previousLink: /playlists/2024/pretty-damn-lucky-kitchen-demo
 nextLink: /playlists/2024/talk-is-cheap
 buyLink: https://englishteacher.bandcamp.com/track/albatross

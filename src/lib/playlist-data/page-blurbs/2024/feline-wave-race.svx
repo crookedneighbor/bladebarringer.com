@@ -1,6 +1,5 @@
 ---
 id: feline-wave-race
-spotifyID: 62D9JFjTnGgF7REU7oI2AB
 permalink: /playlists/2024/feline-wave-race
 number: 19
 name: Feline Wave Race
@@ -9,7 +8,6 @@ img: /playlist-art/2024/feline-wave-race.jpg
 duration: 370879
 explicit: false
 yearReleased: 2024
-popularity: 8
 previousLink: /playlists/2024/light-on
 nextLink: /playlists/2024/i-missed-the-bus-man
 buyLink: https://napeyes.bandcamp.com/track/feline-wave-race
