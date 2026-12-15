@@ -4,6 +4,7 @@ permalink: /playlists/2025/every-painting-has-a-price
 number: 13
 name: Every Painting Has a Price (feat. Eryn Allen Kane & BJ Chicago Kid)
 artist: Saba & No ID
+album: From The Private Collection of Saba and No ID
 img: /playlist-art/2025/every-painting-has-a-price.jpg
 duration: 213240
 explicit: false

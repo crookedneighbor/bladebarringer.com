@@ -4,6 +4,7 @@ permalink: /playlists/2025/limelight
 number: 10
 name: Limelight
 artist: Tune-Yards
+album: Better Dreaming
 img: /playlist-art/2025/limelight.jpg
 duration: 228093
 explicit: false

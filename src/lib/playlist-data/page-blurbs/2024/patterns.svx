@@ -4,6 +4,7 @@ permalink: /playlists/2024/patterns
 number: 23
 name: Patterns
 artist: Laura Marling
+album: Patterns
 img: /playlist-art/2024/patterns.jpg
 duration: 260509
 explicit: false

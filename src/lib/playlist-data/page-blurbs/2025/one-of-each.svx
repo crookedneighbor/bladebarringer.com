@@ -4,6 +4,7 @@ permalink: /playlists/2025/one-of-each
 number: 22
 name: One of Each
 artist: Frankie Cosmos
+album: Different Talking
 img: /playlist-art/2025/one-of-each.jpg
 duration: 115739
 explicit: false

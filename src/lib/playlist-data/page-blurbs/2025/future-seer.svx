@@ -4,6 +4,7 @@ permalink: /playlists/2025/future-seer
 number: 11
 name: Future Seer
 artist: Tyson Motsenbocker
+album: Modern Worries
 img: /playlist-art/2025/future-seer.jpg
 duration: 241240
 explicit: false

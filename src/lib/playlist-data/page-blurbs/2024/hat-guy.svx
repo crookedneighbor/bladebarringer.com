@@ -4,6 +4,7 @@ permalink: /playlists/2024/hat-guy
 number: 24
 name: Hat Guy
 artist: Office Culture
+album: Enough
 img: /playlist-art/2024/hat-guy.jpg
 duration: 271200
 explicit: false

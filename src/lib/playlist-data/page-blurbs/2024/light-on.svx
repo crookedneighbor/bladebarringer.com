@@ -4,6 +4,7 @@ permalink: /playlists/2024/light-on
 number: 18
 name: Light On
 artist: Dehd
+album: Poetry
 img: /playlist-art/2024/light-on.jpg
 duration: 233463
 explicit: false

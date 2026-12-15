@@ -4,6 +4,7 @@ permalink: /playlists/2024/connect
 number: 12
 name: Connect
 artist: Vampire Weekend
+album: Only God Was Above Us
 img: /playlist-art/2024/connect.jpg
 duration: 310066
 explicit: false

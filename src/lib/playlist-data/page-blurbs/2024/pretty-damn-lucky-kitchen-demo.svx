@@ -4,6 +4,7 @@ permalink: /playlists/2024/pretty-damn-lucky-kitchen-demo
 number: 6
 name: pretty damn lucky - kitchen demo
 artist: Father Yaga
+album: Home Stories
 img: /playlist-art/2024/pretty-damn-lucky-kitchen-demo.jpg
 duration: 209998
 explicit: false

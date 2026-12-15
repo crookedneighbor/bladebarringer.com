@@ -4,6 +4,7 @@ permalink: /playlists/2025/my-fun
 number: 8
 name: My Fun
 artist: Suki Waterhouse
+album: My Fun
 img: /playlist-art/2025/my-fun.jpg
 duration: 162291
 explicit: false

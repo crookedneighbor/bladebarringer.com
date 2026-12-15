@@ -15,6 +15,8 @@ export interface Track {
 	number: number;
 	name: string;
 	artist: string;
+	/** Without " - Single" or " - EP"; older playlists don't have it */
+	album?: string;
 	img: string;
 	/** In milliseconds */
 	duration: number;

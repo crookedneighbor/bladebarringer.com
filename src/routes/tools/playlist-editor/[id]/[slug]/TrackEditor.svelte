@@ -4,6 +4,7 @@
 	import { untrack } from 'svelte';
 	import { linesFromText, pullQuote, tidyLines, type LyricLine } from '#lib/playlists/playlist.js';
 	import type { PageData } from './$types';
+	import { reviewSearches } from '../../review-searches.js';
 
 	let { data, message }: { data: PageData; message?: string } = $props();
 
@@ -28,6 +29,8 @@
 	let dirty = $derived(snapshot() !== saved);
 	let saving = $state(false);
 	let justSaved = $state(false);
+
+	const searches = reviewSearches(initial.track);
 
 	let sharedCount = $derived(lines.filter((line) => line.words && line.share).length);
 
@@ -106,7 +109,7 @@
 <svelte:window {onkeydown} />
 
 <div
-	class="grid h-screen grid-cols-[minmax(420px,1fr)_minmax(0,1.1fr)] bg-dream-navy text-dream-cream"
+	class="grid h-screen grid-cols-[minmax(420px,1fr)_minmax(0,1.1fr)] grid-rows-[minmax(0,1fr)] bg-dream-navy text-dream-cream"
 >
 	<form
 		bind:this={form}
@@ -172,7 +175,7 @@
 			</span>
 		</header>
 
-		<div class="flex min-h-0 flex-col gap-10 overflow-y-auto px-6 py-6">
+		<div class="relative flex min-h-0 flex-col gap-10 overflow-y-auto px-6 py-6">
 			<div class="flex items-center gap-4">
 				<img src={data.track.img} alt="" width="72" height="72" class="size-18 object-cover" />
 				<div class="flex min-w-0 flex-col">
@@ -268,6 +271,25 @@
 
 			<section class="flex flex-col gap-3" aria-labelledby="blurb-heading">
 				<h2 id="blurb-heading" class="text-xl font-medium">Why it's here</h2>
+				<nav aria-labelledby="searches-heading" class="flex flex-col gap-2">
+					<h3 id="searches-heading" class="text-[15px] text-dream-cream/70">
+						Find something to quote, about {initial.track.album ?? initial.track.name}
+					</h3>
+					<ul class="flex flex-wrap gap-1.5">
+						{#each searches as search (search.label)}
+							<li>
+								<a
+									href={search.href}
+									target="_blank"
+									rel="noreferrer"
+									class="inline-flex items-center border border-dream-teal px-2 py-0.5 text-[14px] hover:border-dream-mint hover:text-dream-mint"
+								>
+									{search.label} ↗
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</nav>
 				<label class="flex flex-col gap-1.5">
 					<span class="sr-only">Blurb</span>
 					<textarea

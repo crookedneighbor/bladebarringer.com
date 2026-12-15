@@ -4,6 +4,7 @@ permalink: /playlists/2024/parallel-play
 number: 16
 name: Parallel Play
 artist: Silje Sweets
+album: Like Moss Hugs a Tree
 img: /playlist-art/2024/parallel-play.jpg
 duration: 195200
 explicit: false

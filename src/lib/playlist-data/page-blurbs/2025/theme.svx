@@ -4,6 +4,7 @@ permalink: /playlists/2025/theme
 number: 5
 name: Theme (feat. Jarrett Gilgore, Kafari & Bobbie Johnston)
 artist: Abderraouf B Grissa & Dan Drohan
+album: Theme (feat. Jarrett Gilgore, Kafari & Bobbie Johnston)
 img: /playlist-art/2025/theme.jpg
 duration: 196642
 explicit: false

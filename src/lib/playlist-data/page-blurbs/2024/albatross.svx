@@ -4,6 +4,7 @@ permalink: /playlists/2024/albatross
 number: 7
 name: Albatross
 artist: English Teacher
+album: This Could Be Texas
 img: /playlist-art/2024/albatross.jpg
 duration: 194456
 explicit: false

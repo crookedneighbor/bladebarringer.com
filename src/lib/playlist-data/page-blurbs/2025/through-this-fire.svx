@@ -4,6 +4,7 @@ permalink: /playlists/2025/through-this-fire
 number: 23
 name: Through This Fire
 artist: The Mountain Goats
+album: Through This Fire Across from Peter Balkan
 img: /playlist-art/2025/through-this-fire.jpg
 duration: 198740
 explicit: false

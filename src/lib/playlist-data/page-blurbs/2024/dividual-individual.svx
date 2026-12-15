@@ -4,6 +4,7 @@ permalink: /playlists/2024/dividual-individual
 number: 10
 name: Dividual Individual
 artist: Yama Warashi
+album: Crispy Moon
 img: /playlist-art/2024/dividual-individual.jpg
 duration: 300866
 explicit: false

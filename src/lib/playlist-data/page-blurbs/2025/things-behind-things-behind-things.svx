@@ -4,6 +4,7 @@ permalink: /playlists/2025/things-behind-things-behind-things
 number: 25
 name: THINGS BEHIND THINGS BEHIND THINGS
 artist: Bon Iver
+album: SABLE, fABLE
 img: /playlist-art/2025/things-behind-things-behind-things.jpg
 duration: 200589
 explicit: false

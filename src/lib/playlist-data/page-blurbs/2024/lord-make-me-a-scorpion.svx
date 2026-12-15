@@ -4,6 +4,7 @@ permalink: /playlists/2024/lord-make-me-a-scorpion
 number: 14
 name: Lord, Make Me A Scorpion
 artist: Creekbed Carter Hogan
+album: Creekbed Carter
 img: /playlist-art/2024/lord-make-me-a-scorpion.jpg
 duration: 322164
 explicit: false

@@ -4,6 +4,7 @@ permalink: /playlists/2024/the-insulation
 number: 13
 name: The Insulation
 artist: Menomena
+album: The Insulation EP
 img: /playlist-art/2024/the-insulation.jpg
 duration: 256834
 explicit: false

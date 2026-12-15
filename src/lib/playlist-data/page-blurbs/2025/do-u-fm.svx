@@ -4,6 +4,7 @@ permalink: /playlists/2025/do-u-fm
 number: 6
 name: Do U FM
 artist: Eliza Niemi
+album: Progress Bakery
 img: /playlist-art/2025/do-u-fm.jpg
 duration: 103013
 explicit: false

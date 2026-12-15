@@ -4,6 +4,7 @@ permalink: /playlists/2024/missing-out
 number: 4
 name: Missing Out
 artist: Maya Hawke
+album: Chaos Angel
 img: /playlist-art/2024/missing-out.jpg
 duration: 217320
 explicit: false

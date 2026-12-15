@@ -4,6 +4,7 @@ permalink: /playlists/2025/easier-said-than-done
 number: 19
 name: Easier Said Than Done
 artist: Pool Kids
+album: Easier Said Than Done
 img: /playlist-art/2025/easier-said-than-done.jpg
 duration: 185905
 explicit: false

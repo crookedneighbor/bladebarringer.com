@@ -25,6 +25,8 @@ export async function load({ params }) {
 			number: track.number,
 			name: track.name,
 			artist: track.artist,
+			album: track.album,
+			buyLink: track.buyLink,
 			img: track.img,
 			permalink: track.permalink,
 			explicit: Boolean(track.explicit),

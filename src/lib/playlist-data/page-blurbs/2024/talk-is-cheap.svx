@@ -4,6 +4,7 @@ permalink: /playlists/2024/talk-is-cheap
 number: 8
 name: Talk is Cheap
 artist: Dr. Dog
+album: Dr. Dog
 img: /playlist-art/2024/talk-is-cheap.jpg
 duration: 270937
 explicit: false

@@ -4,6 +4,7 @@ permalink: /playlists/2024/feline-wave-race
 number: 19
 name: Feline Wave Race
 artist: Nap Eyes
+album: The Neon Gate
 img: /playlist-art/2024/feline-wave-race.jpg
 duration: 370879
 explicit: false

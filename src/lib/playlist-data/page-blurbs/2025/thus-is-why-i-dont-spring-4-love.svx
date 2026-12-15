@@ -4,6 +4,7 @@ permalink: /playlists/2025/thus-is-why-i-dont-spring-4-love
 number: 16
 name: ..THUS IS WHY ( I DON’T SPRING 4 LOVE )
 artist: Saya Gray
+album: SAYA
 img: /playlist-art/2025/thus-is-why-i-dont-spring-4-love.jpg
 duration: 209101
 explicit: false

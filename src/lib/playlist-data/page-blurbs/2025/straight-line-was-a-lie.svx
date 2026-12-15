@@ -4,6 +4,7 @@ permalink: /playlists/2025/straight-line-was-a-lie
 number: 1
 name: Straight Line Was a Lie
 artist: The Beths
+album: Straight Line Was a Lie
 img: /playlist-art/2025/straight-line-was-a-lie.jpg
 duration: 244840
 explicit: false

@@ -4,6 +4,7 @@ permalink: /playlists/2024/before-you-gotta-go
 number: 11
 name: Before You Gotta Go
 artist: Courtney Barnett
+album: Things Take Time, Take Time
 img: /playlist-art/2024/before-you-gotta-go.jpg
 duration: 225632
 explicit: false

@@ -4,6 +4,7 @@ permalink: /playlists/2025/field-of-hopes-and-dreams
 number: 18
 name: Field of Hopes and Dreams
 artist: Toby Fox
+album: DELTARUNE Chapter 1 (Original Game Soundtrack)
 img: /playlist-art/2025/field-of-hopes-and-dreams.jpg
 duration: 161280
 explicit: false

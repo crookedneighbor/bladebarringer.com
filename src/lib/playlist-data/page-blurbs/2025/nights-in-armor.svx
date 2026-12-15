@@ -4,6 +4,7 @@ permalink: /playlists/2025/nights-in-armor
 number: 3
 name: Nights in Armor
 artist: Water From Your Eyes
+album: It's a Beautiful Place
 img: /playlist-art/2025/nights-in-armor.jpg
 duration: 189650
 explicit: false

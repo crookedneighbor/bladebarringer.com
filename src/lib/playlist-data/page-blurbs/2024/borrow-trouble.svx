@@ -4,6 +4,7 @@ permalink: /playlists/2024/borrow-trouble
 number: 2
 name: Borrow Trouble
 artist: Feist
+album: Multitudes
 img: /playlist-art/2024/borrow-trouble.jpg
 duration: 245281
 explicit: false

@@ -18,7 +18,7 @@
 </script>
 
 <div
-	class="grid h-screen grid-cols-[minmax(420px,1fr)_minmax(0,1.1fr)] bg-dream-navy text-dream-cream"
+	class="grid h-screen grid-cols-[minmax(420px,1fr)_minmax(0,1.1fr)] grid-rows-[minmax(0,1fr)] bg-dream-navy text-dream-cream"
 >
 	<div class="flex min-h-0 flex-col gap-10 overflow-y-auto px-6 py-6">
 		<form

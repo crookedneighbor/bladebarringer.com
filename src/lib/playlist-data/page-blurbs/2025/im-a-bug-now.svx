@@ -4,6 +4,7 @@ permalink: /playlists/2025/im-a-bug-now
 number: 9
 name: I'm a Bug Now
 artist: Thomas Flynn
+album: Fun Bug Songs (Hell)
 img: /playlist-art/2025/im-a-bug-now.jpg
 duration: 153142
 explicit: false

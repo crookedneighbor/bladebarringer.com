@@ -4,6 +4,7 @@ permalink: /playlists/2024/suck-the-blood-from-my-wound
 number: 5
 name: Suck the Blood from My Wound
 artist: Ezra Furman
+album: Transangelic Exodus
 img: /playlist-art/2024/suck-the-blood-from-my-wound.jpg
 duration: 289000
 explicit: false

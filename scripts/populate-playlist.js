@@ -82,7 +82,6 @@ TODO`;
 
 				const lyrics = await getLyrics(track);
 				track.lines = lyrics ?? [];
-				delete track.album;
 
 				const trackArtPath = resolvePath(playlistArtPath, `${track.id}.jpg`);
 				if (track.artworkFile) {

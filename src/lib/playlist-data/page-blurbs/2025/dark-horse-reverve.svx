@@ -4,6 +4,7 @@ permalink: /playlists/2025/dark-horse-reverve
 number: 12
 name: Dark Horse Reverve
 artist: The Shanghai Restoration Project
+album: Dark Horse Reverve
 img: /playlist-art/2025/dark-horse-reverve.jpg
 duration: 217570
 explicit: false

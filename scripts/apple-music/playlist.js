@@ -63,6 +63,11 @@ function exportArtwork(playlistName, number) {
 	return jpeg;
 }
 
+/** The album's name, without Apple's " - Single" or " - EP" on the end */
+export function albumTitle(album) {
+	return album.replace(/ - (Single|EP)$/, '');
+}
+
 /**
  * A playlist from the Music app, in the shape the pages are written from. The
  * Apple Music link, artwork and explicit flag come from the iTunes Search API.
@@ -91,15 +96,14 @@ export async function getPlaylist(name, slug) {
 			number: index + 1,
 			name: song.name,
 			artist: song.artist,
+			album: albumTitle(song.album),
 			img: match?.artworkUrl100.replace('100x100bb', '640x640bb'),
 			// a file to copy instead, when there's no artwork from Apple Music
 			artworkFile: match ? undefined : exportArtwork(name, index + 1),
 			duration: song.duration,
 			explicit: match?.trackExplicitness === 'explicit',
 			yearReleased: song.year,
-			appleMusicLink: match && appleMusicLink(match),
-			// for finding the lyrics; not saved with the song
-			album: song.album
+			appleMusicLink: match && appleMusicLink(match)
 		};
 	}
 

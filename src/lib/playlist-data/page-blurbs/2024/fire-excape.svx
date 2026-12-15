@@ -4,6 +4,7 @@ permalink: /playlists/2024/fire-excape
 number: 17
 name: Fire Excape
 artist: Zsela
+album: Fire Excape
 img: /playlist-art/2024/fire-excape.jpg
 duration: 198184
 explicit: false

@@ -4,6 +4,7 @@ permalink: /playlists/2024/pressed-2-death
 number: 21
 name: Pressed 2 Death
 artist: illuminati hotties
+album: Kiss Yr Frenemies
 img: /playlist-art/2024/pressed-2-death.jpg
 duration: 135026
 explicit: false

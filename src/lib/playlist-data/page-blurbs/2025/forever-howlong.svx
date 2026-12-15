@@ -4,6 +4,7 @@ permalink: /playlists/2025/forever-howlong
 number: 20
 name: Forever Howlong
 artist: Black Country, New Road
+album: Forever Howlong
 img: /playlist-art/2025/forever-howlong.jpg
 duration: 288143
 explicit: false

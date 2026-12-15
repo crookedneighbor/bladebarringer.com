@@ -4,6 +4,7 @@ permalink: /playlists/2024/bath-county
 number: 3
 name: Bath County
 artist: Wednesday
+album: Rat Saw God
 img: /playlist-art/2024/bath-county.jpg
 duration: 190105
 explicit: false

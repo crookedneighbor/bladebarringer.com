@@ -4,6 +4,7 @@ permalink: /playlists/2025/wraith-pinned-to-the-mist-and-other-games-remastered-
 number: 17
 name: Wraith Pinned to the Mist and Other Games (Remastered 2025)
 artist: of Montreal
+album: Wraith Pinned to the Mist and Other Games (Remastered 2025)
 img: /playlist-art/2025/wraith-pinned-to-the-mist-and-other-games-remastered-2025.jpg
 duration: 255663
 explicit: false

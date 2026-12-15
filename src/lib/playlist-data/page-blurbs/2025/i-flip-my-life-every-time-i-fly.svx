@@ -4,6 +4,7 @@ permalink: /playlists/2025/i-flip-my-life-every-time-i-fly
 number: 15
 name: I Flip My Life Every Time I Fly
 artist: The Pro-Teens
+album: I Flip My Life Every Time I Fly
 img: /playlist-art/2025/i-flip-my-life-every-time-i-fly.jpg
 duration: 181760
 explicit: false

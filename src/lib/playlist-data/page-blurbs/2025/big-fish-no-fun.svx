@@ -4,6 +4,7 @@ permalink: /playlists/2025/big-fish-no-fun
 number: 7
 name: Big Fish/No Fun
 artist: Rosie Tucker
+album: UTOPIA NOW!
 img: /playlist-art/2025/big-fish-no-fun.jpg
 duration: 203173
 explicit: false

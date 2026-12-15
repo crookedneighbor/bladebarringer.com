@@ -4,6 +4,7 @@ permalink: /playlists/2025/cotton-mouth
 number: 21
 name: Cotton Mouth
 artist: fanclubwallet
+album: Cotton Mouth
 img: /playlist-art/2025/cotton-mouth.jpg
 duration: 202750
 explicit: false

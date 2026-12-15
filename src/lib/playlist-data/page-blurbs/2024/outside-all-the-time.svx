@@ -4,6 +4,7 @@ permalink: /playlists/2024/outside-all-the-time
 number: 9
 name: Outside All the Time
 artist: Steve Slagg
+album: I Don't Want to Get Adjusted to This World
 img: /playlist-art/2024/outside-all-the-time.jpg
 duration: 228506
 explicit: false

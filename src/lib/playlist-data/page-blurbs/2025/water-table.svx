@@ -4,6 +4,7 @@ permalink: /playlists/2025/water-table
 number: 4
 name: Water Table
 artist: Cola
+album: Deep in View
 img: /playlist-art/2025/water-table.jpg
 duration: 243693
 explicit: false
