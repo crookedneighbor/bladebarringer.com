@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { crc32 } from 'node:zlib';
-import { pngFromDataURL, shareImagePath, stampFor, stampOf, withStamp } from './share-image';
+import {
+	playlistImagePath,
+	pngFromDataURL,
+	shareImagePath,
+	stampFor,
+	stampOf,
+	withStamp
+} from './share-image';
 
 /** A 1×1 PNG */
 const PIXEL =
@@ -57,5 +64,7 @@ describe('share images from the editor', () => {
 		);
 		expect(() => shareImagePath('2025', '../../secrets')).toThrow();
 		expect(() => shareImagePath('..', 'x')).toThrow();
+		expect(playlistImagePath('2025')).toMatch(/static\/og-shares\/playlists\/2025\.png$/);
+		expect(() => playlistImagePath('../2025')).toThrow();
 	});
 });

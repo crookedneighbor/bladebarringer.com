@@ -1,11 +1,36 @@
 import { fail } from '@sveltejs/kit';
 import { readSVX, writeSVX } from '#lib/server/svx-file.js';
 import type { Track } from '#lib/playlists/playlist.js';
-import { cardKey, shareCardFor } from '#lib/playlists/share-card.js';
-import { pngFromDataURL, saveShareImage, shareImageStatus } from '#lib/server/share-image.js';
+import {
+	cardKey,
+	playlistCardFor,
+	playlistCardKey,
+	shareCardFor
+} from '#lib/playlists/share-card.js';
+import {
+	playlistImageStatus,
+	playlistImageURL,
+	pngFromDataURL,
+	savePlaylistImage,
+	saveShareImage,
+	shareImageStatus
+} from '#lib/server/share-image.js';
 import { existingSVX, isTODO, pageFromText, requireDev } from '../editor.server.js';
 
 export const prerender = false;
+
+/** What goes on the playlist's picture, from its file's metadata and its songs' covers */
+async function playlistCard(id: string, playlist: Record<string, unknown>) {
+	const tracks = await Promise.all(
+		(playlist.tracks as string)
+			.split('|')
+			.map(async (slug) => (await readSVX(existingSVX(id, slug))).metadata as Track)
+	);
+	return playlistCardFor(
+		{ slug: id, name: playlist.name as string, image: playlist.image as string },
+		tracks
+	);
+}
 
 export async function load({ params }) {
 	requireDev();
@@ -31,6 +56,11 @@ export async function load({ params }) {
 		})
 	);
 
+	const card = playlistCardFor(
+		{ slug: params.id, name: playlist.name as string, image: playlist.image as string },
+		tracks
+	);
+
 	return {
 		og: { title: `Editing ${playlist.name}`, description: '', image: '' },
 		playlist: {
@@ -40,7 +70,12 @@ export async function load({ params }) {
 			permalink: playlist.permalink as string
 		},
 		intro: isTODO(page) ? '' : page.trim(),
-		tracks
+		tracks,
+		card,
+		shareImage: {
+			url: playlistImageURL(params.id),
+			status: playlistImageStatus(params.id, playlistCardKey(card))
+		}
 	};
 }
 
@@ -54,13 +89,25 @@ export const actions = {
 			return fail(400, { message: 'The playlist needs a name' });
 		}
 
+		const shareImage = form.get('shareImage');
+		const png = typeof shareImage === 'string' && shareImage ? pngFromDataURL(shareImage) : null;
+		if (shareImage && !png) {
+			return fail(400, { message: 'Could not read the share image' });
+		}
+
 		const { metadata } = await readSVX(path);
 		const intro = String(form.get('intro') ?? '');
-		writeSVX(path, pageFromText(intro.trim() ? intro : 'TODO'), {
+		const saved = {
 			...metadata,
 			name,
 			description: String(form.get('description') ?? '').trim()
-		});
+		};
+		writeSVX(path, pageFromText(intro.trim() ? intro : 'TODO'), saved);
+		if (png) {
+			// noted with the card the saved playlist makes, so the picture is only
+			// current if the editor drew what was saved
+			savePlaylistImage(params.id, png, playlistCardKey(await playlistCard(params.id, saved)));
+		}
 		return { saved: true };
 	},
 

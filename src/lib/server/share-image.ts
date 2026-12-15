@@ -1,4 +1,4 @@
-// Saving songs' share images into static/, and telling whether one's up to
+// Saving songs' and playlists' share images into static/, and telling whether one's up to
 // date. Each picture carries a note of what was on it (a hash of its card's
 // key, in a PNG text chunk), so a song whose picture shows something else,
 // or an older design, can be told apart without keeping a record anywhere else.
@@ -26,6 +26,19 @@ export function shareImagePath(playlistID: string, trackID: string) {
 /** The address the site serves a song's picture at */
 export function shareImageURL(playlistID: string, trackID: string) {
 	return `/og-shares/playlists/${playlistID}/${trackID}.png`;
+}
+
+/** Where a playlist's picture is saved, beside the folder of its songs' */
+export function playlistImagePath(playlistID: string) {
+	if (!/^[a-z0-9-]+$/.test(playlistID)) {
+		throw new Error(`Not a playlist: ${playlistID}`);
+	}
+	return resolve('static', 'og-shares', 'playlists', `${playlistID}.png`);
+}
+
+/** The address the site serves a playlist's picture at */
+export function playlistImageURL(playlistID: string) {
+	return `/og-shares/playlists/${playlistID}.png`;
 }
 
 /** A short note of what's on a picture, from its card's key */
@@ -114,11 +127,21 @@ export function pngFromDataURL(dataURL: string): Buffer | null {
 	return chunksOf(png) ? png : null;
 }
 
-/** Saves a song's picture, noting what's on it */
-export function saveShareImage(playlistID: string, trackID: string, png: Buffer, key: string) {
-	const path = shareImagePath(playlistID, trackID);
+function saveStamped(path: string, png: Buffer, key: string) {
 	mkdirSync(dirname(path), { recursive: true });
 	writeFileSync(path, withStamp(png, stampFor(key)));
+}
+
+function statusOf(path: string, key: string): ShareImageStatus {
+	if (!existsSync(path)) {
+		return 'missing';
+	}
+	return stampOf(readFileSync(path)) === stampFor(key) ? 'current' : 'stale';
+}
+
+/** Saves a song's picture, noting what's on it */
+export function saveShareImage(playlistID: string, trackID: string, png: Buffer, key: string) {
+	saveStamped(shareImagePath(playlistID, trackID), png, key);
 }
 
 /** Whether a song has a picture, and whether it shows what the song's card would now */
@@ -127,9 +150,15 @@ export function shareImageStatus(
 	trackID: string,
 	key: string
 ): ShareImageStatus {
-	const path = shareImagePath(playlistID, trackID);
-	if (!existsSync(path)) {
-		return 'missing';
-	}
-	return stampOf(readFileSync(path)) === stampFor(key) ? 'current' : 'stale';
+	return statusOf(shareImagePath(playlistID, trackID), key);
+}
+
+/** Saves a playlist's picture, noting what's on it */
+export function savePlaylistImage(playlistID: string, png: Buffer, key: string) {
+	saveStamped(playlistImagePath(playlistID), png, key);
+}
+
+/** Whether a playlist has a picture, and whether it shows what the playlist's card would now */
+export function playlistImageStatus(playlistID: string, key: string): ShareImageStatus {
+	return statusOf(playlistImagePath(playlistID), key);
 }

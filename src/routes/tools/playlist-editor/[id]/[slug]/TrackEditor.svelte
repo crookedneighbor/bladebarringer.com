@@ -5,6 +5,7 @@
 	import { linesFromText, pullQuote, tidyLines, type LyricLine } from '#lib/playlists/playlist.js';
 	import type { PageData } from './$types';
 	import { reviewSearches } from '../../review-searches.js';
+	import { CardDrawing } from '../../card-drawing.svelte.js';
 	import { CARD_FONTS_URL, cardKey, renderCard, shareCardFor } from '#lib/playlists/share-card.js';
 
 	let { data, message }: { data: PageData; message?: string } = $props();
@@ -43,50 +44,15 @@
 	let needsImage = $derived(cardKey(card) !== imageKey);
 	let dirty = $derived(snapshot() !== saved || needsImage);
 
-	let cardCanvas: HTMLCanvasElement;
-	let drawing: Promise<unknown> = Promise.resolve();
-	let drawnKey: string | undefined;
-	let drawError = $state('');
+	const drawing = new CardDrawing();
 	$effect(() => {
 		const drawn = card;
-		const key = cardKey(drawn);
-		// each drawing is made apart and only the latest is shown, so one that
-		// finishes late can't cover a newer one
-		const latest = (drawing = renderCard(drawn).then(
-			(picture) => {
-				if (drawing !== latest) {
-					return;
-				}
-				cardCanvas.width = picture.width;
-				cardCanvas.height = picture.height;
-				cardCanvas.getContext('2d')?.drawImage(picture, 0, 0);
-				drawnKey = key;
-				drawError = '';
-			},
-			(error: Error) => {
-				if (drawing === latest) {
-					drawError = `Couldn't draw the share image: ${error.message}`;
-				}
-			}
-		));
+		drawing.draw(cardKey(drawn), () => renderCard(drawn));
 	});
 
-	/** The share image as it's now drawn, once the drawing catches up with the lines */
-	async function currentImage() {
-		const key = cardKey(card);
-		while (drawnKey !== key) {
-			const waitingFor = drawing;
-			await waitingFor;
-			if (waitingFor === drawing && drawnKey !== key) {
-				return undefined;
-			}
-		}
-		return { key, url: cardCanvas.toDataURL('image/png') };
-	}
-
 	let imageStatus = $derived.by(() => {
-		if (drawError) {
-			return drawError;
+		if (drawing.error) {
+			return drawing.error;
 		}
 		if (!needsImage) {
 			return 'Saved, and up to date.';
@@ -191,7 +157,7 @@
 		use:enhance={async ({ formData }) => {
 			saving = true;
 			const submitted = snapshot();
-			const image = needsImage ? await currentImage() : undefined;
+			const image = needsImage ? await drawing.current(cardKey(card)) : undefined;
 			if (image) {
 				formData.set('shareImage', image.url);
 			}
@@ -284,7 +250,7 @@
 					{imageStatus}
 				</p>
 				<canvas
-					bind:this={cardCanvas}
+					bind:this={drawing.canvas}
 					class="aspect-[1200/630] w-full border-2 border-dream-teal bg-dream-cream"
 					aria-label="The picture shown when the song's page is shared"
 				></canvas>

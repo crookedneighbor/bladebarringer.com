@@ -54,6 +54,15 @@ export function youTubeMusicURL(track: Pick<Track, 'name' | 'artist'>) {
 	return `https://music.youtube.com/search?q=${searchTerm(track)}`;
 }
 
+/** "2024 - Patterns in Repeat" is the year "2024" over the title "Patterns in Repeat"; a name without a year is all title */
+export function playlistTitle(name: string) {
+	const [year, ...rest] = name.split(' - ');
+	if (rest.length === 0) {
+		return { year: '', title: name };
+	}
+	return { year, title: rest.join(' - ') };
+}
+
 /** "3:14" */
 export function formatTrackTime(ms: number) {
 	const seconds = Math.round(ms / 1000);
