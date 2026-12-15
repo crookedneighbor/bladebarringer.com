@@ -1,0 +1,59 @@
+---
+id: wraith-pinned-to-the-mist-and-other-games-remastered-2025
+permalink: /playlists/2025/wraith-pinned-to-the-mist-and-other-games-remastered-2025
+number: 17
+name: Wraith Pinned to the Mist and Other Games (Remastered 2025)
+artist: of Montreal
+album: Wraith Pinned to the Mist and Other Games (Remastered 2025)
+img: /playlist-art/2025/wraith-pinned-to-the-mist-and-other-games-remastered-2025.jpg
+duration: 255663
+explicit: false
+yearReleased: 2005
+appleMusicLink: https://music.apple.com/us/album/wraith-pinned-to-the-mist-and-other-games-remastered-2025/1794219575?i=1794219576
+previousLink: /playlists/2025/thus-is-why-i-dont-spring-4-love
+nextLink: /playlists/2025/field-of-hopes-and-dreams
+buyLink: https://ofmontreal.bandcamp.com/track/wraith-pinned-to-the-mist-and-other-games-remastered-2025
+bandcampID: 112109141
+lines: [
+   { position: 34590, words: "Let's have bizarre celebrations" },
+   { position: 38660, words: "Let's forget who forget, why forget where" },
+   { position: 42990, words: "We'll have bizarre celebrations" },
+   { position: 46350, words: "I play the satyr in Cyprus" },
+   { position: 48990, words: "Hear the bravians tripare" },
+   { position: 51980, words: "Let's pretend we don't exist", share: true },
+   { position: 55690, words: "Let's pretend we're in Antarctica", share: true },
+   { position: 59390, words: "Let's pretend we don't exist", share: true },
+   { position: 63100, words: "Let's pretend we're in Antarctica", share: true },
+   { position: 68240, words: "Let's have bizarre celebrations" },
+   { position: 72170, words: "Let's forget when, forget what, forget how" },
+   { position: 76270, words: "We'll have bizarre celebrations" },
+   { position: 79870, words: "We'll play Tristan and his holdere, but make sure I see Whitesail" },
+   { position: 85110, words: "Let's pretend we don't exist" },
+   { position: 88950, words: "Let's pretend we're in Antarctica" },
+   { position: 92720, words: "Let's pretend we don't exist" },
+   { position: 96780, words: "Let's pretend we're in Antarctica" },
+   { position: 108010, words: "Maybe I'll never die, I'll just keep growing younger with you" },
+   { position: 113950, words: "And you'll grow younger too" },
+   { position: 116390, words: "Now it seems too lovely to be true" },
+   { position: 121640, words: "But I know the best things always do" },
+   { position: 126400, words: "Let's pretend we don't exist" },
+   { position: 130150, words: "Let's pretend we're in Antarctica" },
+   { position: 133970, words: "Let's pretend we don't exist" },
+   { position: 137520, words: "Let's pretend we're in Antarctica" },
+   { position: 141390, words: "Let's pretend we don't exist" },
+   { position: 145580, words: "Let's pretend we're in Antarctica" },
+   { position: 149690, words: "Let's pretend we don't exist" },
+   { position: 153520, words: "Let's pretend we're in Antarctica" },
+   { position: 157700, words: "Let's pretend we don't exist" },
+   { position: 161520, words: "Let's pretend we're in Antarctica" },
+   { position: 165590, words: "Let's pretend we don't exist" },
+   { position: 169260, words: "Let's pretend we're in Antarctica" },
+   { position: 173430, words: "Let's pretend we don't exist" },
+   { position: 177330, words: "Let's pretend we're in Antarctica" },
+   { position: 181550, words: "Let's pretend we don't exist" },
+   { position: 185300, words: "Let's pretend we're in Antarctica" }
+]
+artistWebsite: https://www.ofmontreal.net/
+---
+
+TODO
