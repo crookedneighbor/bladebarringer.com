@@ -1,0 +1,65 @@
+---
+id: my-fun
+permalink: /playlists/2025/my-fun
+number: 8
+name: My Fun
+artist: Suki Waterhouse
+img: /playlist-art/2025/my-fun.jpg
+duration: 162291
+explicit: false
+yearReleased: 2024
+appleMusicLink: https://music.apple.com/us/album/my-fun/1736964516?i=1736964517
+previousLink: /playlists/2025/big-fish-no-fun
+nextLink: /playlists/2025/im-a-bug-now
+buyLink: https://sukiwaterhouse.bandcamp.com/track/my-fun
+bandcampID: 1282760508
+lines: [
+   { position: 110, words: "The sun shines on people (like Paris in the fall), yes" },
+   { position: 4010, words: "Oh yeah, let's go, go!" },
+   { position: 9240, words: "Blood on the grass, blood on my knees" },
+   { position: 11960, words: "Waited so long to find some peace" },
+   { position: 14820, words: "Call up the past, scream on the breeze" },
+   { position: 17620, words: "You make me laugh, you bless my sneeze" },
+   { position: 20130, words: "Take off my shoes and put yours on" },
+   { position: 22910, words: "They feel heavy, but I feel strong" },
+   { position: 25770, words: "Take a hike up to the top of the sun" },
+   { position: 28320, words: "God, it feels good to find someone" },
+   { position: 30930, words: "Who loves me" },
+   { position: 36540, words: "Who loves me like" },
+   { position: 41780, words: "I love my fun, whoo!" },
+   { position: 47550, words: "So strip off your clothes, step into the sea" },
+   { position: 50790, words: "Skinny-dip tripping where no one sees" },
+   { position: 53240, words: "Back in the arms of make-believe" },
+   { position: 56290, words: "Back to the shade of the cherry tree" },
+   { position: 59170, words: "Building fires, jumping planes" },
+   { position: 61680, words: "Nothing to do and nothing to say" },
+   { position: 64280, words: "But love me like" },
+   { position: 69000, words: "I love my fun (whoo)" },
+   { position: 75430, words: "God, you're so pretty I fell to the floor" },
+   { position: 78380, words: "You helped me back up and kissed my lips sore" },
+   { position: 80870, words: "Pack up your bags and head out the door" },
+   { position: 83960, words: "Never felt so damn turned on before" },
+   { position: 86510, words: "Everyone said I'm too crazy to keep" },
+   { position: 89040, words: "But you're the one who sweeps me off of my feet" },
+   { position: 91820, words: "Babe, you give me honey that keeps me sweet" },
+   { position: 94470, words: "Lately, I've been thinking you're the one for me" },
+   { position: 97210, words: "'Cause you love me" },
+   { position: 102550, words: "'Cause you love me like" },
+   { position: 107880, words: "I love my fun (yeah)" },
+   { position: 120830, words: "Close your eyes" },
+   { position: 123290, words: "Love me now" },
+   { position: 130450, words: "You got a good woman" },
+   { position: 132460, words: "Yeah, babe, you got a good woman" },
+   { position: 135010, words: "You got a good woman" },
+   { position: 137690, words: "Yeah, babe, you got a good woman" },
+   { position: 140170, words: "You got a good woman" },
+   { position: 142990, words: "Yeah, babe, you got a good woman" },
+   { position: 145010, words: "You got a good woman" },
+   { position: 147800, words: "Yeah, babe, you got a good woman" },
+   { position: 150130, words: "You got a good woman" },
+   { position: 153090, words: "Yeah, babe, you got a good woman" },
+   { spacer: true }
+]
+---
+
+TODO

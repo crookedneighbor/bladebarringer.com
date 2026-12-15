@@ -1,0 +1,41 @@
+---
+id: nights-in-armor
+permalink: /playlists/2025/nights-in-armor
+number: 3
+name: Nights in Armor
+artist: Water From Your Eyes
+img: /playlist-art/2025/nights-in-armor.jpg
+duration: 189650
+explicit: false
+yearReleased: 2025
+appleMusicLink: https://music.apple.com/us/album/nights-in-armor/1811583108?i=1811583600
+previousLink: /playlists/2025/3d-country
+nextLink: /playlists/2025/water-table
+buyLink: https://waterfromyoureyes.bandcamp.com/track/nights-in-armor
+bandcampID: 1881929012
+lines: [
+   { position: 24810, words: "I just wanna fight you 'cause I'm tired" },
+   { position: 29740, words: "Tighter, and you trash around" },
+   { position: 32500, words: "No fire, no world, and it hurts, I don't know" },
+   { position: 37830, words: "Spite me, I'm on fire" },
+   { position: 41840, words: "Fight me, it's expired" },
+   { position: 45950, words: "I found out you can lie still" },
+   { position: 48550, words: "Your system will scar, but to death, so I bet" },
+   { position: 53620, words: "Spent it, you're a liar" },
+   { position: 71660, words: "Dog days, epoch" },
+   { position: 79680, words: "Bankrupt on top, yeah, you won, you stole the sun" },
+   { position: 87760, words: "Who's got me?" },
+   { position: 91800, words: "Believe that the future is free" },
+   { position: 94770, words: "No fire, no world, and it hurts, I don't know" },
+   { position: 99950, words: "Fight me, I burn brighter" },
+   { position: 122280, words: "Gold rush" },
+   { position: 127550, words: "In a dream" },
+   { position: 132920, words: "Home" },
+   { position: 156330, words: "Fight me, I'm on fire (fight me, I'm on fire)" },
+   { position: 164190, words: "Fight me, I'm on fire (fight me, I'm on fire)" },
+   { position: 172370, words: "Fight me, I'm on fire (fight me, I'm on fire)" },
+   { position: 179840, words: "Fight me, I'm on fire (fight me, I'm on fire)" }
+]
+---
+
+TODO

@@ -1,0 +1,60 @@
+---
+id: big-fish-no-fun
+permalink: /playlists/2025/big-fish-no-fun
+number: 7
+name: Big Fish/No Fun
+artist: Rosie Tucker
+img: /playlist-art/2025/big-fish-no-fun.jpg
+duration: 203173
+explicit: false
+yearReleased: 2024
+appleMusicLink: https://music.apple.com/us/album/big-fish-no-fun/1831620755?i=1831620763
+previousLink: /playlists/2025/do-u-fm
+nextLink: /playlists/2025/my-fun
+buyLink: https://rosietucker.bandcamp.com/track/big-fish-no-fun
+bandcampID: 1214782108
+lines: [
+   { position: 15590, words: "I'm not saying that you shouldn't care" },
+   { position: 23720, words: "But the biggest billboard in Times Square" },
+   { position: 29560, words: "Can't fix your dad" },
+   { position: 33370, words: "Clear the air" },
+   { position: 36460, words: "Bring you back to me" },
+   { position: 41560, words: "And that doesn't mean you shouldn't try" },
+   { position: 47600, words: "Have a staring contest with the evil eye" },
+   { position: 53370, words: "I hear the other side has catering" },
+   { position: 59830, words: "And the metadata proves you're the real thing" },
+   { position: 66100, words: "But I could never figure you out" },
+   { position: 71080, words: "If it can't be counted, does it count?" },
+   { position: 75150, words: "'Cause when you're up, you're up all night (when you're up, you)" },
+   { position: 79920, words: "And when you're down, you're down" },
+   { position: 84300, words: "And when you're only halfway up" },
+   { position: 88950, words: "You're no fun to be around" },
+   { position: 92910, words: "You're no fun to be around" },
+   { position: 97370, words: "And the biggest fish in this here pond" },
+   { position: 101510, words: "Gets called a monster for a reason" },
+   { position: 106060, words: "I mean, I won't spill" },
+   { position: 108380, words: "Yeah, I'm no snitch" },
+   { position: 110190, words: "But I bet the minnows taste delicious" },
+   { position: 114770, words: "The freaky fishes with no eyes" },
+   { position: 119100, words: "The bottom feeder succubi" },
+   { position: 122930, words: "All God's creatives, meant to be" },
+   { position: 127210, words: "This ain't a scene, it's a feeding frenzy" },
+   { position: 131610, words: "And I could never figure you out" },
+   { position: 135680, words: "If it can't be counted, does it count?" },
+   { position: 140100, words: "'Cause when you're up, you're up all night (when you're up, you)" },
+   { position: 144750, words: "And when you're down, you're down" },
+   { position: 149250, words: "When you're only halfway up" },
+   { position: 155850, words: "You're no fun (you're no fun)" },
+   { position: 158250, words: "You're no fun (you're no fun)" },
+   { position: 160290, words: "You're no fun (no fun)" },
+   { position: 162320, words: "You're no fun" },
+   { position: 164020, words: "You're no fun to be around" },
+   { position: 171430, words: "And the saddest part of all of this" },
+   { position: 178680, words: "Is you have got the brightest gift" },
+   { position: 186330, words: "At least that's what you hope is true" },
+   { position: 191500, words: "When you settle up and leave the venue" },
+   { spacer: true }
+]
+---
+
+TODO

@@ -1,0 +1,21 @@
+---
+id: field-of-hopes-and-dreams
+permalink: /playlists/2025/field-of-hopes-and-dreams
+number: 18
+name: Field of Hopes and Dreams
+artist: Toby Fox
+img: /playlist-art/2025/field-of-hopes-and-dreams.jpg
+duration: 161280
+explicit: false
+yearReleased: 2018
+appleMusicLink: https://music.apple.com/us/album/field-of-hopes-and-dreams/6813279267?i=6813279280
+previousLink: /playlists/2025/wraith-pinned-to-the-mist-and-other-games-remastered-2025
+nextLink: /playlists/2025/easier-said-than-done
+buyLink: https://tobyfox.bandcamp.com/track/field-of-hopes-and-dreams
+bandcampID: 2194848856
+lines: [
+  
+]
+---
+
+TODO

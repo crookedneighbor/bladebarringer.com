@@ -1,0 +1,19 @@
+---
+id: future-seer
+permalink: /playlists/2025/future-seer
+number: 11
+name: Future Seer
+artist: Tyson Motsenbocker
+img: /playlist-art/2025/future-seer.jpg
+duration: 241240
+explicit: false
+yearReleased: 2025
+appleMusicLink: https://music.apple.com/us/album/future-seer/1828832818?i=1828833088
+previousLink: /playlists/2025/limelight
+nextLink: /playlists/2025/dark-horse-reverve
+lines: [
+  
+]
+---
+
+TODO

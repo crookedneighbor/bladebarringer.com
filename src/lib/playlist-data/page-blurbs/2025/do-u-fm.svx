@@ -1,0 +1,19 @@
+---
+id: do-u-fm
+permalink: /playlists/2025/do-u-fm
+number: 6
+name: Do U FM
+artist: Eliza Niemi
+img: /playlist-art/2025/do-u-fm.jpg
+duration: 103013
+explicit: false
+yearReleased: 2025
+appleMusicLink: https://music.apple.com/us/album/do-u-fm/1794415176?i=1794415399
+previousLink: /playlists/2025/theme
+nextLink: /playlists/2025/big-fish-no-fun
+lines: [
+  
+]
+---
+
+TODO

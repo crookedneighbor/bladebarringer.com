@@ -1,0 +1,55 @@
+---
+id: straight-line-was-a-lie
+permalink: /playlists/2025/straight-line-was-a-lie
+number: 1
+name: Straight Line Was a Lie
+artist: The Beths
+img: /playlist-art/2025/straight-line-was-a-lie.jpg
+duration: 244840
+explicit: false
+yearReleased: 2025
+appleMusicLink: https://music.apple.com/us/album/straight-line-was-a-lie/1817137575?i=1817137576
+previousLink: 
+nextLink: /playlists/2025/3d-country
+buyLink: https://thebethsnz.bandcamp.com/track/straight-line-was-a-lie
+bandcampID: 1419985309
+lines: [
+   { position: 490, words: "One, two, three, four" },
+   { position: 3090, words: "Alright, I was, I was thinking about something else" },
+   { position: 6990, words: "One, two, three, four" },
+   { position: 20360, words: "I thought I was getting better but I'm back to where I started" },
+   { position: 27060, words: "And the straight line was a circle" },
+   { position: 30430, words: "Yeah, the straight line was a lie" },
+   { position: 33940, words: "I thought I was getting better but I'm back to where I started" },
+   { position: 40140, words: "And the straight line was a circle" },
+   { position: 43520, words: "Yeah, the straight line was a lie" },
+   { position: 46870, words: "Guess I'll take (guess I'll take) the long way (the long way)" },
+   { position: 53080, words: "'Cause every way (every way) is a long way (is a long way)" },
+   { position: 59600, words: "Guess I'll take (guess I'll take) the long way (the long way)" },
+   { position: 66340, words: "'Cause every way (every way) is a long way (is a long way)" },
+   { position: 73900, words: "And I don't know if I can go round again" },
+   { position: 96670, words: "I thought I was getting better but I'm back to where I started" },
+   { position: 103060, words: "And the straight line was a circle" },
+   { position: 106670, words: "Yeah, the straight line was a lie" },
+   { position: 109870, words: "I thought I was getting better but I'm back to where I started" },
+   { position: 116030, words: "And the straight line was a circle" },
+   { position: 119800, words: "Yeah, the straight line was a lie" },
+   { position: 123030, words: "Guess I'll take (guess I'll take) the long way (the long way)" },
+   { position: 129300, words: "'Cause every way (every way) is a long way (is a long way)" },
+   { position: 135720, words: "Guess I'll take (guess I'll take) the long way (the long way)" },
+   { position: 142330, words: "'Cause every way (every way) is a long way (is a long way)" },
+   { position: 150140, words: "And I don't know if I can go round again" },
+   { position: 160240, words: "Round again, round again, round again" },
+   { position: 169510, words: "Round again, go round again (round again), go round again (round again)" },
+   { position: 179160, words: "Round again (round again), go round again (round again)" },
+   { position: 185180, words: "Go round and round and round (round again)" },
+   { position: 187660, words: "And round and round and round" },
+   { position: 189090, words: "And round and round and round and" },
+   { position: 191170, words: "Round again, round again (round again), round again (round again)" },
+   { position: 210150, words: "Go round again, go round again, round again, round again" },
+   { position: 223080, words: "Go round again" },
+   { spacer: true }
+]
+---
+
+TODO

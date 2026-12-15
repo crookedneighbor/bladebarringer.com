@@ -1,0 +1,21 @@
+---
+id: cotton-mouth
+permalink: /playlists/2025/cotton-mouth
+number: 21
+name: Cotton Mouth
+artist: fanclubwallet
+img: /playlist-art/2025/cotton-mouth.jpg
+duration: 202750
+explicit: false
+yearReleased: 2025
+appleMusicLink: https://music.apple.com/us/album/cotton-mouth/1815541546?i=1815541549
+previousLink: /playlists/2025/forever-howlong
+nextLink: /playlists/2025/one-of-each
+buyLink: https://fanclubwallet.bandcamp.com/track/cotton-mouth
+bandcampID: 2200435259
+lines: [
+  
+]
+---
+
+TODO

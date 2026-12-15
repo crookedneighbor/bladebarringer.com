@@ -1,0 +1,21 @@
+---
+id: why-i-bought-the-house
+permalink: /playlists/2025/why-i-bought-the-house
+number: 24
+name: Why I Bought the House
+artist: Asher White
+img: /playlist-art/2025/why-i-bought-the-house.jpg
+duration: 206557
+explicit: false
+yearReleased: 2025
+appleMusicLink: https://music.apple.com/us/album/why-i-bought-the-house/1813481039?i=1813481044
+previousLink: /playlists/2025/through-this-fire
+nextLink: /playlists/2025/things-behind-things-behind-things
+buyLink: https://asherwhite.bandcamp.com/track/why-i-bought-the-house
+bandcampID: 3491115335
+lines: [
+  
+]
+---
+
+TODO
