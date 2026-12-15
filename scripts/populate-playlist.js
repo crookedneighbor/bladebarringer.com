@@ -1,75 +1,15 @@
 import 'dotenv/config';
 import { getPlaylist } from './apple-music/playlist.js';
 import { lookupTrack } from './bandcamp/lookup-track.js';
-import {
-	writeFileSync,
-	readFileSync,
-	existsSync,
-	createWriteStream,
-	mkdirSync,
-	copyFileSync
-} from 'node:fs';
+import { existsSync, createWriteStream, mkdirSync, copyFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
-import { compile } from 'mdsvex';
+import { readSVX, writeSVX } from '../src/lib/server/svx-file.js';
 import { getLyrics } from './lrclib/lyrics.js';
 import { Readable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 
 // The name of the playlist in the Music app on this Mac, and the slug for its page
 const { APPLE_MUSIC_PLAYLIST_NAME, PLAYLIST_SLUG } = process.env;
-
-async function parseSVX(pathToFile) {
-	const existingFileData = readFileSync(pathToFile, 'utf-8');
-	let page = existingFileData.split('---\n').at(-1);
-	if (!existingFileData.startsWith('---')) {
-		page = `\n${page}`;
-	}
-	const { data } = await compile(existingFileData);
-
-	return {
-		page,
-		metadata: data.fm || {}
-	};
-}
-
-function formatValue(val) {
-	if (Array.isArray(val)) {
-		const values = val
-			.map((v) => {
-				return ` { ${Object.entries(v)
-					.map(([key, val]) => `${key}: ${JSON.stringify(val)}`)
-					.join(', ')} }`;
-			})
-			.join(',\n  ');
-		return `[
-  ${values}
-]`;
-	}
-	return String(val);
-}
-
-async function writeSVX(pathToFile, pageData, obj) {
-	const metadata = Object.keys(obj).reduce((str, key) => {
-		// a song without, say, an Apple Music match leaves the field out
-		if (obj[key] === undefined) {
-			return str;
-		}
-		const value = formatValue(obj[key]);
-		if (str) {
-			str += '\n';
-		}
-		str += `${key}: ${value}`;
-		return str;
-	}, '');
-	writeFileSync(
-		pathToFile,
-		`---
-${metadata}
----
-${pageData}`,
-		'utf-8'
-	);
-}
 
 async function populatePageDescriptions(playlist) {
 	const { slug } = playlist;
@@ -86,7 +26,7 @@ TODO`;
 	};
 
 	if (existsSync(indexPath)) {
-		const { page, metadata } = await parseSVX(indexPath);
+		const { page, metadata } = await readSVX(indexPath);
 		indexPage = page;
 		// overrides
 		indexPageData.name = metadata.name;
@@ -112,7 +52,7 @@ TODO`;
 			let pageData = `
 TODO`;
 			if (existsSync(pathToFile)) {
-				const { page, metadata } = await parseSVX(pathToFile);
+				const { page, metadata } = await readSVX(pathToFile);
 				pageData = page;
 				// overwrite these fields
 				// becaue we may have made manual edits to these

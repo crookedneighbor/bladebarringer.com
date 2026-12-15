@@ -108,3 +108,60 @@ export function trackDirection(
 	}
 	return to.number > from.number ? 'forward' : 'back';
 }
+
+/**
+ * Lyrics ready to save from the playlist editor: no verse break at the start or
+ * end or doubled up, and a break shared only when the lines on both sides of it
+ * are, so the share image keeps the gap between two shared verses
+ */
+export function tidyLines(lines: LyricLine[]): LyricLine[] {
+	const kept = lines.filter((line, index) => {
+		if (!line.spacer) {
+			return true;
+		}
+		const previous = lines[index - 1];
+		return index > 0 && index < lines.length - 1 && !previous.spacer;
+	});
+	if (kept.at(-1)?.spacer) {
+		kept.pop();
+	}
+
+	return kept.map((line, index) => {
+		const { share, ...rest } = line;
+		const shared = line.spacer
+			? Boolean(kept[index - 1]?.share && kept[index + 1]?.share)
+			: Boolean(share);
+		return shared ? { ...rest, share: true } : rest;
+	});
+}
+
+/** Lyrics pasted in as text: a line each, with a verse break at each blank line */
+export function linesFromText(text: string): LyricLine[] {
+	const lines: LyricLine[] = text
+		.split('\n')
+		.map((words) => words.trim())
+		.map((words) => (words ? { words } : { spacer: true }));
+	return tidyLines(lines);
+}
+
+/**
+ * A pull quote as the blurbs write it: the quote as a blockquote, then who said
+ * it, linked to where they said it
+ */
+export function pullQuote({
+	quote,
+	source,
+	link
+}: {
+	quote: string;
+	source: string;
+	link?: string;
+}) {
+	const body = quote
+		.trim()
+		.split('\n')
+		.map((line) => (line.trim() ? `> ${line.trim()}` : '>'))
+		.join('\n');
+	const credit = link ? `[${source.trim()}](${link.trim()})` : source.trim();
+	return credit ? `${body}\n>\n> ~ ${credit}` : body;
+}

@@ -3,7 +3,10 @@ import {
 	bandcampEmbedURL,
 	formatPlaylistTime,
 	formatTrackTime,
+	linesFromText,
+	pullQuote,
 	sharedVerses,
+	tidyLines,
 	trackDirection,
 	youTubeMusicURL
 } from './playlist';
@@ -125,5 +128,73 @@ describe('trackDirection', () => {
 
 	it('goes nowhere when staying on the same song', () => {
 		expect(trackDirection(tracks, 'barley', 'barley')).toBeUndefined();
+	});
+});
+
+describe('tidyLines', () => {
+	it('shares a verse break only between two shared lines', () => {
+		expect(
+			tidyLines([
+				{ words: 'a', share: true },
+				{ spacer: true },
+				{ words: 'b', share: true },
+				{ spacer: true, share: true },
+				{ words: 'c' }
+			])
+		).toEqual([
+			{ words: 'a', share: true },
+			{ spacer: true, share: true },
+			{ words: 'b', share: true },
+			{ spacer: true },
+			{ words: 'c' }
+		]);
+	});
+
+	it('drops breaks at either end and doubled breaks', () => {
+		expect(
+			tidyLines([
+				{ spacer: true },
+				{ words: 'a' },
+				{ spacer: true },
+				{ spacer: true },
+				{ words: 'b' },
+				{ spacer: true }
+			])
+		).toEqual([{ words: 'a' }, { spacer: true }, { words: 'b' }]);
+	});
+
+	it('leaves out share: false, and keeps the other fields in order', () => {
+		expect(tidyLines([{ position: 10, words: 'a', share: false }])).toEqual([
+			{ position: 10, words: 'a' }
+		]);
+		expect(Object.keys(tidyLines([{ position: 10, words: 'a', share: true }])[0])).toEqual([
+			'position',
+			'words',
+			'share'
+		]);
+	});
+});
+
+describe('linesFromText', () => {
+	it('makes a line of each line, and a verse break of blank lines', () => {
+		expect(linesFromText('  one\ntwo\n\n\nthree\n')).toEqual([
+			{ words: 'one' },
+			{ words: 'two' },
+			{ spacer: true },
+			{ words: 'three' }
+		]);
+	});
+});
+
+describe('pullQuote', () => {
+	it('quotes each paragraph, then credits the source with a link', () => {
+		expect(
+			pullQuote({ quote: 'First.\n\nSecond.', source: 'Pitchfork', link: 'https://p.com/x' })
+		).toBe('> First.\n>\n> Second.\n>\n> ~ [Pitchfork](https://p.com/x)');
+	});
+
+	it('credits the source without a link, or leaves the credit out', () => {
+		expect(pullQuote({ quote: 'Hi', source: 'A friend' })).toBe('> Hi\n>\n> ~ A friend');
+		expect(pullQuote({ quote: 'Hi', source: '' })).toBe('> Hi');
 	});
 });

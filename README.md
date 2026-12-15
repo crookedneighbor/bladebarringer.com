@@ -48,3 +48,7 @@ From the root of the repo, run:
 ```bash
 node ./scripts/populate-playlist.js
 ```
+
+### Filling in a playlist
+
+With the dev server running (`npm run dev`), open `/tools/playlist-editor/<slug>` (for instance, [/tools/playlist-editor/2025](http://localhost:5173/tools/playlist-editor/2025)) to write the playlist's name, description and intro, and see which songs still need their blurb and lines. Each song has its own page in the editor for picking the lines to share, breaking verses, writing the blurb, inserting pull quotes, and setting the artist's website and the explicit tag. It saves straight into the `.svx` files (⌘S works), with the real page beside it as a preview. It only runs on the dev server; the site's build leaves it out.
