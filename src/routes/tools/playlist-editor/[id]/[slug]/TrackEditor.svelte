@@ -268,6 +268,28 @@
 				<p role="alert" class="border-2 border-dream-cream px-3 py-2">{message}</p>
 			{/if}
 
+			<section class="flex flex-col gap-3" aria-labelledby="image-heading">
+				<div class="flex items-baseline justify-between gap-4">
+					<h2 id="image-heading" class="text-xl font-medium">Share image</h2>
+					<a
+						href={data.shareImage.url}
+						target="_blank"
+						rel="noreferrer"
+						class="text-[15px] text-dream-mint hover:text-dream-cream"
+					>
+						Saved image ↗
+					</a>
+				</div>
+				<p class="text-[15px] text-dream-cream/70">
+					{imageStatus}
+				</p>
+				<canvas
+					bind:this={cardCanvas}
+					class="aspect-[1200/630] w-full border-2 border-dream-teal bg-dream-cream"
+					aria-label="The picture shown when the song's page is shared"
+				></canvas>
+			</section>
+
 			<section class="flex flex-col gap-3" aria-labelledby="lines-heading">
 				<div class="flex items-baseline justify-between gap-4">
 					<h2 id="lines-heading" class="text-xl font-medium">Lines I love</h2>
@@ -347,28 +369,6 @@
 						</button>
 					</div>
 				</details>
-			</section>
-
-			<section class="flex flex-col gap-3" aria-labelledby="image-heading">
-				<div class="flex items-baseline justify-between gap-4">
-					<h2 id="image-heading" class="text-xl font-medium">Share image</h2>
-					<a
-						href={data.shareImage.url}
-						target="_blank"
-						rel="noreferrer"
-						class="text-[15px] text-dream-mint hover:text-dream-cream"
-					>
-						Saved image ↗
-					</a>
-				</div>
-				<p class="text-[15px] text-dream-cream/70">
-					{imageStatus}
-				</p>
-				<canvas
-					bind:this={cardCanvas}
-					class="aspect-[1200/630] w-full border-2 border-dream-teal bg-dream-cream"
-					aria-label="The picture shown when the song's page is shared"
-				></canvas>
 			</section>
 
 			<section class="flex flex-col gap-3" aria-labelledby="blurb-heading">
