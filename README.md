@@ -60,3 +60,39 @@ Finally, from the root of the repo, run:
 ```bash
 node ./scripts/populate-playlist.js
 ```
+
+## Tools
+
+There are a couple of pages under `/tools` for finishing off a playlist after the script has run. They're not linked from anywhere on the site, and they only work with the development server running (`npm run dev`), not on the live site.
+
+### Lyric Parser
+
+[`/tools/lyric-parser`](http://localhost:5173/tools/lyric-parser) times lyrics by hand, for songs where the playlist script couldn't get synced lyrics from Spotify (the track's `.svx` file ends up with `lines: []`). You tap along with the song, and it writes out the `lines` for the track's frontmatter.
+
+1. Log in to Spotify in the same browser, so the player plays the whole song.
+1. Paste the track's Spotify ID into the box where the player goes. It's the `spotifyID` in the track's `.svx` file, or the id portion of the song's Spotify link. A Play/Pause button shows up in place of the box.
+1. Paste the lyrics into the Lyrics box: one line of the song per line, with a blank line between verses.
+1. Click somewhere on the page outside the boxes, so the keys aren't typing into them, then press Play.
+1. Press <kbd>Space</kbd> or <kbd>Enter</kbd> as each line starts to be sung. The line being waited on is outlined in red. Blank lines are added as `{ spacer: true }` on their own. Press <kbd>Backspace</kbd> to take back the last line.
+1. Once the last line is in, copy everything from `lines: [` to `]` on the right, and paste it over the `lines` in the track's `.svx` file (in `src/lib/playlist-data/page-blurbs/<playlist slug>/`).
+
+### Playlist Share Images
+
+[`/tools/playlist-share-image/<playlist slug>`](http://localhost:5173/tools/playlist-share-image/2024) makes the image that shows up when a song's page is shared: the track's number, name and artist, a few lines of its lyrics, and its cover art.
+
+1. Pick the lyrics for each image: add `share: true` to those lines in the track's `.svx` file. Only those lines are shown, so keep it to a few:
+
+   ```
+   lines: [
+      { position: 19916, words: "My cross flew out the window with me", share: true },
+      { position: 24698, words: "When I decided to be", share: true },
+      { spacer: true },
+      { position: 73718, words: "Found 'em heading south" }
+   ]
+   ```
+
+1. Go to the page for the playlist, using its slug: for the 2024 playlist, [`/tools/playlist-share-image/2024`](http://localhost:5173/tools/playlist-share-image/2024). It shows a preview of every track's image.
+1. Press **Generate Share Images** at the bottom of the page. Each image is saved as a PNG to `static/og-shares/playlists/<playlist slug>/<track id>.png`, replacing any that were already there.
+1. Commit the new images. Each song's page uses its image as its `og:image`.
+
+The image for the playlist as a whole (`static/og-shares/playlists/<playlist slug>.jpg`) isn't made by this tool.
