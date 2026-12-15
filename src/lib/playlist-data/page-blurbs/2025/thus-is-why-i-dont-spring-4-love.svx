@@ -24,7 +24,7 @@ lines: [
    { position: 29050, words: "I loved you all the same" },
    { position: 39350, words: "You woke up yesterday" },
    { position: 41280, words: "I watched the seasons change" },
-   { position: 53520, words: "This is why I don't fall in love in springtime" },
+   { position: 53520, words: "This is why I don't fall in love in springtime", share: true },
    { position: 60120, words: "This is why I don't fall in love in springtime" },
    { position: 63930, words: "Hello, snow, I'm alone" },
    { position: 67490, words: "This is why I don't fall in love in springtime" },

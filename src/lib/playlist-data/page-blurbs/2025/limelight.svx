@@ -51,10 +51,10 @@ lines: [
    { position: 110260, words: "We all became what we could never be" },
    { position: 113160, words: "See, we all get free" },
    { position: 114950, words: "We all get free, we all get free" },
-   { position: 117010, words: "Do you see the life you're living?" },
-   { position: 118570, words: "(I'm in the red, I know it, I know it, I'm in the red)" },
-   { position: 121420, words: "Can you see the life you're living?" },
-   { position: 122990, words: "(I'm nervous, but I'm ready, I'm nervous, but I'm ready)" },
+   { position: 117010, words: "Do you see the life you're living?", share: true },
+   { position: 118570, words: "(I'm in the red, I know it, I know it, I'm in the red)", share: true },
+   { position: 121420, words: "Can you see the life you're living?", share: true },
+   { position: 122990, words: "(I'm nervous, but I'm ready, I'm nervous, but I'm ready)", share: true },
    { position: 125630, words: "Let go of the life you're living" },
    { position: 127020, words: "(So much shit's about to go down) let yourself see how free you can be?" },
    { position: 130170, words: "Baby's alright, the kids are alright" },
@@ -91,8 +91,7 @@ lines: [
    { position: 212930, words: "Baby's alright, shining so bright" },
    { position: 215000, words: "Put 'em in the limelight" },
    { position: 222070, words: "It's not working" },
-   { position: 223750, words: "It's not working?" },
-   { spacer: true }
+   { position: 223750, words: "It's not working?" }
 ]
 artistWebsite: https://tune-yards.com/
 ---

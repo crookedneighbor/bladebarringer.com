@@ -42,12 +42,11 @@ lines: [
    { position: 136230, words: "Very soon we'll both be gone" },
    { position: 138310, words: "It's getting harder to hear you, friend" },
    { position: 141830, words: "Waiting for the world to end" },
-   { position: 144410, words: "But let me isolate the relevant voice in the choir" },
-   { position: 148020, words: "Somewhere out there on the wire" },
-   { position: 150740, words: "I'll run all night, but my legs won't tire" },
-   { position: 153650, words: "The ocean is faithful and the devil's a liar" },
-   { position: 161540, words: "Looking at you through this fire" },
-   { spacer: true }
+   { position: 144410, words: "But let me isolate the relevant voice in the choir", share: true },
+   { position: 148020, words: "Somewhere out there on the wire", share: true },
+   { position: 150740, words: "I'll run all night, but my legs won't tire", share: true },
+   { position: 153650, words: "The ocean is faithful and the devil's a liar", share: true },
+   { position: 161540, words: "Looking at you through this fire", share: true }
 ]
 artistWebsite: https://www.mountain-goats.com/
 ---

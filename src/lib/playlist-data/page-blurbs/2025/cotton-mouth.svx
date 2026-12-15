@@ -15,7 +15,34 @@ nextLink: /playlists/2025/one-of-each
 buyLink: https://fanclubwallet.bandcamp.com/track/cotton-mouth
 bandcampID: 2200435259
 lines: [
-  
+   { words: "Everyone is wondering when I'm gonna do" },
+   { words: "The next best thing for them" },
+   { words: "But what's the next best thing for you?" },
+   { spacer: true },
+   { words: "I've got cotton in my mouth", share: true },
+   { words: "I can't seem to get it out", share: true },
+   { words: "Oh no", share: true },
+   { spacer: true },
+   { words: "If you asked me how I felt yesterday" },
+   { words: "Well, I wouldn't know" },
+   { words: "But I know every day's the same" },
+   { spacer: true },
+   { words: "I've got cotton in my mouth" },
+   { words: "I don't wanna spit it out" },
+   { words: "Oh no" },
+   { spacer: true },
+   { words: "I sunk into the living room chair" },
+   { words: "Now everybody's looking at me" },
+   { words: "Everybody's there" },
+   { spacer: true },
+   { words: "She's got cotton in her mouth" },
+   { words: "She can't seem to get it out" },
+   { words: "Oh no" },
+   { spacer: true },
+   { words: "Those were better times" },
+   { words: "But werе they better at all?" },
+   { words: "Now еverything's so similar" },
+   { words: "I don't know what to call it" }
 ]
 artistWebsite: https://www.fanclubwallet.com/
 ---

@@ -19,10 +19,10 @@ lines: [
    { position: 19830, words: "I'll take one of each" },
    { position: 24510, words: "No gravity" },
    { position: 26700, words: "There is nothing to hold on to me" },
-   { position: 33120, words: "I am on the platform plugging my ears (plugging my ears)" },
-   { position: 37040, words: "Hold a tote bag filled with other tote bags (other tote bags)" },
-   { position: 41170, words: "My body rent goes up for my soul (rent for my soul)" },
-   { position: 44750, words: "Sorry I'm late, I was writing a poem" },
+   { position: 33120, words: "I am on the platform plugging my ears (plugging my ears)", share: true },
+   { position: 37040, words: "Hold a tote bag filled with other tote bags (other tote bags)", share: true },
+   { position: 41170, words: "My body rent goes up for my soul (rent for my soul)", share: true },
+   { position: 44750, words: "Sorry I'm late, I was writing a poem", share: true },
    { position: 48430, words: "I don't know what to do, I (I don't)" },
    { position: 52630, words: "Don't know what to do, I don't (know what)" },
    { position: 56490, words: "Know what to do, I don't know (to do)" },
@@ -38,8 +38,7 @@ lines: [
    { position: 95960, words: "I still don't know what I want" },
    { position: 99440, words: "I'll take one of each" },
    { position: 104030, words: "No gravity" },
-   { position: 106340, words: "There is nothing to hold on to me" },
-   { spacer: true }
+   { position: 106340, words: "There is nothing to hold on to me" }
 ]
 artistWebsite: https://frankiecosmosband.com/
 ---

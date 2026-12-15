@@ -34,11 +34,11 @@ lines: [
    { position: 55800, words: "That resonated with a kid who is" },
    { position: 58020, words: "The fly ghetto empath anxious poet" },
    { position: 60900, words: "In bright yellow, might bag her without speakin'" },
-   { position: 63520, words: "I'm like anti-social meets outspoken" },
-   { position: 66320, words: "She said \"That's who helped me more than you know" },
-   { position: 69400, words: "'Cause I was on the verge of a manic episode\"" },
-   { position: 72330, words: "I heard her out the best I could, but yo" },
-   { position: 74850, words: "It's crazy how many stories people claim that you voicin'" },
+   { position: 63520, words: "I'm like anti-social meets outspoken", share: true },
+   { position: 66320, words: "She said \"That's who helped me more than you know", share: true },
+   { position: 69400, words: "'Cause I was on the verge of a manic episode\"", share: true },
+   { position: 72330, words: "I heard her out the best I could, but yo", share: true },
+   { position: 74850, words: "It's crazy how many stories people claim that you voicin'", share: true },
    { position: 77610, words: "I was vocally sober 'til I buried my brothers" },
    { position: 80320, words: "They think everything to knock us, God lifted the gutter" },
    { position: 83220, words: "When the smoke clear, notice I was still in the buffer" },
@@ -72,8 +72,7 @@ lines: [
    { position: 173490, words: "'Cause what if it drove us out our minds?" },
    { position: 176810, words: "I guess every painting has a price" },
    { position: 178610, words: "Hey, yeah, hey, yeah, hey, yeah" },
-   { position: 187860, words: "I guess every painting has a price" },
-   { spacer: true }
+   { position: 187860, words: "I guess every painting has a price" }
 ]
 artistWebsite: https://www.sabapivot.com/
 ---

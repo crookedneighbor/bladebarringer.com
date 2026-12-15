@@ -20,4 +20,4 @@ lines: [
 artistWebsite: https://toby.fangamer.com/
 ---
 
-TODO
+I played [Deltarune](https://deltarune.com/) for the first time this year and I probably don't go a day anymore without thinking about it. Not only that, but researching the making of the game inspired me to finally fulfill a life-long dream and start making my own games.

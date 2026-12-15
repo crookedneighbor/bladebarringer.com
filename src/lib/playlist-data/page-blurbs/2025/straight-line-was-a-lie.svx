@@ -21,9 +21,9 @@ lines: [
    { position: 20360, words: "I thought I was getting better but I'm back to where I started" },
    { position: 27060, words: "And the straight line was a circle" },
    { position: 30430, words: "Yeah, the straight line was a lie" },
-   { position: 33940, words: "I thought I was getting better but I'm back to where I started" },
-   { position: 40140, words: "And the straight line was a circle" },
-   { position: 43520, words: "Yeah, the straight line was a lie" },
+   { position: 33940, words: "I thought I was getting better but I'm back to where I started", share: true },
+   { position: 40140, words: "And the straight line was a circle", share: true },
+   { position: 43520, words: "Yeah, the straight line was a lie", share: true },
    { position: 46870, words: "Guess I'll take (guess I'll take) the long way (the long way)" },
    { position: 53080, words: "'Cause every way (every way) is a long way (is a long way)" },
    { position: 59600, words: "Guess I'll take (guess I'll take) the long way (the long way)" },
@@ -48,8 +48,7 @@ lines: [
    { position: 189090, words: "And round and round and round and" },
    { position: 191170, words: "Round again, round again (round again), round again (round again)" },
    { position: 210150, words: "Go round again, go round again, round again, round again" },
-   { position: 223080, words: "Go round again" },
-   { spacer: true }
+   { position: 223080, words: "Go round again" }
 ]
 artistWebsite: https://thebeths.com/
 ---

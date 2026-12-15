@@ -24,11 +24,10 @@ lines: [
    { position: 93800, words: "My granary stays full" },
    { position: 98980, words: "I'm happy through the winter" },
    { position: 107890, words: "Got a queen bee on speed dial" },
-   { position: 112690, words: "I'm a four-winged sinner" },
-   { position: 119710, words: "Cause it's my bug's life" },
-   { position: 126940, words: "It's a bugs life" },
-   { position: 133980, words: "I'm a bug now" },
-   { spacer: true }
+   { position: 112690, words: "I'm a four-winged sinner", share: true },
+   { position: 119710, words: "Cause it's my bug's life", share: true },
+   { position: 126940, words: "It's a bugs life", share: true },
+   { position: 133980, words: "I'm a bug now", share: true }
 ]
 artistWebsite: https://thomasflynn.bandcamp.com/
 ---

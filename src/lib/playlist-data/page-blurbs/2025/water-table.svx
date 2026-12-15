@@ -17,8 +17,8 @@ bandcampID: 3646937407
 lines: [
    { position: 55110, words: "Desalinate the sea, pour the waters into me" },
    { position: 61160, words: "Cat calls and mercy blows, can't unlearn what I know" },
-   { position: 67480, words: "And paradise does bleed, and it's missing a few teeth" },
-   { position: 73360, words: "But it only takes what it needs, it only takes what it needs" },
+   { position: 67480, words: "And paradise does bleed, and it's missing a few teeth", share: true },
+   { position: 73360, words: "But it only takes what it needs, it only takes what it needs", share: true },
    { position: 79750, words: "I am that technology now, I am that technology allowed" },
    { position: 91630, words: "I think I'm doing alright, I don't need additional lives" },
    { position: 110340, words: "I can only think to say, catacombs and water mains" },
@@ -32,8 +32,7 @@ lines: [
    { position: 177760, words: "I am that technology now, I am that technology allowed" },
    { position: 189950, words: "I think I am doing alright, don't need additional lives" },
    { position: 202060, words: "I am that technology now, I am that technology allowed" },
-   { position: 214120, words: "I think I am doing alright, don't need additional lives" },
-   { spacer: true }
+   { position: 214120, words: "I think I am doing alright, don't need additional lives" }
 ]
 artistWebsite: https://cola.band/
 ---

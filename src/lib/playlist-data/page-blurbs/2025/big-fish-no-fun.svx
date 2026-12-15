@@ -31,11 +31,11 @@ lines: [
    { position: 84300, words: "And when you're only halfway up" },
    { position: 88950, words: "You're no fun to be around" },
    { position: 92910, words: "You're no fun to be around" },
-   { position: 97370, words: "And the biggest fish in this here pond" },
-   { position: 101510, words: "Gets called a monster for a reason" },
-   { position: 106060, words: "I mean, I won't spill" },
-   { position: 108380, words: "Yeah, I'm no snitch" },
-   { position: 110190, words: "But I bet the minnows taste delicious" },
+   { position: 97370, words: "And the biggest fish in this here pond", share: true },
+   { position: 101510, words: "Gets called a monster for a reason", share: true },
+   { position: 106060, words: "I mean, I won't spill", share: true },
+   { position: 108380, words: "Yeah, I'm no snitch", share: true },
+   { position: 110190, words: "But I bet the minnows taste delicious", share: true },
    { position: 114770, words: "The freaky fishes with no eyes" },
    { position: 119100, words: "The bottom feeder succubi" },
    { position: 122930, words: "All God's creatives, meant to be" },
@@ -53,8 +53,7 @@ lines: [
    { position: 171430, words: "And the saddest part of all of this" },
    { position: 178680, words: "Is you have got the brightest gift" },
    { position: 186330, words: "At least that's what you hope is true" },
-   { position: 191500, words: "When you settle up and leave the venue" },
-   { spacer: true }
+   { position: 191500, words: "When you settle up and leave the venue" }
 ]
 artistWebsite: https://www.rosietuckermusic.com/
 ---

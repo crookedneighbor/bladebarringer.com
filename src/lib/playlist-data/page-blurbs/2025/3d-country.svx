@@ -7,15 +7,15 @@ artist: Geese
 album: 3D Country
 img: /playlist-art/2025/3d-country.jpg
 duration: 313577
-explicit: false
+explicit: true
 yearReleased: 2023
 previousLink: /playlists/2025/straight-line-was-a-lie
 nextLink: /playlists/2025/nights-in-armor
 buyLink: https://geesebandnyc.bandcamp.com/track/3d-country
 bandcampID: 2094507605
 lines: [
-   { position: 8030, words: "Since I was born I've heard the voice of the father" },
-   { position: 11510, words: "Goes in the one ear, on out the other" },
+   { position: 8030, words: "Since I was born I've heard the voice of the father", share: true },
+   { position: 11510, words: "Goes in the one ear, on out the other", share: true },
    { position: 15670, words: "Hit me baby, show me the floor" },
    { position: 19470, words: "I was Cassidy's gun and she was his daughter" },
    { position: 23500, words: "And I was the country" },
@@ -55,8 +55,7 @@ lines: [
    { position: 219730, words: "Oh I saw the dead come back to life" },
    { position: 224250, words: "(Allulah no anna see ray yah)" },
    { position: 227410, words: "What I saw could make a dead man die, I'm goin home" },
-   { position: 275480, words: "Hit me, hit me, hit me, come on, come on, hit me, hit me motherfucker" },
-   { spacer: true }
+   { position: 275480, words: "Hit me, hit me, hit me, come on, come on, hit me, hit me motherfucker" }
 ]
 artistWebsite: https://geeseband.com/
 ---

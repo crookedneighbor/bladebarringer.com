@@ -20,10 +20,10 @@ lines: [
    { position: 42990, words: "We'll have bizarre celebrations" },
    { position: 46350, words: "I play the satyr in Cyprus" },
    { position: 48990, words: "Hear the bravians tripare" },
-   { position: 51980, words: "Let's pretend we don't exist" },
-   { position: 55690, words: "Let's pretend we're in Antarctica" },
-   { position: 59390, words: "Let's pretend we don't exist" },
-   { position: 63100, words: "Let's pretend we're in Antarctica" },
+   { position: 51980, words: "Let's pretend we don't exist", share: true },
+   { position: 55690, words: "Let's pretend we're in Antarctica", share: true },
+   { position: 59390, words: "Let's pretend we don't exist", share: true },
+   { position: 63100, words: "Let's pretend we're in Antarctica", share: true },
    { position: 68240, words: "Let's have bizarre celebrations" },
    { position: 72170, words: "Let's forget when, forget what, forget how" },
    { position: 76270, words: "We'll have bizarre celebrations" },
@@ -51,8 +51,7 @@ lines: [
    { position: 173430, words: "Let's pretend we don't exist" },
    { position: 177330, words: "Let's pretend we're in Antarctica" },
    { position: 181550, words: "Let's pretend we don't exist" },
-   { position: 185300, words: "Let's pretend we're in Antarctica" },
-   { spacer: true }
+   { position: 185300, words: "Let's pretend we're in Antarctica" }
 ]
 artistWebsite: https://www.ofmontreal.net/
 ---

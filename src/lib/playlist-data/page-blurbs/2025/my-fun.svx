@@ -17,10 +17,10 @@ bandcampID: 1282760508
 lines: [
    { position: 110, words: "The sun shines on people (like Paris in the fall), yes" },
    { position: 4010, words: "Oh yeah, let's go, go!" },
-   { position: 9240, words: "Blood on the grass, blood on my knees" },
-   { position: 11960, words: "Waited so long to find some peace" },
-   { position: 14820, words: "Call up the past, scream on the breeze" },
-   { position: 17620, words: "You make me laugh, you bless my sneeze" },
+   { position: 9240, words: "Blood on the grass, blood on my knees", share: true },
+   { position: 11960, words: "Waited so long to find some peace", share: true },
+   { position: 14820, words: "Call up the past, scream on the breeze", share: true },
+   { position: 17620, words: "You make me laugh, you bless my sneeze", share: true },
    { position: 20130, words: "Take off my shoes and put yours on" },
    { position: 22910, words: "They feel heavy, but I feel strong" },
    { position: 25770, words: "Take a hike up to the top of the sun" },
@@ -58,8 +58,7 @@ lines: [
    { position: 145010, words: "You got a good woman" },
    { position: 147800, words: "Yeah, babe, you got a good woman" },
    { position: 150130, words: "You got a good woman" },
-   { position: 153090, words: "Yeah, babe, you got a good woman" },
-   { spacer: true }
+   { position: 153090, words: "Yeah, babe, you got a good woman" }
 ]
 artistWebsite: https://sukiwaterhouse.tv/
 ---

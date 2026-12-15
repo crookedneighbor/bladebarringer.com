@@ -12,8 +12,10 @@ yearReleased: 2023
 appleMusicLink: https://music.apple.com/us/album/theme-feat-jarrett-gilgore-kafari-bobbie-johnston/1677672538?i=1677672539
 previousLink: /playlists/2025/water-table
 nextLink: /playlists/2025/do-u-fm
+buyLink: https://unoloop.bandcamp.com/track/theme
+bandcampID: 2683843352
 lines: [
-  
+   { words: "I believe the memory", share: true }
 ]
 artistWebsite: https://www.dandrohan.net/
 ---

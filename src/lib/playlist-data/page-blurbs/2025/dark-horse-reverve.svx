@@ -12,6 +12,8 @@ yearReleased: 2024
 appleMusicLink: https://music.apple.com/us/album/dark-horse-reverve/1776610765?i=1776610787
 previousLink: /playlists/2025/future-seer
 nextLink: /playlists/2025/every-painting-has-a-price
+buyLink: https://shanghairestorationproject.bandcamp.com/track/dark-horse-reverve
+bandcampID: 237647616
 lines: [
   
 ]

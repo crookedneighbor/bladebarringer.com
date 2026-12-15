@@ -7,7 +7,7 @@ artist: Black Country, New Road
 album: Forever Howlong
 img: /playlist-art/2025/forever-howlong.jpg
 duration: 288143
-explicit: false
+explicit: true
 yearReleased: 2025
 previousLink: /playlists/2025/easier-said-than-done
 nextLink: /playlists/2025/cotton-mouth
@@ -34,10 +34,10 @@ lines: [
    { position: 105980, words: "I move my fingers on the piano keys" },
    { position: 119140, words: "And I am back to thinking" },
    { position: 121410, words: "Whether she's sobbing in the men's room again" },
-   { position: 130370, words: "I shall boil some beans" },
-   { position: 133720, words: "I should get my vitamin B" },
-   { position: 139330, words: "The last video I watched told me" },
-   { position: 143140, words: "The pH of my gut microbiome was certainly causing my blues" },
+   { position: 130370, words: "I shall boil some beans", share: true },
+   { position: 133720, words: "I should get my vitamin B", share: true },
+   { position: 139330, words: "The last video I watched told me", share: true },
+   { position: 143140, words: "The pH of my gut microbiome was certainly causing my blues", share: true },
    { position: 156060, words: "So I fill myself up with fibre" },
    { position: 165470, words: "As dusk begins to set" },
    { position: 175590, words: "The old man across the street" },
@@ -49,8 +49,7 @@ lines: [
    { position: 242300, words: "Turn off the TV, old man" },
    { position: 251100, words: "I light the candle" },
    { position: 258260, words: "It's time to curtain the night" },
-   { position: 268930, words: "It is only 5 o'clock" },
-   { spacer: true }
+   { position: 268930, words: "It is only 5 o'clock" }
 ]
 artistWebsite: https://blackcountrynewroad.com/
 ---
