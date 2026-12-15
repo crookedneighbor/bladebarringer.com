@@ -15,6 +15,7 @@ nextLink: /playlists/2025/every-painting-has-a-price
 lines: [
   
 ]
+artistWebsite: https://www.shanghairestorationproject.com/
 ---
 
 TODO

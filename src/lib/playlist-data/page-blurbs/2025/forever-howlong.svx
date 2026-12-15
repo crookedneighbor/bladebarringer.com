@@ -52,6 +52,7 @@ lines: [
    { position: 268930, words: "It is only 5 o'clock" },
    { spacer: true }
 ]
+artistWebsite: https://blackcountrynewroad.com/
 ---
 
 TODO

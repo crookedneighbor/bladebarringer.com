@@ -38,6 +38,7 @@ lines: [
    { position: 154470, words: "When there are things behind things behind things (a little further)" },
    { position: 160370, words: "And there are rings within rings within rings" }
 ]
+artistWebsite: https://boniver.org/
 ---
 
 TODO

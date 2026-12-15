@@ -51,6 +51,7 @@ lines: [
    { position: 223080, words: "Go round again" },
    { spacer: true }
 ]
+artistWebsite: https://thebeths.com/
 ---
 
 TODO

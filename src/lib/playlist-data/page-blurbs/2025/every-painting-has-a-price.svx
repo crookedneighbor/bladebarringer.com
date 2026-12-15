@@ -75,6 +75,7 @@ lines: [
    { position: 187860, words: "I guess every painting has a price" },
    { spacer: true }
 ]
+artistWebsite: https://www.sabapivot.com/
 ---
 
 TODO

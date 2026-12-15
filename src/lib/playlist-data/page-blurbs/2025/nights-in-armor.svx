@@ -37,6 +37,7 @@ lines: [
    { position: 172370, words: "Fight me, I'm on fire (fight me, I'm on fire)" },
    { position: 179840, words: "Fight me, I'm on fire (fight me, I'm on fire)" }
 ]
+artistWebsite: https://www.waterfromyoureyes.com/
 ---
 
 TODO

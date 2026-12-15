@@ -58,6 +58,7 @@ lines: [
    { position: 275480, words: "Hit me, hit me, hit me, come on, come on, hit me, hit me motherfucker" },
    { spacer: true }
 ]
+artistWebsite: https://geeseband.com/
 ---
 
 TODO

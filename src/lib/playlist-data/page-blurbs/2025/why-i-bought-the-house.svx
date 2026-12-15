@@ -17,6 +17,7 @@ bandcampID: 3491115335
 lines: [
   
 ]
+artistWebsite: https://asherewhite.com/
 ---
 
 TODO

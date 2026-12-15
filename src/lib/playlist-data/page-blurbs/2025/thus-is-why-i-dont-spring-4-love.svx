@@ -56,6 +56,7 @@ lines: [
    { position: 193590, words: "Where were you when I needed you most?" },
    { position: 197590, words: "Needed you most" }
 ]
+artistWebsite: https://www.sayagray.ca/
 ---
 
 TODO

@@ -41,6 +41,7 @@ lines: [
    { position: 106340, words: "There is nothing to hold on to me" },
    { spacer: true }
 ]
+artistWebsite: https://frankiecosmosband.com/
 ---
 
 TODO

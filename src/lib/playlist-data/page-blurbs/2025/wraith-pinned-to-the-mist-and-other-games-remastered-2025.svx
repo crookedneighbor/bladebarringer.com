@@ -54,6 +54,7 @@ lines: [
    { position: 185300, words: "Let's pretend we're in Antarctica" },
    { spacer: true }
 ]
+artistWebsite: https://www.ofmontreal.net/
 ---
 
 TODO

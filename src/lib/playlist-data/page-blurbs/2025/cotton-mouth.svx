@@ -17,6 +17,7 @@ bandcampID: 2200435259
 lines: [
   
 ]
+artistWebsite: https://www.fanclubwallet.com/
 ---
 
 TODO

@@ -56,6 +56,7 @@ lines: [
    { position: 191500, words: "When you settle up and leave the venue" },
    { spacer: true }
 ]
+artistWebsite: https://www.rosietuckermusic.com/
 ---
 
 TODO

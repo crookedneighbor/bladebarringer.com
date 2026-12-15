@@ -30,6 +30,7 @@ lines: [
    { position: 133980, words: "I'm a bug now" },
    { spacer: true }
 ]
+artistWebsite: https://thomasflynn.bandcamp.com/
 ---
 
 TODO

@@ -68,6 +68,7 @@ lines: [
    { position: 182670, words: "It's the right time (I'm not gonna change)" },
    { position: 184000, words: "Hear me now" }
 ]
+artistWebsite: https://www.poolkidsband.com/
 ---
 
 TODO
