@@ -256,88 +256,7 @@
 				></canvas>
 			</section>
 
-			<section class="flex flex-col gap-3" aria-labelledby="lines-heading">
-				<div class="flex items-baseline justify-between gap-4">
-					<h2 id="lines-heading" class="text-xl font-medium">Lines I love</h2>
-					<span class="text-[15px] text-dream-mint">
-						{sharedCount}
-						{sharedCount === 1 ? 'line' : 'lines'} picked
-					</span>
-				</div>
-				<p class="text-[15px] text-dream-cream/70">
-					Click a line to pick it, shift-click to pick a run of lines. Click between two lines to
-					break the verse there.
-				</p>
-				<input type="hidden" name="lines" value={JSON.stringify(tidyLines(lines))} />
-
-				{#if lines.length > 0}
-					<ol class="flex flex-col">
-						{#each lines as line, index (index)}
-							{#if line.spacer}
-								<li class="flex">
-									<button
-										type="button"
-										class="my-1 flex-1 border-y border-dashed border-dream-teal py-0.5 text-[12px] tracking-[0.1em] text-dream-teal uppercase hover:border-dream-cream hover:text-dream-cream"
-										onclick={() => lines.splice(index, 1)}
-									>
-										Verse break · click to remove
-									</button>
-								</li>
-							{:else}
-								<li class="flex flex-col">
-									<button
-										type="button"
-										aria-pressed={Boolean(line.share)}
-										class={[
-											'border-l-4 px-3 py-1 text-left text-lg select-none',
-											line.share
-												? 'border-dream-mint bg-dream-mint/15 text-dream-mint'
-												: 'border-transparent hover:bg-dream-cream/5'
-										]}
-										onclick={(event) => toggleLine(index, event)}
-									>
-										{line.words}
-									</button>
-									{#if lines[index + 1] && !lines[index + 1].spacer}
-										<button
-											type="button"
-											class="group h-2 w-full"
-											aria-label="Break the verse after “{line.words}”"
-											onclick={() => lines.splice(index + 1, 0, { spacer: true })}
-										>
-											<span
-												class="block h-px w-full bg-transparent group-hover:bg-dream-teal group-focus-visible:bg-dream-teal"
-											></span>
-										</button>
-									{/if}
-								</li>
-							{/if}
-						{/each}
-					</ol>
-				{/if}
-
-				<details class="flex flex-col gap-2" open={lines.length === 0}>
-					<summary class="cursor-pointer text-[15px] text-dream-mint">
-						{lines.length === 0 ? 'Paste the lyrics' : 'Replace the lyrics'}
-					</summary>
-					<div class="mt-2 flex flex-col gap-2">
-						<textarea
-							class="{fieldClass} min-h-48"
-							placeholder="A line each, with a blank line between verses"
-							bind:value={pastedLyrics}></textarea>
-						<button
-							type="button"
-							class="self-start border-2 border-dream-mint px-3 py-1 text-[15px] hover:bg-dream-mint hover:text-dream-navy disabled:opacity-50"
-							disabled={!pastedLyrics.trim()}
-							onclick={usePastedLyrics}
-						>
-							Use these lyrics
-						</button>
-					</div>
-				</details>
-			</section>
-
-			<section class="flex flex-col gap-3" aria-labelledby="blurb-heading">
+						<section class="flex flex-col gap-3" aria-labelledby="blurb-heading">
 				<h2 id="blurb-heading" class="text-xl font-medium">Why it's here</h2>
 				<label class="flex flex-col gap-1.5">
 					<span class="sr-only">Blurb</span>
@@ -447,6 +366,88 @@
 					<span>Explicit</span>
 				</label>
 			</section>
+			<section class="flex flex-col gap-3" aria-labelledby="lines-heading">
+				<div class="flex items-baseline justify-between gap-4">
+					<h2 id="lines-heading" class="text-xl font-medium">Lines I love</h2>
+					<span class="text-[15px] text-dream-mint">
+						{sharedCount}
+						{sharedCount === 1 ? 'line' : 'lines'} picked
+					</span>
+				</div>
+				<p class="text-[15px] text-dream-cream/70">
+					Click a line to pick it, shift-click to pick a run of lines. Click between two lines to
+					break the verse there.
+				</p>
+				<input type="hidden" name="lines" value={JSON.stringify(tidyLines(lines))} />
+
+				{#if lines.length > 0}
+					<ol class="flex flex-col">
+						{#each lines as line, index (index)}
+							{#if line.spacer}
+								<li class="flex">
+									<button
+										type="button"
+										class="my-1 flex-1 border-y border-dashed border-dream-teal py-0.5 text-[12px] tracking-[0.1em] text-dream-teal uppercase hover:border-dream-cream hover:text-dream-cream"
+										onclick={() => lines.splice(index, 1)}
+									>
+										Verse break · click to remove
+									</button>
+								</li>
+							{:else}
+								<li class="flex flex-col">
+									<button
+										type="button"
+										aria-pressed={Boolean(line.share)}
+										class={[
+											'border-l-4 px-3 py-1 text-left text-lg select-none',
+											line.share
+												? 'border-dream-mint bg-dream-mint/15 text-dream-mint'
+												: 'border-transparent hover:bg-dream-cream/5'
+										]}
+										onclick={(event) => toggleLine(index, event)}
+									>
+										{line.words}
+									</button>
+									{#if lines[index + 1] && !lines[index + 1].spacer}
+										<button
+											type="button"
+											class="group h-2 w-full"
+											aria-label="Break the verse after “{line.words}”"
+											onclick={() => lines.splice(index + 1, 0, { spacer: true })}
+										>
+											<span
+												class="block h-px w-full bg-transparent group-hover:bg-dream-teal group-focus-visible:bg-dream-teal"
+											></span>
+										</button>
+									{/if}
+								</li>
+							{/if}
+						{/each}
+					</ol>
+				{/if}
+
+				<details class="flex flex-col gap-2" open={lines.length === 0}>
+					<summary class="cursor-pointer text-[15px] text-dream-mint">
+						{lines.length === 0 ? 'Paste the lyrics' : 'Replace the lyrics'}
+					</summary>
+					<div class="mt-2 flex flex-col gap-2">
+						<textarea
+							class="{fieldClass} min-h-48"
+							placeholder="A line each, with a blank line between verses"
+							bind:value={pastedLyrics}></textarea>
+						<button
+							type="button"
+							class="self-start border-2 border-dream-mint px-3 py-1 text-[15px] hover:bg-dream-mint hover:text-dream-navy disabled:opacity-50"
+							disabled={!pastedLyrics.trim()}
+							onclick={usePastedLyrics}
+						>
+							Use these lyrics
+						</button>
+					</div>
+				</details>
+			</section>
+
+
 		</div>
 	</form>
 

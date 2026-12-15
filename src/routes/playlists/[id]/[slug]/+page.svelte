@@ -200,7 +200,6 @@
 
 	<div class="flex flex-wrap gap-x-18 gap-y-14" style:view-transition-name="track-body">
 		<section class="flex min-w-0 flex-[999_1_460px] flex-col gap-6">
-			<h2 class="text-3xl font-medium tracking-[-0.02em]">Why it's here</h2>
 			<div class="blurb">
 				{@render data.pageBlurb()}
 			</div>
