@@ -271,7 +271,17 @@
 
 			<section class="flex flex-col gap-3" aria-labelledby="blurb-heading">
 				<h2 id="blurb-heading" class="text-xl font-medium">Why it's here</h2>
-				<nav aria-labelledby="searches-heading" class="flex flex-col gap-2">
+				<label class="flex flex-col gap-1.5">
+					<span class="sr-only">Blurb</span>
+					<textarea
+						bind:this={blurbField}
+						name="blurb"
+						class="{fieldClass} min-h-56 leading-relaxed"
+						placeholder="Markdown: [links](https://…), *emphasis*, and pull quotes from below"
+						bind:value={blurb}></textarea>
+				</label>
+
+				<nav aria-labelledby="searches-heading" class="mt-4 flex flex-col gap-2">
 					<h3 id="searches-heading" class="text-[15px] text-dream-cream/70">
 						Find something to quote, about {initial.track.album ?? initial.track.name}
 					</h3>
@@ -290,15 +300,6 @@
 						{/each}
 					</ul>
 				</nav>
-				<label class="flex flex-col gap-1.5">
-					<span class="sr-only">Blurb</span>
-					<textarea
-						bind:this={blurbField}
-						name="blurb"
-						class="{fieldClass} min-h-56 leading-relaxed"
-						placeholder="Markdown: [links](https://…), *emphasis*, and pull quotes from below"
-						bind:value={blurb}></textarea>
-				</label>
 
 				<fieldset class="flex flex-col gap-3 border-2 border-dream-teal/60 p-4">
 					<legend class="px-1 {labelClass}">Pull quote</legend>
