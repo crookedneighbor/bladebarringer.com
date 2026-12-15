@@ -1,15 +1,14 @@
 ---
 id: patterns
-spotifyID: 43wwn1EmqxcMOWYSd0Gk2Z
 permalink: /playlists/2024/patterns
 number: 23
 name: Patterns
 artist: Laura Marling
+album: Patterns
 img: /playlist-art/2024/patterns.jpg
 duration: 260509
 explicit: false
 yearReleased: 2024
-popularity: 54
 previousLink: /playlists/2024/air-drumming-fix-you
 nextLink: /playlists/2024/hat-guy
 buyLink: https://lauramarling.bandcamp.com/track/patterns

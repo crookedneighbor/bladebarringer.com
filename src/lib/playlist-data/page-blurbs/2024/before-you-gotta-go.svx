@@ -1,15 +1,14 @@
 ---
 id: before-you-gotta-go
-spotifyID: 0LQcvjqp41rK1ZBuCaKGbb
 permalink: /playlists/2024/before-you-gotta-go
 number: 11
 name: Before You Gotta Go
 artist: Courtney Barnett
+album: Things Take Time, Take Time
 img: /playlist-art/2024/before-you-gotta-go.jpg
 duration: 225632
 explicit: false
 yearReleased: 2021
-popularity: 38
 previousLink: /playlists/2024/dividual-individual
 nextLink: /playlists/2024/connect
 buyLink: https://courtneybarnett.bandcamp.com/track/before-you-gotta-go

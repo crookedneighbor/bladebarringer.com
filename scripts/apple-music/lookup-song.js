@@ -7,11 +7,12 @@ function normalize(str) {
 }
 
 /**
- * Finds a song's Apple Music page with the iTunes Search API, which needs no key
- * (about 20 requests a minute). Returns nothing if it can't find a match, and the
- * site falls back to an Apple Music search.
+ * Finds a song on Apple Music with the iTunes Search API, which needs no key
+ * (about 20 requests a minute), and returns the search result: its link,
+ * artwork, explicitness and so on. When there's an album, a match on it wins,
+ * so the single and the album version of a song don't get mixed up.
  */
-export async function lookupAppleMusicLink(artist, songName) {
+export async function lookupAppleMusicSong(artist, songName, album) {
 	// "pretty damn lucky - kitchen demo" is "Pretty Damn Lucky (kitchen demo)" on Apple Music
 	const name = songName.replace(/ - .*/, '');
 	const params = new URLSearchParams({
@@ -20,20 +21,25 @@ export async function lookupAppleMusicLink(artist, songName) {
 		country: 'US',
 		limit: '10'
 	});
-	const { results } = await fetch(`https://itunes.apple.com/search?${params}`).then((res) =>
-		res.json()
-	);
+	const res = await fetch(`https://itunes.apple.com/search?${params}`);
+	if (!res.ok) {
+		throw new Error(`iTunes Search said ${res.status}`);
+	}
+	const { results } = await res.json();
 
-	const match = results.find(
+	const matches = results.filter(
 		(result) =>
 			normalize(result.artistName).includes(normalize(artist)) &&
 			normalize(result.trackName).startsWith(normalize(name))
 	);
-	if (!match) {
-		return;
-	}
+	return (
+		matches.find((result) => album && normalize(result.collectionName) === normalize(album)) ??
+		matches[0]
+	);
+}
 
-	// drop the affiliate tracking param
+/** The song's page on Apple Music, without the affiliate tracking param */
+export function appleMusicLink(match) {
 	const url = new URL(match.trackViewUrl);
 	url.searchParams.delete('uo');
 	return url.toString();

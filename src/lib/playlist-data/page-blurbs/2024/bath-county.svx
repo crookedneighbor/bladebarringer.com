@@ -1,15 +1,14 @@
 ---
 id: bath-county
-spotifyID: 0j9R67oZzJVlDQWo2nsRJb
 permalink: /playlists/2024/bath-county
 number: 3
 name: Bath County
 artist: Wednesday
+album: Rat Saw God
 img: /playlist-art/2024/bath-county.jpg
 duration: 190105
 explicit: false
 yearReleased: 2023
-popularity: 34
 previousLink: /playlists/2024/borrow-trouble
 nextLink: /playlists/2024/missing-out
 buyLink: https://wednesdayband.bandcamp.com/track/bath-county
