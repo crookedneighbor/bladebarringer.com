@@ -256,7 +256,7 @@
 				></canvas>
 			</section>
 
-						<section class="flex flex-col gap-3" aria-labelledby="blurb-heading">
+			<section class="flex flex-col gap-3" aria-labelledby="blurb-heading">
 				<h2 id="blurb-heading" class="text-xl font-medium">Why it's here</h2>
 				<label class="flex flex-col gap-1.5">
 					<span class="sr-only">Blurb</span>
@@ -446,8 +446,6 @@
 					</div>
 				</details>
 			</section>
-
-
 		</div>
 	</form>
 
