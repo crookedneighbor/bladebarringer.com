@@ -245,6 +245,31 @@ function launch(state: CharacterState, jump: Jump): CharacterState {
 	};
 }
 
+/** How high a little hop is, in displayed pixels: barely off the ground */
+export const HOP_HEIGHT = 5;
+
+/**
+ * Perking up, as when they notice something: a little hop on the spot, or,
+ * up on an underline, a little squash, so they don't take off from it and
+ * land on it again (which would count as getting up there). Only when they're
+ * up and about and standing on something.
+ */
+export function perkUp(state: CharacterState, jump: Jump): CharacterState {
+	if (isAirborne(state) || (state.mode !== 'idle' && state.mode !== 'walk')) {
+		return state;
+	}
+	if (state.y > 0) {
+		return { ...state, squash: LANDING_SQUASH_TIME };
+	}
+	return {
+		...state,
+		vy: Math.sqrt(2 * gravityFor(jump) * HOP_HEIGHT),
+		grounded: false,
+		squash: 0,
+		stretch: JUMP_STRETCH_TIME
+	};
+}
+
 /**
  * Rise and fall under gravity, landing on the grass or on a ledge on the way
  * down (squashing a little), and falling when walking off the end of a ledge.
