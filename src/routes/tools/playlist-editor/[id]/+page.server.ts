@@ -1,6 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import { readSVX, writeSVX } from '#lib/server/svx-file.js';
 import type { Track } from '#lib/playlists/playlist.js';
+import { cardKey, shareCardFor } from '#lib/playlists/share-card.js';
+import { pngFromDataURL, saveShareImage, shareImageStatus } from '#lib/server/share-image.js';
 import { existingSVX, isTODO, pageFromText, requireDev } from '../editor.server.js';
 
 export const prerender = false;
@@ -13,6 +15,7 @@ export async function load({ params }) {
 		(playlist.tracks as string).split('|').map(async (slug) => {
 			const { metadata, page } = await readSVX(existingSVX(params.id, slug));
 			const track = metadata as Track;
+			const card = shareCardFor(track, params.id);
 			return {
 				slug,
 				number: track.number,
@@ -21,7 +24,9 @@ export async function load({ params }) {
 				img: track.img,
 				hasBlurb: !isTODO(page),
 				hasLyrics: track.lines.some((line) => line.words),
-				hasSharedLines: track.lines.some((line) => line.words && line.share)
+				hasSharedLines: track.lines.some((line) => line.words && line.share),
+				card,
+				shareImage: shareImageStatus(params.id, slug, cardKey(card))
 			};
 		})
 	);
@@ -40,7 +45,7 @@ export async function load({ params }) {
 }
 
 export const actions = {
-	async default({ params, request }) {
+	async save({ params, request }) {
 		requireDev();
 		const path = existingSVX(params.id);
 		const form = await request.formData();
@@ -56,6 +61,26 @@ export const actions = {
 			name,
 			description: String(form.get('description') ?? '').trim()
 		});
+		return { saved: true };
+	},
+
+	/** Saves one song's share image, drawn by the page from the card it was given */
+	async shareImage({ params, request }) {
+		requireDev();
+		const { metadata: playlist } = await readSVX(existingSVX(params.id));
+		const form = await request.formData();
+		const slug = String(form.get('slug') ?? '');
+		if (!(playlist.tracks as string).split('|').includes(slug)) {
+			return fail(400, { message: `${slug} isn't on this playlist` });
+		}
+		const png = pngFromDataURL(String(form.get('shareImage') ?? ''));
+		if (!png) {
+			return fail(400, { message: 'Could not read the share image' });
+		}
+
+		const { metadata } = await readSVX(existingSVX(params.id, slug));
+		const key = cardKey(shareCardFor(metadata as Track, params.id));
+		saveShareImage(params.id, slug, png, key);
 		return { saved: true };
 	}
 };

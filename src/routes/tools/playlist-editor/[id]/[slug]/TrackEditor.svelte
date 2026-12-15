@@ -5,6 +5,7 @@
 	import { linesFromText, pullQuote, tidyLines, type LyricLine } from '#lib/playlists/playlist.js';
 	import type { PageData } from './$types';
 	import { reviewSearches } from '../../review-searches.js';
+	import { CARD_FONTS_URL, cardKey, renderCard, shareCardFor } from '#lib/playlists/share-card.js';
 
 	let { data, message }: { data: PageData; message?: string } = $props();
 
@@ -28,7 +29,73 @@
 		});
 	}
 	let saved = $state(snapshot());
-	let dirty = $derived(snapshot() !== saved);
+
+	// The share image is drawn here, from the lines as they're picked, and saved
+	// with the song whenever the saved one doesn't show what it would now
+	let card = $derived(
+		shareCardFor({ ...initial.track, lines: tidyLines(lines) }, initial.playlist.id)
+	);
+	let imageKey = $state(
+		initial.shareImage.status === 'current'
+			? cardKey(shareCardFor(initial.track, initial.playlist.id))
+			: undefined
+	);
+	let needsImage = $derived(cardKey(card) !== imageKey);
+	let dirty = $derived(snapshot() !== saved || needsImage);
+
+	let cardCanvas: HTMLCanvasElement;
+	let drawing: Promise<unknown> = Promise.resolve();
+	let drawnKey: string | undefined;
+	let drawError = $state('');
+	$effect(() => {
+		const drawn = card;
+		const key = cardKey(drawn);
+		// each drawing is made apart and only the latest is shown, so one that
+		// finishes late can't cover a newer one
+		const latest = (drawing = renderCard(drawn).then(
+			(picture) => {
+				if (drawing !== latest) {
+					return;
+				}
+				cardCanvas.width = picture.width;
+				cardCanvas.height = picture.height;
+				cardCanvas.getContext('2d')?.drawImage(picture, 0, 0);
+				drawnKey = key;
+				drawError = '';
+			},
+			(error: Error) => {
+				if (drawing === latest) {
+					drawError = `Couldn't draw the share image: ${error.message}`;
+				}
+			}
+		));
+	});
+
+	/** The share image as it's now drawn, once the drawing catches up with the lines */
+	async function currentImage() {
+		const key = cardKey(card);
+		while (drawnKey !== key) {
+			const waitingFor = drawing;
+			await waitingFor;
+			if (waitingFor === drawing && drawnKey !== key) {
+				return undefined;
+			}
+		}
+		return { key, url: cardCanvas.toDataURL('image/png') };
+	}
+
+	let imageStatus = $derived.by(() => {
+		if (drawError) {
+			return drawError;
+		}
+		if (!needsImage) {
+			return 'Saved, and up to date.';
+		}
+		if (imageKey === undefined && data.shareImage.status === 'missing') {
+			return 'Not saved yet. Saving makes it.';
+		}
+		return 'The saved image is out of date. Saving makes a new one.';
+	});
 	let saving = $state(false);
 	let justSaved = $state(false);
 
@@ -110,6 +177,10 @@
 
 <svelte:window {onkeydown} />
 
+<svelte:head>
+	<link rel="stylesheet" href={CARD_FONTS_URL} />
+</svelte:head>
+
 <div
 	class="grid h-screen grid-cols-[minmax(420px,1fr)_minmax(0,1.1fr)] grid-rows-[minmax(0,1fr)] bg-dream-navy text-dream-cream"
 >
@@ -117,13 +188,20 @@
 		bind:this={form}
 		method="POST"
 		class="flex min-h-0 flex-col"
-		use:enhance={() => {
+		use:enhance={async ({ formData }) => {
 			saving = true;
 			const submitted = snapshot();
+			const image = needsImage ? await currentImage() : undefined;
+			if (image) {
+				formData.set('shareImage', image.url);
+			}
 			return async ({ result, update }) => {
 				saving = false;
 				if (result.type === 'success') {
 					saved = submitted;
+					if (image) {
+						imageKey = image.key;
+					}
 					lines = tidyLines(lines);
 					justSaved = true;
 					setTimeout(() => (justSaved = false), 1500);
@@ -269,6 +347,28 @@
 						</button>
 					</div>
 				</details>
+			</section>
+
+			<section class="flex flex-col gap-3" aria-labelledby="image-heading">
+				<div class="flex items-baseline justify-between gap-4">
+					<h2 id="image-heading" class="text-xl font-medium">Share image</h2>
+					<a
+						href={data.shareImage.url}
+						target="_blank"
+						rel="noreferrer"
+						class="text-[15px] text-dream-mint hover:text-dream-cream"
+					>
+						Saved image ↗
+					</a>
+				</div>
+				<p class="text-[15px] text-dream-cream/70">
+					{imageStatus}
+				</p>
+				<canvas
+					bind:this={cardCanvas}
+					class="aspect-[1200/630] w-full border-2 border-dream-teal bg-dream-cream"
+					aria-label="The picture shown when the song's page is shared"
+				></canvas>
 			</section>
 
 			<section class="flex flex-col gap-3" aria-labelledby="blurb-heading">

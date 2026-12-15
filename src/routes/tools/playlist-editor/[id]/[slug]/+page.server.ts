@@ -2,6 +2,13 @@ import { error, fail } from '@sveltejs/kit';
 import { readSVX, writeSVX } from '#lib/server/svx-file.js';
 import { tidyLines, type LyricLine, type Track } from '#lib/playlists/playlist.js';
 import { fetchBandcampPage } from '#lib/server/bandcamp-page.js';
+import { cardKey, shareCardFor } from '#lib/playlists/share-card.js';
+import {
+	pngFromDataURL,
+	saveShareImage,
+	shareImageStatus,
+	shareImageURL
+} from '#lib/server/share-image.js';
 import { existingSVX, isTODO, pageFromText, requireDev } from '../../editor.server.js';
 
 export const prerender = false;
@@ -34,6 +41,10 @@ export async function load({ params }) {
 			explicit: Boolean(track.explicit),
 			artistWebsite: track.artistWebsite ?? '',
 			lines: track.lines ?? []
+		},
+		shareImage: {
+			url: shareImageURL(params.id, params.slug),
+			status: shareImageStatus(params.id, params.slug, cardKey(shareCardFor(track, params.id)))
 		},
 		blurb: isTODO(page) ? '' : page.trim(),
 		previous: slugs[index - 1],
@@ -134,18 +145,26 @@ export const actions = {
 		if ('message' in buy) {
 			return fail(400, buy);
 		}
+		const shareImage = form.get('shareImage');
+		const png = typeof shareImage === 'string' && shareImage ? pngFromDataURL(shareImage) : null;
+		if (shareImage && !png) {
+			return fail(400, { message: 'Could not read the share image' });
+		}
 		const blurb = String(form.get('blurb') ?? '');
 		const artistWebsite = String(form.get('artistWebsite') ?? '').trim();
-		writeSVX(
-			path,
-			pageFromText(blurb.trim() ? blurb : 'TODO'),
-			withFieldsBeforeLines(metadata, {
-				explicit: form.get('explicit') === 'on',
-				...buy,
-				lines: tidyLines(lines),
-				artistWebsite: artistWebsite || undefined
-			})
-		);
+		const saved = withFieldsBeforeLines(metadata, {
+			explicit: form.get('explicit') === 'on',
+			...buy,
+			lines: tidyLines(lines),
+			artistWebsite: artistWebsite || undefined
+		});
+		writeSVX(path, pageFromText(blurb.trim() ? blurb : 'TODO'), saved);
+		if (png) {
+			// noted with the card the saved song makes, so the picture is only
+			// current if the editor drew what was saved
+			const key = cardKey(shareCardFor(saved as unknown as Track, params.id));
+			saveShareImage(params.id, params.slug, png, key);
+		}
 		return { saved: true };
 	}
 };
