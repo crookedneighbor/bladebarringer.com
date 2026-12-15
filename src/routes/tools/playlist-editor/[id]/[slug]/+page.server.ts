@@ -1,6 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
 import { readSVX, writeSVX } from '#lib/server/svx-file.js';
 import { tidyLines, type LyricLine, type Track } from '#lib/playlists/playlist.js';
+import { fetchBandcampPage } from '#lib/server/bandcamp-page.js';
 import { existingSVX, isTODO, pageFromText, requireDev } from '../../editor.server.js';
 
 export const prerender = false;
@@ -26,7 +27,8 @@ export async function load({ params }) {
 			name: track.name,
 			artist: track.artist,
 			album: track.album,
-			buyLink: track.buyLink,
+			buyLink: track.buyLink ?? '',
+			bandcampID: track.bandcampID,
 			img: track.img,
 			permalink: track.permalink,
 			explicit: Boolean(track.explicit),
@@ -60,6 +62,63 @@ function parseLines(json: string): LyricLine[] | undefined {
 	});
 }
 
+/**
+ * The buy link and, for a Bandcamp song page, its track ID for the player. A
+ * new link is looked up; the same link keeps the ID it has; no link clears both.
+ */
+async function buyLinkFields(
+	buyLink: string,
+	metadata: Record<string, unknown>
+): Promise<{ buyLink?: string; bandcampID?: number } | { message: string }> {
+	if (!buyLink) {
+		return { buyLink: undefined, bandcampID: undefined };
+	}
+	if (buyLink === metadata.buyLink) {
+		return { buyLink, bandcampID: metadata.bandcampID as number | undefined };
+	}
+
+	let bandcamp;
+	try {
+		bandcamp = await fetchBandcampPage(buyLink);
+	} catch (error) {
+		return { message: `Couldn't open the buy link: ${(error as Error).message}` };
+	}
+	if (bandcamp.kind === 'album') {
+		return {
+			message: "That's a Bandcamp album page. Link the song's own page, so the player plays it."
+		};
+	}
+	// a link to another store shows on the page as "Buy this song", with no player
+	return { buyLink, bandcampID: bandcamp.kind === 'track' ? bandcamp.id : undefined };
+}
+
+/**
+ * The song's fields with these changes. Fields it didn't have go before the
+ * lyrics, where the import puts them, so the long list of lines stays last.
+ */
+function withFieldsBeforeLines(
+	metadata: Record<string, unknown>,
+	changes: Record<string, unknown>
+) {
+	const result: Record<string, unknown> = {};
+	for (const [key, value] of Object.entries(metadata)) {
+		if (key === 'lines') {
+			for (const [newKey, newValue] of Object.entries(changes)) {
+				if (!(newKey in metadata) && newKey !== 'artistWebsite') {
+					result[newKey] = newValue;
+				}
+			}
+		}
+		result[key] = key in changes ? changes[key] : value;
+	}
+	for (const [key, value] of Object.entries(changes)) {
+		if (!(key in result)) {
+			result[key] = value;
+		}
+	}
+	return result;
+}
+
 export const actions = {
 	async default({ params, request }) {
 		requireDev();
@@ -71,14 +130,22 @@ export const actions = {
 		}
 
 		const { metadata } = await readSVX(path);
+		const buy = await buyLinkFields(String(form.get('buyLink') ?? '').trim(), metadata);
+		if ('message' in buy) {
+			return fail(400, buy);
+		}
 		const blurb = String(form.get('blurb') ?? '');
 		const artistWebsite = String(form.get('artistWebsite') ?? '').trim();
-		writeSVX(path, pageFromText(blurb.trim() ? blurb : 'TODO'), {
-			...metadata,
-			explicit: form.get('explicit') === 'on',
-			lines: tidyLines(lines),
-			artistWebsite: artistWebsite || undefined
-		});
+		writeSVX(
+			path,
+			pageFromText(blurb.trim() ? blurb : 'TODO'),
+			withFieldsBeforeLines(metadata, {
+				explicit: form.get('explicit') === 'on',
+				...buy,
+				lines: tidyLines(lines),
+				artistWebsite: artistWebsite || undefined
+			})
+		);
 		return { saved: true };
 	}
 };

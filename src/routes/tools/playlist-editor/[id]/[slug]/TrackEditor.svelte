@@ -14,6 +14,7 @@
 	let lines: LyricLine[] = $state(structuredClone(initial.track.lines));
 	let blurb = $state(initial.blurb);
 	let artistWebsite = $state(initial.track.artistWebsite);
+	let buyLink = $state(initial.track.buyLink);
 	let explicit = $state(initial.track.explicit);
 
 	/** Everything a save writes, to tell whether there's anything unsaved */
@@ -22,6 +23,7 @@
 			lines: tidyLines(lines),
 			blurb: blurb.trim(),
 			artistWebsite: artistWebsite.trim(),
+			buyLink: buyLink.trim(),
 			explicit
 		});
 	}
@@ -347,6 +349,27 @@
 						placeholder="https://…"
 						bind:value={artistWebsite}
 					/>
+				</label>
+				<label class="flex flex-col gap-1.5">
+					<span class={labelClass}>Buy link</span>
+					<input
+						type="url"
+						name="buyLink"
+						class={fieldClass}
+						placeholder="https://artist.bandcamp.com/track/…"
+						bind:value={buyLink}
+					/>
+					<span class="text-[14px] text-dream-cream/70">
+						{#if data.track.bandcampID && buyLink.trim() === data.track.buyLink}
+							Playing Bandcamp track {data.track.bandcampID} on the page.
+						{:else if buyLink.trim() && buyLink.trim() !== data.track.buyLink}
+							Saving looks up the song on Bandcamp, for the player.
+						{:else if data.track.buyLink}
+							Not a Bandcamp song page, so the page shows “Buy this song” with no player.
+						{:else}
+							A Bandcamp song page adds the player. Any other store shows as “Buy this song”.
+						{/if}
+					</span>
 				</label>
 				<label class="flex items-center gap-3">
 					<input
