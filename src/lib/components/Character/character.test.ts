@@ -15,8 +15,10 @@ import {
 	doze,
 	napLength,
 	frameFor,
+	HOP_HEIGHT,
 	isAirborne,
 	isRising,
+	perkUp,
 	releaseControl,
 	shapeFor,
 	type Ledge,
@@ -942,5 +944,41 @@ describe("the player's controls", () => {
 
 		const again = control(state, uno, { ...none, jump: true, jumpHeld: true }, 0, 500, [], true);
 		expect(again.vy).toBe(vy);
+	});
+});
+
+describe('perking up', () => {
+	const standing = (changes: Partial<CharacterState> = {}): CharacterState => ({
+		...createCharacter(500, () => 0.9),
+		mode: 'idle',
+		duration: 5,
+		...changes
+	});
+
+	it('on the grass, hops a little way up and comes back down', () => {
+		let state = perkUp(standing(), uno.jump);
+		expect(isAirborne(state)).toBe(true);
+		let highest = 0;
+		for (let time = 0; time < 1; time += 1 / 120) {
+			state = step(state, uno, 1 / 120, 500, () => 0.5);
+			highest = Math.max(highest, state.y);
+		}
+		expect(highest).toBeCloseTo(HOP_HEIGHT, 0);
+		expect(isAirborne(state)).toBe(false);
+		expect(state.y).toBe(0);
+	});
+
+	it('up on an underline, only squashes, without leaving it', () => {
+		const state = perkUp(standing({ y: 30 }), uno.jump);
+		expect(isAirborne(state)).toBe(false);
+		expect(state.y).toBe(30);
+		expect(shapeFor(state)).toBe('squash');
+	});
+
+	it('asleep or already in the air, takes no notice', () => {
+		const asleep = standing({ mode: 'asleep' });
+		expect(perkUp(asleep, uno.jump)).toBe(asleep);
+		const flying = standing({ grounded: false, y: 10, vy: 50 });
+		expect(perkUp(flying, uno.jump)).toBe(flying);
 	});
 });

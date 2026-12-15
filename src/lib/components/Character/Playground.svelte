@@ -7,6 +7,14 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { MediaQuery } from 'svelte/reactivity';
 	import TouchControls from './TouchControls.svelte';
+	import {
+		GLANCE_BUBBLES,
+		GLANCE_TIME,
+		facePointer,
+		glanceWait,
+		pickGlancer,
+		startGlance
+	} from './hints';
 	import { touch, type TouchControl } from './touch';
 	import { debug, substeps } from '#lib/components/Debug/debug.svelte.js';
 	import { pause } from '#lib/components/Pause/pause.svelte.js';
@@ -22,6 +30,7 @@
 		frameFor,
 		isOver,
 		isRising,
+		perkUp,
 		releaseControl,
 		shapeFor,
 		step,
@@ -190,6 +199,15 @@
 	/** Where the cloud hovers while it chats */
 	let hover: { x: number; y: number } | null = null;
 	let buttons = $state<HTMLButtonElement[]>([]);
+	/** Where a mouse or pen is on the screen, while it's over the page, so the characters can look at it */
+	let pointerAt: { x: number; y: number } | null = null;
+	/** When each character last perked up at the pointer, by the frames' clock, so they don't keep hopping */
+	let perkedAt: Record<number, number> = {};
+	/** Who's glancing up just now, with what over their head, to hint they can be played */
+	let glancer = $state<{ index: number; bubble: Bubble } | null>(null);
+	/** How much longer the glance lasts, and how long till the next, in seconds */
+	let glanceLeft = 0;
+	let nextGlance = glanceWait(Math.random(), false);
 	let cloudButton = $state<HTMLButtonElement>();
 	let track = $state<HTMLElement>();
 	let skyElement = $state<HTMLElement>();
@@ -1536,6 +1554,7 @@
 		const mode = actors[index]?.mode;
 		letGo(index);
 		controlled = index;
+		glancer = null;
 		// Picking someone to steer is wanting to play
 		pause.byPlayer = false;
 		achievements.record({ what: 'control', character: nameOf(index), byPlayer: true });
@@ -1577,6 +1596,9 @@
 	function bubbleFor(index: number): Bubble | undefined {
 		if (line?.speaker === index) {
 			return line.bubble;
+		}
+		if (glancer?.index === index) {
+			return glancer.bubble;
 		}
 		if (index !== controlled) {
 			return undefined;
@@ -2404,6 +2426,99 @@
 		}
 	}
 
+	/**
+	 * Whether someone's free to let on they can be played: not the player's,
+	 * nor chatting, climbing, hanging from the cloud, or giving or getting a lift
+	 */
+	function canHint(index: number) {
+		return (
+			index !== controlled &&
+			index !== hanging &&
+			!climbs[index] &&
+			!isLifting(index) &&
+			!conversation?.between.includes(index)
+		);
+	}
+
+	/** How far the pointer is from the middle of someone, across and down, in pixels */
+	function pointerFrom(index: number) {
+		const button = buttons[index];
+		if (!pointerAt || !button) {
+			return null;
+		}
+		const rect = button.getBoundingClientRect();
+		return {
+			dx: pointerAt.x - (rect.left + rect.width / 2),
+			dy: pointerAt.y - (rect.top + rect.height / 2)
+		};
+	}
+
+	/** Anyone standing about with the pointer near turns to look at it */
+	function lookAtPointer() {
+		if (!pointerAt) {
+			return;
+		}
+		actors = actors.map((state, index) => {
+			const away = canHint(index) ? pointerFrom(index) : null;
+			return away ? facePointer(state, away.dx, away.dy) : state;
+		});
+	}
+
+	/** The pointer coming onto someone, they perk up: a little hop, now and then */
+	function noticePointer(index: number, event: PointerEvent) {
+		const now = performance.now();
+		const recently = now - (perkedAt[index] ?? -Infinity) < 1000;
+		if (event.pointerType === 'touch' || !animate || pause.paused || recently) {
+			return;
+		}
+		const state = actors[index];
+		if (!state || !canHint(index)) {
+			return;
+		}
+		const perked = perkUp(state, characters[index].jump);
+		if (perked !== state) {
+			perkedAt[index] = now;
+			actors[index] = perked;
+		}
+	}
+
+	/**
+	 * While nobody's being played, now and then someone stops, perks up, and
+	 * looks about with a question or an exclamation over their head, as if to
+	 * ask whether anyone wants to play
+	 */
+	function tickGlance(dt: number) {
+		if (glancer) {
+			glanceLeft -= dt;
+			if (glanceLeft <= 0 || !canHint(glancer.index)) {
+				glancer = null;
+			}
+			return;
+		}
+		if (controlled !== null || reducedMotion) {
+			return;
+		}
+		nextGlance -= dt;
+		if (nextGlance > 0) {
+			return;
+		}
+		nextGlance = glanceWait(Math.random(), achievements.earned.includes('control'));
+		const index = pickGlancer(
+			actors,
+			actors.map((_, index) => canHint(index))
+		);
+		if (index === null) {
+			return;
+		}
+		const character = characters[index];
+		actors[index] = perkUp(startGlance(actors[index]), character.jump);
+		glanceLeft = GLANCE_TIME;
+		glancer = {
+			index,
+			bubble: GLANCE_BUBBLES[Math.floor(Math.random() * GLANCE_BUBBLES.length)]
+		};
+	}
+
 	function tick(dt: number) {
 		cooldown = Math.max(0, cooldown - dt);
 
@@ -2446,6 +2561,7 @@
 		noticeHolding(dt);
 		updateReach();
 		startChats(dt);
+		tickGlance(dt);
 		fader?.tick(dt);
 		recolorTilts();
 	}
@@ -2484,6 +2600,7 @@
 				for (const step of substeps(dt, debug.speed)) {
 					tick(step);
 				}
+				lookAtPointer();
 				updateGrabHint();
 			}
 			if (debug.boxes) {
@@ -2500,6 +2617,16 @@
 	{onkeydown}
 	{onkeyup}
 	{onpointerdown}
+	onpointermove={(event) => {
+		// A finger on a touch screen isn't somewhere to look at once it's lifted
+		pointerAt = event.pointerType === 'touch' ? null : { x: event.clientX, y: event.clientY };
+	}}
+	onpointerout={(event) => {
+		// Out of the window altogether, not just from one thing to another
+		if (!event.relatedTarget) {
+			pointerAt = null;
+		}
+	}}
 	onblur={releaseKeys}
 	onresize={() => remeasure()}
 />
@@ -2736,6 +2863,7 @@
 				? undefined
 				: `Click to control ${character.name}: ← → or A D to walk, ↑, W or Space to jump${character.climb ? ' or climb a letter in front' : ''}${downHint(character)}, E to pick up someone close by`}
 			onclick={() => takeControl(index)}
+			onpointerenter={(event) => noticePointer(index, event)}
 			style:width="{SIZE}px"
 			style:height="{SIZE}px"
 			style:transform="translate({snap(current.x)}px, {-snap(current.y)}px)"
