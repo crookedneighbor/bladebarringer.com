@@ -420,27 +420,26 @@
 								style:top="{GAME_ROW - 2}px"
 							>
 								<p class="leading-snug">{game.blurb}</p>
-								{#if game.jam.theme}
-									<p class="text-[15px] leading-snug">
-										<span class="font-semibold">Theme:</span> “{game.jam.theme}”
-									</p>
-								{/if}
-								<p class="flex flex-wrap items-baseline gap-x-2 border-t border-current/30 pt-1.5">
+								<!-- The jam, what it was about, and how the game placed in it -->
+								<div class="flex flex-col gap-0.5 border-t border-current/30 pt-1.5 text-[15px]">
 									<a
 										href={game.jam.href}
 										target="_blank"
 										rel="noreferrer"
-										class="text-[13px] font-semibold tracking-wider uppercase underline decoration-dream-navy/40 decoration-2 underline-offset-4 hover:decoration-dream-navy"
+										class="self-start text-[13px] font-semibold tracking-wider uppercase underline decoration-dream-navy/40 decoration-2 underline-offset-4 hover:decoration-dream-navy"
 									>
 										{game.jam.name}
 									</a>
-									<span class="text-[15px]">
+									{#if game.jam.theme}
+										<p class="leading-snug">Theme: “{game.jam.theme}”</p>
+									{/if}
+									<p class="leading-snug">
 										<strong>{ordinal(game.rank.overall)}</strong> of {game.rank.of} overall
 										{#if game.best}
 											· <strong>{ordinal(game.best.rank)}</strong> in {game.best.category}
 										{/if}
-									</span>
-								</p>
+									</p>
+								</div>
 							</div>
 						{/if}
 					</li>
