@@ -55,13 +55,15 @@
 
 	const kindLabels = {
 		work: 'Work',
-		'open-source': 'Open source'
+		'open-source': 'Open source',
+		music: 'Music'
 	};
 
-	/** Jobs are mint cards; open source is cream */
+	/** Jobs are mint cards; everything after hours is cream */
 	const cardClasses = {
 		work: 'border-dream-mint bg-dream-mint',
-		'open-source': 'border-dream-cream bg-dream-cream'
+		'open-source': 'border-dream-cream bg-dream-cream',
+		music: 'border-dream-cream bg-dream-cream'
 	};
 
 	// The layout's measurements, in px
@@ -115,7 +117,8 @@
 		const lettersPerLine = (cardWidth - 52) / 7.6;
 		const summaryLines = Math.ceil((entry.summary?.length ?? 0) / lettersPerLine);
 		const roleLines = entry.roles.length > 1 ? entry.roles.length : 0;
-		return 144 + summaryLines * 24 + roleLines * 37;
+		const linkLines = entry.links ? 1 : 0;
+		return 144 + summaryLines * 24 + roleLines * 37 + linkLines * 30;
 	}
 
 	function slotHeight(slot: Slot) {
@@ -139,8 +142,7 @@
 	let tops = $derived(
 		interlock(
 			slots.map((slot, i) => ({
-				side:
-					columns && (slot.type === 'contribution' || slot.entry.kind === 'open-source') ? 1 : 0,
+				side: columns && (slot.type === 'contribution' || slot.entry.kind !== 'work') ? 1 : 0,
 				height: slotHeight(slot),
 				room: yearsAbove[i] * YEAR_ROOM
 			})),
@@ -344,6 +346,21 @@
 
 	{#if entry.summary}
 		<p class="leading-normal">{entry.summary}</p>
+	{/if}
+
+	{#if entry.links}
+		<p class="flex flex-wrap gap-x-4 font-medium">
+			{#each entry.links as link (link.href)}
+				<a
+					href={link.href}
+					target="_blank"
+					rel="noreferrer"
+					class="underline decoration-dream-navy/40 decoration-2 underline-offset-4 hover:decoration-dream-navy"
+				>
+					{link.label}
+				</a>
+			{/each}
+		</p>
 	{/if}
 
 	<!-- More than one role there: each in turn, newest first -->

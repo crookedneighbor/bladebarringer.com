@@ -9,7 +9,8 @@ export type Role = {
 };
 
 export type TimelineEntry = {
-	kind: 'work' | 'open-source';
+	/** Work goes on the Day jobs side; everything else is After hours */
+	kind: 'work' | 'open-source' | 'music';
 	/** The company, or the project */
 	name: string;
 	href?: string;
@@ -21,10 +22,12 @@ export type TimelineEntry = {
 	/** A one-off, like a package's first release: a moment, not a span, so it has no end */
 	milestone?: boolean;
 	summary?: string;
+	/** More places to find it, besides `href` */
+	links?: { label: string; href: string }[];
 };
 
 /**
- * Jobs (from LinkedIn) and the open source I've done outside of work (from GitHub).
+ * Jobs (from LinkedIn), the open source I've done outside of work (from GitHub), and music.
  * Open source done for a job (all the Braintree repos) belongs to the job.
  */
 export const timeline: TimelineEntry[] = [
@@ -85,6 +88,22 @@ export const timeline: TimelineEntry[] = [
 		roles: [{ title: 'Repo admin', start: '2014-07', end: '2017-11' }],
 		summary:
 			'Made nearly 3,000 commits to the open source habit tracker that plays like an RPG, and became a repo admin in 2014.'
+	},
+	{
+		kind: 'music',
+		name: 'Tallahassee Turns Ten',
+		href: 'https://tallahasseeturnsten.com/',
+		logo: '/timeline-logos/tallahassee-turns-ten.jpg',
+		roles: [{ title: 'Producer', start: '2012-11' }],
+		milestone: true,
+		summary:
+			'A Mountain Goats cover album for Tallahassee’s tenth birthday: fifteen bands, including Kimya Dawson, Laura Stevenson, Jeffrey Lewis, AJJ and Bomb the Music Industry!, covering its fourteen songs and a b-side. Funded on Kickstarter, with its profits going to Farm Sanctuary.',
+		links: [
+			{
+				label: 'Listen on Bandcamp',
+				href: 'https://crookedneighbor.bandcamp.com/album/tallahassee-turns-ten'
+			}
+		]
 	},
 	{
 		kind: 'work',
