@@ -14,7 +14,39 @@ previousLink: /playlists/2022/changes
 nextLink: /playlists/2022/the-wrote-the-writ
 buyLink: https://blackflower1.bandcamp.com/album/morning-in-the-jungle-feat-meskerem-mees
 lines: [
-  
+   { words: "Morning in the holy jungle" },
+   { words: "Light flowing down from above" },
+   { words: "Morning in the holy jungle" },
+   { words: "And so they woke, slowly" },
+   { words: "Morning in the holy jungle" },
+   { words: "Light flowing down from up above" },
+   { words: "Tiny streams filling everything with love" },
+   { words: "And so they work, slowly" },
+   { words: "Finding themselves on a forest floor" },
+   { words: "Memory of the night before- dissipating, evaporating" },
+   { words: "With each warm breath" },
+   { words: "Was this life?" },
+   { words: "Or was it death?" },
+   { words: "From a bed of moss and leaves" },
+   { words: "Cradled by giant vines" },
+   { words: "Blanket of soft, wild, unknown weeds" },
+   { words: "Could it ever be explained?" },
+   { words: "Now, staring up through branches" },
+   { words: "To an invented, infinite blue-" },
+   { words: "A blue that had never been seen before" },
+   { words: "Constructed in a fever dream" },
+   { words: "By reluctant gods" },
+   { words: "Invisible river, stream's release, harmony, celestial machine" },
+   { words: "Neutrons, atoms, cells, flesh, gears, electricity" },
+   { words: "Peace" },
+   { words: "Morning in the holy jungle" },
+   { words: "Morning in the holy jungle" },
+   { words: "Darkness hides" },
+   { words: "Replaced by silent light" },
+   { words: "This moment divides the daytime from the night" },
+   { words: "Morning in the holy jungle" },
+   { words: "Tiny streams descending" },
+   { words: "Flowing down to surround us with love" }
 ]
 ---
 

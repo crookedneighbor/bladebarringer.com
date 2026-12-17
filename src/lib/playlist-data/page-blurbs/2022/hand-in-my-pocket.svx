@@ -7,13 +7,35 @@ artist: Deep Sea Diver
 album: Hand In My Pocket (feat. Damien Jurado)
 img: /playlist-art/2022/hand-in-my-pocket.jpg
 duration: 252587
-explicit: false
+explicit: true
 yearReleased: 2021
 appleMusicLink: https://music.apple.com/us/album/hand-in-my-pocket-feat-damien-jurado-feat-damien-jurado/1583991381?i=1583991546
 previousLink: /playlists/2022/gagarin
 nextLink: /playlists/2022/find-a-new-way
 lines: [
-  
+   { words: "I'm broke, but I'm happy" },
+   { words: "I'm poor, but I'm kind" },
+   { words: "I'm short, but I'm healthy, yeah" },
+   { words: "I'm high, but I'm grounded" },
+   { words: "I'm sane, but I'm overwhelmed" },
+   { words: "I'm lost, but I'm hopeful, baby" },
+   { spacer: true },
+   { words: "And what it all comes down to" },
+   { words: "Is that everything's gonna be fine, fine, fine" },
+   { words: "'Cause I've got one hand in my pocket" },
+   { words: "And the other one is givin' a high five" },
+   { spacer: true },
+   { words: "I feel drunk, but I'm sober" },
+   { words: "I'm young, and I'm underpaid" },
+   { words: "I'm tired, but I'm working, yeah" },
+   { words: "I care, but I'm restless" },
+   { words: "I'm here, but I'm really gone" },
+   { words: "I'm wrong, and I'm sorry, baby" },
+   { spacer: true },
+   { words: "And what it all comes down to" },
+   { words: "Is that everything's gonna be quite all right" },
+   { words: "'Cause I've got one hand in my pocket" },
+   { words: "And the other one is flickin' a cigarette" }
 ]
 ---
 

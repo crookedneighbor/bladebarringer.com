@@ -13,6 +13,7 @@ yearReleased: 2015
 previousLink: /playlists/2022/prior-things
 nextLink: /playlists/2022/morning-in-the-jungle
 buyLink: https://langhorne-slim.bandcamp.com/track/changes
+appleMusicLink: https://music.apple.com/hr/album/changes/1751792379?i=1751792657
 lines: [
    { position: 8990, words: "Things could be stranger, but I don't know how" },
    { position: 14550, words: "I'm going through changes now" },

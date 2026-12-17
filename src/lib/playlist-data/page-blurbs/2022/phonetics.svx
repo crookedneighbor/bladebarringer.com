@@ -12,6 +12,7 @@ explicit: true
 yearReleased: 2011
 previousLink: /playlists/2022/comes-in-waves
 nextLink: /playlists/2022/into-the-unknown
+appleMusicLink: https://music.apple.com/hr/album/phonetics-bonus-track/531305590?i=531305607
 lines: [
    { position: 16910, words: "Good Morning, I can feel your feet and they are twitching" },
    { position: 25070, words: "When my feet twitch, it means that I'm upset" },
