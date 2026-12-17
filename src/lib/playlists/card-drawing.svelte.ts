@@ -3,7 +3,7 @@
 
 export class CardDrawing {
 	/** Where the latest drawing is shown, bound by the page */
-	canvas: HTMLCanvasElement | undefined = undefined;
+	canvas = $state.raw<HTMLCanvasElement>();
 	error = $state('');
 	#drawing: Promise<unknown> = Promise.resolve();
 	#drawnKey: string | undefined;
