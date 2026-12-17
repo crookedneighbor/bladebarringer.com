@@ -1,6 +1,5 @@
 ---
 id: air-drumming-fix-you
-spotifyID: 4pO4S5dLphqavzoByuZikz
 permalink: /playlists/2024/air-drumming-fix-you
 number: 22
 name: Air Drumming Fix You
@@ -9,10 +8,11 @@ img: /playlist-art/2024/air-drumming-fix-you.jpg
 duration: 329122
 explicit: true
 yearReleased: 2024
-popularity: 24
 previousLink: /playlists/2024/pressed-2-death
 nextLink: /playlists/2024/patterns
 buyLink: https://wildpink.bandcamp.com/track/air-drumming-fix-you
+bandcampID: 3910827655
+appleMusicLink: https://music.apple.com/hr/album/air-drumming-fix-you/1731402729?i=1731402730
 lines: [
    { position: 20879, words: "Is it real right here" },
    { position: 29378, words: "Where the seat is curled?" },

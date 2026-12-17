@@ -7,7 +7,7 @@ export async function load({ parent, params }) {
 		return error(404, 'Not Found');
 	}
 
-	const pageBlurb = await import(`$lib/playlist-data/page-blurbs/${params.id}/${params.slug}.svx`);
+	const pageBlurb = await import(`#lib/playlist-data/page-blurbs/${params.id}/${params.slug}.svx`);
 
 	return {
 		og: {
@@ -17,8 +17,6 @@ export async function load({ parent, params }) {
 			image: `/og-shares/playlists/${playlist.slug}/${track.id}.png`
 		},
 		track,
-		spotifyPlayerID: track.spotifyID,
-		hideTrackList: true,
 		pageBlurb: pageBlurb.default
 	};
 }

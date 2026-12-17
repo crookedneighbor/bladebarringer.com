@@ -1,18 +1,18 @@
 ---
 id: albatross
-spotifyID: 60sDbx6WosEmzOy2EwdzkI
 permalink: /playlists/2024/albatross
 number: 7
 name: Albatross
 artist: English Teacher
+album: This Could Be Texas
 img: /playlist-art/2024/albatross.jpg
 duration: 194456
 explicit: false
 yearReleased: 2024
-popularity: 44
 previousLink: /playlists/2024/pretty-damn-lucky-kitchen-demo
 nextLink: /playlists/2024/talk-is-cheap
 buyLink: https://englishteacher.bandcamp.com/track/albatross
+appleMusicLink: https://music.apple.com/us/album/albatross/1731134627?i=1731134631
 lines: [
    { position: 19916, words: "My cross flew out the window with me", share: true },
    { position: 24698, words: "When I decided to be", share: true },

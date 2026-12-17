@@ -1,18 +1,19 @@
 ---
 id: the-insulation
-spotifyID: 7EtodVcQtO0hMiq6lXtVg7
 permalink: /playlists/2024/the-insulation
 number: 13
 name: The Insulation
 artist: Menomena
+album: The Insulation EP
 img: /playlist-art/2024/the-insulation.jpg
 duration: 256834
 explicit: false
 yearReleased: 2024
-popularity: 7
 previousLink: /playlists/2024/connect
 nextLink: /playlists/2024/lord-make-me-a-scorpion
 buyLink: https://menomena.bandcamp.com/track/the-insulation
+bandcampID: 1862503545
+appleMusicLink: https://music.apple.com/us/album/the-insulation/1737279149?i=1737279158
 lines: [
    { position: 7435, words: "Begin to unwind" },
    { position: 8701, words: "That's a process that's riddled with fear of mankind" },
