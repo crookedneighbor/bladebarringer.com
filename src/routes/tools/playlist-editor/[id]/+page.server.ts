@@ -50,6 +50,7 @@ export async function load({ params }) {
 				hasBlurb: !isTODO(page),
 				hasLyrics: track.lines.some((line) => line.words),
 				hasSharedLines: track.lines.some((line) => line.words && line.share),
+				hasAppleMusic: Boolean(track.appleMusicLink),
 				card,
 				shareImage: shareImageStatus(params.id, slug, cardKey(card))
 			};

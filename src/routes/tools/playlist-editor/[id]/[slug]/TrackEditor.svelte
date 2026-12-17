@@ -2,7 +2,13 @@
 	import { enhance } from '$app/forms';
 	import { beforeNavigate } from '$app/navigation';
 	import { untrack } from 'svelte';
-	import { linesFromText, pullQuote, tidyLines, type LyricLine } from '#lib/playlists/playlist.js';
+	import {
+		linesFromText,
+		parseAppleMusicLink,
+		pullQuote,
+		tidyLines,
+		type LyricLine
+	} from '#lib/playlists/playlist.js';
 	import type { PageData } from './$types';
 	import { reviewSearches } from '../../review-searches.js';
 	import { CardDrawing } from '../../card-drawing.svelte.js';
@@ -17,6 +23,7 @@
 	let blurb = $state(initial.blurb);
 	let artistWebsite = $state(initial.track.artistWebsite);
 	let buyLink = $state(initial.track.buyLink);
+	let appleMusicLink = $state(initial.track.appleMusicLink);
 	let explicit = $state(initial.track.explicit);
 
 	/** Everything a save writes, to tell whether there's anything unsaved */
@@ -26,6 +33,7 @@
 			blurb: blurb.trim(),
 			artistWebsite: artistWebsite.trim(),
 			buyLink: buyLink.trim(),
+			appleMusicLink: appleMusicLink.trim(),
 			explicit
 		});
 	}
@@ -61,6 +69,24 @@
 			return 'Not saved yet. Saving makes it.';
 		}
 		return 'The saved image is out of date. Saving makes a new one.';
+	});
+	/** What the Apple Music link is, read as it's typed, so a pasted link shows its song ID */
+	let appleMusicStatus = $derived.by(() => {
+		const link = appleMusicLink.trim();
+		if (!link) {
+			return 'Paste the song’s link from Apple Music (its ⋯ menu → Share → Copy Link).';
+		}
+		const parsed = parseAppleMusicLink(link);
+		if (parsed.kind === 'album') {
+			return 'That’s an album. Copy the song’s own link, which ends in ?i= and its ID.';
+		}
+		if (parsed.kind === 'other') {
+			return 'Not a link to a song on Apple Music.';
+		}
+		if (link === data.track.appleMusicLink) {
+			return `Apple Music song ${parsed.id}.`;
+		}
+		return `Apple Music song ${parsed.id}. Saving checks it with Apple Music.`;
 	});
 	let saving = $state(false);
 	let justSaved = $state(false);
@@ -355,6 +381,17 @@
 							A Bandcamp song page adds the player. Any other store shows as “Buy this song”.
 						{/if}
 					</span>
+				</label>
+				<label class="flex flex-col gap-1.5">
+					<span class={labelClass}>Apple Music link</span>
+					<input
+						type="url"
+						name="appleMusicLink"
+						class={fieldClass}
+						placeholder="https://music.apple.com/us/album/…?i=…"
+						bind:value={appleMusicLink}
+					/>
+					<span class="text-[14px] text-dream-cream/70">{appleMusicStatus}</span>
 				</label>
 				<label class="flex items-center gap-3">
 					<input
