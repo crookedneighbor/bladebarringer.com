@@ -1,15 +1,15 @@
 ---
-id: summer-of-luv-feat-unknown-mortal-orchestra
-spotifyID: 2PKbC4uFUY1tcBABpGZ8GQ
-permalink: /playlists/2023/summer-of-luv-feat-unknown-mortal-orchestra
+id: summer-of-luv
+permalink: /playlists/2023/summer-of-luv
 number: 1
 name: Summer of Luv (feat. Unknown Mortal Orchestra)
-artist: Portugal. The Man | Unknown Mortal Orchestra
-img: /playlist-art/2023/summer-of-luv-feat-unknown-mortal-orchestra.jpg
-duration: 159241
+artist: Portugal. The Man
+album: Chris Black Changed My Life
+img: /playlist-art/2023/summer-of-luv.jpg
+duration: 159242
 explicit: false
 yearReleased: 2023
-popularity: 49
+appleMusicLink: https://music.apple.com/us/album/summer-of-luv-feat-unknown-mortal-orchestra/1674638741?i=1674640330
 previousLink: 
 nextLink: /playlists/2023/hatchet
 buyLink: https://music.apple.com/us/album/summer-of-luv-feat-unknown-mortal-orchestra/1674638741

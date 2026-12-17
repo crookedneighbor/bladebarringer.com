@@ -1,15 +1,15 @@
 ---
 id: heavy-heart
-spotifyID: 5eWmggao2s6P1vVDeheUIg
 permalink: /playlists/2023/heavy-heart
 number: 14
 name: Heavy Heart
 artist: Bartees Strange
+album: Farm to Table
 img: /playlist-art/2023/heavy-heart.jpg
+artworkFile: /var/folders/hz/b81z68kj4y974yy8_c4_jb780000gn/T/artwork-PNKoIs/artwork.jpg
 duration: 263946
 explicit: true
 yearReleased: 2022
-popularity: 26
 previousLink: /playlists/2023/drop-stop-roll
 nextLink: /playlists/2023/nothing-to-lose
 buyLink: https://barteesstrange.bandcamp.com/track/heavy-heart-1

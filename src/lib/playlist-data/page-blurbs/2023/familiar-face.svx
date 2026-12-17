@@ -1,15 +1,15 @@
 ---
 id: familiar-face
-spotifyID: 1tgv5EAivEwdfJiHvC6ZhZ
 permalink: /playlists/2023/familiar-face
 number: 3
 name: Familiar Face
 artist: Lutalo
+album: Familiar Face
 img: /playlist-art/2023/familiar-face.jpg
-duration: 150531
+duration: 150532
 explicit: false
 yearReleased: 2023
-popularity: 12
+appleMusicLink: https://music.apple.com/us/album/familiar-face/1677635927?i=1677635931
 previousLink: /playlists/2023/hatchet
 nextLink: /playlists/2023/home
 buyLink: https://lutalo.bandcamp.com/track/familiar-face

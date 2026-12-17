@@ -1,15 +1,15 @@
 ---
-id: laugh-track-feat-phoebe-bridgers
-spotifyID: 7aprF5ADDukD1JWHXG9h9z
-permalink: /playlists/2023/laugh-track-feat-phoebe-bridgers
+id: laugh-track
+permalink: /playlists/2023/laugh-track
 number: 7
 name: Laugh Track (feat. Phoebe Bridgers)
-artist: The National | Phoebe Bridgers
-img: /playlist-art/2023/laugh-track-feat-phoebe-bridgers.jpg
+artist: The National
+album: Laugh Track
+img: /playlist-art/2023/laugh-track.jpg
 duration: 264120
 explicit: false
 yearReleased: 2023
-popularity: 46
+appleMusicLink: https://music.apple.com/us/album/laugh-track-feat-phoebe-bridgers/1704171991?i=1704172343
 previousLink: /playlists/2023/i-wish-it-was-me
 nextLink: /playlists/2023/everywhere-i-go-i-bring-the-rain
 buyLink: https://thenational.bandcamp.com/track/laugh-track-feat-phoebe-bridgers

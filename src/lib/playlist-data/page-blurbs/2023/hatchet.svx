@@ -1,56 +1,48 @@
 ---
 id: hatchet
-spotifyID: 3bG0SIzod87WbMzrD4oCWq
 permalink: /playlists/2023/hatchet
 number: 2
 name: Hatchet
 artist: Langkamer
+album: The Noon And Midnight Manual
 img: /playlist-art/2023/hatchet.jpg
 duration: 127413
 explicit: false
 yearReleased: 2023
-popularity: 2
-previousLink: /playlists/2023/summer-of-luv-feat-unknown-mortal-orchestra
+appleMusicLink: https://music.apple.com/us/album/hatchet/1769249518?i=1769250101
+previousLink: /playlists/2023/summer-of-luv
 nextLink: /playlists/2023/familiar-face
 buyLink: https://langkamer.bandcamp.com/track/hatchet
-# TODO
-# Looking at your old man hands
-# Helping Sam out the car in the car park
-# Swear that you were brand new just the other day
-# Now your skin's like parchment
-# Draped all baggy over your bones
-# Varicose veins like Roman roads
-# How're you getting home from here?
-# Nobody knows
-# 
-# "Well don't mind me"
-# Says the hatchet to the tree
-# We're all lucky just to be for a little bit
-# 
-# Edge across the asphalt inch by inch
-# How you used to run so so fast
-# Through fields of green
-# 
-# Gold medal, first place
-# In the school cross-country race
-# Now you're moving at a snail's pace
-# 
-# "Well don't mind me"
-# Says the hatchet to the tree
-# We're all lucky just to be for a little bit
-# 
-# Bill next door had a heart attack
-# Cardiac arrest
-# He can cut down on red meat
-# But he can't cut down on stress
-# Standing next to you he's still
-# A young man more or less
-# I took a total tally of the books that I had read
-# In a year and timesed it by the
-# Years I thought I thought I might have left
-# Based on the life expectancy of males in my family
-# I did not like the answer that I got
 lines: [
+   { position: 15250, words: "Looking at your old man hands," },
+   { position: 16910, words: "Helping Sam out the car in the car park." },
+   { position: 20330, words: "Swear that you were brand new just the other day," },
+   { position: 22540, words: "Now your skin's like parchment" },
+   { position: 25460, words: "Draped all baggy over your bones." },
+   { position: 27990, words: "Varicose veins like Roman roads." },
+   { position: 30480, words: "How you're getting home from here, nobody knows." },
+   { position: 35900, words: "Well \"Don't mind me.\"" },
+   { position: 37700, words: "Says the hatchet to the tree." },
+   { position: 40260, words: "We're all lucky just to be for a little bit." },
+   { position: 45640, words: "Edge across the asphalt inch by inch." },
+   { position: 48090, words: "How'd you used to run so so fast" },
+   { position: 50590, words: "Through fields of green?" },
+   { position: 53730, words: "Gold medal. First place" },
+   { position: 56100, words: "In the school cross-country race." },
+   { position: 58860, words: "Now you're moving at a snail's pace." },
+   { position: 61490, words: "Well \"Don't mind me.\"" },
+   { position: 63070, words: "Says the hatchet to the tree." },
+   { position: 65790, words: "We're all lucky just to be for a little bit." },
+   { position: 91540, words: "Phil next door had a heart attack." },
+   { position: 93900, words: "Cardiac arrest." },
+   { position: 96610, words: "He can cut down on red meat" },
+   { position: 98490, words: "But he can't cut down on stress." },
+   { position: 101510, words: "Standing next to you he's still" },
+   { position: 104120, words: "A young man more or less." },
+   { position: 106400, words: "I took a total tally of the books that I had read" },
+   { position: 111230, words: "In a year and timesed it by the years I thought I might have left" },
+   { position: 116350, words: "Based on the life expectancy of males in my family." },
+   { position: 121700, words: "I did not like the answer that I got." }
 ]
 ---
 

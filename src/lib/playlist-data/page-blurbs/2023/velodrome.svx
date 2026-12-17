@@ -1,15 +1,15 @@
 ---
 id: velodrome
-spotifyID: 2uS4Q7JljZQsCCCT2vgaqL
 permalink: /playlists/2023/velodrome
 number: 18
 name: Velodrome
 artist: Dessa
+album: Chime
 img: /playlist-art/2023/velodrome.jpg
-duration: 188266
+duration: 188267
 explicit: false
 yearReleased: 2018
-popularity: 21
+appleMusicLink: https://music.apple.com/us/album/velodrome/1615280426?i=1615280430
 previousLink: /playlists/2023/expert-in-a-dying-field
 nextLink: /playlists/2023/like-sugar
 buyLink: https://dessa.bandcamp.com/track/velodrome

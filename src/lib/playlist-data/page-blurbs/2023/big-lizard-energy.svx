@@ -1,101 +1,77 @@
 ---
 id: big-lizard-energy
-spotifyID: 6VluWX7HW7IswLgiHrVvn7
 permalink: /playlists/2023/big-lizard-energy
 number: 5
 name: Big Lizard Energy
 artist: Ellie Dixon
+album: Big Lizard Energy
 img: /playlist-art/2023/big-lizard-energy.jpg
-duration: 157105
+duration: 157107
 explicit: false
 yearReleased: 2023
-popularity: 32
+appleMusicLink: https://music.apple.com/us/album/big-lizard-energy/1670135596?i=1670135614
 previousLink: /playlists/2023/home
 nextLink: /playlists/2023/i-wish-it-was-me
 buyLink: https://music.apple.com/us/album/big-lizard-energy/1670135596
-# TODO
-# Think I got a problem
-# With proportions
-# Freakin' out 'cause everything feels so damn important
-# Hit the red alert when it's just a bit of caution
-# Yeah, I drove myself to exhaustion
-# 
-# [Pre-Chorus]
-# But I've been growin'
-# Call it a five star thriller
-# Tip-toein'
-# Over your roof, I'm a killer
-# Mind-blowin'
-# Perspective makes it all chiller
-# I'm growin', I'm growin', I'm growin', ah
-# 
-# [Chorus]
-# Ah, ah, ah, ah
-# Problems are big, but I'm bigger
-# I'm a Jurassic killer
-# Ah, ah, ah, ah
-# Problems are big, but I'm bigger
-# I'm a Jurassic killer
-# 
-# [Post-Chorus]
-# (It's a monster!)
-# (Run for your life!)
-# *laughs*
-# 
-# [Verse 2]
-# And now I'm feelin' so reptilian
-# Takin' down my issues like they're just civilians
-# New blockbuster, makin' them millions
-# Don't really care 'bout their opinions
-# 
-# [Pre-Chorus]
-# 'Cause I've been growin'
-# Call it a five star thriller
-# Tip-toein'
-# Over your roof, I'm a killer
-# Mind-blowin'
-# Perspective makes it all chiller
-# I'm growin', I'm growin', I'm growin', ah
-# 
-# [Chorus]
-# Ah, ah, ah, ah
-# Problems are big, but I'm bigger
-# I'm a Jurassic killer
-# Ah, ah, ah, ah
-# Problems are big, but I'm bigger
-# I'm a Jurassic killer
-# 
-# [Bridge]
-# Big lizard energy
-# Cold blooded enemy
-# Not so scared when I'm three hundred twenty feet
-# Big lizard energy
-# Cold blooded enemy
-# Not so scared when I'm three hundred twenty feet
-# Big lizard energy
-# Cold blooded enemy
-# Not so scared when I'm three hundred twenty feet
-# Big lizard energy
-# Cold blooded enemy
-# Not so scared when I'm three hundred twenty feet
-# 
-# [Chorus]
-# Ah, ah, ah, ah
-# Problems are big, but I'm bigger
-# I'm a Jurassic killer
-# Ah, ah, ah, ah
-# Problems are big, yeah they make me shiver
-# But I feel brave, I know that I'm bigger
-# Ah, ah, ah, ah
-# Problems are b-b-big, but I'm bigger
-# I'm a J-J-Jurassic k-killer
-# 
-# [Outro]
-# Ah, ah, ah, ah
-# Problems are big, but I'm bigger
-# I'm a Jurassic killer
 lines: [
-  
+   { position: 3930, words: "Think I got a problem with proportions" },
+   { position: 6400, words: "Freakin' out, 'cause everythin' feels so damn important" },
+   { position: 8920, words: "Hit the red alert when it's just a bit of caution" },
+   { position: 11230, words: "Yeah, I drove myself to exhaustion" },
+   { position: 13740, words: "But I've been growin'" },
+   { position: 14940, words: "Call it a Five-Star thriller" },
+   { position: 16320, words: "Tiptoein'" },
+   { position: 17260, words: "Over your roof, I'm a killer" },
+   { position: 18980, words: "Mind-Blowin'" },
+   { position: 19760, words: "Perspective makes it all chiller" },
+   { position: 21490, words: "I'm growin', I'm growin', I'm growin' (ah)" },
+   { position: 23970, words: "(Ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah-ah-ah-ah-ah-ah)" },
+   { position: 28150, words: "Problems are big, but I'm bigger" },
+   { position: 30380, words: "I'm a Jurassic Killer (ah)" },
+   { position: 33740, words: "Ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah" },
+   { position: 37630, words: "Problems are big, but I'm bigger" },
+   { position: 40120, words: "I'm a Jurassic Killer (ah)" },
+   { position: 43780, words: "(It's a monster!)" },
+   { position: 44870, words: "(Run for your life!)" },
+   { position: 48040, words: "And now I'm feelin' so reptilian" },
+   { position: 50260, words: "Takin' down my issues like they're just civilians" },
+   { position: 52750, words: "New Blockbuster, I'm makin' them millions" },
+   { position: 55240, words: "Don't really care about their opinions" },
+   { position: 56900, words: "But I've been growin'" },
+   { position: 58160, words: "Call it a Five-Star thriller" },
+   { position: 59510, words: "Tiptoein'" },
+   { position: 60670, words: "Over your roof, I'm a killer" },
+   { position: 61830, words: "Mind-Blowin'" },
+   { position: 62980, words: "Perspective makes it all chiller" },
+   { position: 64510, words: "I'm growin', I'm growin', I'm growin' (ah)" },
+   { position: 67140, words: "Ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah" },
+   { position: 71320, words: "Problems are big, but I'm bigger" },
+   { position: 73710, words: "I'm a Jurassic Killer (ah)" },
+   { position: 76860, words: "Ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah" },
+   { position: 80860, words: "Problems are big, but I'm bigger" },
+   { position: 83450, words: "I'm a Jurassic Killer (ah)" },
+   { spacer: true },
+   { position: 91110, words: "Big Lizard Energy, cold-blooded enemy" },
+   { position: 93470, words: "Not so scared when I'm 320 feet" },
+   { position: 95820, words: "Big Lizard Energy, cold-blooded enemy" },
+   { position: 98290, words: "Not so scared when I'm 320 feet" },
+   { position: 100630, words: "Big Lizard Energy, cold-blooded enemy" },
+   { position: 103120, words: "Not so scared when I'm 320 feet" },
+   { position: 105570, words: "Big Lizard Energy, cold-blooded enemy" },
+   { position: 108090, words: "Not so scared when I'm 320 feet" },
+   { position: 110400, words: "Ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah" },
+   { position: 114510, words: "Problems are big, but I'm bigger" },
+   { position: 116920, words: "I'm a Jurassic Killer (ah)" },
+   { position: 119820, words: "Ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah" },
+   { position: 124000, words: "Problems are big, yeah, they make me shiver" },
+   { position: 126690, words: "But I feel brave, I know that I'm bigger" },
+   { position: 129460, words: "Ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah" },
+   { position: 133670, words: "Problems are b-b-big, but I'm bigger" },
+   { position: 136040, words: "I'm a J-J-Jurassic k-killer" },
+   { position: 139010, words: "Ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah-ah-ah-ah, ah-ah" },
+   { position: 143670, words: "Problems are big, but I'm bigger" },
+   { position: 146110, words: "I'm a Jurassic Killer (ah)" },
+   { spacer: true }
 ]
 ---
 

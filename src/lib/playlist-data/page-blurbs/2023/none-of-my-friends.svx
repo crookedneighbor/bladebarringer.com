@@ -1,15 +1,15 @@
 ---
 id: none-of-my-friends
-spotifyID: 264ZgOWCpMK0wUg5QmoysG
 permalink: /playlists/2023/none-of-my-friends
 number: 10
-name: None Of My Friends
+name: None of My Friends
 artist: Liz Lawrence
+album: Pity Party
 img: /playlist-art/2023/none-of-my-friends.jpg
 duration: 166050
 explicit: false
 yearReleased: 2019
-popularity: 31
+appleMusicLink: https://music.apple.com/us/album/none-of-my-friends/1864943548?i=1864943552
 previousLink: /playlists/2023/beech
 nextLink: /playlists/2023/zoo-home-recording
 buyLink: https://lizlawrence.bandcamp.com/track/none-of-my-friends

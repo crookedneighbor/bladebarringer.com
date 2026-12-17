@@ -1,15 +1,15 @@
 ---
 id: this-is-my-fault
-spotifyID: 2WeZ9LufhpX4c7MTB6fQeZ
 permalink: /playlists/2023/this-is-my-fault
 number: 20
 name: This Is My Fault
 artist: Green Gardens
+album: This Is Not Your Fault
 img: /playlist-art/2023/this-is-my-fault.jpg
-duration: 230826
+duration: 230827
 explicit: false
 yearReleased: 2023
-popularity: 5
+appleMusicLink: https://music.apple.com/us/album/this-is-my-fault/1867987418?i=1867987423
 previousLink: /playlists/2023/like-sugar
 nextLink: /playlists/2023/bbq-artist
 buyLink: https://greengardensmusic.bandcamp.com/track/this-is-my-fault

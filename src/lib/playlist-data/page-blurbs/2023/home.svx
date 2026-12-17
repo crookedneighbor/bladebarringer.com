@@ -1,15 +1,15 @@
 ---
 id: home
-spotifyID: 6oEFRBgGkATGn8ZpQ0TTdl
 permalink: /playlists/2023/home
 number: 4
 name: Home
 artist: Caribou
+album: Suddenly
 img: /playlist-art/2023/home.jpg
 duration: 156293
 explicit: false
-yearReleased: 2020
-popularity: 44
+yearReleased: 2019
+appleMusicLink: https://music.apple.com/us/album/home/1839112059?i=1839112066
 previousLink: /playlists/2023/familiar-face
 nextLink: /playlists/2023/big-lizard-energy
 buyLink: https://caribouband.bandcamp.com/album/home

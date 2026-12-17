@@ -1,15 +1,15 @@
 ---
 id: nothing-to-lose
-spotifyID: 7rKGJDHLRVko2ElROrf8FJ
 permalink: /playlists/2023/nothing-to-lose
 number: 15
-name: Nothing to Lose
-artist: The Floozies | Gibbz | Eric Benny Bloom
+name: Nothing to Lose (feat. Gibbz & Eric Benny Bloom)
+artist: The Floozies
+album: Funk Jesus
 img: /playlist-art/2023/nothing-to-lose.jpg
 duration: 240000
 explicit: false
 yearReleased: 2017
-popularity: 40
+appleMusicLink: https://music.apple.com/us/album/nothing-to-lose-feat-gibbz-eric-benny-bloom/1508653426?i=1508653721
 previousLink: /playlists/2023/heavy-heart
 nextLink: /playlists/2023/eye-on-the-bat
 buyLink: https://flooziesduo.bandcamp.com/track/nothing-to-lose-feat-gibbz-eric-benny-bloom

@@ -1,15 +1,15 @@
 ---
 id: drop-stop-roll
-spotifyID: 1y3NV3N99VoSP4crdkbog7
 permalink: /playlists/2023/drop-stop-roll
 number: 13
 name: Drop Stop Roll
 artist: Rainbow Kitten Surprise
+album: Drop Stop Roll
 img: /playlist-art/2023/drop-stop-roll.jpg
-duration: 170788
+duration: 170789
 explicit: false
 yearReleased: 2023
-popularity: 56
+appleMusicLink: https://music.apple.com/us/album/drop-stop-roll/1680883358?i=1680883733
 previousLink: /playlists/2023/going-to-dallas
 nextLink: /playlists/2023/heavy-heart
 buyLink: https://music.apple.com/us/album/drop-stop-roll/1680883358

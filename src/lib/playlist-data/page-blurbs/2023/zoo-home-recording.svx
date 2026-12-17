@@ -1,15 +1,15 @@
 ---
 id: zoo-home-recording
-spotifyID: 46QGACGIdJ9XWcxkEvgBmi
 permalink: /playlists/2023/zoo-home-recording
 number: 11
-name: Zoo (home recording)
+name: Zoo (Home Recording)
 artist: Connie Shi
+album: Zoo (Home Recording)
 img: /playlist-art/2023/zoo-home-recording.jpg
-duration: 114755
+duration: 114756
 explicit: false
 yearReleased: 2020
-popularity: 4
+appleMusicLink: https://music.apple.com/us/album/zoo-home-recording/1512550010?i=1512550013
 previousLink: /playlists/2023/none-of-my-friends
 nextLink: /playlists/2023/going-to-dallas
 buyLink: https://connieshi.bandcamp.com/track/zoo-home-recording

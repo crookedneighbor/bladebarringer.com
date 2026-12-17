@@ -1,15 +1,15 @@
 ---
 id: like-sugar
-spotifyID: 0lWEatZXBBYUzEQX5aMeSj
 permalink: /playlists/2023/like-sugar
 number: 19
 name: Like Sugar
 artist: Chaka Khan
+album: Hello Happiness
 img: /playlist-art/2023/like-sugar.jpg
 duration: 239621
 explicit: false
 yearReleased: 2019
-popularity: 53
+appleMusicLink: https://music.apple.com/us/album/like-sugar/1448502507?i=1448502520
 previousLink: /playlists/2023/velodrome
 nextLink: /playlists/2023/this-is-my-fault
 buyLink: https://music.apple.com/us/song/like-sugar/1392081434

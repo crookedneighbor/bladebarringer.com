@@ -1,15 +1,15 @@
 ---
 id: beech
-spotifyID: 3e1HJAcItjMmcDCy2ZSmwL
 permalink: /playlists/2023/beech
 number: 9
 name: Beech
-artist: Cosmo Sheldrake | Robert Macfarlane
+artist: Cosmo Sheldrake & Robert Macfarlane
+album: Beech
 img: /playlist-art/2023/beech.jpg
 duration: 104000
 explicit: false
 yearReleased: 2020
-popularity: 30
+appleMusicLink: https://music.apple.com/us/album/beech/1666893096?i=1666893097
 previousLink: /playlists/2023/everywhere-i-go-i-bring-the-rain
 nextLink: /playlists/2023/none-of-my-friends
 buyLink: https://music.apple.com/us/album/beech/1666893096

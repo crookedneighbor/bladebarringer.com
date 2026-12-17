@@ -1,15 +1,15 @@
 ---
 id: going-to-dallas
-spotifyID: 534anNfkvGBDUPhc6goVxY
 permalink: /playlists/2023/going-to-dallas
 number: 12
 name: Going to Dallas
 artist: The Mountain Goats
+album: Jenny from Thebes
 img: /playlist-art/2023/going-to-dallas.jpg
 duration: 122080
 explicit: false
 yearReleased: 2023
-popularity: 25
+appleMusicLink: https://music.apple.com/us/album/going-to-dallas/1839194290?i=1839194509
 previousLink: /playlists/2023/zoo-home-recording
 nextLink: /playlists/2023/drop-stop-roll
 buyLink: https://themountaingoats.bandcamp.com/track/going-to-dallas

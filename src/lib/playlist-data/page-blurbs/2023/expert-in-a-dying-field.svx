@@ -1,15 +1,15 @@
 ---
 id: expert-in-a-dying-field
-spotifyID: 1bPcxJHusTrlr2Kj4kjK7e
 permalink: /playlists/2023/expert-in-a-dying-field
 number: 17
-name: Expert In A Dying Field
+name: Expert in a Dying Field
 artist: The Beths
+album: Expert in a Dying Field
 img: /playlist-art/2023/expert-in-a-dying-field.jpg
 duration: 251213
 explicit: false
 yearReleased: 2022
-popularity: 45
+appleMusicLink: https://music.apple.com/us/album/expert-in-a-dying-field/1620095921?i=1620095927
 previousLink: /playlists/2023/eye-on-the-bat
 nextLink: /playlists/2023/velodrome
 buyLink: https://thebethsnz.bandcamp.com/track/expert-in-a-dying-field

@@ -1,17 +1,17 @@
 ---
 id: sweet-tooth
-spotifyID: 3GF4L5PFsYGn880yaS169z
 permalink: /playlists/2023/sweet-tooth
 number: 23
 name: Sweet Tooth
 artist: Maya Hawke
+album: MOSS
 img: /playlist-art/2023/sweet-tooth.jpg
 duration: 221082
 explicit: false
 yearReleased: 2022
-popularity: 36
-previousLink: /playlists/2023/one-in-a-million-feat-jordan-klassen
-nextLink: /playlists/2023/selfhelp
+appleMusicLink: https://music.apple.com/us/album/sweet-tooth/1886486791?i=1886486806
+previousLink: /playlists/2023/one-in-a-million
+nextLink: /playlists/2023/self-help
 buyLink: https://mayahawke.bandcamp.com/track/sweet-tooth
 lines: [
    { position: 11820, words: "Told my mother that I love her" },

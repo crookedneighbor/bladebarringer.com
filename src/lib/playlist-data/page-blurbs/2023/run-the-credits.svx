@@ -1,16 +1,16 @@
 ---
 id: run-the-credits
-spotifyID: 6EUTtLcAwmiHt73el9kfKP
 permalink: /playlists/2023/run-the-credits
 number: 25
-name: Run The Credits
+name: Run the Credits
 artist: Oliver Sim
+album: Hideous Bastard
 img: /playlist-art/2023/run-the-credits.jpg
 duration: 261120
 explicit: false
 yearReleased: 2022
-popularity: 24
-previousLink: /playlists/2023/selfhelp
+appleMusicLink: https://music.apple.com/us/album/run-the-credits/1616174604?i=1616175122
+previousLink: /playlists/2023/self-help
 nextLink: 
 buyLink: https://oliversim.bandcamp.com/track/run-the-credits
 lines: [

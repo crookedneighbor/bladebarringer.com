@@ -1,16 +1,16 @@
 ---
 id: everywhere-i-go-i-bring-the-rain
-spotifyID: 6ji5AQtHWnxX20wGfDMLXm
 permalink: /playlists/2023/everywhere-i-go-i-bring-the-rain
 number: 8
 name: Everywhere I Go I Bring the Rain
 artist: Caroline Rose
+album: The Art of Forgetting
 img: /playlist-art/2023/everywhere-i-go-i-bring-the-rain.jpg
+artworkFile: /var/folders/hz/b81z68kj4y974yy8_c4_jb780000gn/T/artwork-xYEGEC/artwork.jpg
 duration: 304960
 explicit: true
 yearReleased: 2023
-popularity: 0
-previousLink: /playlists/2023/laugh-track-feat-phoebe-bridgers
+previousLink: /playlists/2023/laugh-track
 nextLink: /playlists/2023/beech
 buyLink: https://carolinerosemusic.bandcamp.com/track/everywhere-i-go-i-bring-the-rain
 lines: [

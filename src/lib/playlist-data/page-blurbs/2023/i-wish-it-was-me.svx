@@ -1,17 +1,17 @@
 ---
 id: i-wish-it-was-me
-spotifyID: 3ghmdRTijueJLRzswc779P
 permalink: /playlists/2023/i-wish-it-was-me
 number: 6
 name: I Wish It Was Me
 artist: Obongjayar
+album: Some Nights I Dream of Doors
 img: /playlist-art/2023/i-wish-it-was-me.jpg
 duration: 203800
 explicit: false
 yearReleased: 2022
-popularity: 47
+appleMusicLink: https://music.apple.com/us/album/i-wish-it-was-me/1589446170?i=1589447164
 previousLink: /playlists/2023/big-lizard-energy
-nextLink: /playlists/2023/laugh-track-feat-phoebe-bridgers
+nextLink: /playlists/2023/laugh-track
 buyLink: https://obongjayar.bandcamp.com/track/wish-it-was-me
 lines: [
    { position: 40, words: "This one is for you" },

@@ -1,17 +1,17 @@
 ---
 id: bbq-artist
-spotifyID: 1KwNQzk4aolWwsY7EY6fnt
 permalink: /playlists/2023/bbq-artist
 number: 21
 name: BBQ Artist
 artist: Fishboy
+album: Waitsgiving
 img: /playlist-art/2023/bbq-artist.jpg
-duration: 217226
+duration: 217227
 explicit: false
 yearReleased: 2021
-popularity: 5
+appleMusicLink: https://music.apple.com/us/album/bbq-artist/1622369395?i=1622369779
 previousLink: /playlists/2023/this-is-my-fault
-nextLink: /playlists/2023/one-in-a-million-feat-jordan-klassen
+nextLink: /playlists/2023/one-in-a-million
 buyLink: https://yofishboy.bandcamp.com/track/bbq-artist
 # TODO
 # I was raised in smoke as a kid

@@ -1,15 +1,15 @@
 ---
 id: eye-on-the-bat
-spotifyID: 7HRBGUCJQSjsPoYeB96OlM
 permalink: /playlists/2023/eye-on-the-bat
 number: 16
-name: Eye On The Bat
+name: Eye on the Bat
 artist: Palehound
+album: Eye on the Bat
 img: /playlist-art/2023/eye-on-the-bat.jpg
-duration: 176869
+duration: 176870
 explicit: false
 yearReleased: 2023
-popularity: 44
+appleMusicLink: https://music.apple.com/us/album/eye-on-the-bat/1676686618?i=1676686623
 previousLink: /playlists/2023/nothing-to-lose
 nextLink: /playlists/2023/expert-in-a-dying-field
 buyLink: https://palehound.bandcamp.com/track/eye-on-the-bat
