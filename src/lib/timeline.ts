@@ -45,7 +45,8 @@ export const timeline: TimelineEntry[] = [
 		href: 'https://splice.com',
 		logo: '/timeline-logos/splice.png',
 		location: 'Remote',
-		roles: [{ title: 'Senior Frontend Developer', start: '2024-01' }]
+		roles: [{ title: 'Senior Software Engineer', start: '2024-01' }],
+		summary: '* TODO\n* TODO'
 	},
 	{
 		kind: 'work',
@@ -81,7 +82,7 @@ export const timeline: TimelineEntry[] = [
 		location: 'Chicago',
 		roles: [
 			{ title: 'Software Engineering Manager', start: '2022-05', end: '2023-03' },
-			{ title: 'Software Engineer, Member of Technical Staff 1', start: '2021-07', end: '2022-05' },
+			{ title: 'Software Engineer, Staff 1', start: '2021-07', end: '2022-05' },
 			{ title: 'Senior Software Engineer', start: '2018-04', end: '2021-07' },
 			{ title: 'Software Engineer', start: '2015-03', end: '2018-04' }
 		],
