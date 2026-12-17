@@ -33,6 +33,14 @@ export type TimelineEntry = {
 export const timeline: TimelineEntry[] = [
 	{
 		kind: 'work',
+		name: 'Apple Store',
+		href: 'https://www.apple.com/',
+		logo: '/timeline-logos/apple.png',
+		location: 'Oakbrook, IL',
+		roles: [{ title: 'Specialist', start: '2010-06', end: '2012-09' }]
+	},
+	{
+		kind: 'work',
 		name: 'Splice',
 		href: 'https://splice.com',
 		logo: '/timeline-logos/splice.png',
