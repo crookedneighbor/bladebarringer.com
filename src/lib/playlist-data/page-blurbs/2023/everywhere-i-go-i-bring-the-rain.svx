@@ -13,6 +13,7 @@ yearReleased: 2023
 previousLink: /playlists/2023/laugh-track
 nextLink: /playlists/2023/beech
 buyLink: https://carolinerosemusic.bandcamp.com/track/everywhere-i-go-i-bring-the-rain
+appleMusicLink: https://music.apple.com/us/album/everywhere-i-go-i-bring-the-rain/1659150742?i=1659150748
 lines: [
    { position: 24470, words: "I just wanna be there" },
    { position: 27040, words: "For someone completely" },

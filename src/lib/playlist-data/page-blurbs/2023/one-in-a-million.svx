@@ -13,42 +13,11 @@ appleMusicLink: https://music.apple.com/us/album/one-in-a-million-feat-jordan-kl
 previousLink: /playlists/2023/bbq-artist
 nextLink: /playlists/2023/sweet-tooth
 buyLink: https://music.apple.com/us/album/one-in-a-million-feat-jordan-klassen-single/1709104503
-# TODO
-# Underneath the blacktop
-# Two voices flickering in the dark
-# We share a solitary cigarette
-# The conversation billows from the spark
-# Do you think god created life out in the stars
-# Or is it only here in the strip malls and dive bars
-# Of this small town with big scars that we'll never leave
-# I guess we're just lucky to be
-# One in a million
-# One in a million
-# One in a million
-# I drove down to the water when I heard the news
-# You wouldn't be here any longer
-# But I don't need a doctor to tell me you were rare
-# Or that it's not fair
-# One in a million
-# One in a million
-# One in a million
-# One in a million
-# Some guy down south he died winning the lottery
-# So surprised he drove his car into the swamp
-# I guess sometimes we should feel lucky when we don't get what we want
-# And I'm less scared of dying young than growing old and being left behind
-# In the pitch black with a blindfold, until my memories have eroded
-# Did I buy or was I sold it?
-# Was my life even my own? Or was I only, am I only
-# One in a million
-# One in a million
-# One in a million
-# One in a million
 lines: [
   
 ]
 ---
 
 > Hey Ocean! bassist David Vertesi wrote "One in a Million" about the death of Vancouver producer Olivia Quan last year, and while the lyrics reflect on mortality, it's equally about the miracle that we get to be alive at all — sharing conversations and cigarettes with friends, humble lives playing out in strip malls and dive bars.
-> 
+>
 > ~ [Exclaim](https://exclaim.ca/music/article/david_vertesi_one_in_a_million)
