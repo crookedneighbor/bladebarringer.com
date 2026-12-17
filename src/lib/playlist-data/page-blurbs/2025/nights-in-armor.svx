@@ -15,7 +15,7 @@ nextLink: /playlists/2025/water-table
 buyLink: https://waterfromyoureyes.bandcamp.com/track/nights-in-armor
 bandcampID: 1881929012
 lines: [
-   { position: 24810, words: "I just wanna fight you 'cause I'm tired", share: true },
+   { position: 24810, words: "I just wanna fight you 'cause I'm tired" },
    { position: 29740, words: "Tighter, and you trash around" },
    { position: 32500, words: "No fire, no world, and it hurts, I don't know" },
    { position: 37830, words: "Spite me, I'm on fire" },
@@ -26,9 +26,9 @@ lines: [
    { position: 71660, words: "Dog days, epoch" },
    { position: 79680, words: "Bankrupt on top, yeah, you won, you stole the sun" },
    { position: 87760, words: "Who's got me?" },
-   { position: 91800, words: "Believe that the future is free" },
-   { position: 94770, words: "No fire, no world, and it hurts, I don't know" },
-   { position: 99950, words: "Fight me, I burn brighter" },
+   { position: 91800, words: "Believe that the future is free", share: true },
+   { position: 94770, words: "No fire, no world, and it hurts, I don't know", share: true },
+   { position: 99950, words: "Fight me, I burn brighter", share: true },
    { position: 122280, words: "Gold rush" },
    { position: 127550, words: "In a dream" },
    { position: 132920, words: "Home" },
