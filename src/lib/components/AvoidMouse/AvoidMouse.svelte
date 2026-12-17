@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Spring } from 'svelte/motion';
 	import { getNewCoordinates } from './onmousemove';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 
 	interface Props {
 		startingCoordinates?: { x: number; y: number };
@@ -9,10 +9,14 @@
 	}
 
 	let { startingCoordinates = { x: 0, y: 0 }, children }: Props = $props();
-	let coordinates = new Spring(startingCoordinates, {
-		stiffness: 0.1,
-		damping: 0.25
-	});
+	// The spring only needs the starting position once; later moves come from the mouse
+	let coordinates = new Spring(
+		untrack(() => startingCoordinates),
+		{
+			stiffness: 0.1,
+			damping: 0.25
+		}
+	);
 
 	let top = $derived(coordinates.current.y + 'px');
 	let left = $derived(coordinates.current.x + 'px');
@@ -35,6 +39,8 @@
 </div>
 
 <style lang="postcss">
+	@reference '../../../app.css';
+
 	.container {
 		@apply absolute w-fit h-fit;
 	}

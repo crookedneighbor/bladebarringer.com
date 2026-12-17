@@ -4,7 +4,7 @@ export function load() {
 	return {
 		og: {
 			title: 'BladeBarringer.com',
-			image: '/og-shares/default-share.jpg',
+			image: '/og-shares/default-share.png',
 			description: 'I make stuff'
 		}
 	};

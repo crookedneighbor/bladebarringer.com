@@ -1,18 +1,19 @@
 ---
 id: suck-the-blood-from-my-wound
-spotifyID: 08udle8t4dGZzQ67AEs8X4
 permalink: /playlists/2024/suck-the-blood-from-my-wound
 number: 5
 name: Suck the Blood from My Wound
 artist: Ezra Furman
+album: Transangelic Exodus
 img: /playlist-art/2024/suck-the-blood-from-my-wound.jpg
 duration: 289000
 explicit: false
 yearReleased: 2018
-popularity: 29
 previousLink: /playlists/2024/missing-out
 nextLink: /playlists/2024/pretty-damn-lucky-kitchen-demo
 buyLink: https://ezrafurman.bandcamp.com/track/suck-the-blood-from-my-wound
+bandcampID: 3420016559
+appleMusicLink: https://music.apple.com/us/album/suck-the-blood-from-my-wound/1297985202?i=1297985208
 lines: [
    { position: 26530, words: "I woke up bleeding in the crock of a tree" },
    { position: 30080, words: "TV blaring on the wall above the coffee machine" },

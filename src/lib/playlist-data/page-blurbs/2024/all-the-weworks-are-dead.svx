@@ -1,18 +1,19 @@
 ---
 id: all-the-weworks-are-dead
-spotifyID: 5vSM03EIsL8ltkBatWv1lG
 permalink: /playlists/2024/all-the-weworks-are-dead
 number: 25
 name: All the WeWorks Are Dead!
 artist: Sun Kin
+album: Sunset World
 img: /playlist-art/2024/all-the-weworks-are-dead.jpg
 duration: 192654
 explicit: false
 yearReleased: 2024
-popularity: 1
 previousLink: /playlists/2024/hat-guy
 nextLink: 
 buyLink: https://sunraykin.bandcamp.com/track/all-the-weworks-are-dead
+bandcampID: 2710392489
+appleMusicLink: https://music.apple.com/us/album/all-the-weworks-are-dead/1811706418?i=1811706433
 lines: [
    { position: 16986, words: "All the WeWorks are dead", share: true },
    { position: 21502, words: "We play now", share: true },

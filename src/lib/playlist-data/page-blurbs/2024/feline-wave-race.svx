@@ -1,18 +1,19 @@
 ---
 id: feline-wave-race
-spotifyID: 62D9JFjTnGgF7REU7oI2AB
 permalink: /playlists/2024/feline-wave-race
 number: 19
 name: Feline Wave Race
 artist: Nap Eyes
+album: The Neon Gate
 img: /playlist-art/2024/feline-wave-race.jpg
 duration: 370879
 explicit: false
 yearReleased: 2024
-popularity: 8
 previousLink: /playlists/2024/light-on
 nextLink: /playlists/2024/i-missed-the-bus-man
 buyLink: https://napeyes.bandcamp.com/track/feline-wave-race
+bandcampID: 4010886082
+appleMusicLink: https://music.apple.com/us/album/feline-wave-race/1757443623?i=1757443730
 lines: [
    { position: 25866, words: "Beyond all doubt" },
    { position: 30382, words: "Beyond all trace" },

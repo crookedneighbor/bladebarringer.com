@@ -1,18 +1,19 @@
 ---
 id: pressed-2-death
-spotifyID: 1C6z6o5AqGi2JSUqYL9NUj
 permalink: /playlists/2024/pressed-2-death
 number: 21
 name: Pressed 2 Death
 artist: illuminati hotties
+album: Kiss Yr Frenemies
 img: /playlist-art/2024/pressed-2-death.jpg
 duration: 135026
 explicit: false
 yearReleased: 2018
-popularity: 36
 previousLink: /playlists/2024/i-missed-the-bus-man
 nextLink: /playlists/2024/air-drumming-fix-you
 buyLink: https://illuminatihotties.bandcamp.com/track/pressed-2-death
+bandcampID: 3368202177
+appleMusicLink: https://music.apple.com/us/album/pressed-2-death/1345030460?i=1345030472
 lines: [
    { position: 4480, words: "One, two" },
    { position: 5950, words: "Pbbbt" },
