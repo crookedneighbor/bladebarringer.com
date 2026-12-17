@@ -183,12 +183,12 @@
 								</button>
 							</li>
 						{/each}
-						<!-- Not found yet: only the song it comes from, as a hint -->
+						<!-- Not found yet: only its lyric, as a hint -->
 						{#each page.hidden as achievement (achievement.id)}
 							<li class="achievement missing">
 								<span class="mystery" aria-hidden="true">?</span>
 								<span class="sr-only">Not found yet. Hint:</span>
-								<span class="hint">{achievement.song.title}</span>
+								<span class="hint">{achievement.title}</span>
 							</li>
 						{/each}
 					</ul>

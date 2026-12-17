@@ -540,7 +540,7 @@ export function ownerOf(achievement: Achievement): string {
 
 /**
  * One page of the achievements book: what's been found, and what's still to
- * find (shown by its song, as a hint). Secret ones stay out until they're found.
+ * find (shown by its lyric, as a hint). Secret ones stay out until they're found.
  */
 export function pageFor(
 	owner: string,
