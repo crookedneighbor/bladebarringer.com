@@ -22,7 +22,7 @@ describe('formatSpan', () => {
 
 describe('entrySpan', () => {
 	it('runs from the oldest role to the newest', () => {
-		const braintree = timeline.find((entry) => entry.name === 'Braintree') as TimelineEntry;
+		const braintree = timeline.find((entry) => entry.name === 'Braintree/PayPal') as TimelineEntry;
 		expect(entrySpan(braintree)).toEqual({ start: '2015-03', end: '2023-03' });
 	});
 });

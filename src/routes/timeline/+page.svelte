@@ -23,15 +23,10 @@
 		'open-source': 'Open source'
 	};
 
-	/** Jobs are solid mint cards; open source is outlined */
+	/** Jobs are mint cards; open source is cream */
 	const cardClasses = {
-		work: 'border-dream-mint bg-dream-mint text-dream-navy',
-		'open-source': 'border-dream-teal bg-dream-navy'
-	};
-
-	const linkClasses = {
-		work: 'decoration-dream-navy/40 hover:decoration-dream-navy',
-		'open-source': 'decoration-dream-teal hover:text-dream-mint'
+		work: 'border-dream-mint bg-dream-mint',
+		'open-source': 'border-dream-cream bg-dream-cream'
 	};
 
 	// The layout's measurements, in px
@@ -75,7 +70,7 @@
 		const lettersPerLine = (cardWidth - 52) / 7.6;
 		const summaryLines = Math.ceil((entry.summary?.length ?? 0) / lettersPerLine);
 		const roleLines = entry.roles.length > 1 ? entry.roles.length : 0;
-		return 136 + summaryLines * 24 + roleLines * 37;
+		return 144 + summaryLines * 24 + roleLines * 37;
 	}
 
 	let tops = $derived(
@@ -198,13 +193,16 @@
 	<p class="text-[13px] font-semibold tracking-wider uppercase">
 		{kindLabels[entry.kind]} · {formatEntrySpan(entry)}
 	</p>
-	<h3 class="text-[26px] leading-tight font-medium tracking-[-0.02em]">
+	<h3 class="flex items-center gap-3 text-[26px] leading-tight font-medium tracking-[-0.02em]">
+		{#if entry.logo}
+			<img src={entry.logo} alt="" class="size-10 shrink-0 object-contain" />
+		{/if}
 		{#if entry.href}
 			<a
 				href={entry.href}
 				target="_blank"
 				rel="noreferrer"
-				class={['underline decoration-2 underline-offset-4', linkClasses[entry.kind]]}
+				class="underline decoration-dream-navy/40 decoration-2 underline-offset-4 hover:decoration-dream-navy"
 			>
 				{entry.name}
 			</a>
@@ -303,7 +301,7 @@
 				<li>
 					<article
 						class={[
-							'absolute flex flex-col gap-1.5 border-2 px-5 py-4 sm:px-6 sm:py-5',
+							'absolute flex flex-col gap-1.5 border-2 px-5 py-4 text-dream-navy sm:px-6 sm:py-5',
 							cardClasses[entry.kind],
 							FADE,
 							cardEmphasis[emphasis(entry)]

@@ -13,6 +13,8 @@ export type TimelineEntry = {
 	/** The company, or the project */
 	name: string;
 	href?: string;
+	/** Its logo, served from `static/` */
+	logo?: string;
 	location?: string;
 	/** Newest first. A project's role is what I did there. */
 	roles: Role[];
@@ -29,6 +31,7 @@ export const timeline: TimelineEntry[] = [
 	{
 		kind: 'work',
 		name: 'Splice',
+		logo: '/timeline-logos/splice.png',
 		href: 'https://splice.com',
 		location: 'Remote',
 		roles: [{ title: 'Senior Frontend Developer', start: '2024-01' }]
@@ -36,6 +39,7 @@ export const timeline: TimelineEntry[] = [
 	{
 		kind: 'work',
 		name: 'Bandcamp',
+		logo: '/timeline-logos/bandcamp.png',
 		href: 'https://bandcamp.com',
 		location: 'Remote',
 		roles: [{ title: 'Senior Software Engineer', start: '2023-03', end: '2023-10' }]
@@ -43,6 +47,7 @@ export const timeline: TimelineEntry[] = [
 	{
 		kind: 'open-source',
 		name: 'Commander Spellbook',
+		logo: '/timeline-logos/commander-spellbook.svg',
 		href: 'https://github.com/SpaceCowMedia/commander-spellbook-site',
 		roles: [{ title: 'Contributor', start: '2020-10', end: '2023-03' }],
 		summary:
@@ -51,6 +56,7 @@ export const timeline: TimelineEntry[] = [
 	{
 		kind: 'open-source',
 		name: 'Scryfall Tagger',
+		logo: '/timeline-logos/scryfall-tagger.png',
 		href: 'https://tagger.scryfall.com',
 		roles: [{ title: 'Contributor', start: '2019-10' }],
 		summary:
@@ -58,7 +64,8 @@ export const timeline: TimelineEntry[] = [
 	},
 	{
 		kind: 'work',
-		name: 'Braintree',
+		name: 'Braintree/PayPal',
+		logo: '/timeline-logos/paypal.png',
 		href: 'https://www.braintreepayments.com',
 		location: 'Chicago',
 		roles: [
@@ -73,6 +80,7 @@ export const timeline: TimelineEntry[] = [
 	{
 		kind: 'open-source',
 		name: 'Habitica',
+		logo: '/timeline-logos/habitica.png',
 		href: 'https://github.com/HabitRPG/habitica',
 		roles: [{ title: 'Repo admin', start: '2014-07', end: '2017-11' }],
 		summary:
@@ -81,6 +89,7 @@ export const timeline: TimelineEntry[] = [
 	{
 		kind: 'work',
 		name: 'Crossway',
+		logo: '/timeline-logos/crossway.png',
 		href: 'https://www.crossway.org',
 		location: 'Wheaton, IL',
 		roles: [{ title: 'IT Support', start: '2012-09', end: '2015-03' }],
