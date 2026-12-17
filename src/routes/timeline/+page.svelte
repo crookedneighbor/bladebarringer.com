@@ -5,6 +5,7 @@
 		formatEntrySpan,
 		formatMonth,
 		formatSpan,
+		games,
 		interlock,
 		monthIndex,
 		positionOnSpine,
@@ -32,8 +33,14 @@
 	// The layout's measurements, in px
 	/** The Now marker at the top of the spine, and the middle of it */
 	const NOW_Y = 24;
-	/** Where the first card starts, below the Now marker */
-	const CARDS_TOP = 64;
+	/** The jam games come first, below the Now marker, a row each, newest first */
+	const GAMES_TOP = 64;
+	const GAME_ROW = 40;
+	/** How far a game's icon can wander out from the column's edge, so they zig-zag down */
+	const GAME_WANDER = 36;
+	const GAME_ICON = 22;
+	/** Where the first card starts, below the games */
+	const CARDS_TOP = GAMES_TOP + games.length * GAME_ROW + 24;
 	/** Between two cards on the same side */
 	const CARD_GAP = 20;
 	/** At least this between one card's top and the next one's, whichever side it's on */
@@ -169,6 +176,50 @@
 		};
 	});
 
+	/**
+	 * Each jam game, a row each down the top of the After hours column: a controller with its
+	 * title beside it. Each wanders out a little from the column's edge, by the golden ratio so
+	 * neighbours don't line up, and a dotted trail joins them in order.
+	 */
+	const gameRows = games.map((game, i) => {
+		const x = ((i * 0.618) % 1) * GAME_WANDER;
+		return {
+			game,
+			/** Where the row starts, in px from the column's edge */
+			x,
+			/** Its row's top */
+			y: GAMES_TOP + i * GAME_ROW,
+			/** The middle of its icon, for the trail joining them */
+			centre: { x: x + GAME_ICON / 2, y: GAMES_TOP + i * GAME_ROW + GAME_ROW / 2 }
+		};
+	});
+
+	function gameEmphasis(name: string): Emphasis {
+		if (!focused || games.every((game) => game.name !== focused)) {
+			return focused ? 'dim' : 'rest';
+		}
+		return focused === name ? 'lit' : 'rest';
+	}
+
+	const gameClasses: Record<Emphasis, string> = {
+		rest: 'text-dream-cream',
+		lit: 'text-dream-mint',
+		dim: 'text-dream-cream opacity-30'
+	};
+
+	/** Leaving a game's row, unless it's for its popover's link, which is in the row too */
+	function leaveGame(event: FocusEvent, name: string) {
+		const row = event.currentTarget as HTMLElement;
+		if (row.contains(event.relatedTarget as Node | null)) return;
+		if (focused === name) focused = undefined;
+	}
+
+	/** "1st", "2nd", "3rd", "4th", … "11th", "12th", "13th", … "21st" */
+	function ordinal(place: number) {
+		const suffixes: Record<string, string> = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
+		return `${place}${suffixes[new Intl.PluralRules('en', { type: 'ordinal' }).select(place)]}`;
+	}
+
 	/** Where a card goes across: its side of the spine, or the one column */
 	function cardStyle(entry: TimelineEntry) {
 		if (!columns) return { left: `${NARROW_CARDS_LEFT}px`, right: '0' };
@@ -295,6 +346,107 @@
 				</span>
 			{/if}
 		{/if}
+
+		<!-- Game jam games, down the top of the After hours column, joined by a dotted trail.
+		     Pointing at one shows what it's about and how it placed in its jam. -->
+		<div
+			class="absolute top-0 z-40"
+			style:left={columns ? `calc(50% + ${HALF_GUTTER}px)` : `${NARROW_CARDS_LEFT}px`}
+			style:right="0"
+			style:height="{CARDS_TOP}px"
+		>
+			<svg aria-hidden="true" class="absolute inset-0 size-full overflow-visible">
+				{#each gameRows.slice(1) as row, i (row.game.name)}
+					<line
+						x1={gameRows[i].centre.x}
+						y1={gameRows[i].centre.y}
+						x2={row.centre.x}
+						y2={row.centre.y}
+						class={['stroke-dream-teal', FADE, focused && 'opacity-30']}
+						stroke-width="1.5"
+						stroke-dasharray="2 4"
+					/>
+				{/each}
+			</svg>
+
+			<ul aria-label="Games made for game jams">
+				{#each gameRows as { game, x, y } (game.name)}
+					<!-- The one pointed at goes in front, so its popover covers the rows below -->
+					<li
+						class={['absolute right-0', focused === game.name && 'z-10']}
+						style:left="{x}px"
+						style:top="{y}px"
+						onpointerenter={() => (focused = game.name)}
+						onpointerleave={() => focused === game.name && (focused = undefined)}
+						onfocusin={() => (focused = game.name)}
+						onfocusout={(event) => leaveGame(event, game.name)}
+					>
+						<a
+							href={game.href}
+							target="_blank"
+							rel="noreferrer"
+							class={[
+								'group flex items-center gap-2.5 outline-dream-cream focus-visible:outline-2',
+								FADE,
+								gameClasses[gameEmphasis(game.name)]
+							]}
+							style:height="{GAME_ROW}px"
+						>
+							<!-- A game controller -->
+							<svg
+								viewBox="0 0 24 24"
+								class="shrink-0 transition-transform duration-150 group-hover:scale-125 group-focus-visible:scale-125 motion-reduce:transition-none"
+								style:width="{GAME_ICON}px"
+								style:height="{GAME_ICON}px"
+								aria-hidden="true"
+							>
+								<path
+									fill="currentColor"
+									fill-rule="evenodd"
+									d="M7 6h10a5 5 0 0 1 4.9 4l1 5.2a3 3 0 0 1-5.2 2.6L15.5 16h-7l-2.2 1.8a3 3 0 0 1-5.2-2.6l1-5.2A5 5 0 0 1 7 6zM7 9v1.5H5.5V12H7v1.5h1.5V12H10v-1.5H8.5V9zm9 .5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm2.2 2.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"
+								/>
+							</svg>
+							<span class="truncate text-lg font-medium">{game.name}</span>
+							<span class="shrink-0 text-[15px] opacity-70">{formatMonth(game.month)}</span>
+							<span class="sr-only">
+								, for {game.jam.name}: placed {ordinal(game.rank.overall)} of {game.rank.of}
+							</span>
+						</a>
+
+						<!-- What it's about and how it placed, under its title -->
+						{#if focused === game.name}
+							<div
+								class="absolute left-8 flex w-80 max-w-[calc(100%-2rem)] flex-col gap-1.5 border-2 border-dream-navy bg-dream-cream px-4 py-3 text-dream-navy shadow-[0_8px_24px_rgb(0_0_0/0.5)]"
+								style:top="{GAME_ROW - 2}px"
+							>
+								<p class="leading-snug">{game.blurb}</p>
+								{#if game.jam.theme}
+									<p class="text-[15px] leading-snug">
+										<span class="font-semibold">Theme:</span> “{game.jam.theme}”
+									</p>
+								{/if}
+								<p class="flex flex-wrap items-baseline gap-x-2 border-t border-current/30 pt-1.5">
+									<a
+										href={game.jam.href}
+										target="_blank"
+										rel="noreferrer"
+										class="text-[13px] font-semibold tracking-wider uppercase underline decoration-dream-navy/40 decoration-2 underline-offset-4 hover:decoration-dream-navy"
+									>
+										{game.jam.name}
+									</a>
+									<span class="text-[15px]">
+										<strong>{ordinal(game.rank.overall)}</strong> of {game.rank.of} overall
+										{#if game.best}
+											· <strong>{ordinal(game.best.rank)}</strong> in {game.best.category}
+										{/if}
+									</span>
+								</p>
+							</div>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		</div>
 
 		<ol>
 			{#each entries as entry, i (entry.name)}
