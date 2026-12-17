@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-	assignLanes,
 	entrySpan,
 	formatEntrySpan,
 	formatSpan,
@@ -96,25 +95,5 @@ describe('positionOnSpine', () => {
 	it('keeps to the ends', () => {
 		expect(positionOnSpine(markers, 130)).toBe(0);
 		expect(positionOnSpine(markers, 10)).toBe(300);
-	});
-});
-
-describe('assignLanes', () => {
-	it('shares a lane between lines that don’t overlap', () => {
-		expect(
-			assignLanes([
-				{ top: 0, bottom: 100 },
-				{ top: 100, bottom: 200 }
-			])
-		).toEqual([0, 0]);
-	});
-
-	it('puts the line reaching further up outside one it overlaps', () => {
-		expect(
-			assignLanes([
-				{ top: 0, bottom: 500 },
-				{ top: 200, bottom: 300 }
-			])
-		).toEqual([1, 0]);
 	});
 });

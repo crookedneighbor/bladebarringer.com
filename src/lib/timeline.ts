@@ -184,26 +184,3 @@ export function positionOnSpine(markers: { month: number; y: number }[], month: 
 
 	return markers[markers.length - 1].y;
 }
-
-/**
- * Side-by-side lanes for lines running up beside each other, so none overlap. The lines
- * reaching least far up go nearest the spine, so the ones reaching further run outside them
- * and their turns into the spine don't cross. Gives back each line's lane, 0 being nearest.
- */
-export function assignLanes(lines: { top: number; bottom: number }[]): number[] {
-	const lanes: number[] = [];
-	const taken: { top: number; bottom: number }[][] = [];
-	const order = lines.map((_, i) => i).sort((a, b) => lines[b].top - lines[a].top);
-
-	for (const i of order) {
-		const line = lines[i];
-		let lane = taken.findIndex((inLane) =>
-			inLane.every((other) => line.bottom <= other.top || other.bottom <= line.top)
-		);
-		if (lane === -1) lane = taken.push([]) - 1;
-		taken[lane].push(line);
-		lanes[i] = lane;
-	}
-
-	return lanes;
-}

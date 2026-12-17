@@ -1,9 +1,9 @@
 <script lang="ts">
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 	import {
-		assignLanes,
 		entrySpan,
 		formatEntrySpan,
+		formatMonth,
 		formatSpan,
 		interlock,
 		monthIndex,
@@ -51,9 +51,8 @@
 	/** Narrow, the spine runs down the left with the cards to its right */
 	const NARROW_SPINE = MARKER_WIDTH / 2;
 	const NARROW_CARDS_LEFT = MARKER_WIDTH + 20;
-	/** How far into a card's column its finishing line runs, and between two side by side */
+	/** How far into a card's column its finishing line runs */
 	const LINE_INSET = 32;
-	const LANE_GAP = 20;
 	/** From this wide, jobs go left of the spine and open source right; narrower, one column */
 	const COLUMNS_FROM = 640;
 
@@ -101,34 +100,78 @@
 	]);
 
 	/**
-	 * Each card's finishing line, from behind its top up its column to where it ended (or
-	 * up to Now, if it hasn't), then into the spine. Only with a column each side; on a
-	 * phone the cards are one column, with no room beside them for the lines.
+	 * The name of the card being pointed at or tabbed into, which stands out while everything
+	 * else dims. By name, as `$state` would wrap an entry in a proxy that's never `===` it.
 	 */
-	let lines = $derived.by(() => {
-		if (!columns) return [];
+	let focused = $state<string>();
 
-		const spans = entries.map((entry, i) => {
-			const { end } = entrySpan(entry);
-			return {
-				entry,
-				left: entry.kind === 'work',
-				top: end ? positionOnSpine(markers, monthIndex(end)) : NOW_Y,
-				bottom: tops[i] + 10
-			};
-		});
+	type Emphasis = 'rest' | 'lit' | 'dim';
 
-		const lanes = new Array<number>(spans.length);
-		for (const left of [true, false]) {
-			const indexes = spans.flatMap((span, i) => (span.left === left ? [i] : []));
-			assignLanes(indexes.map((i) => spans[i])).forEach((lane, j) => (lanes[indexes[j]] = lane));
-		}
+	function emphasis(entry: TimelineEntry): Emphasis {
+		if (!focused) return 'rest';
+		return focused === entry.name ? 'lit' : 'dim';
+	}
 
-		return spans.map((span, i) => ({
-			...span,
-			// How far from the spine the line runs up
-			distance: HALF_GUTTER + LINE_INSET + lanes[i] * LANE_GAP
-		}));
+	function focus(entry: TimelineEntry) {
+		focused = entry.name;
+	}
+
+	function blur(entry: TimelineEntry) {
+		if (focused === entry.name) focused = undefined;
+	}
+
+	const FADE = 'transition duration-150 motion-reduce:transition-none';
+
+	const cardEmphasis: Record<Emphasis, string> = {
+		rest: '',
+		lit: 'outline-2 outline-offset-4 outline-dream-cream',
+		dim: 'opacity-30'
+	};
+
+	const markEmphasis: Record<Emphasis, string> = {
+		rest: 'bg-dream-mint',
+		lit: 'z-20 bg-dream-cream',
+		dim: 'bg-dream-mint opacity-30'
+	};
+
+	const markerEmphasis: Record<Emphasis, string> = {
+		rest: 'border-dream-mint bg-dream-navy',
+		lit: 'border-dream-cream bg-dream-cream text-dream-navy',
+		dim: 'border-dream-teal bg-dream-navy text-dream-cream/40'
+	};
+
+	/** Now stands out with a card that's still going, and dims with one that isn't */
+	let nowState = $derived.by((): Emphasis => {
+		const entry = entries.find((each) => each.name === focused);
+		if (!entry) return 'rest';
+		return entrySpan(entry).end ? 'dim' : 'lit';
+	});
+
+	const nowEmphasis: Record<Emphasis, string> = {
+		rest: 'border-dream-cream bg-dream-cream text-dream-navy',
+		lit: 'border-dream-cream bg-dream-cream text-dream-navy outline-2 outline-offset-2 outline-dream-cream',
+		dim: 'border-dream-teal bg-dream-navy text-dream-cream/40'
+	};
+
+	/**
+	 * The lit card's finishing line, from behind its top up its column to where it ended (or
+	 * up to Now, if it hasn't), then into the spine. In front of the cards it passes, so it
+	 * can be followed all the way. Only with a column each side; on a phone the cards are one
+	 * column, with no room beside them for it.
+	 */
+	let litLine = $derived.by(() => {
+		const i = entries.findIndex((entry) => entry.name === focused);
+		if (!columns || i === -1) return undefined;
+
+		const entry = entries[i];
+		const { end } = entrySpan(entry);
+		return {
+			left: entry.kind === 'work',
+			top: end ? positionOnSpine(markers, monthIndex(end)) : NOW_Y,
+			// Starts a little inside the card, so it comes out from behind its top edge
+			bottom: tops[i] + 10,
+			label: end && `Ended ${formatMonth(end)}`
+		};
 	});
 
 	/** Where a card goes across: its side of the spine, or the one column */
@@ -217,7 +260,8 @@
 
 	<!-- Jobs down the left of the spine and open source down the right, each side stacking on
 	     its own so the two tuck in beside each other. Each card hooks onto the spine at the
-	     year it started, and a dotted line runs from behind it up to where it ended. -->
+	     year it started. Pointing at a card dims everything else and runs a dotted line from
+	     behind it up to where it ended. -->
 	<div class="relative" style:height="{height}px" bind:clientWidth={width}>
 		<span
 			aria-hidden="true"
@@ -226,29 +270,33 @@
 			style:left={onSpine(2)}
 		></span>
 
-		{#each lines as line (line.entry.name)}
-			{@const sign = line.left ? -1 : 1}
+		{#if litLine}
+			{@const distance = HALF_GUTTER + LINE_INSET}
 			<span
 				aria-hidden="true"
-				class="absolute border-l-2 border-dotted border-dream-mint"
-				style:left="calc(50% + {sign * line.distance - 1}px)"
-				style:top="{line.top}px"
-				style:height="{line.bottom - line.top}px"
+				class="absolute z-20 border-l-2 border-dotted border-dream-cream"
+				style:left="calc(50% + {(litLine.left ? -distance : distance) - 1}px)"
+				style:top="{litLine.top}px"
+				style:height="{litLine.bottom - litLine.top}px"
 			></span>
 			<span
 				aria-hidden="true"
-				class="absolute border-t-2 border-dotted border-dream-mint"
-				style:left={line.left ? `calc(50% - ${line.distance}px)` : '50%'}
-				style:width="{line.distance}px"
-				style:top="{line.top - 1}px"
+				class="absolute z-20 border-t-2 border-dotted border-dream-cream"
+				style:left={litLine.left ? `calc(50% - ${distance}px)` : '50%'}
+				style:width="{distance}px"
+				style:top="{litLine.top - 1}px"
 			></span>
-			<span
-				aria-hidden="true"
-				class="absolute size-2.5 bg-dream-mint"
-				style:left="calc(50% - 5px)"
-				style:top="{line.top - 5}px"
-			></span>
-		{/each}
+			<!-- Where it ended, and when; one still going ends at the Now marker instead -->
+			{#if litLine.label}
+				<span
+					aria-hidden="true"
+					class="absolute left-1/2 z-30 -translate-x-1/2 bg-dream-cream px-2 py-1 text-[15px] font-semibold whitespace-nowrap text-dream-navy"
+					style:top="{litLine.top - 15}px"
+				>
+					{litLine.label}
+				</span>
+			{/if}
+		{/if}
 
 		<ol>
 			{#each entries as entry, i (entry.name)}
@@ -256,12 +304,18 @@
 					<article
 						class={[
 							'absolute flex flex-col gap-1.5 border-2 px-5 py-4 sm:px-6 sm:py-5',
-							cardClasses[entry.kind]
+							cardClasses[entry.kind],
+							FADE,
+							cardEmphasis[emphasis(entry)]
 						]}
 						style:top="{tops[i]}px"
 						style:left={cardStyle(entry).left}
 						style:right={cardStyle(entry).right}
 						bind:offsetHeight={heights[entry.name]}
+						onpointerenter={() => focus(entry)}
+						onpointerleave={() => blur(entry)}
+						onfocusin={() => focus(entry)}
+						onfocusout={() => blur(entry)}
 					>
 						{@render card(entry)}
 					</article>
@@ -269,13 +323,17 @@
 					<!-- Hooked onto the spine at the year it started -->
 					<span
 						aria-hidden="true"
-						class="absolute h-0.5 w-5 bg-dream-mint"
+						class={['absolute h-0.5 w-5', FADE, markEmphasis[emphasis(entry)]]}
 						style:top="{tops[i] + MARKER_MIDDLE - 1}px"
 						style:left={hookLeft(entry)}
 					></span>
 					<span
 						aria-hidden="true"
-						class="absolute z-10 border-2 border-dream-mint bg-dream-navy py-1 text-center text-[15px] font-semibold"
+						class={[
+							'absolute z-10 border-2 py-1 text-center text-[15px] font-semibold',
+							FADE,
+							markerEmphasis[emphasis(entry)]
+						]}
 						style:top="{tops[i] + MARKER_MIDDLE - 16}px"
 						style:left={onSpine(MARKER_WIDTH)}
 						style:width="{MARKER_WIDTH}px"
@@ -286,10 +344,15 @@
 			{/each}
 		</ol>
 
+		<!-- In front of everything, even a lit line, which ends under it -->
 		<span
 			aria-hidden="true"
-			class="absolute z-10 bg-dream-cream py-1 text-center text-[15px] font-semibold text-dream-navy"
-			style:top="{NOW_Y - 15}px"
+			class={[
+				'absolute z-30 border-2 py-1 text-center text-[15px] font-semibold',
+				FADE,
+				nowEmphasis[nowState]
+			]}
+			style:top="{NOW_Y - 16}px"
 			style:left={onSpine(MARKER_WIDTH)}
 			style:width="{MARKER_WIDTH}px"
 		>
