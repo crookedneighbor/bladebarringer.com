@@ -1,22 +1,79 @@
 <script lang="ts">
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
-	import { entrySpan, formatMonth, formatSpan, sortTimeline, timeline } from '#lib/timeline.js';
+	import {
+		formatEntrySpan,
+		formatSpan,
+		groupByStartYear,
+		timeline,
+		type TimelineEntry
+	} from '#lib/timeline.js';
 
-	const entries = sortTimeline(timeline);
+	const years = groupByStartYear(timeline);
 
 	const kindLabels = {
 		work: 'Work',
-		'open-source': 'Open source',
-		games: 'Games'
+		'open-source': 'Open source'
 	};
 
-	/** Solid for a job, hollow for open source, teal for games */
-	const markerClasses = {
-		work: 'border-dream-mint bg-dream-mint',
-		'open-source': 'border-dream-mint bg-dream-navy',
-		games: 'border-dream-mint bg-dream-teal'
+	/** Jobs are solid mint cards; open source is outlined */
+	const cardClasses = {
+		work: 'border-dream-mint bg-dream-mint text-dream-navy',
+		'open-source': 'border-dream-teal'
+	};
+
+	const linkClasses = {
+		work: 'decoration-dream-navy/40 hover:decoration-dream-navy',
+		'open-source': 'decoration-dream-teal hover:text-dream-mint'
 	};
 </script>
+
+{#snippet card(entry: TimelineEntry)}
+	<article
+		class={['flex flex-col gap-1.5 border-2 px-5 py-4 sm:px-6 sm:py-5', cardClasses[entry.kind]]}
+	>
+		<p class="text-[13px] font-semibold tracking-wider uppercase">
+			{kindLabels[entry.kind]} · {formatEntrySpan(entry)}
+		</p>
+		<h3 class="text-[26px] leading-tight font-medium tracking-[-0.02em]">
+			{#if entry.href}
+				<a
+					href={entry.href}
+					target="_blank"
+					rel="noreferrer"
+					class={['underline decoration-2 underline-offset-4', linkClasses[entry.kind]]}
+				>
+					{entry.name}
+				</a>
+			{:else}
+				{entry.name}
+			{/if}
+		</h3>
+
+		{#if entry.roles.length === 1}
+			<p class="font-medium">
+				{entry.roles[0].title}{#if entry.location}&nbsp;· {entry.location}{/if}
+			</p>
+		{:else if entry.location}
+			<p class="font-medium">{entry.location}</p>
+		{/if}
+
+		{#if entry.summary}
+			<p class="leading-normal">{entry.summary}</p>
+		{/if}
+
+		<!-- More than one role there: each in turn, newest first -->
+		{#if entry.roles.length > 1}
+			<ol class="mt-2 flex flex-col text-[15px]">
+				{#each entry.roles as role (role.title)}
+					<li class="flex flex-wrap justify-between gap-x-4 border-t border-current/30 py-2">
+						<span class="font-semibold">{role.title}</span>
+						<span>{formatSpan(role)}</span>
+					</li>
+				{/each}
+			</ol>
+		{/if}
+	</article>
+{/snippet}
 
 <SiteShell>
 	{#snippet hero()}
@@ -25,89 +82,57 @@
 				Timeline
 			</h1>
 			<p class="max-w-[60ch] text-lg">
-				Where I’ve worked, and the open source and tiny games I’ve made outside of work along the
-				way.
+				Where I’ve worked, and the open source I’ve made outside of work along the way.
 			</p>
 		</div>
 	{/snippet}
 
-	<ol class="flex flex-col">
-		{#each entries as entry (entry.name)}
-			{@const span = entrySpan(entry)}
-			<li class="group grid gap-x-10 sm:grid-cols-[11rem_1fr]" data-testid="timeline-entry">
-				<!-- When, set off to the side on wider screens -->
-				<p
-					class="border-l-2 border-dream-teal pb-2 pl-8 text-[15px] text-dream-mint sm:border-0 sm:pt-1.5 sm:pb-0 sm:pl-0 sm:text-right"
+	<!-- Which side is which, over the two sides when there are two -->
+	<div
+		aria-hidden="true"
+		class="mb-8 hidden grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)] text-lg font-semibold sm:grid"
+	>
+		<span class="text-right">Day jobs</span>
+		<span></span>
+		<span>After hours</span>
+	</div>
+
+	<!-- A year for each row, on a line down the middle: jobs to its left, open source to its
+	     right. On a phone the line runs down the left, with everything to its right. -->
+	<div class="relative">
+		<span
+			aria-hidden="true"
+			class="absolute inset-y-0 left-7 w-0.5 -translate-x-1/2 bg-dream-teal sm:left-1/2"
+		></span>
+
+		<ol class="flex flex-col gap-6">
+			{#each years as { year, work, openSource } (year)}
+				<li
+					class="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 sm:grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)] sm:gap-x-0"
 				>
-					{formatSpan(span)}
-				</p>
-
-				<!-- The line down the timeline, with a square marker for each entry -->
-				<div class="relative border-l-2 border-dream-teal pb-12 pl-8 group-last:pb-0">
-					<span
-						aria-hidden="true"
-						class={['absolute top-2.5 -left-[7px] size-3 border-2', markerClasses[entry.kind]]}
-					></span>
-
-					<p class="text-sm font-medium tracking-wide text-dream-mint uppercase">
-						{kindLabels[entry.kind]}
-					</p>
-					<h2 class="text-2xl font-medium">
-						{#if entry.href}
-							<a
-								href={entry.href}
-								target="_blank"
-								rel="noreferrer"
-								class="underline decoration-dream-teal decoration-2 underline-offset-4 hover:text-dream-mint"
-							>
-								{entry.name}
-							</a>
-						{:else}
-							{entry.name}
-						{/if}
+					<h2
+						class="relative col-start-1 row-start-1 mt-4 self-start justify-self-center border-2 border-dream-mint bg-dream-navy px-2 py-1 text-[15px] font-semibold sm:col-start-2"
+					>
+						{year}
 					</h2>
-					{#if entry.location}
-						<p class="text-[15px] text-dream-mint">{entry.location}</p>
-					{/if}
 
-					{#if entry.roles.length > 1}
-						<ol class="mt-3 flex flex-col gap-2">
-							{#each entry.roles as role (role.title)}
-								<li>
-									<span class="font-medium">{role.title}</span>
-									<span class="text-[15px] text-dream-mint">· {formatSpan(role)}</span>
-								</li>
+					{#if work.length}
+						<div class="col-start-2 flex flex-col gap-4 sm:col-start-1 sm:row-start-1">
+							{#each work as entry (entry.name)}
+								{@render card(entry)}
 							{/each}
-						</ol>
-					{:else}
-						<p class="mt-1 font-medium">{entry.roles[0].title}</p>
+						</div>
 					{/if}
 
-					{#if entry.summary}
-						<p class="mt-3 max-w-[65ch]">{entry.summary}</p>
-					{/if}
-
-					{#if entry.items}
-						<ul class="mt-5 grid gap-x-8 gap-y-4 md:grid-cols-2">
-							{#each entry.items as item (item.href)}
-								<li class="flex flex-col">
-									<a
-										href={item.href}
-										target="_blank"
-										rel="noreferrer"
-										class="font-medium underline decoration-dream-teal decoration-2 underline-offset-4 hover:text-dream-mint"
-									>
-										{item.name}
-									</a>
-									<span class="text-[15px] text-dream-mint">
-										{formatMonth(item.month)} · {item.blurb}
-									</span>
-								</li>
+					{#if openSource.length}
+						<div class="col-start-2 flex flex-col gap-4 sm:col-start-3 sm:row-start-1">
+							{#each openSource as entry (entry.name)}
+								{@render card(entry)}
 							{/each}
-						</ul>
+						</div>
 					{/if}
-				</div>
-			</li>
-		{/each}
-	</ol>
+				</li>
+			{/each}
+		</ol>
+	</div>
 </SiteShell>

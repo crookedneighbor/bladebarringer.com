@@ -8,104 +8,24 @@ export type Role = {
 	end?: Month;
 };
 
-/** One thing made under an entry, like a game made for a jam */
-export type TimelineItem = {
-	name: string;
-	href: string;
-	/** When it came out */
-	month: Month;
-	blurb: string;
-};
-
 export type TimelineEntry = {
-	kind: 'work' | 'open-source' | 'games';
+	kind: 'work' | 'open-source';
 	/** The company, or the project */
 	name: string;
 	href?: string;
 	location?: string;
 	/** Newest first. A project's role is what I did there. */
 	roles: Role[];
+	/** A one-off, like a package's first release: a moment, not a span, so it has no end */
+	milestone?: boolean;
 	summary?: string;
-	/** Newest first */
-	items?: TimelineItem[];
 };
 
 /**
- * Jobs (from LinkedIn), the open source I've done outside of work (from GitHub) and my
- * jam games (from itch.io).
+ * Jobs (from LinkedIn) and the open source I've done outside of work (from GitHub).
  * Open source done for a job (all the Braintree repos) belongs to the job.
  */
 export const timeline: TimelineEntry[] = [
-	{
-		kind: 'games',
-		name: 'Very tiny games',
-		href: 'https://bladebarringer.itch.io/',
-		roles: [{ title: 'Game jams', start: '2026-05' }],
-		summary:
-			'Tiny games made in a few hours for game jams, mostly the 3 hour Trijam, often with friends and family.',
-		items: [
-			{
-				name: 'You Are the Intrusive Thought',
-				href: 'https://bladebarringer.itch.io/you-are-the-intrusive-thought',
-				month: '2026-12',
-				blurb: 'Play as the intrusive thought. It’s weird.'
-			},
-			{
-				name: 'Forensic Sketch Artist',
-				href: 'https://bladebarringer.itch.io/forensic-sketch-artist',
-				month: '2026-11',
-				blurb: 'Sketch the killer from a witness’s description.'
-			},
-			{
-				name: 'Party Escape',
-				href: 'https://bladebarringer.itch.io/party-escape',
-				month: '2026-11',
-				blurb: 'An introvert’s worst nightmare: caught at a party, desperate to escape.'
-			},
-			{
-				name: 'Grandma and the Mission to Mars',
-				href: 'https://bladebarringer.itch.io/grandma-and-the-mission-to-mars',
-				month: '2026-10',
-				blurb: 'Help grandma feed the aliens cookies.'
-			},
-			{
-				name: 'But when you close your eye',
-				href: 'https://bladebarringer.itch.io/but-when-you-close-your-eye',
-				month: '2026-10',
-				blurb: 'Navigate a maze as a wall with an eye.'
-			},
-			{
-				name: 'Tearful',
-				href: 'https://bladebarringer.itch.io/tearful',
-				month: '2026-09',
-				blurb: 'Made for Trijam #390.'
-			},
-			{
-				name: 'Afrogalypse',
-				href: 'https://bladebarringer.itch.io/afrogalypse',
-				month: '2026-09',
-				blurb: 'It’s the end of the world. You’re a frog and you’re hungry.'
-			},
-			{
-				name: 'Big Smile Stokely Bear',
-				href: 'https://bladebarringer.itch.io/big-smile-stokely-bear',
-				month: '2026-08',
-				blurb: 'Feed the bear, before he eats you.'
-			},
-			{
-				name: 'Moog Moves to the Moon',
-				href: 'https://bladebarringer.itch.io/moog-moves-to-the-moon',
-				month: '2026-07',
-				blurb: 'Help Moog the dust bunny move to the Moon.'
-			},
-			{
-				name: 'Doodle Dot',
-				href: 'https://bladebarringer.itch.io/doodle-dot',
-				month: '2026-05',
-				blurb: 'Connect the dots without running into any obstacles.'
-			}
-		]
-	},
 	{
 		kind: 'work',
 		name: 'Splice',
@@ -137,20 +57,6 @@ export const timeline: TimelineEntry[] = [
 			'Help Magic players tag artwork and cards on Scryfall: 200+ merged pull requests to Tagger, plus work on the main site and its art-guessing game.'
 	},
 	{
-		kind: 'open-source',
-		name: 'scryfall-client',
-		href: 'https://github.com/crookedneighbor/scryfall-client',
-		roles: [{ title: 'Author', start: '2018-03' }],
-		summary: 'A JavaScript client for the Scryfall API.'
-	},
-	{
-		kind: 'open-source',
-		name: 'markdown-it-link-attributes',
-		href: 'https://github.com/crookedneighbor/markdown-it-link-attributes',
-		roles: [{ title: 'Author', start: '2016-08' }],
-		summary: 'A markdown-it plugin for adding attributes to links.'
-	},
-	{
 		kind: 'work',
 		name: 'Braintree',
 		href: 'https://www.braintreepayments.com',
@@ -180,12 +86,6 @@ export const timeline: TimelineEntry[] = [
 		roles: [{ title: 'IT Support', start: '2012-09', end: '2015-03' }],
 		summary:
 			'Set up and supported employees’ Macs, PCs, printers, tablets and phones, and troubleshot software and hardware.'
-	},
-	{
-		kind: 'work',
-		name: 'Crooked Neighbor LLC',
-		roles: [{ title: 'Web Developer', start: '2011-11', end: '2015-03' }],
-		summary: 'Freelance web development, including for WeDeliver, a Chicago startup.'
 	}
 ];
 
@@ -222,7 +122,39 @@ export function entrySpan(entry: TimelineEntry): Pick<Role, 'start' | 'end'> {
 	return { start: oldest.start, end: newest.end };
 }
 
+/** `Mar 2015 – Apr 2018` for a span, or just `Aug 2016` for a milestone */
+export function formatEntrySpan(entry: TimelineEntry): string {
+	const span = entrySpan(entry);
+	return entry.milestone ? formatMonth(span.start) : formatSpan(span);
+}
+
 /** Newest start first, so the timeline reads from now back */
 export function sortTimeline(entries: TimelineEntry[]): TimelineEntry[] {
 	return [...entries].sort((a, b) => entrySpan(b).start.localeCompare(entrySpan(a).start));
+}
+
+/** A year with something starting in it, and what started: jobs, then open source */
+export type TimelineYear = {
+	year: number;
+	work: TimelineEntry[];
+	openSource: TimelineEntry[];
+};
+
+/** Groups entries by the year they started, newest year first, newest first within it */
+export function groupByStartYear(entries: TimelineEntry[]): TimelineYear[] {
+	const years: TimelineYear[] = [];
+	for (const entry of sortTimeline(entries)) {
+		const year = Number(entrySpan(entry).start.slice(0, 4));
+		let group = years.find((existing) => existing.year === year);
+		if (!group) {
+			group = { year, work: [], openSource: [] };
+			years.push(group);
+		}
+		if (entry.kind === 'work') {
+			group.work.push(entry);
+		} else {
+			group.openSource.push(entry);
+		}
+	}
+	return years;
 }
