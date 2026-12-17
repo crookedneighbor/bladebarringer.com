@@ -5,7 +5,7 @@
  */
 export function trackID(name) {
 	return name
-		.replace(/\s*[([]feat\.[^)\]]*[)\]]/i, '')
+		.replace(/\s*[([]feat\.[^)\]]*[)\]]/gi, '')
 		.toLowerCase()
 		.replace(/[^a-z0-9\s/-]/g, '')
 		.trim()
