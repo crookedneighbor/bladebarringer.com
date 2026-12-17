@@ -49,6 +49,45 @@ export function appleMusicURL(track: Pick<Track, 'name' | 'artist' | 'appleMusic
 	return track.appleMusicLink || `https://music.apple.com/us/search?term=${searchTerm(track)}`;
 }
 
+/** What an Apple Music link points to: a song (with its ID and store's country), an album, or neither */
+export type AppleMusicLink =
+	{ kind: 'song'; id: string; country: string } | { kind: 'album' } | { kind: 'other' };
+
+/**
+ * Reads the song ID from an Apple Music link. A song is either a track on an
+ * album page (.../album/patterns/1876636225?i=1876636226, what Share → Copy
+ * Link gives) or its own page (.../song/patterns/1876636226). Old iTunes
+ * links (itunes.apple.com/us/album/name/id123?i=456) work too.
+ */
+export function parseAppleMusicLink(link: string): AppleMusicLink {
+	let url: URL;
+	try {
+		url = new URL(link.trim());
+	} catch {
+		return { kind: 'other' };
+	}
+	if (!/(^|\.)(music|itunes)\.apple\.com$/.test(url.hostname)) {
+		return { kind: 'other' };
+	}
+
+	const parts = url.pathname.split('/').filter(Boolean);
+	// The store's country comes first, except on some old links
+	const country = /^[a-z]{2}$/.test(parts[0] ?? '') ? parts.shift()! : 'us';
+
+	const track = url.searchParams.get('i');
+	if (track && /^\d+$/.test(track)) {
+		return { kind: 'song', id: track, country };
+	}
+	const id = parts.at(-1)?.replace(/^id/, '') ?? '';
+	if (parts[0] === 'song' && /^\d+$/.test(id)) {
+		return { kind: 'song', id, country };
+	}
+	if (parts[0] === 'album') {
+		return { kind: 'album' };
+	}
+	return { kind: 'other' };
+}
+
 /** YouTube Music has no API to look songs up without a key, so this searches for it */
 export function youTubeMusicURL(track: Pick<Track, 'name' | 'artist'>) {
 	return `https://music.youtube.com/search?q=${searchTerm(track)}`;
