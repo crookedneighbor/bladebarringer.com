@@ -1,13 +1,28 @@
 <script lang="ts">
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 	import { formatPlaylistTime, formatTrackTime } from '#lib/playlists/playlist.js';
+	import { editing } from './editing.svelte.js';
 
 	let { data } = $props();
 	let { playlist, tracks } = $derived(data);
 
+	/** While it's being edited, the page shows the edits as they're typed */
+	let draft = $derived(editing.playlistDraft(playlist.slug));
+	let name = $derived(draft?.name.trim() || playlist.name);
+	/** While editing, what each song still needs, by its slug */
+	let statuses = $derived(editing.songStatuses(playlist.slug));
+
 	// "2024 - Patterns in Repeat": the year goes over the title
-	let year = $derived(playlist.name.split(' - ')[0]);
-	let title = $derived(playlist.name.split(' - ').slice(1).join(' - ') || playlist.name);
+	let year = $derived(name.split(' - ')[0]);
+	let title = $derived(name.split(' - ').slice(1).join(' - ') || name);
+	const doneBadge = 'bg-dream-mint px-1.5 py-0.5 text-dream-navy';
+	const todoBadge = 'border border-dream-teal px-1.5 py-0.5 text-dream-teal';
+	const imageBadges = {
+		current: { class: doneBadge, title: 'Share image up to date' },
+		stale: { class: todoBadge, title: 'Share image out of date' },
+		missing: { class: `${todoBadge} border-dashed`, title: 'No share image yet' }
+	};
+
 	let totalTime = $derived(
 		formatPlaylistTime(tracks.reduce((total, track) => total + track.duration, 0))
 	);
@@ -34,7 +49,12 @@
 					{title}
 				</h1>
 				<div class="intro max-w-[34em] text-xl leading-normal">
-					{@render data.intro()}
+					{#if draft && editing.markdown}
+						<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, previewed as it's typed in the editor -->
+						{@html editing.markdown(draft.intro)}
+					{:else}
+						{@render data.intro()}
+					{/if}
 				</div>
 				<div class="mt-1">
 					<a
@@ -95,6 +115,30 @@
 						</span>
 						<span class="truncate text-[15px] text-dream-mint">{track.artist}</span>
 					</span>
+					{#if statuses?.[track.id]}
+						{@const status = statuses[track.id]}
+						<!-- While editing, what the song still needs -->
+						<span class="flex shrink-0 gap-1 text-[11px] font-semibold uppercase">
+							<span class={status.hasBlurb ? doneBadge : todoBadge}>Blurb</span>
+							{#if status.hasLyrics}
+								<span class={status.hasSharedLines ? doneBadge : todoBadge}>Lines</span>
+							{:else}
+								<span class="{todoBadge} border-dashed">No lyrics</span>
+							{/if}
+							<span
+								class={status.hasAppleMusic ? doneBadge : todoBadge}
+								title={status.hasAppleMusic ? 'Has its Apple Music ID' : 'No Apple Music ID yet'}
+							>
+								Apple
+							</span>
+							<span
+								class={imageBadges[status.shareImage].class}
+								title={imageBadges[status.shareImage].title}
+							>
+								Image
+							</span>
+						</span>
+					{/if}
 					<span class="shrink-0 text-[15px] text-dream-mint tabular-nums">
 						{formatTrackTime(track.duration)}
 					</span>

@@ -1,4 +1,4 @@
-import { reviewSearches } from './review-searches';
+import { reviewSearches } from './review-searches.js';
 
 function hrefs(...args: Parameters<typeof reviewSearches>) {
 	return Object.fromEntries(reviewSearches(...args).map((link) => [link.label, link.href]));

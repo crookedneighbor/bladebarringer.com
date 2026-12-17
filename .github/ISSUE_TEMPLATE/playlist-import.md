@@ -16,7 +16,7 @@ assignees: crookedneighbor
   - [ ] verify explicit tag for each (songs Apple Music search missed aren't marked)
   - [ ] verify no id requires the populating script to be adjusted
   - [ ] add missing lyrics
-  - [ ] add blurbs, lines and pull quotes for each song in the playlist editor (`/tools/playlist-editor/<slug>`)
+  - [ ] add blurbs, lines and pull quotes for each song with the editor on the playlist's page (`/playlists/<slug>`, then **Edit playlist**)
 - [ ] Playlist metadata
   - [ ] add metadata for playlist
   - [ ] draw cover art for playlist
