@@ -98,6 +98,58 @@ export const timeline: TimelineEntry[] = [
 	}
 ];
 
+/**
+ * A smaller piece of open source: a fix to someone else's project, or a little library of my
+ * own. These go on the timeline as a line each, not a card.
+ */
+export type Contribution = {
+	name: string;
+	href: string;
+	start: Month;
+	/** Left out for a one-off, like a single fix */
+	end?: Month;
+	/** A line on what it was */
+	summary: string;
+};
+
+/** Newest first, from GitHub and npm */
+export const contributions: Contribution[] = [
+	{
+		name: 'Svelte',
+		href: 'https://github.com/sveltejs/svelte/pull/15577',
+		start: '2025-03',
+		summary: 'Fixed Svelte’s dev mode warnings breaking third-party payment iframes.'
+	},
+	{
+		name: 'Slack Node SDK',
+		href: 'https://github.com/slackapi/node-slack-sdk/pull/232',
+		start: '2016-08',
+		summary: 'Added support for Incoming Webhooks to Slack’s official Node SDK.'
+	},
+	{
+		name: 'markdown-it plugins',
+		href: 'https://github.com/crookedneighbor?tab=repositories&q=markdown-it',
+		start: '2016-04',
+		end: '2023-01',
+		summary:
+			'link-attributes, linkify-images and link-target. link-attributes is downloaded millions of times a year.'
+	},
+	{
+		name: 'amplitude',
+		href: 'https://github.com/crookedneighbor/amplitude',
+		start: '2015-06',
+		end: '2019-07',
+		summary:
+			'A Node library for Amplitude’s analytics API, handed on after four years and still downloaded hundreds of thousands of times a year.'
+	}
+];
+
+/** `Mar 2025` for a one-off, or `2016–2023` for a span */
+export function formatContribution({ start, end }: Contribution): string {
+	if (!end) return formatMonth(start);
+	return `${start.slice(0, 4)}–${end.slice(0, 4)}`;
+}
+
 const monthNames = [
 	'Jan',
 	'Feb',
@@ -124,11 +176,17 @@ export function formatSpan({ start, end }: Pick<Role, 'start' | 'end'>): string 
 	return `${formatMonth(start)} – ${end ? formatMonth(end) : 'Present'}`;
 }
 
-/** The whole span of an entry, from its first role to its last */
+/** The whole span of an entry, from its earliest role's start to its latest role's end */
 export function entrySpan(entry: TimelineEntry): Pick<Role, 'start' | 'end'> {
-	const newest = entry.roles[0];
-	const oldest = entry.roles[entry.roles.length - 1];
-	return { start: oldest.start, end: newest.end };
+	const starts = entry.roles.map((role) => role.start);
+	const ends = entry.roles.map((role) => role.end);
+	const earliest = (a: Month, b: Month) => (monthIndex(a) <= monthIndex(b) ? a : b);
+	const latest = (a: Month, b: Month) => (monthIndex(a) >= monthIndex(b) ? a : b);
+	return {
+		start: starts.reduce(earliest),
+		// Still going while any of it is
+		end: ends.includes(undefined) ? undefined : (ends as Month[]).reduce(latest)
+	};
 }
 
 /** `Mar 2015 – Apr 2018` for a span, or just `Aug 2016` for a milestone */

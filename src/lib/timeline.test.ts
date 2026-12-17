@@ -29,6 +29,29 @@ describe('entrySpan', () => {
 	});
 });
 
+describe('entrySpan, across roles out of order', () => {
+	const entry: TimelineEntry = {
+		kind: 'open-source',
+		name: 'Plugins',
+		roles: [
+			{ title: 'One', start: '2016-08', end: '2022-08' },
+			{ title: 'Two', start: '2016-04', end: '2023-01' }
+		]
+	};
+
+	it('runs from the earliest start to the latest end', () => {
+		expect(entrySpan(entry)).toEqual({ start: '2016-04', end: '2023-01' });
+	});
+
+	it('is still going while any role is', () => {
+		const going: TimelineEntry = {
+			...entry,
+			roles: [...entry.roles, { title: 'Three', start: '2017-01' }]
+		};
+		expect(entrySpan(going)).toEqual({ start: '2016-04', end: undefined });
+	});
+});
+
 describe('sortTimeline', () => {
 	it('puts the newest start first', () => {
 		const starts = sortTimeline(timeline).map((entry) => entrySpan(entry).start);
