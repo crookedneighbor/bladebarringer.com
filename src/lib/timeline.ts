@@ -158,17 +158,22 @@ export function toMonth(date: Date): Month {
  * one side's cards tuck in beside the other's instead of waiting below them, but each card
  * still starts at least `step` below the one before it, so they read in order down the page.
  * Takes the cards in order, with the side each goes on and its height, and gives back the
- * top of each.
+ * top of each. A card's `room` is extra space above it, after the one before it (or the
+ * start), as for year labels on the spine between the two.
  */
 export function interlock(
-	cards: { side: number; height: number }[],
+	cards: { side: number; height: number; room?: number }[],
 	{ start, gap, step }: { start: number; gap: number; step: number }
 ): number[] {
 	const bottoms: number[] = [];
 	let previousTop = -Infinity;
 
-	return cards.map(({ side, height }) => {
-		const top = Math.max(start, (bottoms[side] ?? -Infinity) + gap, previousTop + step);
+	return cards.map(({ side, height, room = 0 }, i) => {
+		const top = Math.max(
+			start + (i === 0 ? room : 0),
+			(bottoms[side] ?? -Infinity) + gap,
+			previousTop + step + room
+		);
 		bottoms[side] = top + height;
 		previousTop = top;
 		return top;
@@ -192,4 +197,37 @@ export function positionOnSpine(markers: { month: number; y: number }[], month: 
 	}
 
 	return markers[markers.length - 1].y;
+}
+
+/**
+ * The years whose start falls strictly between two months (the newer first), newest first,
+ * leaving out any in `skip`
+ */
+export function yearsBetween(newer: Month, older: Month, skip: Set<string> = new Set()): string[] {
+	const years: string[] = [];
+	for (let year = Number(newer.slice(0, 4)); year >= Number(older.slice(0, 4)); year--) {
+		const january = monthIndex(`${year}-01`);
+		const between = january < monthIndex(newer) && january > monthIndex(older);
+		if (between && !skip.has(String(year))) years.push(String(year));
+	}
+	return years;
+}
+
+/**
+ * A label for each year that isn't one of the points on the spine (newest first), spread
+ * evenly between the points either side of it
+ */
+export function spreadYears(
+	points: { month: Month; y: number }[],
+	skip: Set<string> = new Set()
+): { year: string; month: Month; y: number }[] {
+	return points.slice(1).flatMap((older, i) => {
+		const newer = points[i];
+		const years = yearsBetween(newer.month, older.month, skip);
+		return years.map((year, k) => ({
+			year,
+			month: `${year}-01` as Month,
+			y: newer.y + ((k + 1) * (older.y - newer.y)) / (years.length + 1)
+		}));
+	});
 }

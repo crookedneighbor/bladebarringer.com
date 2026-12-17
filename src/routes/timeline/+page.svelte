@@ -9,6 +9,8 @@
 		monthIndex,
 		positionOnSpine,
 		sortTimeline,
+		spreadYears,
+		yearsBetween,
 		timeline,
 		type TimelineEntry
 	} from '#lib/timeline.js';
@@ -46,6 +48,8 @@
 	const GAME_ICON = 22;
 	/** Where the first card starts, below the games */
 	const CARDS_TOP = GAMES_TOP + games.length * GAME_ROW + 24;
+	/** Each year label on the spine between two cards adds this much space between them */
+	const YEAR_ROOM = 32;
 	/** Between two cards on the same side */
 	const CARD_GAP = 20;
 	/** At least this between one card's top and the next one's, whichever side it's on */
@@ -85,11 +89,21 @@
 		return 144 + summaryLines * 24 + roleLines * 37;
 	}
 
+	/** The years a card starts in, which its own marker shows on the spine */
+	const startYears = new Set(entries.map((entry) => entrySpan(entry).start.slice(0, 4)));
+
+	/** How many other years go on the spine above each card, after the one before it */
+	const yearsAbove = entries.map((entry, i) => {
+		const newer = i === 0 ? (games.at(-1)?.month ?? data.now) : entrySpan(entries[i - 1]).start;
+		return yearsBetween(newer, entrySpan(entry).start, startYears).length;
+	});
+
 	let tops = $derived(
 		interlock(
-			entries.map((entry) => ({
+			entries.map((entry, i) => ({
 				side: columns && entry.kind === 'open-source' ? 1 : 0,
-				height: cardHeight(entry)
+				height: cardHeight(entry),
+				room: yearsAbove[i] * YEAR_ROOM
 			})),
 			{ start: CARDS_TOP, gap: CARD_GAP, step: CARD_STEP }
 		)
@@ -97,14 +111,22 @@
 
 	let height = $derived(Math.max(...entries.map((entry, i) => tops[i] + cardHeight(entry))));
 
-	/** Now at the top, then each card's start, for placing the ends between */
-	let markers = $derived([
-		{ month: monthIndex(data.now), y: NOW_Y },
-		...entries.map((entry, i) => ({
-			month: monthIndex(entrySpan(entry).start),
-			y: tops[i] + MARKER_MIDDLE
-		}))
+	/** Now at the top, then each game and each card's start, down the spine */
+	let points = $derived([
+		{ month: data.now, y: NOW_Y },
+		...games.map((game, i) => ({ month: game.month, y: GAMES_TOP + (i + 0.5) * GAME_ROW })),
+		...entries.map((entry, i) => ({ month: entrySpan(entry).start, y: tops[i] + MARKER_MIDDLE }))
 	]);
+
+	/** Every other year, labelled on the spine evenly between the points either side of it */
+	let years = $derived(spreadYears(points, startYears));
+
+	/** All of them, for placing the ends between */
+	let markers = $derived(
+		[...points, ...years]
+			.map(({ month, y }) => ({ month: monthIndex(month), y }))
+			.sort((a, b) => a.y - b.y)
+	);
 
 	/**
 	 * The name of the card being pointed at or tabbed into, which stands out while everything
@@ -323,6 +345,21 @@
 			style:top="{NOW_Y}px"
 			style:left={onSpine(2)}
 		></span>
+
+		<!-- Every year without a card starting in it -->
+		{#each years as { year, y } (year)}
+			<span
+				aria-hidden="true"
+				class="absolute flex justify-center"
+				style:top="{y - 10}px"
+				style:left={onSpine(MARKER_WIDTH)}
+				style:width="{MARKER_WIDTH}px"
+			>
+				<span class="bg-dream-navy px-1 text-[13px] leading-5 font-semibold text-dream-teal">
+					{year}
+				</span>
+			</span>
+		{/each}
 
 		{#if litLine}
 			{@const distance = HALF_GUTTER + LINE_INSET}

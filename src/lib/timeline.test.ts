@@ -6,7 +6,9 @@ import {
 	interlock,
 	positionOnSpine,
 	sortTimeline,
+	spreadYears,
 	timeline,
+	yearsBetween,
 	type TimelineEntry
 } from './timeline.js';
 
@@ -74,6 +76,14 @@ describe('interlock', () => {
 		];
 		expect(interlock(cards, options)).toEqual([0, 50, 120, 170]);
 	});
+
+	it('leaves room above a card that asks for it, after the one before it or the start', () => {
+		const cards = [
+			{ side: 0, height: 100, room: 10 },
+			{ side: 1, height: 100, room: 30 }
+		];
+		expect(interlock(cards, options)).toEqual([10, 90]);
+	});
 });
 
 describe('positionOnSpine', () => {
@@ -95,5 +105,30 @@ describe('positionOnSpine', () => {
 	it('keeps to the ends', () => {
 		expect(positionOnSpine(markers, 130)).toBe(0);
 		expect(positionOnSpine(markers, 10)).toBe(300);
+	});
+});
+
+describe('yearsBetween', () => {
+	it('lists the years starting between two months, newest first', () => {
+		expect(yearsBetween('2019-10', '2015-03')).toEqual(['2019', '2018', '2017', '2016']);
+	});
+
+	it("leaves out the years it's told to, and a year starting on either month", () => {
+		expect(yearsBetween('2019-01', '2015-01', new Set(['2017']))).toEqual(['2018', '2016']);
+	});
+});
+
+describe('spreadYears', () => {
+	it('spreads the years between each pair of points evenly', () => {
+		const points = [
+			{ month: '2020-06', y: 0 },
+			{ month: '2017-06', y: 90 },
+			{ month: '2016-06', y: 150 }
+		] as const;
+		expect(spreadYears([...points], new Set(['2019']))).toEqual([
+			{ year: '2020', month: '2020-01', y: 30 },
+			{ year: '2018', month: '2018-01', y: 60 },
+			{ year: '2017', month: '2017-01', y: 120 }
+		]);
 	});
 });
