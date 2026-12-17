@@ -3,7 +3,7 @@ import { json } from '@sveltejs/kit';
 import { readdirSync } from 'node:fs';
 import { saveTimeline } from '#lib/server/timeline-source.js';
 import { checkTimeline, type TimelineData } from '#lib/timeline-check.js';
-import { requireDev } from '../../tools/playlist-editor/editor.server.js';
+import { requireDev } from '#lib/server/playlist-editor.js';
 
 export const prerender = false;
 
