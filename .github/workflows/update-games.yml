@@ -1,0 +1,90 @@
+name: Update jam games
+
+# Once a month, looks on itch.io for jam games that aren't on the timeline yet, and opens a pull
+# request adding them to src/lib/games.ts, with TODOs for what to check or fill in. If last
+# month's pull request is still open, adds to it instead, keeping any edits made there.
+on:
+  schedule:
+    # 9am Central on the 1st of each month
+    - cron: '0 15 1 * *'
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-games
+
+env:
+  BRANCH: update-jam-games
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout 🛎
+        uses: actions/checkout@v7
+
+      - name: Carry on from an open pull request 🔀
+        id: open-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          if [ -n "$number" ]; then
+            git fetch origin "$BRANCH"
+            git switch "$BRANCH"
+          else
+            git switch -c "$BRANCH"
+          fi
+
+      - name: Setup node env 🏗
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Install dependencies 👨🏻‍💻
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Look for new jam games 🎮
+        env:
+          SUMMARY_FILE: ${{ runner.temp }}/new-games.md
+        run: |
+          node scripts/update-games.ts
+          npx prettier --write src/lib/games.ts
+
+      - name: Open a pull request 📬
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPEN_PR: ${{ steps.open-pr.outputs.number }}
+          SUMMARY_FILE: ${{ runner.temp }}/new-games.md
+        run: |
+          if git diff --quiet; then
+            echo "No new jam games"
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --all --message 'feat: add new jam games'
+
+          if [ -n "$OPEN_PR" ]; then
+            git push origin "$BRANCH"
+            { echo 'Found more jam games:'; echo; cat "$SUMMARY_FILE"; } > "$RUNNER_TEMP/comment.md"
+            gh pr comment "$OPEN_PR" --body-file "$RUNNER_TEMP/comment.md"
+          else
+            # A branch left over from a closed pull request is started again from main
+            git push --force origin "$BRANCH"
+            {
+              echo 'New jam games from itch.io, at the top of `src/lib/games.ts`:'
+              echo
+              cat "$SUMMARY_FILE"
+              echo
+              echo 'Before merging, check the TODOs on each: its name and blurb, the jam'"'"'s theme, and its placing if the results weren'"'"'t out yet. To keep a game off the timeline, give it `hidden: true` rather than deleting it, or it'"'"'ll be added again next month.'
+            } > "$RUNNER_TEMP/body.md"
+            gh pr create --base main --head "$BRANCH" --title 'Add new jam games' --body-file "$RUNNER_TEMP/body.md"
+          fi

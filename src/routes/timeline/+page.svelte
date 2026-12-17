@@ -5,7 +5,6 @@
 		formatEntrySpan,
 		formatMonth,
 		formatSpan,
-		games,
 		interlock,
 		monthIndex,
 		positionOnSpine,
@@ -13,8 +12,14 @@
 		timeline,
 		type TimelineEntry
 	} from '#lib/timeline.js';
+	import { games as allGames } from '#lib/games.js';
 
 	let { data } = $props();
+
+	/** The jam games that go on the timeline, newest first, wherever they are in the list */
+	const games = allGames
+		.filter((game) => !game.hidden)
+		.toSorted((a, b) => b.month.localeCompare(a.month));
 
 	/** Newest first, the order they're read in down the page */
 	const entries = sortTimeline(timeline);
@@ -409,7 +414,8 @@
 							<span class="truncate text-lg font-medium">{game.name}</span>
 							<span class="shrink-0 text-[15px] opacity-70">{formatMonth(game.month)}</span>
 							<span class="sr-only">
-								, for {game.jam.name}: placed {ordinal(game.rank.overall)} of {game.rank.of}
+								, for {game.jam.name}{#if game.rank}: placed {ordinal(game.rank.overall)} of {game
+										.rank.of}{/if}
 							</span>
 						</a>
 
@@ -433,12 +439,14 @@
 									{#if game.jam.theme}
 										<p class="leading-snug">Theme: “{game.jam.theme}”</p>
 									{/if}
-									<p class="leading-snug">
-										<strong>{ordinal(game.rank.overall)}</strong> of {game.rank.of} overall
-										{#if game.best}
-											· <strong>{ordinal(game.best.rank)}</strong> in {game.best.category}
-										{/if}
-									</p>
+									{#if game.rank}
+										<p class="leading-snug">
+											<strong>{ordinal(game.rank.overall)}</strong> of {game.rank.of} overall
+											{#if game.best}
+												· <strong>{ordinal(game.best.rank)}</strong> in {game.best.category}
+											{/if}
+										</p>
+									{/if}
 								</div>
 							</div>
 						{/if}
