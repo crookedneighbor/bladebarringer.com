@@ -1,0 +1,44 @@
+---
+id: things-behind-things-behind-things
+permalink: /playlists/2025/things-behind-things-behind-things
+number: 25
+name: THINGS BEHIND THINGS BEHIND THINGS
+artist: Bon Iver
+album: SABLE, fABLE
+img: /playlist-art/2025/things-behind-things-behind-things.jpg
+duration: 200589
+explicit: false
+yearReleased: 2024
+appleMusicLink: https://music.apple.com/us/album/things-behind-things-behind-things/1791161215?i=1791161219
+previousLink: /playlists/2025/why-i-bought-the-house
+nextLink: 
+buyLink: https://boniver.bandcamp.com/track/things-behind-things-behind-things
+bandcampID: 430886548
+lines: [
+   { position: 14980, words: "I would like the feeling, I would like the feeling" },
+   { position: 21200, words: "I would like the feeling gone" },
+   { position: 27250, words: "'Cause I don't like the way it's, I don't like the way it's" },
+   { position: 33350, words: "I don't like the way it's looking" },
+   { position: 38960, words: "I get caught looking in the mirror on the regular" },
+   { position: 44850, words: "And what I see there resembles some competitor" },
+   { position: 50880, words: "I see things behind things behind things", share: true },
+   { position: 56820, words: "And there are rings within rings within rings", share: true },
+   { position: 66320, words: "I can't go through the motions, I can't go through the motions" },
+   { position: 72440, words: "How am I supposed to do this now?" },
+   { position: 79380, words: "Say we went out strolling, say we went out strolling" },
+   { position: 84830, words: "Say I went and told them how" },
+   { position: 90600, words: "I am afraid of changing" },
+   { position: 96420, words: "And when it comes the time to check and rearrange shit" },
+   { position: 102830, words: "There are things behind things behind things" },
+   { position: 108880, words: "And there are rings within rings within rings" },
+   { position: 130570, words: "I got caught compiling, I got caught compiling" },
+   { position: 136650, words: "I got caught compiling my own news" },
+   { position: 142200, words: "I never lose, and who's the benefactor?" },
+   { position: 148430, words: "And how to move without touching every interactor" },
+   { position: 154470, words: "When there are things behind things behind things (a little further)" },
+   { position: 160370, words: "And there are rings within rings within rings" }
+]
+artistWebsite: https://boniver.org/
+---
+
+TODO

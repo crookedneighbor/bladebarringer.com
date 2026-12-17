@@ -1,0 +1,40 @@
+---
+id: water-table
+permalink: /playlists/2025/water-table
+number: 4
+name: Water Table
+artist: Cola
+album: Deep in View
+img: /playlist-art/2025/water-table.jpg
+duration: 243693
+explicit: false
+yearReleased: 2022
+appleMusicLink: https://music.apple.com/us/album/water-table/1601143720?i=1601143726
+previousLink: /playlists/2025/nights-in-armor
+nextLink: /playlists/2025/theme
+buyLink: https://bandcola.bandcamp.com/track/water-table
+bandcampID: 3646937407
+lines: [
+   { position: 55110, words: "Desalinate the sea, pour the waters into me" },
+   { position: 61160, words: "Cat calls and mercy blows, can't unlearn what I know" },
+   { position: 67480, words: "And paradise does bleed, and it's missing a few teeth", share: true },
+   { position: 73360, words: "But it only takes what it needs, it only takes what it needs", share: true },
+   { position: 79750, words: "I am that technology now, I am that technology allowed" },
+   { position: 91630, words: "I think I'm doing alright, I don't need additional lives" },
+   { position: 110340, words: "I can only think to say, catacombs and water mains" },
+   { position: 116700, words: "Feels like they're washing out, looks like they're wanting out" },
+   { position: 122280, words: "Wasn't" },
+   { position: 127840, words: "Enough" },
+   { position: 153190, words: "Last long enough to go extinct, just long enough to overthink" },
+   { position: 159230, words: "Don't worry about losing our way home, I have that technology, right?" },
+   { position: 165580, words: "Blasé and lucky tonight, go get yourself under those dead sea lights" },
+   { position: 171510, words: "Sun setting on the brink, I can only point at it and say" },
+   { position: 177760, words: "I am that technology now, I am that technology allowed" },
+   { position: 189950, words: "I think I am doing alright, don't need additional lives" },
+   { position: 202060, words: "I am that technology now, I am that technology allowed" },
+   { position: 214120, words: "I think I am doing alright, don't need additional lives" }
+]
+artistWebsite: https://cola.band/
+---
+
+TODO

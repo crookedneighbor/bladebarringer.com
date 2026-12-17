@@ -1,0 +1,74 @@
+---
+id: easier-said-than-done
+permalink: /playlists/2025/easier-said-than-done
+number: 19
+name: Easier Said Than Done
+artist: Pool Kids
+album: Easier Said Than Done
+img: /playlist-art/2025/easier-said-than-done.jpg
+duration: 185905
+explicit: false
+yearReleased: 2025
+previousLink: /playlists/2025/field-of-hopes-and-dreams
+nextLink: /playlists/2025/forever-howlong
+buyLink: https://poolkidsband.bandcamp.com/track/easier-said-than-done
+bandcampID: 2126242766
+lines: [
+   { position: 650, words: "I know you're bad for me" },
+   { position: 3210, words: "But sometimes you're the only one I want" },
+   { position: 8270, words: "I'm sure I'll learn eventually" },
+   { position: 11220, words: "But lately I just take it as it comes" },
+   { position: 17400, words: "I let people walk all over me" },
+   { position: 19930, words: "I take things too personally" },
+   { position: 21920, words: "Just let me down easily" },
+   { position: 23970, words: "I only want your company" },
+   { position: 26190, words: "I've been told I fixate" },
+   { position: 28200, words: "I'm drinking on a Wednesday" },
+   { position: 29810, words: "Find me at the corner store" },
+   { position: 31920, words: "I'm waiting for" },
+   { position: 33220, words: "Tomorrow can't come any sooner" },
+   { position: 40700, words: "But we both know that I'm not gonna change" },
+   { position: 49190, words: "I told you I know how to have fun (how to have fun)" },
+   { position: 56160, words: "If only I could let go, it's easier said than done" },
+   { position: 64160, words: "And when it rains, it fucking pours" },
+   { position: 68340, words: "And I know things, but you know more" },
+   { position: 71810, words: "And you're just fucking perfect, aren't you?" },
+   { position: 75880, words: "Yeah, you're just fucking perfect" },
+   { position: 81310, words: "I let people walk all over me", share: true },
+   { position: 83920, words: "I take things too personally", share: true },
+   { position: 85940, words: "Just let me down easily", share: true },
+   { position: 87840, words: "I only want your company", share: true },
+   { position: 89910, words: "I've been told I fixate" },
+   { position: 91850, words: "I'm drinking on a Wednesday" },
+   { position: 93880, words: "Find me at the corner store" },
+   { position: 96030, words: "I'm waiting for" },
+   { position: 97360, words: "Tomorrow can't come any sooner" },
+   { position: 104850, words: "But we both know that I'm not gonna change" },
+   { position: 113290, words: "I told you I know how to have fun (how to have fun)" },
+   { position: 120020, words: "If only I could let go, it's easier said than done" },
+   { position: 144970, words: "Don't tell me next time, it's the right time baby" },
+   { position: 148680, words: "Don't tell me next time, it's the right time" },
+   { position: 152050, words: "Hear me now" },
+   { position: 153360, words: "Tell me next time, it's the right time baby" },
+   { position: 156500, words: "Don't tell me next time, it's the right time" },
+   { position: 160280, words: "Hear me now" },
+   { position: 161130, words: "Tell me next time" },
+   { position: 162600, words: "It's the right time baby (let me down easy)" },
+   { position: 165070, words: "Don't tell me next time" },
+   { position: 166650, words: "It's the right time (I just want your company)" },
+   { position: 168220, words: "Hear me now" },
+   { position: 169100, words: "Tell me next time" },
+   { position: 170750, words: "It's the right time baby (I'm not gonna change, I'm not gonna change)" },
+   { position: 173110, words: "Don't tell me next time" },
+   { position: 174870, words: "It's the right time (I'm not gonna change, I'm never gonna change)" },
+   { position: 176010, words: "Hear me now" },
+   { position: 177460, words: "Tell me next time" },
+   { position: 178880, words: "It's the right time baby (I'm not gonna change, I'm not gonna change)" },
+   { position: 181190, words: "Don't tell me next time" },
+   { position: 182670, words: "It's the right time (I'm not gonna change)" },
+   { position: 184000, words: "Hear me now" }
+]
+artistWebsite: https://www.poolkidsband.com/
+---
+
+TODO

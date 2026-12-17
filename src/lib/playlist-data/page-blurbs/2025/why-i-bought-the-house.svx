@@ -1,0 +1,49 @@
+---
+id: why-i-bought-the-house
+permalink: /playlists/2025/why-i-bought-the-house
+number: 24
+name: Why I Bought the House
+artist: Asher White
+album: 8 Tips for Full Catastrophe Living
+img: /playlist-art/2025/why-i-bought-the-house.jpg
+duration: 206557
+explicit: false
+yearReleased: 2025
+appleMusicLink: https://music.apple.com/us/album/why-i-bought-the-house/1813481039?i=1813481044
+previousLink: /playlists/2025/through-this-fire
+nextLink: /playlists/2025/things-behind-things-behind-things
+buyLink: https://asherwhite.bandcamp.com/track/why-i-bought-the-house
+bandcampID: 3491115335
+lines: [
+   { words: "Heaving is a man's work" },
+   { words: "But I don't mind" },
+   { words: "Chipping into something great" },
+   { words: "That someone left behind" },
+   { spacer: true },
+   { words: "In this part of the city" },
+   { words: "There is hair on the ground" },
+   { words: "Beats round the bend" },
+   { words: "And every rend" },
+   { words: "Gets spent without a sound" },
+   { spacer: true },
+   { words: "Language is an ocean", share: true },
+   { words: "We are two fish in the hot sun", share: true },
+   { words: "And you must think I'm from a photograph", share: true },
+   { words: "I'll learn to love you", share: true },
+   { words: "I'll learn to love you", share: true },
+   { words: "Like the sky is holding all the clouds and sea", share: true },
+   { spacer: true },
+   { words: "Stealing is a woman's touch but" },
+   { words: "You'd find me with your eyes closed baby" },
+   { words: "I'm open on a busy street" },
+   { words: "And the blinds the blinds are broken" },
+   { spacer: true },
+   { words: "Now come out come out come out come out come out" },
+   { words: "And come to Chicago, come to Chicago" },
+   { words: "Free the bus, find the cheats, free the bus" },
+   { words: "When we meet, when we touch" }
+]
+artistWebsite: https://asherewhite.com/
+---
+
+TODO

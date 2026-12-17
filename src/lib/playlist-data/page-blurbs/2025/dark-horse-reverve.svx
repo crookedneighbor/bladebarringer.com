@@ -1,0 +1,23 @@
+---
+id: dark-horse-reverve
+permalink: /playlists/2025/dark-horse-reverve
+number: 12
+name: Dark Horse Reverve
+artist: The Shanghai Restoration Project
+album: Dark Horse Reverve
+img: /playlist-art/2025/dark-horse-reverve.jpg
+duration: 217570
+explicit: false
+yearReleased: 2024
+appleMusicLink: https://music.apple.com/us/album/dark-horse-reverve/1776610765?i=1776610787
+previousLink: /playlists/2025/future-seer
+nextLink: /playlists/2025/every-painting-has-a-price
+buyLink: https://shanghairestorationproject.bandcamp.com/track/dark-horse-reverve
+bandcampID: 237647616
+lines: [
+  
+]
+artistWebsite: https://www.shanghairestorationproject.com/
+---
+
+TODO
