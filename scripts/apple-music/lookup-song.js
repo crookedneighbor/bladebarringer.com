@@ -32,8 +32,14 @@ export async function lookupAppleMusicSong(artist, songName, album) {
 			normalize(result.artistName).includes(normalize(artist)) &&
 			normalize(result.trackName).startsWith(normalize(name))
 	);
+	// "Gagarin (Psychemagik Remix)" starts with "Gagarin" and can be on the same album,
+	// so the exact title wins over a longer one
+	const onAlbum = (result) => album && normalize(result.collectionName) === normalize(album);
+	const exactName = (result) => normalize(result.trackName) === normalize(name);
 	return (
-		matches.find((result) => album && normalize(result.collectionName) === normalize(album)) ??
+		matches.find((result) => onAlbum(result) && exactName(result)) ??
+		matches.find(onAlbum) ??
+		matches.find(exactName) ??
 		matches[0]
 	);
 }
