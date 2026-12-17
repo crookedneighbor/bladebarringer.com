@@ -22,6 +22,10 @@
 
 	let { data } = $props();
 
+	/** How Markdown in a summary is styled: its links like the rest, and room between paragraphs */
+	const MARKDOWN =
+		'[&_a]:underline [&_a]:decoration-current/40 [&_a]:decoration-2 [&_a]:underline-offset-4 hover:[&_a]:decoration-current [&_code]:text-[0.9em] [&_ol]:list-decimal [&_ol]:pl-5 [&_p+*]:mt-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul+*]:mt-2 [&_ol+*]:mt-2';
+
 	/** The jam games that go on the timeline, newest first, wherever they are in the list */
 	const games = allGames
 		.filter((game) => !game.hidden)
@@ -344,8 +348,11 @@
 		<p class="font-medium">{entry.location}</p>
 	{/if}
 
-	{#if entry.summary}
-		<p class="leading-normal">{entry.summary}</p>
+	{#if data.summaries[entry.name]}
+		<div class={['leading-normal', MARKDOWN]}>
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, rendered at build -->
+			{@html data.summaries[entry.name]}
+		</div>
 	{/if}
 
 	{#if entry.links}
@@ -524,7 +531,10 @@
 								class="absolute left-8 flex w-80 max-w-[calc(100%-2rem)] flex-col gap-1.5 border-2 border-dream-navy bg-dream-cream px-4 py-3 text-dream-navy shadow-[0_8px_24px_rgb(0_0_0/0.5)]"
 								style:top="{GAME_ROW - 2}px"
 							>
-								<p class="leading-snug">{game.blurb}</p>
+								<p class={['leading-snug', MARKDOWN]}>
+									<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, rendered at build -->
+									{@html data.gameBlurbs[game.name]}
+								</p>
 								<!-- The jam, what it was about, and how the game placed in it -->
 								<div class="flex flex-col gap-0.5 border-t border-current/30 pt-1.5 text-[15px]">
 									<a
@@ -639,16 +649,17 @@
 							<span class="shrink-0 text-[15px] opacity-70">
 								{formatContribution(contribution)}
 							</span>
-							<span class="sr-only">: {contribution.summary}</span>
+							<span class="sr-only">: {data.contributionSummaries[contribution.name].text}</span>
 						</a>
 
 						{#if focused === contribution.name}
 							<p
 								aria-hidden="true"
-								class="absolute left-8 w-80 max-w-[calc(100%-2rem)] border-2 border-dream-navy bg-dream-cream px-4 py-3 leading-snug text-dream-navy shadow-[0_8px_24px_rgb(0_0_0/0.5)]"
+								class="{MARKDOWN} absolute left-8 w-80 max-w-[calc(100%-2rem)] border-2 border-dream-navy bg-dream-cream px-4 py-3 leading-snug text-dream-navy shadow-[0_8px_24px_rgb(0_0_0/0.5)]"
 								style:top="{CONTRIBUTION_ROW - 2}px"
 							>
-								{contribution.summary}
+								<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, rendered at build -->
+								{@html data.contributionSummaries[contribution.name].html}
 							</p>
 						{/if}
 					</li>

@@ -37,8 +37,11 @@ export const games: Game[] = [
 		href: 'https://bladebarringer.itch.io/you-are-the-intrusive-thought',
 		month: '2026-12',
 		blurb: 'Play as the intrusive thought. It’s weird.',
-		// TODO: add the jam's theme
-		jam: { name: 'Trijam #401', href: 'https://itch.io/jam/trijam-401/rate/5526252' },
+		jam: {
+			name: 'Trijam #401',
+			href: 'https://itch.io/jam/trijam-401/rate/5526252',
+			theme: 'Intrusive Thoughts'
+		},
 		rank: { overall: 2, of: 10 },
 		best: { category: 'Gameplay', rank: 1 }
 	},

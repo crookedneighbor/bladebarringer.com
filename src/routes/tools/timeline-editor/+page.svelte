@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
-	import { formatContribution, formatEntrySpan, formatMonth } from '#lib/timeline.js';
+	// From the helpers rather than `timeline.ts`, as saving rewrites that, which would hot reload
+	// this page and lose what's open
+	import { formatContribution, formatEntrySpan, formatMonth } from '#lib/timeline-helpers.js';
 	import type { Game } from '#lib/games.js';
 	import type { Contribution, TimelineEntry } from '#lib/timeline.js';
 	import { checkTimeline, type TimelineData } from '#lib/timeline-check.js';
@@ -286,7 +288,7 @@
 					<input class={fieldClass} bind:value={card.location} />
 				</label>
 				<label class="flex flex-col gap-1.5">
-					{@render field('Summary')}
+					{@render field('Summary', 'Markdown: paragraphs, lists, links, **bold** and *italics*')}
 					<textarea class="{fieldClass} min-h-28 leading-relaxed" bind:value={card.summary}
 					></textarea>
 				</label>
@@ -394,7 +396,10 @@
 					</label>
 				</div>
 				<label class="flex flex-col gap-1.5">
-					{@render field('Summary', 'A line, shown when it’s pointed at')}
+					{@render field(
+						'Summary',
+						'A line, shown when it’s pointed at. Markdown for links, **bold**, *italics* and `code`'
+					)}
 					<textarea class="{fieldClass} min-h-20 leading-relaxed" bind:value={contribution.summary}
 					></textarea>
 				</label>
@@ -420,7 +425,10 @@
 					<input class={fieldClass} type="url" bind:value={game.href} />
 				</label>
 				<label class="flex flex-col gap-1.5">
-					{@render field('Blurb')}
+					{@render field(
+						'Blurb',
+						'A line, shown when it’s pointed at. Markdown for links, **bold**, *italics* and `code`'
+					)}
 					<input class={fieldClass} bind:value={game.blurb} />
 				</label>
 
