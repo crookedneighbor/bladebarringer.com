@@ -1,5 +1,5 @@
 import { games } from '#lib/games.js';
-import { inlineMarkdown, markdown, plainMarkdown } from '#lib/server/markdown.js';
+import { inlineMarkdown, markdown, plainMarkdown } from '#lib/markdown.js';
 import { contributions, timeline, toMonth } from '#lib/timeline.js';
 
 export function load() {

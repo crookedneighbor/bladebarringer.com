@@ -1,5 +1,5 @@
 /**
- * Markdown for the timeline's summaries, rendered when the site's built so none of it goes to
+ * Markdown for the timeline's summaries. Rendered when the site's built, so none of it goes to
  * the browser. Links to other sites open in a new tab, like every other link on the timeline.
  */
 import MarkdownIt from 'markdown-it';

@@ -97,7 +97,7 @@ export const timeline: TimelineEntry[] = [
 		roles: [{ title: 'Producer', start: '2012-11' }],
 		milestone: true,
 		summary:
-			'A Mountain Goats cover album for Tallahassee’s tenth birthday: fifteen bands, including Kimya Dawson, Laura Stevenson, Jeffrey Lewis, AJJ and Bomb the Music Industry!, covering its fourteen songs and a b-side. Funded on Kickstarter, with its profits going to Farm Sanctuary.\n\n* fo\n* bar',
+			'A Mountain Goats cover album for Tallahassee’s tenth birthday: fifteen bands, including Kimya Dawson, Laura Stevenson, Jeffrey Lewis, AJJ and Bomb the Music Industry!, covering its fourteen songs and a b-side. Funded on Kickstarter, with its profits going to Farm Sanctuary.',
 		links: [
 			{
 				label: 'Listen on Bandcamp',

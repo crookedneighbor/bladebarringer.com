@@ -18,21 +18,33 @@
 		type Contribution,
 		type TimelineEntry
 	} from '#lib/timeline.js';
-	import { games as allGames } from '#lib/games.js';
+	import { games as allGames, type Game } from '#lib/games.js';
+	import { editing, type List } from './editing.svelte.js';
 
 	let { data } = $props();
+
+	/** What's in the files */
+	const files = { timeline, contributions, games: allGames };
+
+	/** Only on the dev server: editing the timeline right on it */
+	const editor = import.meta.env.DEV ? import('./TimelineEditor.svelte') : undefined;
+
+	/** While it's being edited, the timeline shows the edits as they're made */
+	let source = $derived((editing.on && editing.shown) || files);
+	/** The Markdown renderer, while editing, for summaries as they're typed */
+	let render = $derived(editing.on ? editing.markdown : undefined);
 
 	/** How Markdown in a summary is styled: its links like the rest, and room between paragraphs */
 	const MARKDOWN =
 		'[&_a]:underline [&_a]:decoration-current/40 [&_a]:decoration-2 [&_a]:underline-offset-4 hover:[&_a]:decoration-current [&_code]:text-[0.9em] [&_ol]:list-decimal [&_ol]:pl-5 [&_p+*]:mt-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul+*]:mt-2 [&_ol+*]:mt-2';
 
 	/** The jam games that go on the timeline, newest first, wherever they are in the list */
-	const games = allGames
-		.filter((game) => !game.hidden)
-		.toSorted((a, b) => b.month.localeCompare(a.month));
+	let games = $derived(
+		source.games.filter((game) => !game.hidden).toSorted((a, b) => b.month.localeCompare(a.month))
+	);
 
 	/** Newest first, the order they're read in down the page */
-	const entries = sortTimeline(timeline);
+	let entries = $derived(sortTimeline(source.timeline));
 
 	/**
 	 * Down the page in order: each card, and each smaller contribution as a line of its own on
@@ -42,20 +54,22 @@
 		| { type: 'card'; name: string; start: Month; entry: TimelineEntry }
 		| { type: 'contribution'; name: string; start: Month; contribution: Contribution };
 
-	const slots: Slot[] = [
-		...entries.map((entry) => ({
-			type: 'card' as const,
-			name: entry.name,
-			start: entrySpan(entry).start,
-			entry
-		})),
-		...contributions.map((contribution) => ({
-			type: 'contribution' as const,
-			name: contribution.name,
-			start: contribution.start,
-			contribution
-		}))
-	].sort((a, b) => monthIndex(b.start) - monthIndex(a.start));
+	let slots: Slot[] = $derived(
+		[
+			...entries.map((entry) => ({
+				type: 'card' as const,
+				name: entry.name,
+				start: entrySpan(entry).start,
+				entry
+			})),
+			...source.contributions.map((contribution) => ({
+				type: 'contribution' as const,
+				name: contribution.name,
+				start: contribution.start,
+				contribution
+			}))
+		].sort((a, b) => monthIndex(b.start) - monthIndex(a.start))
+	);
 
 	const kindLabels = {
 		work: 'Work',
@@ -82,7 +96,7 @@
 	/** A contribution's line, between the cards */
 	const CONTRIBUTION_ROW = 40;
 	/** Where the first card starts, below the games */
-	const CARDS_TOP = GAMES_TOP + games.length * GAME_ROW + 24;
+	let CARDS_TOP = $derived(GAMES_TOP + games.length * GAME_ROW + 24);
 	/** Each year label on the spine between two cards adds this much space between them */
 	const YEAR_ROOM = 32;
 	/** Between two cards on the same side */
@@ -135,13 +149,15 @@
 	}
 
 	/** The years a card starts in, which its own marker shows on the spine */
-	const startYears = new Set(entries.map((entry) => entrySpan(entry).start.slice(0, 4)));
+	let startYears = $derived(new Set(entries.map((entry) => entrySpan(entry).start.slice(0, 4))));
 
 	/** How many other years go on the spine above each slot, after the one before it */
-	const yearsAbove = slots.map((slot, i) => {
-		const newer = i === 0 ? (games.at(-1)?.month ?? data.now) : slots[i - 1].start;
-		return yearsBetween(newer, slot.start, startYears).length;
-	});
+	let yearsAbove = $derived(
+		slots.map((slot, i) => {
+			const newer = i === 0 ? (games.at(-1)?.month ?? data.now) : slots[i - 1].start;
+			return yearsBetween(newer, slot.start, startYears).length;
+		})
+	);
 
 	let tops = $derived(
 		interlock(
@@ -174,10 +190,45 @@
 	);
 
 	/**
-	 * The name of the card being pointed at or tabbed into, which stands out while everything
-	 * else dims. By name, as `$state` would wrap an entry in a proxy that's never `===` it.
+	 * The name of the card being pointed at or tabbed into. By name, as `$state` would wrap an
+	 * entry in a proxy that's never `===` it.
 	 */
-	let focused = $state<string>();
+	let hovered = $state<string>();
+	/** While editing, the item open in the editor */
+	let picked = $derived(editing.on ? editing.item?.name : undefined);
+	/**
+	 * What stands out while everything else dims: what's pointed at, or else what's being
+	 * edited, so its popover stays open to see the edits in
+	 */
+	let focused = $derived(hovered ?? picked);
+
+	/** While editing, clicking something opens it in the editor, rather than its link */
+	function pick(event: MouseEvent, list: List, name: string) {
+		if (!editing.on) return;
+		event.preventDefault();
+		event.stopPropagation();
+		editing.select(list, name);
+	}
+
+	/** Each card's summary, rendered as it's typed while editing */
+	function summary(entry: TimelineEntry) {
+		if (!render) return data.summaries[entry.name];
+		return entry.summary && render.markdown(entry.summary);
+	}
+
+	/** A contribution's summary, as HTML for its popover and as text for a screen reader */
+	function contributionSummary(contribution: Contribution) {
+		if (!render) return data.contributionSummaries[contribution.name];
+		return {
+			html: render.inlineMarkdown(contribution.summary),
+			text: render.plainMarkdown(contribution.summary)
+		};
+	}
+
+	function gameBlurb(game: Game) {
+		if (!render) return data.gameBlurbs[game.name];
+		return render.inlineMarkdown(game.blurb);
+	}
 
 	type Emphasis = 'rest' | 'lit' | 'dim';
 
@@ -187,11 +238,11 @@
 	}
 
 	function focus(entry: TimelineEntry) {
-		focused = entry.name;
+		hovered = entry.name;
 	}
 
 	function blur(entry: TimelineEntry) {
-		if (focused === entry.name) focused = undefined;
+		if (hovered === entry.name) hovered = undefined;
 	}
 
 	const FADE = 'transition duration-150 motion-reduce:transition-none';
@@ -256,21 +307,23 @@
 	 * title beside it. Each wanders out a little from the column's edge, by the golden ratio so
 	 * neighbours don't line up, and a dotted trail joins them in order.
 	 */
-	const gameRows = games.map((game, i) => {
-		const x = ((i * 0.618) % 1) * GAME_WANDER;
-		return {
-			game,
-			/** Where the row starts, in px from the column's edge */
-			x,
-			/** Its row's top */
-			y: GAMES_TOP + i * GAME_ROW,
-			/** The middle of its icon, for the trail joining them */
-			centre: { x: x + GAME_ICON / 2, y: GAMES_TOP + i * GAME_ROW + GAME_ROW / 2 }
-		};
-	});
+	let gameRows = $derived(
+		games.map((game, i) => {
+			const x = ((i * 0.618) % 1) * GAME_WANDER;
+			return {
+				game,
+				/** Where the row starts, in px from the column's edge */
+				x,
+				/** Its row's top */
+				y: GAMES_TOP + i * GAME_ROW,
+				/** The middle of its icon, for the trail joining them */
+				centre: { x: x + GAME_ICON / 2, y: GAMES_TOP + i * GAME_ROW + GAME_ROW / 2 }
+			};
+		})
+	);
 
 	/** The games' and contributions' names, which are lines rather than cards */
-	const lineNames = new Set([...games, ...contributions].map(({ name }) => name));
+	let lineNames = $derived(new Set([...games, ...source.contributions].map(({ name }) => name)));
 
 	/** A line stands out while it's pointed at, and dims while a card is */
 	function lineEmphasis(name: string): Emphasis {
@@ -289,7 +342,7 @@
 	function leaveLine(event: FocusEvent, name: string) {
 		const row = event.currentTarget as HTMLElement;
 		if (row.contains(event.relatedTarget as Node | null)) return;
-		if (focused === name) focused = undefined;
+		if (hovered === name) hovered = undefined;
 	}
 
 	/** "1st", "2nd", "3rd", "4th", … "11th", "12th", "13th", … "21st" */
@@ -348,16 +401,17 @@
 		<p class="font-medium">{entry.location}</p>
 	{/if}
 
-	{#if data.summaries[entry.name]}
+	{@const html = summary(entry)}
+	{#if html}
 		<div class={['leading-normal', MARKDOWN]}>
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, rendered at build -->
-			{@html data.summaries[entry.name]}
+			{@html html}
 		</div>
 	{/if}
 
 	{#if entry.links}
 		<p class="flex flex-wrap gap-x-4 font-medium">
-			{#each entry.links as link (link.href)}
+			{#each entry.links as link, i (i)}
 				<a
 					href={link.href}
 					target="_blank"
@@ -373,7 +427,7 @@
 	<!-- More than one role there: each in turn, newest first -->
 	{#if entry.roles.length > 1}
 		<ol class="mt-2 flex flex-col text-[15px]">
-			{#each entry.roles as role (role.title)}
+			{#each entry.roles as role, i (i)}
 				<li class="flex flex-wrap justify-between gap-x-4 border-t border-current/30 py-2">
 					<span class="font-semibold">{role.title}</span>
 					<span>{formatSpan(role)}</span>
@@ -487,10 +541,11 @@
 						class={['absolute right-0', focused === game.name && 'z-10']}
 						style:left="{x}px"
 						style:top="{y}px"
-						onpointerenter={() => (focused = game.name)}
-						onpointerleave={() => focused === game.name && (focused = undefined)}
-						onfocusin={() => (focused = game.name)}
+						onpointerenter={() => (hovered = game.name)}
+						onpointerleave={() => hovered === game.name && (hovered = undefined)}
+						onfocusin={() => (hovered = game.name)}
 						onfocusout={(event) => leaveLine(event, game.name)}
+						onclickcapture={(event) => pick(event, 'games', game.name)}
 					>
 						<a
 							href={game.href}
@@ -533,7 +588,7 @@
 							>
 								<p class={['leading-snug', MARKDOWN]}>
 									<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, rendered at build -->
-									{@html data.gameBlurbs[game.name]}
+									{@html gameBlurb(game)}
 								</p>
 								<!-- The jam, what it was about, and how the game placed in it -->
 								<div class="flex flex-col gap-0.5 border-t border-current/30 pt-1.5 text-[15px]">
@@ -565,7 +620,7 @@
 		</div>
 
 		<ol>
-			{#each slots as slot, i (slot.name)}
+			{#each slots as slot, i (`${slot.type}:${slot.name}`)}
 				{#if slot.type === 'card'}
 					{@const entry = slot.entry}
 					<li>
@@ -574,7 +629,8 @@
 								'absolute flex flex-col gap-1.5 border-2 px-5 py-4 text-dream-navy sm:px-6 sm:py-5',
 								cardClasses[entry.kind],
 								FADE,
-								cardEmphasis[emphasis(entry)]
+								cardEmphasis[emphasis(entry)],
+								editing.on && 'cursor-pointer'
 							]}
 							style:top="{tops[i]}px"
 							style:left={cardStyle(entry).left}
@@ -584,6 +640,7 @@
 							onpointerleave={() => blur(entry)}
 							onfocusin={() => focus(entry)}
 							onfocusout={() => blur(entry)}
+							onclickcapture={(event) => pick(event, 'timeline', entry.name)}
 						>
 							{@render card(entry)}
 						</article>
@@ -617,10 +674,11 @@
 						style:top="{tops[i]}px"
 						style:left={cardStyle({ kind: 'open-source' }).left}
 						style:right="0"
-						onpointerenter={() => (focused = contribution.name)}
-						onpointerleave={() => focused === contribution.name && (focused = undefined)}
-						onfocusin={() => (focused = contribution.name)}
+						onpointerenter={() => (hovered = contribution.name)}
+						onpointerleave={() => hovered === contribution.name && (hovered = undefined)}
+						onfocusin={() => (hovered = contribution.name)}
 						onfocusout={(event) => leaveLine(event, contribution.name)}
+						onclickcapture={(event) => pick(event, 'contributions', contribution.name)}
 					>
 						<a
 							href={contribution.href}
@@ -649,7 +707,7 @@
 							<span class="shrink-0 text-[15px] opacity-70">
 								{formatContribution(contribution)}
 							</span>
-							<span class="sr-only">: {data.contributionSummaries[contribution.name].text}</span>
+							<span class="sr-only">: {contributionSummary(contribution).text}</span>
 						</a>
 
 						{#if focused === contribution.name}
@@ -659,7 +717,7 @@
 								style:top="{CONTRIBUTION_ROW - 2}px"
 							>
 								<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, rendered at build -->
-								{@html data.contributionSummaries[contribution.name].html}
+								{@html contributionSummary(contribution).html}
 							</p>
 						{/if}
 					</li>
@@ -683,3 +741,9 @@
 		</span>
 	</div>
 </SiteShell>
+
+{#if editor}
+	{#await editor then { default: TimelineEditor }}
+		<TimelineEditor {files} />
+	{/await}
+{/if}
