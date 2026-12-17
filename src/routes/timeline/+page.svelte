@@ -1,14 +1,22 @@
 <script lang="ts">
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 	import {
+		assignLanes,
+		entrySpan,
 		formatEntrySpan,
 		formatSpan,
-		groupByStartYear,
+		interlock,
+		monthIndex,
+		positionOnSpine,
+		sortTimeline,
 		timeline,
 		type TimelineEntry
 	} from '#lib/timeline.js';
 
-	const years = groupByStartYear(timeline);
+	let { data } = $props();
+
+	/** Newest first, the order they're read in down the page */
+	const entries = sortTimeline(timeline);
 
 	const kindLabels = {
 		work: 'Work',
@@ -18,61 +26,173 @@
 	/** Jobs are solid mint cards; open source is outlined */
 	const cardClasses = {
 		work: 'border-dream-mint bg-dream-mint text-dream-navy',
-		'open-source': 'border-dream-teal'
+		'open-source': 'border-dream-teal bg-dream-navy'
 	};
 
 	const linkClasses = {
 		work: 'decoration-dream-navy/40 hover:decoration-dream-navy',
 		'open-source': 'decoration-dream-teal hover:text-dream-mint'
 	};
+
+	// The layout's measurements, in px
+	/** The Now marker at the top of the spine, and the middle of it */
+	const NOW_Y = 24;
+	/** Where the first card starts, below the Now marker */
+	const CARDS_TOP = 64;
+	/** Between two cards on the same side */
+	const CARD_GAP = 20;
+	/** At least this between one card's top and the next one's, whichever side it's on */
+	const CARD_STEP = 48;
+	/** Each side of the spine, between it and the cards; the year markers sit in it */
+	const HALF_GUTTER = 48;
+	/** A year marker's width, and how far down from its card's top its middle is */
+	const MARKER_WIDTH = 56;
+	const MARKER_MIDDLE = 29;
+	/** Narrow, the spine runs down the left with the cards to its right */
+	const NARROW_SPINE = MARKER_WIDTH / 2;
+	const NARROW_CARDS_LEFT = MARKER_WIDTH + 20;
+	/** How far into a card's column its finishing line runs, and between two side by side */
+	const LINE_INSET = 32;
+	const LANE_GAP = 20;
+	/** From this wide, jobs go left of the spine and open source right; narrower, one column */
+	const COLUMNS_FROM = 640;
+
+	/** Measured once the page is up; until then, as wide as the page gets */
+	let width = $state(1100);
+	let columns = $derived(width >= COLUMNS_FROM);
+	let cardWidth = $derived(columns ? (width - HALF_GUTTER * 2) / 2 : width - NARROW_CARDS_LEFT);
+
+	/** Each card's measured height, by name, once it's on the page */
+	let heights = $state<Record<string, number>>({});
+
+	/**
+	 * A card's height, or until it's been measured (as when the page is built), a guess from
+	 * how many lines its text will wrap to
+	 */
+	function cardHeight(entry: TimelineEntry) {
+		const measured = heights[entry.name];
+		if (measured !== undefined) return measured;
+
+		const lettersPerLine = (cardWidth - 52) / 7.6;
+		const summaryLines = Math.ceil((entry.summary?.length ?? 0) / lettersPerLine);
+		const roleLines = entry.roles.length > 1 ? entry.roles.length : 0;
+		return 136 + summaryLines * 24 + roleLines * 37;
+	}
+
+	let tops = $derived(
+		interlock(
+			entries.map((entry) => ({
+				side: columns && entry.kind === 'open-source' ? 1 : 0,
+				height: cardHeight(entry)
+			})),
+			{ start: CARDS_TOP, gap: CARD_GAP, step: CARD_STEP }
+		)
+	);
+
+	let height = $derived(Math.max(...entries.map((entry, i) => tops[i] + cardHeight(entry))));
+
+	/** Now at the top, then each card's start, for placing the ends between */
+	let markers = $derived([
+		{ month: monthIndex(data.now), y: NOW_Y },
+		...entries.map((entry, i) => ({
+			month: monthIndex(entrySpan(entry).start),
+			y: tops[i] + MARKER_MIDDLE
+		}))
+	]);
+
+	/**
+	 * Each card's finishing line, from behind its top up its column to where it ended (or
+	 * up to Now, if it hasn't), then into the spine. Only with a column each side; on a
+	 * phone the cards are one column, with no room beside them for the lines.
+	 */
+	let lines = $derived.by(() => {
+		if (!columns) return [];
+
+		const spans = entries.map((entry, i) => {
+			const { end } = entrySpan(entry);
+			return {
+				entry,
+				left: entry.kind === 'work',
+				top: end ? positionOnSpine(markers, monthIndex(end)) : NOW_Y,
+				bottom: tops[i] + 10
+			};
+		});
+
+		const lanes = new Array<number>(spans.length);
+		for (const left of [true, false]) {
+			const indexes = spans.flatMap((span, i) => (span.left === left ? [i] : []));
+			assignLanes(indexes.map((i) => spans[i])).forEach((lane, j) => (lanes[indexes[j]] = lane));
+		}
+
+		return spans.map((span, i) => ({
+			...span,
+			// How far from the spine the line runs up
+			distance: HALF_GUTTER + LINE_INSET + lanes[i] * LANE_GAP
+		}));
+	});
+
+	/** Where a card goes across: its side of the spine, or the one column */
+	function cardStyle(entry: TimelineEntry) {
+		if (!columns) return { left: `${NARROW_CARDS_LEFT}px`, right: '0' };
+		if (entry.kind === 'work') return { left: '0', right: `calc(50% + ${HALF_GUTTER}px)` };
+		return { left: `calc(50% + ${HALF_GUTTER}px)`, right: '0' };
+	}
+
+	/** Where something centred on the spine goes across, given its width */
+	function onSpine(itemWidth: number) {
+		return columns ? `calc(50% - ${itemWidth / 2}px)` : `${NARROW_SPINE - itemWidth / 2}px`;
+	}
+
+	/** The short line from a card's side to its year marker */
+	function hookLeft(entry: TimelineEntry) {
+		if (!columns) return `${MARKER_WIDTH}px`;
+		if (entry.kind === 'work') return `calc(50% - ${HALF_GUTTER}px)`;
+		return `calc(50% + ${MARKER_WIDTH / 2}px)`;
+	}
 </script>
 
 {#snippet card(entry: TimelineEntry)}
-	<article
-		class={['flex flex-col gap-1.5 border-2 px-5 py-4 sm:px-6 sm:py-5', cardClasses[entry.kind]]}
-	>
-		<p class="text-[13px] font-semibold tracking-wider uppercase">
-			{kindLabels[entry.kind]} · {formatEntrySpan(entry)}
-		</p>
-		<h3 class="text-[26px] leading-tight font-medium tracking-[-0.02em]">
-			{#if entry.href}
-				<a
-					href={entry.href}
-					target="_blank"
-					rel="noreferrer"
-					class={['underline decoration-2 underline-offset-4', linkClasses[entry.kind]]}
-				>
-					{entry.name}
-				</a>
-			{:else}
+	<p class="text-[13px] font-semibold tracking-wider uppercase">
+		{kindLabels[entry.kind]} · {formatEntrySpan(entry)}
+	</p>
+	<h3 class="text-[26px] leading-tight font-medium tracking-[-0.02em]">
+		{#if entry.href}
+			<a
+				href={entry.href}
+				target="_blank"
+				rel="noreferrer"
+				class={['underline decoration-2 underline-offset-4', linkClasses[entry.kind]]}
+			>
 				{entry.name}
-			{/if}
-		</h3>
-
-		{#if entry.roles.length === 1}
-			<p class="font-medium">
-				{entry.roles[0].title}{#if entry.location}&nbsp;· {entry.location}{/if}
-			</p>
-		{:else if entry.location}
-			<p class="font-medium">{entry.location}</p>
+			</a>
+		{:else}
+			{entry.name}
 		{/if}
+	</h3>
 
-		{#if entry.summary}
-			<p class="leading-normal">{entry.summary}</p>
-		{/if}
+	{#if entry.roles.length === 1}
+		<p class="font-medium">
+			{entry.roles[0].title}{#if entry.location}&nbsp;· {entry.location}{/if}
+		</p>
+	{:else if entry.location}
+		<p class="font-medium">{entry.location}</p>
+	{/if}
 
-		<!-- More than one role there: each in turn, newest first -->
-		{#if entry.roles.length > 1}
-			<ol class="mt-2 flex flex-col text-[15px]">
-				{#each entry.roles as role (role.title)}
-					<li class="flex flex-wrap justify-between gap-x-4 border-t border-current/30 py-2">
-						<span class="font-semibold">{role.title}</span>
-						<span>{formatSpan(role)}</span>
-					</li>
-				{/each}
-			</ol>
-		{/if}
-	</article>
+	{#if entry.summary}
+		<p class="leading-normal">{entry.summary}</p>
+	{/if}
+
+	<!-- More than one role there: each in turn, newest first -->
+	{#if entry.roles.length > 1}
+		<ol class="mt-2 flex flex-col text-[15px]">
+			{#each entry.roles as role (role.title)}
+				<li class="flex flex-wrap justify-between gap-x-4 border-t border-current/30 py-2">
+					<span class="font-semibold">{role.title}</span>
+					<span>{formatSpan(role)}</span>
+				</li>
+			{/each}
+		</ol>
+	{/if}
 {/snippet}
 
 <SiteShell>
@@ -87,52 +207,93 @@
 		</div>
 	{/snippet}
 
-	<!-- Which side is which, over the two sides when there are two -->
-	<div
-		aria-hidden="true"
-		class="mb-8 hidden grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)] text-lg font-semibold sm:grid"
-	>
-		<span class="text-right">Day jobs</span>
-		<span></span>
-		<span>After hours</span>
-	</div>
+	{#if columns}
+		<div aria-hidden="true" class="mb-8 grid grid-cols-[1fr_6rem_1fr] text-lg font-semibold">
+			<span class="text-right">Day jobs</span>
+			<span></span>
+			<span>After hours</span>
+		</div>
+	{/if}
 
-	<!-- A year for each row, on a line down the middle: jobs to its left, open source to its
-	     right. On a phone the line runs down the left, with everything to its right. -->
-	<div class="relative">
+	<!-- Jobs down the left of the spine and open source down the right, each side stacking on
+	     its own so the two tuck in beside each other. Each card hooks onto the spine at the
+	     year it started, and a dotted line runs from behind it up to where it ended. -->
+	<div class="relative" style:height="{height}px" bind:clientWidth={width}>
 		<span
 			aria-hidden="true"
-			class="absolute inset-y-0 left-7 w-0.5 -translate-x-1/2 bg-dream-teal sm:left-1/2"
+			class="absolute bottom-0 w-0.5 bg-dream-teal"
+			style:top="{NOW_Y}px"
+			style:left={onSpine(2)}
 		></span>
 
-		<ol class="flex flex-col gap-6">
-			{#each years as { year, work, openSource } (year)}
-				<li
-					class="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 sm:grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)] sm:gap-x-0"
-				>
-					<h2
-						class="relative col-start-1 row-start-1 mt-4 self-start justify-self-center border-2 border-dream-mint bg-dream-navy px-2 py-1 text-[15px] font-semibold sm:col-start-2"
+		{#each lines as line (line.entry.name)}
+			{@const sign = line.left ? -1 : 1}
+			<span
+				aria-hidden="true"
+				class="absolute border-l-2 border-dotted border-dream-mint"
+				style:left="calc(50% + {sign * line.distance - 1}px)"
+				style:top="{line.top}px"
+				style:height="{line.bottom - line.top}px"
+			></span>
+			<span
+				aria-hidden="true"
+				class="absolute border-t-2 border-dotted border-dream-mint"
+				style:left={line.left ? `calc(50% - ${line.distance}px)` : '50%'}
+				style:width="{line.distance}px"
+				style:top="{line.top - 1}px"
+			></span>
+			<span
+				aria-hidden="true"
+				class="absolute size-2.5 bg-dream-mint"
+				style:left="calc(50% - 5px)"
+				style:top="{line.top - 5}px"
+			></span>
+		{/each}
+
+		<ol>
+			{#each entries as entry, i (entry.name)}
+				<li>
+					<article
+						class={[
+							'absolute flex flex-col gap-1.5 border-2 px-5 py-4 sm:px-6 sm:py-5',
+							cardClasses[entry.kind]
+						]}
+						style:top="{tops[i]}px"
+						style:left={cardStyle(entry).left}
+						style:right={cardStyle(entry).right}
+						bind:offsetHeight={heights[entry.name]}
 					>
-						{year}
-					</h2>
+						{@render card(entry)}
+					</article>
 
-					{#if work.length}
-						<div class="col-start-2 flex flex-col gap-4 sm:col-start-1 sm:row-start-1">
-							{#each work as entry (entry.name)}
-								{@render card(entry)}
-							{/each}
-						</div>
-					{/if}
-
-					{#if openSource.length}
-						<div class="col-start-2 flex flex-col gap-4 sm:col-start-3 sm:row-start-1">
-							{#each openSource as entry (entry.name)}
-								{@render card(entry)}
-							{/each}
-						</div>
-					{/if}
+					<!-- Hooked onto the spine at the year it started -->
+					<span
+						aria-hidden="true"
+						class="absolute h-0.5 w-5 bg-dream-mint"
+						style:top="{tops[i] + MARKER_MIDDLE - 1}px"
+						style:left={hookLeft(entry)}
+					></span>
+					<span
+						aria-hidden="true"
+						class="absolute z-10 border-2 border-dream-mint bg-dream-navy py-1 text-center text-[15px] font-semibold"
+						style:top="{tops[i] + MARKER_MIDDLE - 16}px"
+						style:left={onSpine(MARKER_WIDTH)}
+						style:width="{MARKER_WIDTH}px"
+					>
+						{entrySpan(entry).start.slice(0, 4)}
+					</span>
 				</li>
 			{/each}
 		</ol>
+
+		<span
+			aria-hidden="true"
+			class="absolute z-10 bg-dream-cream py-1 text-center text-[15px] font-semibold text-dream-navy"
+			style:top="{NOW_Y - 15}px"
+			style:left={onSpine(MARKER_WIDTH)}
+			style:width="{MARKER_WIDTH}px"
+		>
+			Now
+		</span>
 	</div>
 </SiteShell>

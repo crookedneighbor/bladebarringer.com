@@ -133,28 +133,77 @@ export function sortTimeline(entries: TimelineEntry[]): TimelineEntry[] {
 	return [...entries].sort((a, b) => entrySpan(b).start.localeCompare(entrySpan(a).start));
 }
 
-/** A year with something starting in it, and what started: jobs, then open source */
-export type TimelineYear = {
-	year: number;
-	work: TimelineEntry[];
-	openSource: TimelineEntry[];
-};
+/** Months since the start of year 0, so months can be subtracted */
+export function monthIndex(month: Month): number {
+	const [year, monthNumber] = month.split('-');
+	return Number(year) * 12 + Number(monthNumber) - 1;
+}
 
-/** Groups entries by the year they started, newest year first, newest first within it */
-export function groupByStartYear(entries: TimelineEntry[]): TimelineYear[] {
-	const years: TimelineYear[] = [];
-	for (const entry of sortTimeline(entries)) {
-		const year = Number(entrySpan(entry).start.slice(0, 4));
-		let group = years.find((existing) => existing.year === year);
-		if (!group) {
-			group = { year, work: [], openSource: [] };
-			years.push(group);
-		}
-		if (entry.kind === 'work') {
-			group.work.push(entry);
-		} else {
-			group.openSource.push(entry);
-		}
+/** The month a date falls in */
+export function toMonth(date: Date): Month {
+	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}` as Month;
+}
+
+/**
+ * Where cards go down two sides of a spine, newest first. Each side stacks on its own, so
+ * one side's cards tuck in beside the other's instead of waiting below them, but each card
+ * still starts at least `step` below the one before it, so they read in order down the page.
+ * Takes the cards in order, with the side each goes on and its height, and gives back the
+ * top of each.
+ */
+export function interlock(
+	cards: { side: number; height: number }[],
+	{ start, gap, step }: { start: number; gap: number; step: number }
+): number[] {
+	const bottoms: number[] = [];
+	let previousTop = -Infinity;
+
+	return cards.map(({ side, height }) => {
+		const top = Math.max(start, (bottoms[side] ?? -Infinity) + gap, previousTop + step);
+		bottoms[side] = top + height;
+		previousTop = top;
+		return top;
+	});
+}
+
+/**
+ * How far down the spine a month is, between the points marked on it (newest first): as far
+ * between the two either side of it as its date is
+ */
+export function positionOnSpine(markers: { month: number; y: number }[], month: number): number {
+	if (month >= markers[0].month) return markers[0].y;
+
+	for (let i = 0; i < markers.length - 1; i++) {
+		const newer = markers[i];
+		const older = markers[i + 1];
+		if (month < older.month) continue;
+		if (newer.month === older.month) return older.y;
+		const fraction = (newer.month - month) / (newer.month - older.month);
+		return newer.y + fraction * (older.y - newer.y);
 	}
-	return years;
+
+	return markers[markers.length - 1].y;
+}
+
+/**
+ * Side-by-side lanes for lines running up beside each other, so none overlap. The lines
+ * reaching least far up go nearest the spine, so the ones reaching further run outside them
+ * and their turns into the spine don't cross. Gives back each line's lane, 0 being nearest.
+ */
+export function assignLanes(lines: { top: number; bottom: number }[]): number[] {
+	const lanes: number[] = [];
+	const taken: { top: number; bottom: number }[][] = [];
+	const order = lines.map((_, i) => i).sort((a, b) => lines[b].top - lines[a].top);
+
+	for (const i of order) {
+		const line = lines[i];
+		let lane = taken.findIndex((inLane) =>
+			inLane.every((other) => line.bottom <= other.top || other.bottom <= line.top)
+		);
+		if (lane === -1) lane = taken.push([]) - 1;
+		taken[lane].push(line);
+		lanes[i] = lane;
+	}
+
+	return lanes;
 }
