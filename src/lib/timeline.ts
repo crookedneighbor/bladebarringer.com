@@ -34,24 +34,24 @@ export const timeline: TimelineEntry[] = [
 	{
 		kind: 'work',
 		name: 'Splice',
-		logo: '/timeline-logos/splice.png',
 		href: 'https://splice.com',
+		logo: '/timeline-logos/splice.png',
 		location: 'Remote',
 		roles: [{ title: 'Senior Frontend Developer', start: '2024-01' }]
 	},
 	{
 		kind: 'work',
 		name: 'Bandcamp',
-		logo: '/timeline-logos/bandcamp.png',
 		href: 'https://bandcamp.com',
+		logo: '/timeline-logos/bandcamp.png',
 		location: 'Remote',
 		roles: [{ title: 'Senior Software Engineer', start: '2023-03', end: '2023-10' }]
 	},
 	{
 		kind: 'open-source',
 		name: 'Commander Spellbook',
-		logo: '/timeline-logos/commander-spellbook.svg',
 		href: 'https://github.com/SpaceCowMedia/commander-spellbook-site',
+		logo: '/timeline-logos/commander-spellbook.svg',
 		roles: [{ title: 'Contributor', start: '2020-10', end: '2023-03' }],
 		summary:
 			'Helped build the modern version of the site for finding Magic: The Gathering Commander combos, with 60+ merged pull requests.'
@@ -59,8 +59,8 @@ export const timeline: TimelineEntry[] = [
 	{
 		kind: 'open-source',
 		name: 'Scryfall Tagger',
-		logo: '/timeline-logos/scryfall-tagger.png',
 		href: 'https://tagger.scryfall.com',
+		logo: '/timeline-logos/scryfall-tagger.png',
 		roles: [{ title: 'Contributor', start: '2019-10' }],
 		summary:
 			'Help Magic players tag artwork and cards on Scryfall: 200+ merged pull requests to Tagger, plus work on the main site and its art-guessing game.'
@@ -68,8 +68,8 @@ export const timeline: TimelineEntry[] = [
 	{
 		kind: 'work',
 		name: 'Braintree/PayPal',
-		logo: '/timeline-logos/paypal.png',
 		href: 'https://www.braintreepayments.com',
+		logo: '/timeline-logos/paypal.png',
 		location: 'Chicago',
 		roles: [
 			{ title: 'Software Engineering Manager', start: '2022-05', end: '2023-03' },
@@ -83,8 +83,8 @@ export const timeline: TimelineEntry[] = [
 	{
 		kind: 'open-source',
 		name: 'Habitica',
-		logo: '/timeline-logos/habitica.png',
 		href: 'https://github.com/HabitRPG/habitica',
+		logo: '/timeline-logos/habitica.png',
 		roles: [{ title: 'Repo admin', start: '2014-07', end: '2017-11' }],
 		summary:
 			'Made nearly 3,000 commits to the open source habit tracker that plays like an RPG, and became a repo admin in 2014.'
@@ -108,8 +108,8 @@ export const timeline: TimelineEntry[] = [
 	{
 		kind: 'work',
 		name: 'Crossway',
-		logo: '/timeline-logos/crossway.png',
 		href: 'https://www.crossway.org',
+		logo: '/timeline-logos/crossway.png',
 		location: 'Wheaton, IL',
 		roles: [{ title: 'IT Support', start: '2012-09', end: '2015-03' }],
 		summary:

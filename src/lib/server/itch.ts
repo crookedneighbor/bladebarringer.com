@@ -160,24 +160,31 @@ export function listedGames(source: string): Set<string> {
 	);
 }
 
-/** A new game as it's written into `src/lib/games.ts`, with TODOs for what to check or add */
-export function gameSource(game: Game): string {
+/**
+ * A game as it's written into `src/lib/games.ts`, with TODOs for what's missing. A new one
+ * (`review`, as the monthly update adds them) also gets TODOs to check what was read off
+ * itch.io; one saved from the timeline editor has been checked.
+ */
+export function gameSource(game: Game, { review = true } = {}): string {
 	const lines = [
-		'// TODO: check its name and blurb, from its itch.io page; to keep it off the timeline,',
-		'// give it `hidden: true`',
+		...(review
+			? [
+					'// TODO: check its name and blurb, from its itch.io page; to keep it off the timeline,',
+					'// give it `hidden: true`'
+				]
+			: []),
 		`name: ${JSON.stringify(game.name)},`,
 		`href: ${JSON.stringify(game.href)},`,
 		`month: ${JSON.stringify(game.month)},`,
-		`blurb: ${JSON.stringify(game.blurb)},`,
+		`blurb: ${JSON.stringify(game.blurb)},`
+	];
+	if (!game.jam.theme) lines.push("// TODO: add the jam's theme");
+	else if (review) lines.push("// TODO: check the jam's theme, found in its description");
+	lines.push(
 		`jam: { name: ${JSON.stringify(game.jam.name)}, href: ${JSON.stringify(game.jam.href)}${
 			game.jam.theme ? `, theme: ${JSON.stringify(game.jam.theme)}` : ''
 		} },`
-	];
-	if (game.jam.theme) {
-		lines.splice(-1, 0, "// TODO: check the jam's theme, found in its description");
-	} else {
-		lines.splice(-1, 0, "// TODO: add the jam's theme");
-	}
+	);
 	if (game.rank) {
 		lines.push(`rank: { overall: ${game.rank.overall}, of: ${game.rank.of} },`);
 	} else {
@@ -188,6 +195,7 @@ export function gameSource(game: Game): string {
 			`best: { category: ${JSON.stringify(game.best.category)}, rank: ${game.best.rank} },`
 		);
 	}
+	if (game.hidden) lines.push('hidden: true,');
 	return `\t{\n${lines.map((line) => `\t\t${line}`).join('\n')}\n\t},\n`;
 }
 
