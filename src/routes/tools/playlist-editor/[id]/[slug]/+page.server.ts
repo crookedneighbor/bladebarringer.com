@@ -1,6 +1,12 @@
 import { error, fail } from '@sveltejs/kit';
 import { readSVX, writeSVX } from '#lib/server/svx-file.js';
-import { tidyLines, type LyricLine, type Track } from '#lib/playlists/playlist.js';
+import {
+	parseAppleMusicLink,
+	tidyLines,
+	type LyricLine,
+	type Track
+} from '#lib/playlists/playlist.js';
+import { lookupAppleMusicSong } from '#lib/server/apple-music.js';
 import { fetchBandcampPage } from '#lib/server/bandcamp-page.js';
 import { cardKey, shareCardFor } from '#lib/playlists/share-card.js';
 import {
@@ -36,6 +42,7 @@ export async function load({ params }) {
 			album: track.album,
 			buyLink: track.buyLink ?? '',
 			bandcampID: track.bandcampID,
+			appleMusicLink: track.appleMusicLink ?? '',
 			img: track.img,
 			permalink: track.permalink,
 			explicit: Boolean(track.explicit),
@@ -104,6 +111,45 @@ async function buyLinkFields(
 }
 
 /**
+ * The song's Apple Music link, checked with Apple Music and tidied (the album
+ * page with the song's ?i= ID, which is what the iTunes Search API gives too).
+ * The same link stays as it is; no link clears it.
+ */
+async function appleMusicFields(
+	link: string,
+	metadata: Record<string, unknown>
+): Promise<{ appleMusicLink?: string } | { message: string }> {
+	if (!link) {
+		return { appleMusicLink: undefined };
+	}
+	if (link === metadata.appleMusicLink) {
+		return { appleMusicLink: link };
+	}
+
+	const parsed = parseAppleMusicLink(link);
+	if (parsed.kind === 'album') {
+		return {
+			message:
+				"That's an Apple Music album. Copy the song's own link (its ⋯ menu → Share → Copy Link)."
+		};
+	}
+	if (parsed.kind === 'other') {
+		return { message: "That isn't a link to a song on Apple Music." };
+	}
+
+	let appleMusicLink;
+	try {
+		appleMusicLink = await lookupAppleMusicSong(parsed.id, parsed.country);
+	} catch (error) {
+		return { message: `Couldn't check the Apple Music link: ${(error as Error).message}` };
+	}
+	if (!appleMusicLink) {
+		return { message: `Apple Music has no song ${parsed.id}.` };
+	}
+	return { appleMusicLink };
+}
+
+/**
  * The song's fields with these changes. Fields it didn't have go before the
  * lyrics, where the import puts them, so the long list of lines stays last.
  */
@@ -145,6 +191,13 @@ export const actions = {
 		if ('message' in buy) {
 			return fail(400, buy);
 		}
+		const appleMusic = await appleMusicFields(
+			String(form.get('appleMusicLink') ?? '').trim(),
+			metadata
+		);
+		if ('message' in appleMusic) {
+			return fail(400, appleMusic);
+		}
 		const shareImage = form.get('shareImage');
 		const png = typeof shareImage === 'string' && shareImage ? pngFromDataURL(shareImage) : null;
 		if (shareImage && !png) {
@@ -155,6 +208,7 @@ export const actions = {
 		const saved = withFieldsBeforeLines(metadata, {
 			explicit: form.get('explicit') === 'on',
 			...buy,
+			...appleMusic,
 			lines: tidyLines(lines),
 			artistWebsite: artistWebsite || undefined
 		});

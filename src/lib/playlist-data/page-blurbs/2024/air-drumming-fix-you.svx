@@ -12,6 +12,7 @@ previousLink: /playlists/2024/pressed-2-death
 nextLink: /playlists/2024/patterns
 buyLink: https://wildpink.bandcamp.com/track/air-drumming-fix-you
 bandcampID: 3910827655
+appleMusicLink: https://music.apple.com/hr/album/air-drumming-fix-you/1731402729?i=1731402730
 lines: [
    { position: 20879, words: "Is it real right here" },
    { position: 29378, words: "Where the seat is curled?" },

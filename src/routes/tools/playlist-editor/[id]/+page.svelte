@@ -262,6 +262,17 @@
 									</span>
 								{/if}
 								<span
+									class={[
+										'px-1.5 py-0.5',
+										track.hasAppleMusic
+											? 'bg-dream-mint text-dream-navy'
+											: 'border border-dream-teal text-dream-teal'
+									]}
+									title={track.hasAppleMusic ? 'Has its Apple Music ID' : 'No Apple Music ID yet'}
+								>
+									Apple
+								</span>
+								<span
 									class={['px-1.5 py-0.5', imageBadge[track.shareImage].class]}
 									title={imageBadge[track.shareImage].title}
 								>

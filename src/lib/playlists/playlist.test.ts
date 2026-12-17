@@ -4,6 +4,7 @@ import {
 	formatPlaylistTime,
 	formatTrackTime,
 	linesFromText,
+	parseAppleMusicLink,
 	pullQuote,
 	sharedVerses,
 	tidyLines,
@@ -196,5 +197,40 @@ describe('pullQuote', () => {
 	it('credits the source without a link, or leaves the credit out', () => {
 		expect(pullQuote({ quote: 'Hi', source: 'A friend' })).toBe('> Hi\n>\n> ~ A friend');
 		expect(pullQuote({ quote: 'Hi', source: '' })).toBe('> Hi');
+	});
+});
+
+describe('parseAppleMusicLink', () => {
+	it('reads the song ID from a song on an album page, what Share → Copy Link gives', () => {
+		expect(
+			parseAppleMusicLink('https://music.apple.com/us/album/patterns/1876636225?i=1876636226')
+		).toEqual({ kind: 'song', id: '1876636226', country: 'us' });
+	});
+
+	it("reads the ID and country from a song's own page", () => {
+		expect(parseAppleMusicLink('https://music.apple.com/gb/song/patterns/1876636226')).toEqual({
+			kind: 'song',
+			id: '1876636226',
+			country: 'gb'
+		});
+	});
+
+	it('reads old iTunes links', () => {
+		expect(
+			parseAppleMusicLink('https://itunes.apple.com/album/patterns/id1876636225?i=1876636226&uo=4')
+		).toEqual({ kind: 'song', id: '1876636226', country: 'us' });
+	});
+
+	it('knows an album, which is no one song', () => {
+		expect(parseAppleMusicLink('https://music.apple.com/us/album/patterns/1876636225')).toEqual({
+			kind: 'album'
+		});
+	});
+
+	it('knows a link that is not Apple Music', () => {
+		expect(parseAppleMusicLink('https://lauramarling.bandcamp.com/track/patterns')).toEqual({
+			kind: 'other'
+		});
+		expect(parseAppleMusicLink('not a link')).toEqual({ kind: 'other' });
 	});
 });

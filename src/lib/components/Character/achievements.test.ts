@@ -297,16 +297,19 @@ describe('achievements that take more than once', () => {
 
 describe('the achievements book', () => {
 	it('puts what the player earns on your page, and what characters earn on their own on theirs', () => {
-		expect(pageFor(PLAYER, ['drive-uno'], list)).toEqual({ found: [list[0]], hidden: 2 });
-		expect(pageFor('Uno', [], list)).toEqual({ found: [], hidden: 2 });
-		expect(pageFor('Pikuniku', [], list)).toEqual({ found: [], hidden: 0 });
+		expect(pageFor(PLAYER, ['drive-uno'], list)).toEqual({
+			found: [list[0]],
+			hidden: [list[1], list[4]]
+		});
+		expect(pageFor('Uno', [], list)).toEqual({ found: [], hidden: [list[2], list[3]] });
+		expect(pageFor('Pikuniku', [], list)).toEqual({ found: [], hidden: [] });
 	});
 
 	it("leaves secret ones out until they're found, then shows them", () => {
 		const secret: Achievement = { ...list[4], id: 'secret', secret: true };
 		const withSecret = [...list, secret];
 
-		expect(pageFor(PLAYER, [], withSecret).hidden).toBe(pageFor(PLAYER, [], list).hidden);
+		expect(pageFor(PLAYER, [], withSecret).hidden).toEqual(pageFor(PLAYER, [], list).hidden);
 		expect(pageFor(PLAYER, ['secret'], withSecret).found).toEqual([secret]);
 		expect(tally(['drive-uno', 'secret'], withSecret)).toEqual({ found: 1, total: 5, secrets: 1 });
 	});
