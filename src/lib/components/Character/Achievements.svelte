@@ -148,7 +148,7 @@
 				</button>
 			</div>
 			<div class="page" role="tabpanel" id="{id}-page" aria-labelledby="{id}-tab-{tab}">
-				{#if page.found.length === 0 && page.hidden === 0}
+				{#if page.found.length === 0 && page.hidden.length === 0}
 					<p class="empty">Nothing here yet.</p>
 				{:else}
 					<ul class="list">
@@ -183,8 +183,13 @@
 								</button>
 							</li>
 						{/each}
-						{#each { length: page.hidden }, index (index)}
-							<li class="achievement missing" aria-label="Not found yet">?</li>
+						<!-- Not found yet: only the song it comes from, as a hint -->
+						{#each page.hidden as achievement (achievement.id)}
+							<li class="achievement missing">
+								<span class="mystery" aria-hidden="true">?</span>
+								<span class="sr-only">Not found yet. Hint:</span>
+								<span class="hint">{achievement.song.title}</span>
+							</li>
 						{/each}
 					</ul>
 				{/if}
@@ -503,8 +508,16 @@
 		border-color: var(--color-dream-teal);
 		background: none;
 		color: var(--color-dream-teal);
+	}
+
+	.mystery {
 		font-size: 40px;
 		font-weight: 700;
+		line-height: 1;
+	}
+
+	.hint {
+		font-style: italic;
 	}
 
 	.footer {

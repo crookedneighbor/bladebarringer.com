@@ -35,6 +35,7 @@
 	{#each shown as toast (toast.id)}
 		<li
 			class="toast"
+			class:secret={toast.achievement.secret}
 			data-testid="achievement-toast"
 			style:animation-duration="0.24s, {LEAVE_TIME}s"
 			style:animation-delay="0s, {TOAST_TIME / 1000 - LEAVE_TIME}s"
@@ -42,7 +43,11 @@
 		>
 			<span class="star" aria-hidden="true">★</span>
 			<span class="text">
-				<span class="label">Achievement<span class="sr-only">:</span></span>
+				{#if toast.achievement.secret}
+					<span class="label">Secret achievement<span class="sr-only">:</span></span>
+				{:else}
+					<span class="label">Achievement<span class="sr-only">:</span></span>
+				{/if}
 				<span class="title">{toast.achievement.title}</span>
 				<span class="description">
 					{toast.achievement.description}<span class="sr-only">.</span>
@@ -85,6 +90,17 @@
 		animation-name: toast-in, toast-out;
 		animation-timing-function: steps(4, end), steps(5, end);
 		animation-fill-mode: both, forwards;
+	}
+
+	/* Secret ones stand out, as they do in the book */
+	.toast.secret {
+		background: var(--color-dream-navy);
+		color: var(--color-dream-cream);
+	}
+
+	.toast.secret .star,
+	.toast.secret .label {
+		color: var(--color-dream-mint);
 	}
 
 	.star {

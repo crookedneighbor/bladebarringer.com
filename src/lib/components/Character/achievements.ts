@@ -539,20 +539,20 @@ export function ownerOf(achievement: Achievement): string {
 }
 
 /**
- * One page of the achievements book: what's been found, and how many are
- * still to find. Secret ones aren't counted until they're found.
+ * One page of the achievements book: what's been found, and what's still to
+ * find (shown by its song, as a hint). Secret ones stay out until they're found.
  */
 export function pageFor(
 	owner: string,
 	earned: readonly string[],
 	achievements: Achievement[] = ACHIEVEMENTS
-): { found: Achievement[]; hidden: number } {
+): { found: Achievement[]; hidden: Achievement[] } {
 	const theirs = achievements.filter((achievement) => ownerOf(achievement) === owner);
 	const found = theirs.filter((achievement) => earned.includes(achievement.id));
 	const hidden = theirs.filter(
 		(achievement) => !achievement.secret && !earned.includes(achievement.id)
 	);
-	return { found, hidden: hidden.length };
+	return { found, hidden };
 }
 
 /** Whether the player has earned anything yet: until then, achievements stay a secret */
