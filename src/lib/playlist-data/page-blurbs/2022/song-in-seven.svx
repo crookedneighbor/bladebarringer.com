@@ -1,15 +1,15 @@
 ---
 id: song-in-seven
-spotifyID: 6I29vNkwzwIpZt1Pfe2A1p
 permalink: /playlists/2022/song-in-seven
 number: 1
-name: Song In Seven
+name: Song in Seven
 artist: Villagers
+album: Fever Dreams
 img: /playlist-art/2022/song-in-seven.jpg
 duration: 244760
 explicit: false
 yearReleased: 2021
-popularity: 16
+appleMusicLink: https://music.apple.com/us/album/song-in-seven/1561225771?i=1561225774
 previousLink: 
 nextLink: /playlists/2022/comes-in-waves
 buyLink: https://wearevillagers.bandcamp.com/track/song-in-seven

@@ -1,16 +1,16 @@
 ---
 id: hate-dancin
-spotifyID: 7L92yGqlDk9fnTX46sFjb1
 permalink: /playlists/2022/hate-dancin
 number: 5
 name: Hate Dancin'
 artist: King Gizzard & The Lizard Wizard
+album: Changes
 img: /playlist-art/2022/hate-dancin.jpg
 duration: 196348
 explicit: false
 yearReleased: 2022
-popularity: 0
-previousLink: /playlists/2022/into-the-unknown-feat-jack-jones
+appleMusicLink: https://music.apple.com/us/album/hate-dancin/1644967584?i=1644968057
+previousLink: /playlists/2022/into-the-unknown
 nextLink: /playlists/2022/tokyo
 buyLink: https://bootleggizzard.bandcamp.com/track/hate-dancin-live-in-chicago-23
 lines: [

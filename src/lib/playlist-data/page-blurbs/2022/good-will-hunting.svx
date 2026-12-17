@@ -1,16 +1,16 @@
 ---
 id: good-will-hunting
-spotifyID: 0Ppd0oDauQpaQgNvpHzq24
 permalink: /playlists/2022/good-will-hunting
 number: 9
 name: Good Will Hunting
 artist: Black Country, New Road
+album: Ants From Up There
 img: /playlist-art/2022/good-will-hunting.jpg
-duration: 297906
+duration: 297907
 explicit: false
 yearReleased: 2022
-popularity: 51
-previousLink: /playlists/2022/paradwme
+appleMusicLink: https://music.apple.com/us/album/good-will-hunting/1586070259?i=1586070264
+previousLink: /playlists/2022/paradw-me
 nextLink: /playlists/2022/robert-frost
 buyLink: https://blackcountrynewroad.bandcamp.com/track/good-will-hunting
 lines: [

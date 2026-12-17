@@ -1,15 +1,15 @@
 ---
 id: the-hustle-unlimited
-spotifyID: 5UPb8mDD8lTmZu4GSVwOKk
 permalink: /playlists/2022/the-hustle-unlimited
 number: 23
 name: The Hustle Unlimited
 artist: Lambchop
+album: The Hustle Unlimited
 img: /playlist-art/2022/the-hustle-unlimited.jpg
-duration: 328782
+duration: 328783
 explicit: false
 yearReleased: 2017
-popularity: 15
+appleMusicLink: https://music.apple.com/us/album/the-hustle-unlimited/1839047782?i=1839047784
 previousLink: /playlists/2022/disappointed
 nextLink: /playlists/2022/good-day
 buyLink: https://lambchop.bandcamp.com/album/the-hustle-unlimited

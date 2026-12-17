@@ -1,15 +1,15 @@
 ---
 id: changes
-spotifyID: 0gKiONJeEtwb3hps4sUgyn
 permalink: /playlists/2022/changes
 number: 15
 name: Changes
-artist: Langhorne Slim | The Law
+artist: Langhorne Slim & The Law
+album: The Spirit Moves
 img: /playlist-art/2022/changes.jpg
-duration: 161906
+artworkFile: /var/folders/hz/b81z68kj4y974yy8_c4_jb780000gn/T/artwork-XCqUb4/artwork.jpg
+duration: 161907
 explicit: false
 yearReleased: 2015
-popularity: 20
 previousLink: /playlists/2022/prior-things
 nextLink: /playlists/2022/morning-in-the-jungle
 buyLink: https://langhorne-slim.bandcamp.com/track/changes

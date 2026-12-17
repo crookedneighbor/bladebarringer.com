@@ -1,15 +1,15 @@
 ---
 id: hand-in-my-pocket
-spotifyID: 5tqusrTDupbG624np32Sj4
 permalink: /playlists/2022/hand-in-my-pocket
 number: 20
-name: Hand In My Pocket
-artist: Deep Sea Diver | Damien Jurado
+name: Hand In My Pocket (feat. Damien Jurado) [feat. Damien Jurado]
+artist: Deep Sea Diver
+album: Hand In My Pocket (feat. Damien Jurado)
 img: /playlist-art/2022/hand-in-my-pocket.jpg
-duration: 252586
+duration: 252587
 explicit: false
 yearReleased: 2021
-popularity: 15
+appleMusicLink: https://music.apple.com/us/album/hand-in-my-pocket-feat-damien-jurado-feat-damien-jurado/1583991381?i=1583991546
 previousLink: /playlists/2022/gagarin
 nextLink: /playlists/2022/find-a-new-way
 lines: [

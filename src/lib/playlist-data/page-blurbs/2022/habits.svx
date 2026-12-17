@@ -1,15 +1,15 @@
 ---
 id: habits
-spotifyID: 4UGvqm3e7UElrrriPtnhwz
 permalink: /playlists/2022/habits
 number: 18
 name: Habits
 artist: Genevieve Stokes
+album: Catching Rabbits
 img: /playlist-art/2022/habits.jpg
-duration: 136733
+duration: 134866
 explicit: false
-yearReleased: 2022
-popularity: 0
+yearReleased: 2021
+appleMusicLink: https://music.apple.com/us/album/habits/1671675276?i=1671675283
 previousLink: /playlists/2022/the-wrote-the-writ
 nextLink: /playlists/2022/gagarin
 lines: [

@@ -1,15 +1,15 @@
 ---
 id: find-a-new-way
-spotifyID: 4gm1DG0hoaOoAU6vrGuRGV
 permalink: /playlists/2022/find-a-new-way
 number: 21
 name: Find a New Way
 artist: Tune-Yards
+album: Nikki Nack
 img: /playlist-art/2022/find-a-new-way.jpg
-duration: 207626
+duration: 207636
 explicit: false
 yearReleased: 2014
-popularity: 12
+appleMusicLink: https://music.apple.com/us/album/find-a-new-way/838008963?i=838008964
 previousLink: /playlists/2022/hand-in-my-pocket
 nextLink: /playlists/2022/disappointed
 buyLink: https://tune-yards.bandcamp.com/track/find-a-new-way-1

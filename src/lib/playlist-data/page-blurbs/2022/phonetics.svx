@@ -1,17 +1,17 @@
 ---
 id: phonetics
-spotifyID: 4kfJqKBDv8PtM8g3m8ozOx
 permalink: /playlists/2022/phonetics
 number: 3
 name: Phonetics
 artist: Reptar
+album: Oblangle Fizz Y'all
 img: /playlist-art/2022/phonetics.jpg
+artworkFile: /var/folders/hz/b81z68kj4y974yy8_c4_jb780000gn/T/artwork-4awwzQ/artwork.jpg
 duration: 350453
 explicit: true
 yearReleased: 2011
-popularity: 0
 previousLink: /playlists/2022/comes-in-waves
-nextLink: /playlists/2022/into-the-unknown-feat-jack-jones
+nextLink: /playlists/2022/into-the-unknown
 lines: [
    { position: 16910, words: "Good Morning, I can feel your feet and they are twitching" },
    { position: 25070, words: "When my feet twitch, it means that I'm upset" },

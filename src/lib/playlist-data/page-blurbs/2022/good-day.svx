@@ -1,15 +1,15 @@
 ---
 id: good-day
-spotifyID: 2dHTK5Bc61ddJ07vhpNnfn
 permalink: /playlists/2022/good-day
 number: 24
 name: Good Day
 artist: Bombay Bicycle Club
+album: Everything Else Has Gone Wrong
 img: /playlist-art/2022/good-day.jpg
 duration: 232080
 explicit: false
 yearReleased: 2020
-popularity: 35
+appleMusicLink: https://music.apple.com/us/album/good-day/1485553811?i=1485554203
 previousLink: /playlists/2022/the-hustle-unlimited
 nextLink: /playlists/2022/empty-head
 lines: [

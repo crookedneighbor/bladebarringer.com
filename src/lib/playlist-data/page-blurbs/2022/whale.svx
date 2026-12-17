@@ -1,15 +1,15 @@
 ---
 id: whale
-spotifyID: 1NQkPT6lGkCe5N3gVhRyZD
 permalink: /playlists/2022/whale
 number: 13
-name: WHALE
+name: Whale
 artist: Yellow Ostrich
+album: The Mistress
 img: /playlist-art/2022/whale.jpg
-duration: 224457
+duration: 224458
 explicit: false
-yearReleased: 2011
-popularity: 0
+yearReleased: 2010
+appleMusicLink: https://music.apple.com/us/album/whale/718747564?i=718747758
 previousLink: /playlists/2022/avant-gardener
 nextLink: /playlists/2022/prior-things
 buyLink: https://suckinglemons.bandcamp.com/track/yellow-ostrich-whale

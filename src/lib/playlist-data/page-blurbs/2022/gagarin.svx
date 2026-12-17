@@ -1,15 +1,15 @@
 ---
 id: gagarin
-spotifyID: 4IaRxPHdzLJ78tm7lxg9M8
 permalink: /playlists/2022/gagarin
 number: 19
 name: Gagarin
 artist: Public Service Broadcasting
+album: The Race for Space
 img: /playlist-art/2022/gagarin.jpg
-duration: 228623
+duration: 226683
 explicit: false
-yearReleased: 2014
-popularity: 0
+yearReleased: 2015
+appleMusicLink: https://music.apple.com/us/album/gagarin/1738417407?i=1738417410
 previousLink: /playlists/2022/habits
 nextLink: /playlists/2022/hand-in-my-pocket
 buyLink: https://publicservicebroadcasting.bandcamp.com/track/gagarin-2

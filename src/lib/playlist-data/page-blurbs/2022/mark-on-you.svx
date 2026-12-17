@@ -1,15 +1,15 @@
 ---
 id: mark-on-you
-spotifyID: 1YcrBoUZyf41SF1e4mYyPR
 permalink: /playlists/2022/mark-on-you
 number: 11
 name: Mark on You
 artist: The Mountain Goats
+album: Bleed Out
 img: /playlist-art/2022/mark-on-you.jpg
 duration: 141400
 explicit: false
 yearReleased: 2022
-popularity: 31
+appleMusicLink: https://music.apple.com/us/album/mark-on-you/1839174572?i=1839174575
 previousLink: /playlists/2022/robert-frost
 nextLink: /playlists/2022/avant-gardener
 buyLink: https://themountaingoats.bandcamp.com/track/mark-on-you

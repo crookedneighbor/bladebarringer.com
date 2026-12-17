@@ -1,15 +1,15 @@
 ---
 id: avant-gardener
-spotifyID: 3LueS3mbuB1yaJNN0Ale6U
 permalink: /playlists/2022/avant-gardener
 number: 12
 name: Avant Gardener
 artist: Courtney Barnett
+album: "The Double EP: A Sea of Split Peas"
 img: /playlist-art/2022/avant-gardener.jpg
-duration: 312226
+duration: 312227
 explicit: false
 yearReleased: 2013
-popularity: 7
+appleMusicLink: https://music.apple.com/us/album/avant-gardener/1657735520?i=1657735528
 previousLink: /playlists/2022/mark-on-you
 nextLink: /playlists/2022/whale
 buyLink: https://theroundedsquares.bandcamp.com/track/the-rounded-squares-courtney-barnett-avant-gardener

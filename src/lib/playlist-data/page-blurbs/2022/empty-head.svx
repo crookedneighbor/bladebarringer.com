@@ -1,15 +1,15 @@
 ---
 id: empty-head
-spotifyID: 54DjNRB4TFeXOpRMBJyNv3
 permalink: /playlists/2022/empty-head
 number: 25
 name: Empty Head
 artist: Frankie Cosmos
+album: Inner World Peace
 img: /playlist-art/2022/empty-head.jpg
 duration: 313375
 explicit: false
 yearReleased: 2022
-popularity: 22
+appleMusicLink: https://music.apple.com/us/album/empty-head/1633595957?i=1633595966
 previousLink: /playlists/2022/good-day
 nextLink: 
 buyLink: https://ingridsuperstar.bandcamp.com/track/empty-head

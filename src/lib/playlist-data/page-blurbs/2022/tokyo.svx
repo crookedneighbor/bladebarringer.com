@@ -1,15 +1,15 @@
 ---
 id: tokyo
-spotifyID: 3MXBrZkK51A3Z4izKFnMkn
 permalink: /playlists/2022/tokyo
 number: 6
 name: Tokyo
 artist: The Books
+album: The Lemon of Pink (Remastered)
 img: /playlist-art/2022/tokyo.jpg
 duration: 223013
 explicit: false
-yearReleased: 2011
-popularity: 30
+yearReleased: 2003
+appleMusicLink: https://music.apple.com/us/album/tokyo/410702942?i=410702952
 previousLink: /playlists/2022/hate-dancin
 nextLink: /playlists/2022/handshakes
 buyLink: https://books.bandcamp.com/track/tokyo

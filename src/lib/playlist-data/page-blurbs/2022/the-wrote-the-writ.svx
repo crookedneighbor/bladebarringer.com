@@ -1,15 +1,15 @@
 ---
 id: the-wrote-the-writ
-spotifyID: 1vLH58T2L3uHryV2JAT8rk
 permalink: /playlists/2022/the-wrote-the-writ
 number: 17
-name: The Wrote & The Writ
+name: The Wrote & the Writ
 artist: Johnny Flynn
+album: A Larum
 img: /playlist-art/2022/the-wrote-the-writ.jpg
 duration: 247080
 explicit: false
 yearReleased: 2008
-popularity: 48
+appleMusicLink: https://music.apple.com/us/album/the-wrote-the-writ/1440749445?i=1440749868
 previousLink: /playlists/2022/morning-in-the-jungle
 nextLink: /playlists/2022/habits
 buyLink: https://goodluckwitheverything.bandcamp.com/track/the-wrote-and-the-writ-johnny-flynn-cover-2

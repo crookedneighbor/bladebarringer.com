@@ -1,17 +1,17 @@
 ---
 id: handshakes
-spotifyID: 25lJGQuHWeFhYt7ffpF2xz
 permalink: /playlists/2022/handshakes
 number: 7
 name: Handshakes
 artist: Do Nothing
+album: Handshakes
 img: /playlist-art/2022/handshakes.jpg
-duration: 210250
+duration: 210251
 explicit: false
 yearReleased: 2018
-popularity: 41
+appleMusicLink: https://music.apple.com/us/album/handshakes/6789513970?i=6789514280
 previousLink: /playlists/2022/tokyo
-nextLink: /playlists/2022/paradwme
+nextLink: /playlists/2022/paradw-me
 buyLink: https://thebanddonothing.bandcamp.com/track/handshakes
 lines: [
    { position: 5230, words: "Laura hit the city with a lot of force tonight" },

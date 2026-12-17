@@ -1,15 +1,15 @@
 ---
 id: disappointed
-spotifyID: 3kjfRDgCAFMNlBCsk9KJua
 permalink: /playlists/2022/disappointed
 number: 22
 name: Disappointed
 artist: Field Music
+album: Commontime
 img: /playlist-art/2022/disappointed.jpg
-duration: 184880
+duration: 184813
 explicit: false
 yearReleased: 2016
-popularity: 0
+appleMusicLink: https://music.apple.com/us/album/disappointed/1048752945?i=1048752957
 previousLink: /playlists/2022/find-a-new-way
 nextLink: /playlists/2022/the-hustle-unlimited
 buyLink: https://fieldmusic.bandcamp.com/track/disappointed

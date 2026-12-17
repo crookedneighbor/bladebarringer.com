@@ -1,15 +1,15 @@
 ---
 id: comes-in-waves
-spotifyID: 4tP7SjS89hevcazxmqshtm
 permalink: /playlists/2022/comes-in-waves
 number: 2
 name: Comes In Waves
 artist: Dawes
+album: Misadventures Of Doomscroller
 img: /playlist-art/2022/comes-in-waves.jpg
 duration: 330653
 explicit: false
 yearReleased: 2022
-popularity: 24
+appleMusicLink: https://music.apple.com/us/album/comes-in-waves/1634500601?i=1634500876
 previousLink: /playlists/2022/song-in-seven
 nextLink: /playlists/2022/phonetics
 buyLink: https://dawes.bandcamp.com/track/comes-in-waves

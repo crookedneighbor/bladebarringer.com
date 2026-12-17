@@ -1,15 +1,15 @@
 ---
-id: into-the-unknown-feat-jack-jones
-spotifyID: 2v8U44KvrynuXjgMiIzzMM
-permalink: /playlists/2022/into-the-unknown-feat-jack-jones
+id: into-the-unknown
+permalink: /playlists/2022/into-the-unknown
 number: 4
 name: Into the Unknown (feat. Jack Jones)
-artist: Over the Garden Wall | The Blasting Company | Jack Jones
-img: /playlist-art/2022/into-the-unknown-feat-jack-jones.jpg
+artist: Over The Garden Wall & The Blasting Company
+album: Over the Garden Wall (Original Television Soundtrack)
+img: /playlist-art/2022/into-the-unknown.jpg
 duration: 87920
 explicit: false
 yearReleased: 2016
-popularity: 49
+appleMusicLink: https://music.apple.com/us/album/into-the-unknown-feat-jack-jones/1549975894?i=1549976249
 previousLink: /playlists/2022/phonetics
 nextLink: /playlists/2022/hate-dancin
 lines: [

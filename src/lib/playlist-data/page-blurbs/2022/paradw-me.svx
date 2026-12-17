@@ -1,15 +1,15 @@
 ---
-id: paradwme
-spotifyID: 1edOSqQG1mP9hcrI0EDNhw
-permalink: /playlists/2022/paradwme
+id: paradw-me
+permalink: /playlists/2022/paradw-me
 number: 8
 name: PARAD(w/m)E
 artist: Sylvan Esso
-img: /playlist-art/2022/paradwme.jpg
-duration: 208668
+album: PARAD(w/m)E
+img: /playlist-art/2022/paradw-me.jpg
+duration: 208669
 explicit: false
 yearReleased: 2018
-popularity: 38
+appleMusicLink: https://music.apple.com/us/album/parad-w-m-e/1445298406?i=1445298408
 previousLink: /playlists/2022/handshakes
 nextLink: /playlists/2022/good-will-hunting
 buyLink: https://sylvanesso.bandcamp.com/track/parad-w-m-e

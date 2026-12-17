@@ -1,15 +1,15 @@
 ---
 id: robert-frost
-spotifyID: 01Irf3ZxQBcvD0PB4WcJoU
 permalink: /playlists/2022/robert-frost
 number: 10
 name: Robert Frost
 artist: Mal Blum
+album: You Look a Lot Like Me
 img: /playlist-art/2022/robert-frost.jpg
 duration: 187720
 explicit: false
 yearReleased: 2015
-popularity: 0
+appleMusicLink: https://music.apple.com/us/album/robert-frost/1011406338?i=1011406941
 previousLink: /playlists/2022/good-will-hunting
 nextLink: /playlists/2022/mark-on-you
 buyLink: https://malblum.bandcamp.com/track/robert-frost-2
