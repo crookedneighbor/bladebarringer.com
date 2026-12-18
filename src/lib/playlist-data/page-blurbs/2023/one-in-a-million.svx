@@ -1,0 +1,23 @@
+---
+id: one-in-a-million
+permalink: /playlists/2023/one-in-a-million
+number: 22
+name: One In A Million (feat. Jordan Klassen)
+artist: David Vertesi
+album: One In A Million (feat. Jordan Klassen)
+img: /playlist-art/2023/one-in-a-million.jpg
+duration: 270668
+explicit: false
+yearReleased: 2023
+appleMusicLink: https://music.apple.com/us/album/one-in-a-million-feat-jordan-klassen/1709104503?i=1709104506
+previousLink: /playlists/2023/bbq-artist
+nextLink: /playlists/2023/sweet-tooth
+buyLink: https://music.apple.com/us/album/one-in-a-million-feat-jordan-klassen-single/1709104503
+lines: [
+  
+]
+---
+
+> Hey Ocean! bassist David Vertesi wrote "One in a Million" about the death of Vancouver producer Olivia Quan last year, and while the lyrics reflect on mortality, it's equally about the miracle that we get to be alive at all — sharing conversations and cigarettes with friends, humble lives playing out in strip malls and dive bars.
+>
+> ~ [Exclaim](https://exclaim.ca/music/article/david_vertesi_one_in_a_million)
