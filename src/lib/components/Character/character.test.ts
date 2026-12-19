@@ -207,6 +207,14 @@ describe('frameFor', () => {
 		});
 	});
 
+	it('shows the sleep frames while carried and asleep', () => {
+		expect(frameFor(makeState({ mode: 'asleep' }), uno, true).row).toBe(4);
+		expect(frameFor(makeState({ mode: 'fallAsleep', elapsed: 10 }), uno, true)).toEqual(
+			frameFor(makeState({ mode: 'fallAsleep', elapsed: 10 }), uno)
+		);
+		expect(frameFor(makeState({ mode: 'wakeUp' }), uno, true).row).toBe(4);
+	});
+
 	it('uses the idle row for the way it faces', () => {
 		expect(frameFor(makeState({ facing: 'left' }), uno).row).toBe(0);
 		expect(frameFor(makeState({ facing: 'right' }), uno).row).toBe(1);
