@@ -8,14 +8,32 @@
 		sharedVerses,
 		youTubeMusicURL
 	} from '#lib/playlists/playlist.js';
+	import { editing } from '../editing.svelte.js';
 
 	let { data } = $props();
 	let { track, tracks, playlist } = $derived(data);
 
+	/** While it's being edited, the page shows the edits as they're typed */
+	let draft = $derived(editing.songDraft(playlist.slug, track.id));
+	let shown = $derived.by(() => {
+		if (!draft) return track;
+		const buyLink = draft.buyLink.trim() || undefined;
+		return {
+			...track,
+			explicit: draft.explicit,
+			artistWebsite: draft.artistWebsite.trim() || undefined,
+			appleMusicLink: draft.appleMusicLink.trim() || undefined,
+			buyLink,
+			// A new buy link's player is looked up when it's saved
+			bandcampID: buyLink === track.buyLink ? track.bandcampID : undefined,
+			lines: draft.lines
+		};
+	});
+
 	let playlistTitle = $derived(playlist.name.split(' - ').slice(1).join(' - ') || playlist.name);
 	let previous = $derived(tracks.find((t) => t.number === track.number - 1));
 	let next = $derived(tracks.find((t) => t.number === track.number + 1));
-	let verses = $derived(sharedVerses(track.lines ?? []));
+	let verses = $derived(sharedVerses(shown.lines ?? []));
 
 	const pillClass =
 		'inline-flex min-h-11 items-center border-2 border-dream-mint px-3.5 text-[15px] font-medium no-underline hover:bg-dream-cream hover:text-dream-navy hover:border-dream-cream';
@@ -100,8 +118,8 @@
 						style:--fit-chars={track.artist.length + 3}
 					>
 						by
-						{#if track.artistWebsite}
-							<a class={linkClass} href={track.artistWebsite} target="_blank" rel="noreferrer">
+						{#if shown.artistWebsite}
+							<a class={linkClass} href={shown.artistWebsite} target="_blank" rel="noreferrer">
 								{track.artist}
 							</a>
 						{:else}
@@ -111,7 +129,7 @@
 					<p class="flex flex-wrap gap-x-4.5 gap-y-1.5 text-[15px]">
 						<span>Released {track.yearReleased}</span>
 						<span>{formatTrackTime(track.duration)}</span>
-						{#if track.explicit}
+						{#if shown.explicit}
 							<span>Explicit</span>
 						{/if}
 					</p>
@@ -121,31 +139,31 @@
 						aria-label="Listen"
 						class="mt-1.5 flex flex-col gap-4 bg-dream-navy p-5 text-dream-cream"
 					>
-						{#if track.bandcampID}
-							{#key track.bandcampID}
+						{#if shown.bandcampID}
+							{#key shown.bandcampID}
 								<iframe
 									title="Play {track.name} by {track.artist} on Bandcamp"
-									src={bandcampEmbedURL(track.bandcampID)}
+									src={bandcampEmbedURL(shown.bandcampID)}
 									class="block h-[42px] w-full border-0"
 								></iframe>
 							{/key}
 						{/if}
 						<div class="flex flex-wrap items-center gap-2.5">
 							<span class="mr-1 text-[15px]">Open in</span>
-							<a class={pillClass} href={appleMusicURL(track)} target="_blank" rel="noreferrer">
+							<a class={pillClass} href={appleMusicURL(shown)} target="_blank" rel="noreferrer">
 								Apple Music ↗
 							</a>
 							<a class={pillClass} href={youTubeMusicURL(track)} target="_blank" rel="noreferrer">
 								YouTube Music ↗
 							</a>
-							{#if track.buyLink}
+							{#if shown.buyLink}
 								<a
 									class="inline-flex min-h-11 items-center bg-dream-mint px-3.5 text-[15px] font-semibold text-dream-navy no-underline hover:bg-dream-cream"
-									href={track.buyLink}
+									href={shown.buyLink}
 									target="_blank"
 									rel="noreferrer"
 								>
-									{track.bandcampID ? 'Buy on Bandcamp' : 'Buy this song'} ↗
+									{shown.bandcampID ? 'Buy on Bandcamp' : 'Buy this song'} ↗
 								</a>
 							{/if}
 						</div>
@@ -201,7 +219,12 @@
 	<div class="flex flex-wrap gap-x-18 gap-y-14" style:view-transition-name="track-body">
 		<section class="flex min-w-0 flex-[999_1_460px] flex-col gap-6">
 			<div class="blurb">
-				{@render data.pageBlurb()}
+				{#if draft && editing.markdown}
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, previewed as it's typed in the editor -->
+					{@html editing.markdown(draft.blurb)}
+				{:else}
+					{@render data.pageBlurb()}
+				{/if}
 			</div>
 		</section>
 		{#if verses.length > 0}

@@ -723,7 +723,11 @@ function frameIn(strip: Strip, index: number, facing: Facing): Frame {
 	};
 }
 
-/** Which frame of the sprite sheet to show; `held` while someone's carrying them */
+/**
+ * Which frame of the sprite sheet to show; `held` while someone's carrying
+ * them. Asleep, or nodding off or waking up, they show their sleep frames even
+ * while carried.
+ */
 export function frameFor(state: CharacterState, sprite: CharacterSprite, held = false): Frame {
 	const { facing, elapsed } = state;
 
@@ -737,7 +741,8 @@ export function frameFor(state: CharacterState, sprite: CharacterSprite, held = 
 		return { strip, index };
 	};
 
-	if (held && sprite.held) {
+	const sleeping = sprite.sleep && state.mode !== 'idle' && state.mode !== 'walk';
+	if (held && sprite.held && !sleeping) {
 		return loop(sprite.held);
 	}
 
