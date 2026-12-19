@@ -1,0 +1,63 @@
+---
+id: 3d-country
+permalink: /playlists/2025/3d-country
+number: 2
+name: 3D Country
+artist: Geese
+album: 3D Country
+img: /playlist-art/2025/3d-country.jpg
+duration: 313577
+explicit: true
+yearReleased: 2023
+previousLink: /playlists/2025/straight-line-was-a-lie
+nextLink: /playlists/2025/nights-in-armor
+buyLink: https://geesebandnyc.bandcamp.com/track/3d-country
+bandcampID: 2094507605
+lines: [
+   { position: 8030, words: "Since I was born I've heard the voice of the father", share: true },
+   { position: 11510, words: "Goes in the one ear, on out the other", share: true },
+   { position: 15670, words: "Hit me baby, show me the floor" },
+   { position: 19470, words: "I was Cassidy's gun and she was his daughter" },
+   { position: 23500, words: "And I was the country" },
+   { position: 25550, words: "We were young and I was water, I was rum" },
+   { position: 31350, words: "I don't let her round the Thompson no more" },
+   { position: 35070, words: "For she wanna go back to that sky-high mother" },
+   { position: 39080, words: "I'm back in Trastevere dancing the seven hills" },
+   { position: 43430, words: "Cutting my brother's neck grabbing the dollar bills" },
+   { position: 47670, words: "The day the cowboy cried" },
+   { position: 50070, words: "And I gave up on love and you gave up on light" },
+   { position: 53590, words: "And so began my second life" },
+   { position: 56020, words: "And honey I'm leaving everything behind" },
+   { position: 59180, words: "Caesar's old roads are gettin out of my mind" },
+   { position: 63310, words: "Now I'm burning up the night, rolling up the pieces of my" },
+   { position: 71350, words: "Rolling up the pieces of my life" },
+   { position: 76620, words: "Used to tear em up, I used to cut it down" },
+   { position: 83240, words: "Double it back I'm turning around, I'm goin home" },
+   { position: 90750, words: "It ain't easy livin on my own" },
+   { position: 95340, words: "(A cowboy with a one track mind)" },
+   { position: 98230, words: "It ain't easy livin all alone" },
+   { position: 102820, words: "(He drank a cup of the devil's moonshine)" },
+   { position: 106500, words: "And I saw the dead come alive" },
+   { position: 111020, words: "(Allulah no anna see ray yah)" },
+   { position: 114310, words: "What I saw could make a dead man cry, I'm goin home" },
+   { position: 128220, words: "Losing love, my baby's leaving town" },
+   { position: 141000, words: "Said my honey's flying high above and never coming down" },
+   { position: 156010, words: "Oh and I'm sorry for my stealing hands, the way they take it all" },
+   { position: 173740, words: "Oh hi oh dee rama no lie, I was hypnotized by the great wall" },
+   { position: 186500, words: "You know you know you know you know" },
+   { position: 190010, words: "I used to cut em up" },
+   { position: 193890, words: "I used to tear it down" },
+   { position: 196500, words: "I coulda been the king of this town but I'm going home" },
+   { position: 203810, words: "It ain't easy livin on my own" },
+   { position: 208050, words: "(A good heart and a wicked mind)" },
+   { position: 211250, words: "It ain't easy living all alone" },
+   { position: 216210, words: "(A good man and the devil's shoeshine)" },
+   { position: 219730, words: "Oh I saw the dead come back to life" },
+   { position: 224250, words: "(Allulah no anna see ray yah)" },
+   { position: 227410, words: "What I saw could make a dead man die, I'm goin home" },
+   { position: 275480, words: "Hit me, hit me, hit me, come on, come on, hit me, hit me motherfucker" }
+]
+artistWebsite: https://geeseband.com/
+---
+
+These guys are weirdos - in the best way. The lead singer's [solo album](https://cameronwinter.bandcamp.com/album/heavy-metal) is also quite good, and it was hard to pick just one song!

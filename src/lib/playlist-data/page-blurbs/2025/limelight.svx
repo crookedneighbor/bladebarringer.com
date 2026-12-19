@@ -1,0 +1,99 @@
+---
+id: limelight
+permalink: /playlists/2025/limelight
+number: 10
+name: Limelight
+artist: Tune-Yards
+album: Better Dreaming
+img: /playlist-art/2025/limelight.jpg
+duration: 228093
+explicit: false
+yearReleased: 2025
+previousLink: /playlists/2025/im-a-bug-now
+nextLink: /playlists/2025/future-seer
+buyLink: https://tune-yards.bandcamp.com/track/limelight
+bandcampID: 1568096979
+lines: [
+   { position: 40, words: "Mama (mm-hm?)" },
+   { position: 1700, words: "Ma-ma-ma (yeah?)" },
+   { position: 4030, words: "(Do you wanna r-, do you wanna record the baby, boy?)" },
+   { spacer: true },
+   { position: 21140, words: "Seven years until the jubilee" },
+   { position: 29840, words: "Seven years until we have a jubilee" },
+   { position: 37040, words: "Jubilee, jubilee" },
+   { position: 38210, words: "Kid, this is my shit, don't listen to me" },
+   { position: 40560, words: "It's all my shit, we'll all get free" },
+   { position: 42780, words: "We all get free in the family" },
+   { position: 44960, words: "We all get free, we all get free" },
+   { position: 47090, words: "Kid, this is my shit, don't listen to me" },
+   { position: 49270, words: "But that's just it, let's all get free" },
+   { position: 51450, words: "We all get free in the family" },
+   { position: 53580, words: "We all get free, we all get free" },
+   { position: 56740, words: "You keep the rhythm alive" },
+   { position: 62920, words: "Got to believe to survive" },
+   { position: 64620, words: "Baby's alright, the kids are alright" },
+   { position: 66790, words: "The baby was up all night" },
+   { position: 68980, words: "Baby's alright, shining so bright" },
+   { position: 71340, words: "Put 'em in the limelight" },
+   { position: 73470, words: "Baby's alright, the kids are alright" },
+   { position: 75550, words: "The baby was up all night" },
+   { position: 77740, words: "Baby's alright, shining so bright" },
+   { position: 80000, words: "Put 'em in the limelight" },
+   { position: 82160, words: "Seven years until the jubilee" },
+   { position: 86310, words: "(Ooh, seven years, seven years, seven years, seven years)" },
+   { position: 91070, words: "Seven years until we have a jubilee" },
+   { position: 98130, words: "Jubilee, jubilee" },
+   { position: 99480, words: "It was a miracle" },
+   { position: 100810, words: "You and me and the dog and the cat" },
+   { position: 102740, words: "We all got free, we all got free in the family" },
+   { position: 105920, words: "We all get free, we all get free" },
+   { position: 108210, words: "And the movie stars were ego-free" },
+   { position: 110260, words: "We all became what we could never be" },
+   { position: 113160, words: "See, we all get free" },
+   { position: 114950, words: "We all get free, we all get free" },
+   { position: 117010, words: "Do you see the life you're living?", share: true },
+   { position: 118570, words: "(I'm in the red, I know it, I know it, I'm in the red)", share: true },
+   { position: 121420, words: "Can you see the life you're living?", share: true },
+   { position: 122990, words: "(I'm nervous, but I'm ready, I'm nervous, but I'm ready)", share: true },
+   { position: 125630, words: "Let go of the life you're living" },
+   { position: 127020, words: "(So much shit's about to go down) let yourself see how free you can be?" },
+   { position: 130170, words: "Baby's alright, the kids are alright" },
+   { position: 132090, words: "The baby was up all night" },
+   { position: 134610, words: "Baby's alright, shining so bright" },
+   { position: 136410, words: "Put 'em in the limelight" },
+   { position: 138020, words: "Baby's alright, the kids are alright (no, nothing's ever)" },
+   { position: 140820, words: "The baby was up all night (gonna be the same)" },
+   { position: 143200, words: "Baby's alright, shining so bright" },
+   { position: 145490, words: "Put 'em in the limelight" },
+   { position: 148560, words: "(Now listen, listen, listen, listen, listen, listen, listen, listen)" },
+   { position: 150860, words: "You, too, are someone's child (listen, listen, listen, listen)" },
+   { position: 157340, words: "(Now listen, listen, listen, listen)" },
+   { position: 159610, words: "Returning to the wild (we all get free, we all get free)" },
+   { position: 165170, words: "Do you see the life you're living? (You, too, are someone's child)" },
+   { position: 169510, words: "Let go of the life you're living" },
+   { position: 173820, words: "Do you see the life you're living? (Returning to the wild)" },
+   { position: 178040, words: "Let go of the life you're living" },
+   { position: 180140, words: "Let yourself see how free you can be (returning to the wild)" },
+   { position: 182510, words: "Baby's alright, the kids are alright" },
+   { position: 184750, words: "The baby was up all night" },
+   { position: 186880, words: "Baby's alright, shining so bright" },
+   { position: 189130, words: "Put 'em in the limelight" },
+   { position: 191060, words: "Baby's alright, the kids are alright" },
+   { position: 193250, words: "The baby was up all night" },
+   { position: 195490, words: "Baby's alright, shining so bright" },
+   { position: 197720, words: "Put 'em in the limelight" },
+   { position: 199860, words: "Baby's alright, the kids are alright" },
+   { position: 202070, words: "The baby was up all night" },
+   { position: 204350, words: "Baby's alright, shining so bright" },
+   { position: 206460, words: "Put 'em in the limelight" },
+   { position: 208600, words: "Baby's alright, the kids are alright" },
+   { position: 210870, words: "The baby was up all night" },
+   { position: 212930, words: "Baby's alright, shining so bright" },
+   { position: 215000, words: "Put 'em in the limelight" },
+   { position: 222070, words: "It's not working" },
+   { position: 223750, words: "It's not working?" }
+]
+artistWebsite: https://tune-yards.com/
+---
+
+TODO

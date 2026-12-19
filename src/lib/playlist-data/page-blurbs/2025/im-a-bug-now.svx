@@ -1,0 +1,35 @@
+---
+id: im-a-bug-now
+permalink: /playlists/2025/im-a-bug-now
+number: 9
+name: I'm a Bug Now
+artist: Thomas Flynn
+album: Fun Bug Songs (Hell)
+img: /playlist-art/2025/im-a-bug-now.jpg
+duration: 153142
+explicit: false
+yearReleased: 2023
+appleMusicLink: https://music.apple.com/us/album/im-a-bug-now/1703378434?i=1703378435
+previousLink: /playlists/2025/my-fun
+nextLink: /playlists/2025/limelight
+buyLink: https://thomasflynn.bandcamp.com/track/im-a-bug-now
+bandcampID: 2307095602
+lines: [
+   { position: 51530, words: "Pulled up to my chrysalis" },
+   { position: 57040, words: "Covered in dew" },
+   { position: 63580, words: "Got ice on my roly" },
+   { position: 70450, words: "I'm bigger than you" },
+   { position: 77390, words: "It's my bug's life" },
+   { position: 84840, words: "It's a bug's life" },
+   { position: 93800, words: "My granary stays full" },
+   { position: 98980, words: "I'm happy through the winter" },
+   { position: 107890, words: "Got a queen bee on speed dial" },
+   { position: 112690, words: "I'm a four-winged sinner", share: true },
+   { position: 119710, words: "Cause it's my bug's life", share: true },
+   { position: 126940, words: "It's a bugs life", share: true },
+   { position: 133980, words: "I'm a bug now", share: true }
+]
+artistWebsite: https://thomasflynn.bandcamp.com/
+---
+
+TODO

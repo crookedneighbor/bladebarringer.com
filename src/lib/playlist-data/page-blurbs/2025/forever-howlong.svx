@@ -1,0 +1,57 @@
+---
+id: forever-howlong
+permalink: /playlists/2025/forever-howlong
+number: 20
+name: Forever Howlong
+artist: Black Country, New Road
+album: Forever Howlong
+img: /playlist-art/2025/forever-howlong.jpg
+duration: 288143
+explicit: true
+yearReleased: 2025
+previousLink: /playlists/2025/easier-said-than-done
+nextLink: /playlists/2025/cotton-mouth
+buyLink: https://blackcountrynewroad.bandcamp.com/track/forever-howlong
+bandcampID: 3161910510
+lines: [
+   { position: 1350, words: "Uncurtain the day" },
+   { position: 5700, words: "My head pops out" },
+   { position: 8620, words: "It's another cold grey morning" },
+   { position: 14620, words: "Over-stew the water" },
+   { position: 17150, words: "It mostly turns to air" },
+   { position: 23420, words: "Out for a walk" },
+   { position: 26960, words: "I imagine three times" },
+   { position: 30600, words: "Slipping on the wet leaves" },
+   { position: 36590, words: "And the blood rushing out from the cracks in my head" },
+   { position: 41450, words: "Then merges with the red and amber mulch" },
+   { position: 49880, words: "The hesitating silence" },
+   { position: 62600, words: "Between the man and the dog" },
+   { position: 74150, words: "Overdone routine" },
+   { position: 76640, words: "The man reaches down to pick up the shit" },
+   { position: 86240, words: "I make eye contact with the dog" },
+   { position: 94740, words: "We both look away" },
+   { position: 102440, words: "I am back home now" },
+   { position: 105980, words: "I move my fingers on the piano keys" },
+   { position: 119140, words: "And I am back to thinking" },
+   { position: 121410, words: "Whether she's sobbing in the men's room again" },
+   { position: 130370, words: "I shall boil some beans", share: true },
+   { position: 133720, words: "I should get my vitamin B", share: true },
+   { position: 139330, words: "The last video I watched told me", share: true },
+   { position: 143140, words: "The pH of my gut microbiome was certainly causing my blues", share: true },
+   { position: 156060, words: "So I fill myself up with fibre" },
+   { position: 165470, words: "As dusk begins to set" },
+   { position: 175590, words: "The old man across the street" },
+   { position: 179680, words: "The clinical glow from your window" },
+   { position: 186520, words: "Why don't you get a warm lamp?" },
+   { position: 192520, words: "It looks like a tiny UFO is trying to land in there" },
+   { position: 216380, words: "His head begins to droop" },
+   { position: 228580, words: "And I make eye contact with his balding patch" },
+   { position: 242300, words: "Turn off the TV, old man" },
+   { position: 251100, words: "I light the candle" },
+   { position: 258260, words: "It's time to curtain the night" },
+   { position: 268930, words: "It is only 5 o'clock" }
+]
+artistWebsite: https://blackcountrynewroad.com/
+---
+
+TODO
