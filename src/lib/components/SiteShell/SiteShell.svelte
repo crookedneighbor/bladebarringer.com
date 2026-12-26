@@ -17,6 +17,11 @@
 		children?: Snippet;
 	} = $props();
 
+	const navLinks = [
+		{ label: 'Timeline', href: '/timeline' },
+		{ label: 'Playlists', href: '/playlists' }
+	];
+
 	const links = [
 		{ label: 'GitHub', href: 'https://github.com/crookedneighbor' },
 		{ label: 'itch.io', href: 'https://bladebarringer.itch.io/' },
@@ -57,16 +62,18 @@
 					</span>
 					Blade Barringer
 				</a>
-				<nav aria-label="Site" class="font-medium">
-					<a
-						href="/playlists"
-						class={[
-							'no-underline',
-							headerTone === 'light' ? 'hover:text-dream-teal' : 'hover:text-dream-mint'
-						]}
-					>
-						Playlists
-					</a>
+				<nav aria-label="Site" class="flex gap-7 font-medium">
+					{#each navLinks as link (link.href)}
+						<a
+							href={link.href}
+							class={[
+								'no-underline',
+								headerTone === 'light' ? 'hover:text-dream-teal' : 'hover:text-dream-mint'
+							]}
+						>
+							{link.label}
+						</a>
+					{/each}
 				</nav>
 			</div>
 		</header>
