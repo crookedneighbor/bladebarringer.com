@@ -1,0 +1,64 @@
+---
+id: self-help
+permalink: /playlists/2023/self-help
+number: 24
+name: Self - Help
+artist: Wasuremono
+album: Are You Ok?
+img: /playlist-art/2023/self-help.jpg
+duration: 190210
+explicit: false
+yearReleased: 2019
+appleMusicLink: https://music.apple.com/us/album/self-help/1464502709?i=1464502715
+previousLink: /playlists/2023/sweet-tooth
+nextLink: /playlists/2023/run-the-credits
+buyLink: https://wasuremono.bandcamp.com/track/self-help-3
+lines: [
+   { position: 25050, words: "No matter what you say" },
+   { position: 27520, words: "Your mind gets mixed up" },
+   { position: 30020, words: "No matter what you do" },
+   { position: 32440, words: "We'll try to fix ya" },
+   { position: 34980, words: "Well yeah are you ok?" },
+   { position: 37440, words: "What's in the picture?" },
+   { position: 39880, words: "Tell me, are you ok?" },
+   { position: 42340, words: "I'm gonna miss ya" },
+   { position: 43840, words: "We will find you" },
+   { position: 47090, words: "We will, we will work it out" },
+   { position: 54190, words: "Yeah we will find you" },
+   { position: 56950, words: "We will, we will work it out" },
+   { position: 64640, words: "Come on, come on, let's play" },
+   { position: 67110, words: "I wanna teach ya" },
+   { position: 69630, words: "A million miles away" },
+   { position: 72060, words: "I'll come to meet ya" },
+   { position: 74460, words: "Tell me are you ok?" },
+   { position: 76960, words: "I wanna reach out" },
+   { position: 79000, words: "(Yeah!)" },
+   { position: 81660, words: "But what I really wanna say is" },
+   { position: 84000, words: "I wanna help ya" },
+   { position: 86490, words: "We will find you" },
+   { position: 88560, words: "We will, we will work it out" },
+   { position: 95780, words: "Yeah we will find you" },
+   { position: 98470, words: "We will, we will work it out" },
+   { position: 106220, words: "Calling you from the other side" },
+   { position: 108920, words: "Don't feel sad 'cos you're on your own" },
+   { position: 111270, words: "All I really wanna say is" },
+   { position: 113760, words: "I wanna help ya" },
+   { position: 116140, words: "Calling you from the other side" },
+   { position: 118860, words: "Don't feel down 'cos you're not alone" },
+   { position: 121410, words: "All I really wanna say is" },
+   { position: 123660, words: "I wanna help ya" },
+   { position: 136280, words: "What I really wanna say is" },
+   { position: 141260, words: "What I really wanna say is" },
+   { position: 143450, words: "I wanna help ya" },
+   { position: 147940, words: "We will find you" },
+   { position: 150440, words: "We will, we will work it out" },
+   { position: 157500, words: "Yeah, we will find you" },
+   { position: 160380, words: "We will, we will work it out" },
+   { position: 167540, words: "Yeah we will find you" },
+   { position: 170290, words: "We will, we will work it out" },
+   { position: 177330, words: "Yeah we will find you" },
+   { position: 180180, words: "We will, we will work it out" }
+]
+---
+
+TODO
