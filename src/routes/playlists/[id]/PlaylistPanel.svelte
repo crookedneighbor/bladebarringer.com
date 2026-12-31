@@ -1,11 +1,14 @@
 <script lang="ts">
-	// The editor's panel on a playlist's page: its name, description and intro, its share
-	// image, and how far along its songs are
+	// The editor's panel on a playlist's page: its name, description and intro, its
+	// cover, its share image, and how far along its songs are
 	import { beforeNavigate, invalidateAll } from '$app/navigation';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { COVER_SAVED_SIZE, coverURL, type Cover } from '#lib/playlists/cover.js';
+	import { renderCover } from '#lib/playlists/cover-drawing.js';
 	import { CardDrawing } from '#lib/playlists/card-drawing.svelte.js';
 	import { playlistCardKey, renderCard, renderPlaylistCard } from '#lib/playlists/share-card.js';
 	import type { PlaylistForEditing } from '#lib/server/playlist-editor.js';
+	import CoverSection from './CoverSection.svelte';
 	import { editing, type PlaylistDraft } from './editing.svelte.js';
 	import { fieldClass, hintClass, labelClass, outlineButton, saveButton } from './editor-styles.js';
 
@@ -25,7 +28,8 @@
 		return JSON.stringify({
 			name: value.name.trim(),
 			description: value.description.trim(),
-			intro: value.intro.trim()
+			intro: value.intro.trim(),
+			cover: value.cover
 		});
 	}
 	let savedSnapshot = $state('');
@@ -43,8 +47,10 @@
 				const start = {
 					name: data.name,
 					description: data.description === 'TODO' ? '' : data.description,
-					intro: data.intro
+					intro: data.intro,
+					cover: data.cover.settings ?? null
 				};
+				savedCover = data.cover.url;
 				savedSnapshot = snapshot(start);
 				imageKey = data.shareImage.status === 'current' ? playlistCardKey(data.card) : undefined;
 				editing.playlist = { id, draft: start, songs: data.tracks };
@@ -57,20 +63,67 @@
 		};
 	});
 
+	// A generated cover is drawn here, from its settings and the name as they're
+	// changed, and saved with the playlist, like its share image below
+	let cover = $derived<Cover | undefined>(
+		saved && draft?.cover
+			? { name: draft.name, artwork: saved.card.covers, settings: $state.snapshot(draft.cover) }
+			: undefined
+	);
+	/** The address of the generated cover that's saved */
+	let savedCover = $state<string>();
+	let needsCover = $derived(cover ? coverURL(id, cover) !== savedCover : false);
+
+	const coverDrawing = new CardDrawing('cover');
+	/** The latest cover drawn, which the share image shows too */
+	let drawnCover = $state.raw<{ url: string; canvas: HTMLCanvasElement }>();
+	$effect(() => {
+		const drawn = cover;
+		if (!drawn) {
+			drawnCover = undefined;
+			return;
+		}
+		const url = coverURL(id, drawn);
+		coverDrawing.draw(url, async () => {
+			const canvas = await renderCover(drawn, COVER_SAVED_SIZE);
+			if (cover && coverURL(id, cover) === url) drawnCover = { url, canvas };
+			return canvas;
+		});
+	});
+
+	// The page shows the cover as it's being edited
+	$effect(() => {
+		if (editing.playlist?.id !== id || !saved) return;
+		editing.playlist.art = cover
+			? drawnCover?.canvas.toDataURL('image/jpeg', 0.85)
+			: saved.original.image;
+	});
+
 	// The playlist's share image is drawn here, from the name as it's typed, and
 	// saved with the playlist whenever the saved one doesn't show what it would now
-	let card = $derived(saved && draft && { ...saved.card, name: draft.name });
+	let card = $derived(
+		saved &&
+			draft && {
+				...saved.card,
+				name: draft.name,
+				img: cover ? coverURL(id, cover) : saved.original.image
+			}
+	);
 	let imageKey = $state<string>();
 	let needsImage = $derived(card ? playlistCardKey(card) !== imageKey : false);
 
 	$effect(() => {
-		dirty = Boolean(draft && (snapshot(draft) !== savedSnapshot || needsImage));
+		dirty = Boolean(draft && (snapshot(draft) !== savedSnapshot || needsImage || needsCover));
 	});
 
 	const drawing = new CardDrawing();
 	$effect(() => {
 		const drawn = card;
-		if (drawn) drawing.draw(playlistCardKey(drawn), () => renderPlaylistCard(drawn));
+		if (!drawn) return;
+		// with a generated cover, once that's drawn
+		const pictures = new Map(drawnCover && [[drawnCover.url, drawnCover.canvas]]);
+		if (cover && !pictures.has(drawn.img)) return;
+		drawing.draw(playlistCardKey(drawn), () => renderPlaylistCard(drawn, undefined, pictures));
 	});
 
 	let imageStatus = $derived.by(() => {
@@ -92,11 +145,20 @@
 		message = '';
 		try {
 			const sent = $state.snapshot(draft);
+			const url = cover && coverURL(id, cover);
+			const coverImage =
+				url && needsCover ? await coverDrawing.current(url, 'image/jpeg') : undefined;
+			if (url && needsCover && !coverImage) {
+				message = coverDrawing.error || 'The cover changed while it was saving. Save again.';
+				return;
+			}
+			// the share image shows the cover, so it's drawn after it
+			await tick();
 			const image = needsImage ? await drawing.current(playlistCardKey(card)) : undefined;
 			const response = await fetch(`/playlists/${id}/edit`, {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ ...sent, shareImage: image?.url })
+				body: JSON.stringify({ ...sent, coverImage: coverImage?.url, shareImage: image?.url })
 			});
 			const result = await response.json().catch(() => ({}));
 			if (!response.ok) {
@@ -105,6 +167,7 @@
 			}
 			savedSnapshot = snapshot(sent);
 			if (image) imageKey = image.key;
+			savedCover = url;
 			justSaved = true;
 			setTimeout(() => (justSaved = false), 1500);
 			// The page's name and intro, as they're now saved
@@ -219,6 +282,17 @@
 					bind:value={draft.intro}></textarea>
 			</label>
 		</section>
+
+		{#if saved}
+			<CoverSection
+				bind:cover={draft.cover}
+				name={draft.name}
+				artwork={saved.card.covers}
+				drawing={coverDrawing}
+				original={saved.original}
+				unsaved={needsCover}
+			/>
+		{/if}
 
 		<section class="flex flex-col gap-2" aria-labelledby="image-heading">
 			<div class="flex items-baseline justify-between gap-4">

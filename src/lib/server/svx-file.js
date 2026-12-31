@@ -53,19 +53,23 @@ function formatString(str) {
 }
 
 /**
+ * An object on one line
+ * @param {object} obj
+ */
+function formatObject(obj) {
+	return `{ ${Object.entries(obj)
+		.map(([key, val]) => `${key}: ${JSON.stringify(val)}`)
+		.join(', ')} }`;
+}
+
+/**
  * A frontmatter value. Arrays (the lyrics) are written one object to a line, so
  * they're easy to read and edit by hand.
  * @param {unknown} val
  */
 function formatValue(val) {
 	if (Array.isArray(val)) {
-		const values = val
-			.map((v) => {
-				return ` { ${Object.entries(v)
-					.map(([key, val]) => `${key}: ${JSON.stringify(val)}`)
-					.join(', ')} }`;
-			})
-			.join(',\n  ');
+		const values = val.map((v) => ` ${formatObject(v)}`).join(',\n  ');
 		return `[
   ${values}
 ]`;
@@ -76,6 +80,10 @@ function formatValue(val) {
 	// a blank value, like the first song's previousLink, reads back as null
 	if (val === null) {
 		return '';
+	}
+	// settings, like a generated cover's
+	if (typeof val === 'object') {
+		return formatObject(val);
 	}
 	return String(val);
 }
