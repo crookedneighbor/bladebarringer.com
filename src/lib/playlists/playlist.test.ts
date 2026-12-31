@@ -3,11 +3,8 @@ import {
 	bandcampEmbedURL,
 	formatPlaylistTime,
 	formatTrackTime,
-	linesFromText,
 	parseAppleMusicLink,
 	pullQuote,
-	sharedVerses,
-	tidyLines,
 	trackDirection,
 	youTubeMusicURL
 } from './playlist';
@@ -67,44 +64,6 @@ describe('formatPlaylistTime', () => {
 	});
 });
 
-describe('sharedVerses', () => {
-	it('groups the shared lines into verses at the gaps', () => {
-		expect(
-			sharedVerses([
-				{ position: 1, words: 'one', share: true },
-				{ position: 2, words: 'two', share: true },
-				{ spacer: true },
-				{ position: 3, words: 'three', share: true }
-			])
-		).toEqual([['one', 'two'], ['three']]);
-	});
-
-	it('breaks a verse at a line that is not shared', () => {
-		expect(
-			sharedVerses([
-				{ position: 1, words: 'one', share: true },
-				{ position: 2, words: 'skipped' },
-				{ position: 3, words: 'two', share: true }
-			])
-		).toEqual([['one'], ['two']]);
-	});
-
-	it('breaks a verse at a shared gap', () => {
-		expect(
-			sharedVerses([
-				{ position: 1, words: 'one', share: true },
-				{ spacer: true, share: true },
-				{ position: 2, words: 'two', share: true }
-			])
-		).toEqual([['one'], ['two']]);
-	});
-
-	it('has no verses when no lines are shared', () => {
-		expect(sharedVerses([{ position: 1, words: 'one' }, { spacer: true }])).toEqual([]);
-		expect(sharedVerses([])).toEqual([]);
-	});
-});
-
 describe('trackDirection', () => {
 	const tracks = [
 		{ id: 'barley', number: 1 },
@@ -129,61 +88,6 @@ describe('trackDirection', () => {
 
 	it('goes nowhere when staying on the same song', () => {
 		expect(trackDirection(tracks, 'barley', 'barley')).toBeUndefined();
-	});
-});
-
-describe('tidyLines', () => {
-	it('shares a verse break only between two shared lines', () => {
-		expect(
-			tidyLines([
-				{ words: 'a', share: true },
-				{ spacer: true },
-				{ words: 'b', share: true },
-				{ spacer: true, share: true },
-				{ words: 'c' }
-			])
-		).toEqual([
-			{ words: 'a', share: true },
-			{ spacer: true, share: true },
-			{ words: 'b', share: true },
-			{ spacer: true },
-			{ words: 'c' }
-		]);
-	});
-
-	it('drops breaks at either end and doubled breaks', () => {
-		expect(
-			tidyLines([
-				{ spacer: true },
-				{ words: 'a' },
-				{ spacer: true },
-				{ spacer: true },
-				{ words: 'b' },
-				{ spacer: true }
-			])
-		).toEqual([{ words: 'a' }, { spacer: true }, { words: 'b' }]);
-	});
-
-	it('leaves out share: false, and keeps the other fields in order', () => {
-		expect(tidyLines([{ position: 10, words: 'a', share: false }])).toEqual([
-			{ position: 10, words: 'a' }
-		]);
-		expect(Object.keys(tidyLines([{ position: 10, words: 'a', share: true }])[0])).toEqual([
-			'position',
-			'words',
-			'share'
-		]);
-	});
-});
-
-describe('linesFromText', () => {
-	it('makes a line of each line, and a verse break of blank lines', () => {
-		expect(linesFromText('  one\ntwo\n\n\nthree\n')).toEqual([
-			{ words: 'one' },
-			{ words: 'two' },
-			{ spacer: true },
-			{ words: 'three' }
-		]);
 	});
 });
 

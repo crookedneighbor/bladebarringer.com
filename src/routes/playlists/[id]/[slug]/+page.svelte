@@ -5,7 +5,6 @@
 		appleMusicURL,
 		bandcampEmbedURL,
 		formatTrackTime,
-		sharedVerses,
 		youTubeMusicURL
 	} from '#lib/playlists/playlist.js';
 	import { editing } from '../editing.svelte.js';
@@ -25,15 +24,13 @@
 			appleMusicLink: draft.appleMusicLink.trim() || undefined,
 			buyLink,
 			// A new buy link's player is looked up when it's saved
-			bandcampID: buyLink === track.buyLink ? track.bandcampID : undefined,
-			lines: draft.lines
+			bandcampID: buyLink === track.buyLink ? track.bandcampID : undefined
 		};
 	});
 
 	let playlistTitle = $derived(playlist.name.split(' - ').slice(1).join(' - ') || playlist.name);
 	let previous = $derived(tracks.find((t) => t.number === track.number - 1));
 	let next = $derived(tracks.find((t) => t.number === track.number + 1));
-	let verses = $derived(sharedVerses(shown.lines ?? []));
 
 	const pillClass =
 		'inline-flex min-h-11 items-center border-2 border-dream-mint px-3.5 text-[15px] font-medium no-underline hover:bg-dream-cream hover:text-dream-navy hover:border-dream-cream';
@@ -227,22 +224,6 @@
 				{/if}
 			</div>
 		</section>
-		{#if verses.length > 0}
-			<section class="flex min-w-0 flex-[1_1_380px] flex-col gap-6">
-				<h2 class="text-3xl font-medium tracking-[-0.02em]">Lines I love</h2>
-				<div
-					class="flex flex-col gap-7 text-[22px] sm:text-[27px] leading-[1.3] font-medium tracking-[-0.01em] text-dream-mint"
-				>
-					{#each verses as verse, index (index)}
-						<p>
-							{#each verse as words, lineIndex (lineIndex)}
-								{#if lineIndex > 0}<br />{/if}{words}
-							{/each}
-						</p>
-					{/each}
-				</div>
-			</section>
-		{/if}
 	</div>
 
 	<!-- Where this song sits in the playlist -->

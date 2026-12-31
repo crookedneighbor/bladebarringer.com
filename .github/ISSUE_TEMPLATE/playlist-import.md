@@ -18,14 +18,12 @@ Work is on the `playlist-XXXX` branch. Fill in everything after the import with 
   - [ ] add missing Apple Music links
   - [ ] verify explicit tag for each (songs without an Apple Music link aren't marked)
   - [ ] verify no id requires the populating script to be adjusted
-  - [ ] add missing lyrics, or confirm the song is instrumental
-  - [ ] pick the lines to share
   - [ ] add blurbs and pull quotes
 - [ ] Playlist details
   - [ ] name and description
   - [ ] intro
   - [ ] generate a cover in the editor, or draw one, save it as `static/playlist-covers/XXXX.jpg` and point `image` at it
-- [ ] Share images (saved from the editor once lines are picked and the cover is in)
+- [ ] Share images (saved from the editor once the cover is in)
   - [ ] song share images
   - [ ] playlist share image
 - [ ] add `XXXX` to `publicPlaylists` in `src/routes/playlists/+page.server.ts`

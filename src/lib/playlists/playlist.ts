@@ -1,13 +1,3 @@
-/** A line of a song's lyrics, from its page's frontmatter */
-export interface LyricLine {
-	position?: number;
-	words?: string;
-	/** A gap between verses */
-	spacer?: boolean;
-	/** One of the lines worth quoting */
-	share?: boolean;
-}
-
 /** A song on a playlist, from the frontmatter of its page */
 export interface Track {
 	id: string;
@@ -28,7 +18,6 @@ export interface Track {
 	/** When the iTunes Search API found the song */
 	appleMusicLink?: string;
 	artistWebsite?: string;
-	lines: LyricLine[];
 }
 
 /**
@@ -119,29 +108,6 @@ export function formatPlaylistTime(ms: number) {
 }
 
 /**
- * The lines worth quoting, in verses: each run of shared lines, broken
- * wherever there's a gap or a line that isn't shared
- */
-export function sharedVerses(lines: LyricLine[]) {
-	const verses: string[][] = [];
-	let verse: string[] = [];
-
-	for (const line of lines) {
-		if (line.words && line.share) {
-			verse.push(line.words);
-		} else if (verse.length > 0) {
-			verses.push(verse);
-			verse = [];
-		}
-	}
-	if (verse.length > 0) {
-		verses.push(verse);
-	}
-
-	return verses;
-}
-
-/**
  * Which way a move from one song's page to another goes through the playlist:
  * forward to a later song, back to an earlier one. Nothing when either page
  * isn't a song on it.
@@ -157,41 +123,6 @@ export function trackDirection(
 		return;
 	}
 	return to.number > from.number ? 'forward' : 'back';
-}
-
-/**
- * Lyrics ready to save from the playlist editor: no verse break at the start or
- * end or doubled up, and a break shared only when the lines on both sides of it
- * are, so the share image keeps the gap between two shared verses
- */
-export function tidyLines(lines: LyricLine[]): LyricLine[] {
-	const kept = lines.filter((line, index) => {
-		if (!line.spacer) {
-			return true;
-		}
-		const previous = lines[index - 1];
-		return index > 0 && index < lines.length - 1 && !previous.spacer;
-	});
-	if (kept.at(-1)?.spacer) {
-		kept.pop();
-	}
-
-	return kept.map((line, index) => {
-		const { share, ...rest } = line;
-		const shared = line.spacer
-			? Boolean(kept[index - 1]?.share && kept[index + 1]?.share)
-			: Boolean(share);
-		return shared ? { ...rest, share: true } : rest;
-	});
-}
-
-/** Lyrics pasted in as text: a line each, with a verse break at each blank line */
-export function linesFromText(text: string): LyricLine[] {
-	const lines: LyricLine[] = text
-		.split('\n')
-		.map((words) => words.trim())
-		.map((words) => (words ? { words } : { spacer: true }));
-	return tidyLines(lines);
 }
 
 /**
