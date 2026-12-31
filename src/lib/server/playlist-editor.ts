@@ -3,7 +3,7 @@
 import { error } from '@sveltejs/kit';
 import { existsSync } from 'node:fs';
 import { readSVX, svxPath, writeSVX } from '#lib/server/svx-file.js';
-import { parseAppleMusicLink, type Track } from '#lib/playlists/playlist.js';
+import { isTODO, parseAppleMusicLink, type Track } from '#lib/playlists/playlist.js';
 import {
 	cardKey,
 	playlistCardFor,
@@ -60,11 +60,6 @@ export function existingSVX(playlistID: string, name?: string) {
 /** A page's markdown as it's written to the file: after a blank line */
 export function pageFromText(text: string) {
 	return `\n${text.replace(/\r\n/g, '\n').trim()}`;
-}
-
-/** Whether a page still has its placeholder text from the import */
-export function isTODO(page: string) {
-	return !page.trim() || page.trim() === 'TODO';
 }
 
 /** Why a save was turned down */

@@ -3,6 +3,7 @@ import {
 	bandcampEmbedURL,
 	formatPlaylistTime,
 	formatTrackTime,
+	isTODO,
 	parseAppleMusicLink,
 	pullQuote,
 	trackDirection,
@@ -88,6 +89,19 @@ describe('trackDirection', () => {
 
 	it('goes nowhere when staying on the same song', () => {
 		expect(trackDirection(tracks, 'barley', 'barley')).toBeUndefined();
+	});
+});
+
+describe('isTODO', () => {
+	it('is for a page with nothing written, or the placeholder from the import', () => {
+		expect(isTODO('')).toBe(true);
+		expect(isTODO('\n\n')).toBe(true);
+		expect(isTODO('\nTODO\n')).toBe(true);
+	});
+
+	it('is not for a page with something written, even about a TODO', () => {
+		expect(isTODO("\nConfession: I'm a hat guy.")).toBe(false);
+		expect(isTODO('My TODO list song')).toBe(false);
 	});
 });
 

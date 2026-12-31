@@ -125,6 +125,11 @@ export function trackDirection(
 	return to.number > from.number ? 'forward' : 'back';
 }
 
+/** Whether a page has nothing written on it: empty, or the placeholder text from the import */
+export function isTODO(page: string) {
+	return !page.trim() || page.trim() === 'TODO';
+}
+
 /**
  * A pull quote as the blurbs write it: the quote as a blockquote, then who said
  * it, linked to where they said it
