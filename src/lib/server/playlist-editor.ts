@@ -15,6 +15,17 @@ import {
 	playlistCardKey,
 	shareCardFor
 } from '#lib/playlists/share-card.js';
+import { coverURL, parseCoverSettings, type Cover } from '#lib/playlists/cover.js';
+import {
+	hasGeneratedCover,
+	hasStaticImage,
+	jpegFromDataURL,
+	originalImage,
+	removeCover,
+	savedCoverSettings,
+	saveCover,
+	withCover
+} from '#lib/server/cover-image.js';
 import { lookupAppleMusicSong } from '#lib/server/apple-music.js';
 import { fetchBandcampPage } from '#lib/server/bandcamp-page.js';
 import {
@@ -130,6 +141,15 @@ export async function playlistForEditing(id: string) {
 		intro: isTODO(page) ? '' : page.trim(),
 		tracks,
 		card,
+		cover: {
+			settings: savedCoverSettings(playlist),
+			/** The address of the one that's saved, if it is */
+			url: hasGeneratedCover(id) ? (playlist.image as string) : undefined
+		},
+		original: {
+			image: originalImage(playlist),
+			exists: hasStaticImage(originalImage(playlist))
+		},
 		shareImage: {
 			url: playlistImageURL(id),
 			status: playlistImageStatus(id, playlistCardKey(card))
@@ -144,6 +164,10 @@ export type PlaylistSave = {
 	name: string;
 	description: string;
 	intro: string;
+	/** The generated cover's settings, or null for the playlist's original image */
+	cover?: unknown;
+	/** The cover drawn for what's saved, as a JPEG data URL, when the saved one's out of date */
+	coverImage?: string;
 	/** The share image drawn for what's saved, as a PNG data URL, when the saved one's out of date */
 	shareImage?: string;
 };
@@ -159,12 +183,38 @@ export async function savePlaylist(id: string, sent: PlaylistSave): Promise<Refu
 
 	const { metadata } = await readSVX(path);
 	const intro = String(sent.intro ?? '');
-	const saved = {
+	let saved: Record<string, unknown> = {
 		...metadata,
 		name,
 		description: String(sent.description ?? '').trim()
 	};
+
+	let jpeg: Buffer | null = null;
+	if (sent.cover) {
+		const settings = parseCoverSettings(sent.cover);
+		if (!settings) {
+			return { message: 'Could not read the cover’s settings' };
+		}
+		const { covers: artwork } = await playlistCard(id, saved);
+		const cover: Cover = { name, artwork, settings };
+		jpeg = jpegFromDataURL(sent.coverImage);
+		// only without a picture when the saved one already shows this
+		const current = metadata.image === coverURL(id, cover) && hasGeneratedCover(id);
+		if (!jpeg && !current) {
+			return { message: 'Could not read the cover' };
+		}
+		saved = withCover(saved, id, cover);
+	} else if (sent.cover === null && metadata.cover) {
+		saved = withCover(saved, id, null);
+	}
+
+	if (jpeg) {
+		saveCover(id, jpeg);
+	}
 	writeSVX(path, pageFromText(intro.trim() ? intro : 'TODO'), saved);
+	if (metadata.cover && !saved.cover) {
+		removeCover(id);
+	}
 	if (png) {
 		// noted with the card the saved playlist makes, so the picture is only
 		// current if the editor drew what was saved

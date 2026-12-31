@@ -9,6 +9,7 @@
 	/** While it's being edited, the page shows the edits as they're typed */
 	let draft = $derived(editing.playlistDraft(playlist.slug));
 	let name = $derived(draft?.name.trim() || playlist.name);
+	let art = $derived(editing.playlistArt(playlist.slug) ?? playlist.art);
 	/** While editing, what each song still needs, by its slug */
 	let statuses = $derived(editing.songStatuses(playlist.slug));
 
@@ -32,7 +33,7 @@
 	{#snippet hero()}
 		<div class="flex flex-wrap items-center gap-14 pb-14">
 			<img
-				src={playlist.art}
+				src={art}
 				alt="Cover art for {playlist.name}"
 				width="380"
 				height="380"

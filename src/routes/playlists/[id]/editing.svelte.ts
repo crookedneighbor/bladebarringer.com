@@ -1,6 +1,7 @@
 // Editing a playlist and its songs right on their pages, on the dev server. The editor's
 // panels keep what's being typed here, and the pages show it as it's typed.
 
+import type { CoverSettings } from '#lib/playlists/cover.js';
 import type { LyricLine } from '#lib/playlists/playlist.js';
 import type { PlaylistForEditing } from '#lib/server/playlist-editor.js';
 
@@ -8,7 +9,13 @@ import type { PlaylistForEditing } from '#lib/server/playlist-editor.js';
 export type SongStatus = PlaylistForEditing['tracks'][number];
 
 /** What can be edited about a playlist */
-export type PlaylistDraft = { name: string; description: string; intro: string };
+export type PlaylistDraft = {
+	name: string;
+	description: string;
+	intro: string;
+	/** The generated cover's settings, or null when its cover isn't generated */
+	cover: CoverSettings | null;
+};
 
 /** What can be edited about a song */
 export type SongDraft = {
@@ -29,7 +36,13 @@ class PlaylistEditing {
 	/** Renders the Markdown in blurbs and intros as they're typed. Loaded only for editing. */
 	markdown = $state.raw<(text: string) => string>();
 	/** The open playlist's page, as it's being edited */
-	playlist = $state<{ id: string; draft: PlaylistDraft; songs: SongStatus[] }>();
+	playlist = $state<{
+		id: string;
+		draft: PlaylistDraft;
+		songs: SongStatus[];
+		/** The cover to show on the page: a picture of the generated one, or its original image */
+		art?: string;
+	}>();
 	/** The open song's page, as it's being edited */
 	song = $state<{ playlist: string; slug: string; draft: SongDraft }>();
 
@@ -57,6 +70,11 @@ class PlaylistEditing {
 	/** The playlist's draft, while it's open in the editor */
 	playlistDraft(id: string) {
 		return this.on && this.playlist?.id === id ? this.playlist.draft : undefined;
+	}
+
+	/** The playlist's cover as it's being edited, while it's open in the editor */
+	playlistArt(id: string) {
+		return this.on && this.playlist?.id === id ? this.playlist.art : undefined;
 	}
 
 	/** How far along each of the playlist's songs is, by slug, while it's open in the editor */

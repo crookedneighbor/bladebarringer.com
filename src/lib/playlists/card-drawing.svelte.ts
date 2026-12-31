@@ -1,5 +1,8 @@
-// A share image drawn live in an editor, as what's on it changes, ready to be
-// saved once the drawing catches up.
+// A share image or cover drawn live in an editor, as what's on it changes, ready
+// to be saved once the drawing catches up.
+
+/** How long to wait for another change before drawing, in milliseconds */
+const PAUSE = 60;
 
 export class CardDrawing {
 	/** Where the latest drawing is shown, bound by the page */
@@ -7,15 +10,23 @@ export class CardDrawing {
 	error = $state('');
 	#drawing: Promise<unknown> = Promise.resolve();
 	#drawnKey: string | undefined;
+	#what: string;
+
+	constructor(what = 'share image') {
+		this.#what = what;
+	}
 
 	/**
 	 * Draws the picture with this key. Each drawing is made apart and only the
-	 * latest is shown, so one that finishes late can't cover a newer one.
+	 * latest is shown, so one that finishes late can't cover a newer one. One
+	 * that's replaced right away, as a slider moves, is never started.
 	 */
 	draw(key: string, render: () => Promise<HTMLCanvasElement>) {
-		const latest = (this.#drawing = render().then(
+		const pause = new Promise((done) => setTimeout(done, PAUSE));
+		const start = () => (this.#drawing === latest ? render() : undefined);
+		const latest: Promise<unknown> = (this.#drawing = pause.then(start).then(
 			(picture) => {
-				if (this.#drawing !== latest || !this.canvas) {
+				if (!picture || this.#drawing !== latest || !this.canvas) {
 					return;
 				}
 				this.canvas.width = picture.width;
@@ -26,14 +37,14 @@ export class CardDrawing {
 			},
 			(error: Error) => {
 				if (this.#drawing === latest) {
-					this.error = `Couldn't draw the share image: ${error.message}`;
+					this.error = `Couldn't draw the ${this.#what}: ${error.message}`;
 				}
 			}
 		));
 	}
 
-	/** The picture with this key as a PNG data URL, once it's drawn, or undefined if it couldn't be */
-	async current(key: string) {
+	/** The picture with this key as a data URL (a PNG, unless it's to be a JPEG), once it's drawn, or undefined if it couldn't be */
+	async current(key: string, type: 'image/png' | 'image/jpeg' = 'image/png') {
 		while (this.#drawnKey !== key) {
 			const waitingFor = this.#drawing;
 			await waitingFor;
@@ -41,6 +52,6 @@ export class CardDrawing {
 				return undefined;
 			}
 		}
-		return { key, url: this.canvas!.toDataURL('image/png') };
+		return { key, url: this.canvas!.toDataURL(type, 0.92) };
 	}
 }

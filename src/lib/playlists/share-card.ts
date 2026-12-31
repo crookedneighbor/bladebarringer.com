@@ -161,7 +161,7 @@ export function wrapText(text: string, width: number, measure: (text: string) =>
 }
 
 /** Cuts text short with an ellipsis, if it's wider than `width` */
-function fit(text: string, width: number, measure: (text: string) => number) {
+export function ellipsize(text: string, width: number, measure: (text: string) => number) {
 	if (measure(text) <= width) {
 		return text;
 	}
@@ -178,7 +178,7 @@ function atMost(rows: string[], count: number, width: number, measure: (text: st
 		return rows;
 	}
 	const kept = rows.slice(0, count);
-	kept[count - 1] = fit(`${kept[count - 1]} ${rows.slice(count).join(' ')}`, width, measure);
+	kept[count - 1] = ellipsize(`${kept[count - 1]} ${rows.slice(count).join(' ')}`, width, measure);
 	return kept;
 }
 
@@ -292,7 +292,7 @@ export function layoutCard(card: ShareCard, measure: Measure): CardLayout {
 		y += titleSize * TITLE.lineHeight;
 	}
 	y += 6;
-	const artist = fit(`by ${card.artist}`, width - title.numberWidth, (text) =>
+	const artist = ellipsize(`by ${card.artist}`, width - title.numberWidth, (text) =>
 		measure(text, ARTIST.size, ARTIST.weight)
 	);
 	texts.push({
@@ -324,7 +324,7 @@ export function layoutCard(card: ShareCard, measure: Measure): CardLayout {
 				rows = rows.slice(0, -1);
 			}
 			const last = rows.length - 1;
-			rows[last] = fit(`${(rows[last] ?? '').replace(/…$/, '')}…`, textWidth, (text) =>
+			rows[last] = ellipsize(`${(rows[last] ?? '').replace(/…$/, '')}…`, textWidth, (text) =>
 				measure(text, size, LYRICS.weight)
 			);
 		}
@@ -395,8 +395,10 @@ export function layoutPlaylistCard(card: PlaylistCard, measure: Measure): CardLa
 
 	let y = MARGIN;
 	texts.push({
-		text: fit(year ? `${year} · ${songs}`.toUpperCase() : songs.toUpperCase(), width, (text) =>
-			measure(text, EYEBROW.size, EYEBROW.weight)
+		text: ellipsize(
+			year ? `${year} · ${songs}`.toUpperCase() : songs.toUpperCase(),
+			width,
+			(text) => measure(text, EYEBROW.size, EYEBROW.weight)
 		),
 		x: left,
 		y,
@@ -510,11 +512,13 @@ async function loadImage(src: string) {
 
 /**
  * Draws a picture onto a canvas (a new one, if not given), at the size it's
- * saved, once its fonts and images have loaded. In the browser only.
+ * saved, once its fonts and images have loaded. Any images already drawn, by their
+ * address, are used as they are. In the browser only.
  */
 async function render(
 	layout: (measure: Measure) => CardLayout,
-	canvas = document.createElement('canvas')
+	canvas = document.createElement('canvas'),
+	drawn = new Map<string, Loaded>()
 ) {
 	await Promise.all(
 		[TITLE, ARTIST, LYRICS, FOOTER, EYEBROW, PLAYLIST_TITLE].map(({ weight }) =>
@@ -533,7 +537,7 @@ async function render(
 	};
 	const laidOut = layout(measure);
 	const sources = [...new Set(laidOut.pictures.map((picture) => picture.src))];
-	const loaded = await Promise.all(sources.map(loadImage));
+	const loaded = await Promise.all(sources.map((src) => drawn.get(src) ?? loadImage(src)));
 	drawCard(ctx, laidOut, new Map(sources.map((src, index) => [src, loaded[index]])));
 	return canvas;
 }
@@ -544,6 +548,10 @@ export function renderCard(card: ShareCard, canvas?: HTMLCanvasElement) {
 }
 
 /** Draws a playlist's picture; see `render` */
-export function renderPlaylistCard(card: PlaylistCard, canvas?: HTMLCanvasElement) {
-	return render((measure) => layoutPlaylistCard(card, measure), canvas);
+export function renderPlaylistCard(
+	card: PlaylistCard,
+	canvas?: HTMLCanvasElement,
+	drawn?: Map<string, HTMLCanvasElement>
+) {
+	return render((measure) => layoutPlaylistCard(card, measure), canvas, drawn);
 }

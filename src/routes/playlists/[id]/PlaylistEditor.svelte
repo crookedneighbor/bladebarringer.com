@@ -4,6 +4,7 @@
 	// along as it's typed, and saving writes it into the page's .svx file.
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { COVER_FONTS_URL } from '#lib/playlists/cover-drawing.js';
 	import { CARD_FONTS_URL } from '#lib/playlists/share-card.js';
 	import { editing } from './editing.svelte.js';
 	import PlaylistPanel from './PlaylistPanel.svelte';
@@ -37,6 +38,7 @@
 <svelte:head>
 	{#if editing.on}
 		<link rel="stylesheet" href={CARD_FONTS_URL} />
+		<link rel="stylesheet" href={COVER_FONTS_URL} />
 	{/if}
 </svelte:head>
 

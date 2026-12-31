@@ -24,7 +24,7 @@ Work is on the `playlist-XXXX` branch. Fill in everything after the import with 
 - [ ] Playlist details
   - [ ] name and description
   - [ ] intro
-  - [ ] draw cover art, save it as `static/playlist-covers/XXXX.jpg` and point `image` at it
+  - [ ] generate a cover in the editor, or draw one, save it as `static/playlist-covers/XXXX.jpg` and point `image` at it
 - [ ] Share images (saved from the editor once lines are picked and the cover is in)
   - [ ] song share images
   - [ ] playlist share image
