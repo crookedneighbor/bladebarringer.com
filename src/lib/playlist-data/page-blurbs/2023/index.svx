@@ -2,7 +2,7 @@
 id: 7F08E1BFA7BA458A
 slug: "2023"
 name: 2023 - Don’t Mind Me
-description: 
+description: My favorite new (to me) songs of 2023
 image: /playlist-covers/2023-generated.jpg?v=53e411f9
 tracks: summer-of-luv|hatchet|familiar-face|home|big-lizard-energy|i-wish-it-was-me|laugh-track|everywhere-i-go-i-bring-the-rain|beech|none-of-my-friends|zoo-home-recording|going-to-dallas|drop-stop-roll|heavy-heart|nothing-to-lose|eye-on-the-bat|expert-in-a-dying-field|velodrome|like-sugar|this-is-my-fault|bbq-artist|one-in-a-million|sweet-tooth|self-help|run-the-credits
 permalink: /playlists/2023
