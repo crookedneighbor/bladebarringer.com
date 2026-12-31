@@ -14,7 +14,7 @@ export async function GET({ params }) {
 	return json(await songForEditing(params.id, params.slug));
 }
 
-/** Writes the song's blurb, lines and details into its .svx */
+/** Writes the song's blurb and details into its .svx */
 export async function POST({ params, request }) {
 	requireDev();
 	let sent: SongSave;

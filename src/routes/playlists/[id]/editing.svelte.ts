@@ -2,7 +2,6 @@
 // panels keep what's being typed here, and the pages show it as it's typed.
 
 import type { CoverSettings } from '#lib/playlists/cover.js';
-import type { LyricLine } from '#lib/playlists/playlist.js';
 import type { PlaylistForEditing } from '#lib/server/playlist-editor.js';
 
 /** How far along a song is, for marking it in the playlist's list of songs */
@@ -20,7 +19,6 @@ export type PlaylistDraft = {
 /** What can be edited about a song */
 export type SongDraft = {
 	blurb: string;
-	lines: LyricLine[];
 	artistWebsite: string;
 	buyLink: string;
 	appleMusicLink: string;

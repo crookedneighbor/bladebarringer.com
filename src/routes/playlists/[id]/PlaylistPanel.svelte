@@ -180,9 +180,7 @@
 	}
 
 	let songs = $derived(editing.playlist?.id === id ? editing.playlist.songs : []);
-	let done = $derived(
-		songs.filter((song) => song.hasBlurb && (song.hasSharedLines || !song.hasLyrics)).length
-	);
+	let done = $derived(songs.filter((song) => song.hasBlurb).length);
 	let outdated = $derived(songs.filter((song) => song.shareImage !== 'current'));
 	let making = $state<{ done: number; of: number }>();
 	let makeError = $state('');

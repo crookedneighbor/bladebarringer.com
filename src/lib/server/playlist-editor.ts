@@ -3,12 +3,7 @@
 import { error } from '@sveltejs/kit';
 import { existsSync } from 'node:fs';
 import { readSVX, svxPath, writeSVX } from '#lib/server/svx-file.js';
-import {
-	parseAppleMusicLink,
-	tidyLines,
-	type LyricLine,
-	type Track
-} from '#lib/playlists/playlist.js';
+import { isTODO, lyricsText, parseAppleMusicLink, type Track } from '#lib/playlists/playlist.js';
 import {
 	cardKey,
 	playlistCardFor,
@@ -67,11 +62,6 @@ export function pageFromText(text: string) {
 	return `\n${text.replace(/\r\n/g, '\n').trim()}`;
 }
 
-/** Whether a page still has its placeholder text from the import */
-export function isTODO(page: string) {
-	return !page.trim() || page.trim() === 'TODO';
-}
-
 /** Why a save was turned down */
 export type Refusal = { message: string };
 
@@ -120,8 +110,6 @@ export async function playlistForEditing(id: string) {
 				artist: track.artist,
 				img: track.img,
 				hasBlurb: !isTODO(page),
-				hasLyrics: track.lines.some((line) => line.words),
-				hasSharedLines: track.lines.some((line) => line.words && line.share),
 				hasAppleMusic: Boolean(track.appleMusicLink),
 				card,
 				shareImage: shareImageStatus(id, slug, cardKey(card))
@@ -265,14 +253,14 @@ export async function songForEditing(id: string, slug: string) {
 			img: track.img,
 			permalink: track.permalink,
 			explicit: Boolean(track.explicit),
-			artistWebsite: track.artistWebsite ?? '',
-			lines: track.lines ?? []
+			artistWebsite: track.artistWebsite ?? ''
 		},
 		shareImage: {
 			url: shareImageURL(id, slug),
 			status: shareImageStatus(id, slug, cardKey(shareCardFor(track, id)))
 		},
-		blurb: isTODO(page) ? '' : page.trim()
+		blurb: isTODO(page) ? '' : page.trim(),
+		lyrics: lyricsText(track.lines ?? [])
 	};
 }
 
@@ -281,7 +269,6 @@ export type SongForEditing = Awaited<ReturnType<typeof songForEditing>>;
 /** What a song's editor sends to save */
 export type SongSave = {
 	blurb: string;
-	lines: LyricLine[];
 	artistWebsite: string;
 	buyLink: string;
 	appleMusicLink: string;
@@ -289,21 +276,6 @@ export type SongSave = {
 	/** The share image drawn for what's saved, as a PNG data URL, when the saved one's out of date */
 	shareImage?: string;
 };
-
-/** Only the fields a lyric line has, from what the editor sent */
-function parseLines(sent: unknown): LyricLine[] | undefined {
-	if (!Array.isArray(sent)) {
-		return;
-	}
-	return sent.map((line) => {
-		const clean: LyricLine = {};
-		if (typeof line?.position === 'number') clean.position = line.position;
-		if (typeof line?.words === 'string') clean.words = line.words;
-		if (line?.spacer === true) clean.spacer = true;
-		if (line?.share === true) clean.share = true;
-		return clean;
-	});
-}
 
 /**
  * The buy link and, for a Bandcamp song page, its track ID for the player. A
@@ -408,10 +380,6 @@ export async function saveSong(
 	sent: SongSave
 ): Promise<Refusal | { buyLink: string; appleMusicLink: string; bandcampID?: number }> {
 	const path = existingSVX(id, slug);
-	const lines = parseLines(sent.lines);
-	if (!lines) {
-		return { message: 'Could not read the lyrics' };
-	}
 
 	const { metadata } = await readSVX(path);
 	const buy = await buyLinkFields(String(sent.buyLink ?? '').trim(), metadata);
@@ -427,7 +395,6 @@ export async function saveSong(
 		explicit: sent.explicit === true,
 		...buy,
 		...appleMusic,
-		lines: tidyLines(lines),
 		artistWebsite: artistWebsite || undefined
 	});
 	writeSVX(path, pageFromText(blurb.trim() ? blurb : 'TODO'), saved);
