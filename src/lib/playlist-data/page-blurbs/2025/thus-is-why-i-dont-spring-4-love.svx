@@ -59,4 +59,4 @@ lines: [
 artistWebsite: https://www.sayagray.ca/
 ---
 
-TODO
+Another weirdo that I wish only the best for.

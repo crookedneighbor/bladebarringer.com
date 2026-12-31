@@ -51,4 +51,4 @@ lines: [
 artistWebsite: https://www.mountain-goats.com/
 ---
 
-TODO
+A Mountain Goats album came out this year, and since they're still my favorite songwriter, I'm contractually obligated to listen to the album obsessively and pick a favorite song from it.

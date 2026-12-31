@@ -26,12 +26,12 @@ lines: [
    { words: "And every rend" },
    { words: "Gets spent without a sound" },
    { spacer: true },
-   { words: "Language is an ocean", share: true },
-   { words: "We are two fish in the hot sun", share: true },
-   { words: "And you must think I'm from a photograph", share: true },
-   { words: "I'll learn to love you", share: true },
-   { words: "I'll learn to love you", share: true },
-   { words: "Like the sky is holding all the clouds and sea", share: true },
+   { words: "Language is an ocean" },
+   { words: "We are two fish in the hot sun" },
+   { words: "And you must think I'm from a photograph" },
+   { words: "I'll learn to love you" },
+   { words: "I'll learn to love you" },
+   { words: "Like the sky is holding all the clouds and sea" },
    { spacer: true },
    { words: "Stealing is a woman's touch but" },
    { words: "You'd find me with your eyes closed baby" },
@@ -39,11 +39,11 @@ lines: [
    { words: "And the blinds the blinds are broken" },
    { spacer: true },
    { words: "Now come out come out come out come out come out" },
-   { words: "And come to Chicago, come to Chicago" },
+   { words: "And come to Chicago, come to Chicago", share: true },
    { words: "Free the bus, find the cheats, free the bus" },
    { words: "When we meet, when we touch" }
 ]
 artistWebsite: https://asherewhite.com/
 ---
 
-TODO
+Something about the Chicago breakdown just gets me every time. Feels so good to listen to.
