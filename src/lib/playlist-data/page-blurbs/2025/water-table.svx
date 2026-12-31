@@ -37,4 +37,7 @@ lines: [
 artistWebsite: https://cola.band/
 ---
 
+## I think I'm doing alright
+## I don't need additional lives
+
 I don't know what it is about this chill song. I just love listening to it.
