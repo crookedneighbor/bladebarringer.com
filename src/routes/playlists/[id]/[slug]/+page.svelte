@@ -339,7 +339,7 @@
 		overflow-wrap: anywhere;
 	}
 
-	/* The note is markdown: paragraphs, links, and maybe a quote from a review */
+	/* The note is markdown: paragraphs, links, maybe a heading, and maybe a quote from a review */
 	.note {
 		display: flex;
 		flex-direction: column;
@@ -352,8 +352,8 @@
 		line-height: 1.55;
 	}
 
-	/* It opens bigger, in mint */
-	.note > :global(p:first-child) {
+	/* A line marked as a heading (##) is bigger, in mint */
+	.note > :global(:is(h1, h2, h3)) {
 		font-size: 26px;
 		line-height: 1.3;
 		font-weight: 500;
@@ -372,7 +372,7 @@
 		color: var(--color-dream-mint);
 	}
 
-	.note > :global(p:first-child a:hover) {
+	.note > :global(:is(h1, h2, h3) a:hover) {
 		color: var(--color-dream-cream);
 	}
 
