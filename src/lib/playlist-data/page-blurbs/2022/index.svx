@@ -1,0 +1,13 @@
+---
+id: AC110ED319555ADB
+slug: "2022"
+name: 2022 - Having Trouble Breathin' In
+description: My favorite new (to me) songs of 2022.
+image: /playlist-covers/2022-generated.jpg?v=a1efa01a
+tracks: song-in-seven|comes-in-waves|phonetics|into-the-unknown|hate-dancin|tokyo|handshakes|paradw-me|good-will-hunting|robert-frost|mark-on-you|avant-gardener|whale|prior-things|changes|morning-in-the-jungle|the-wrote-the-writ|habits|gagarin|hand-in-my-pocket|find-a-new-way|disappointed|the-hustle-unlimited|good-day|empty-head
+permalink: /playlists/2022
+cover: { layout: "strip", overlap: "strips", direction: "down", pattern: "none", grouping: "all", background: "white", tint: "none", border: "charcoal", place: "bottom", lettering: "drawn", amount: 50, rows: 0, gap: 0, feature: 0, titleHeight: 18, titleSize: 100, fade: 0, borderWidth: 64, contrast: 100, saturation: 100, shuffle: 0, overlapDigits: false, outline: false }
+originalImage: https://mosaic.scdn.co/640/ab67616d00001e02354f2fdecea210c463e3dddfab67616d00001e023b2f01c2a40164459d8cd0e1ab67616d00001e0273aee5a2622de90bd9d814ddab67616d00001e02b0730ee8b8ac046e1f5f750d
+---
+
+TODO
