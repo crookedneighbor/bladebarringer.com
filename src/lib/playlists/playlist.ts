@@ -1,3 +1,11 @@
+/** A line of a song's lyrics, from its page's frontmatter */
+export interface LyricLine {
+	position?: number;
+	words?: string;
+	/** A gap between verses */
+	spacer?: boolean;
+}
+
 /** A song on a playlist, from the frontmatter of its page */
 export interface Track {
 	id: string;
@@ -18,6 +26,8 @@ export interface Track {
 	/** When the iTunes Search API found the song */
 	appleMusicLink?: string;
 	artistWebsite?: string;
+	/** Only shown in the editor */
+	lines?: LyricLine[];
 }
 
 /**
@@ -123,6 +133,14 @@ export function trackDirection(
 		return;
 	}
 	return to.number > from.number ? 'forward' : 'back';
+}
+
+/** Lyrics as text: a line each, with a blank line between verses */
+export function lyricsText(lines: LyricLine[]) {
+	return lines
+		.map((line) => line.words ?? '')
+		.join('\n')
+		.trim();
 }
 
 /** Whether a page has nothing written on it: empty, or the placeholder text from the import */

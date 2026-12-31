@@ -3,7 +3,7 @@
 import { error } from '@sveltejs/kit';
 import { existsSync } from 'node:fs';
 import { readSVX, svxPath, writeSVX } from '#lib/server/svx-file.js';
-import { isTODO, parseAppleMusicLink, type Track } from '#lib/playlists/playlist.js';
+import { isTODO, lyricsText, parseAppleMusicLink, type Track } from '#lib/playlists/playlist.js';
 import {
 	cardKey,
 	playlistCardFor,
@@ -259,7 +259,8 @@ export async function songForEditing(id: string, slug: string) {
 			url: shareImageURL(id, slug),
 			status: shareImageStatus(id, slug, cardKey(shareCardFor(track, id)))
 		},
-		blurb: isTODO(page) ? '' : page.trim()
+		blurb: isTODO(page) ? '' : page.trim(),
+		lyrics: lyricsText(track.lines ?? [])
 	};
 }
 

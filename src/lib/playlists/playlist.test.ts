@@ -4,6 +4,7 @@ import {
 	formatPlaylistTime,
 	formatTrackTime,
 	isTODO,
+	lyricsText,
 	parseAppleMusicLink,
 	pullQuote,
 	trackDirection,
@@ -89,6 +90,17 @@ describe('trackDirection', () => {
 
 	it('goes nowhere when staying on the same song', () => {
 		expect(trackDirection(tracks, 'barley', 'barley')).toBeUndefined();
+	});
+});
+
+describe('lyricsText', () => {
+	it('has a line for each, with a blank line between verses', () => {
+		const lines = [{ position: 1, words: 'one' }, { words: 'two' }, { spacer: true }];
+		expect(lyricsText([...lines, { words: 'three' }])).toBe('one\ntwo\n\nthree');
+	});
+
+	it('is empty for a song without any', () => {
+		expect(lyricsText([])).toBe('');
 	});
 });
 

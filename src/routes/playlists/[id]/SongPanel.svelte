@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The editor's panel on a song's page: why it's on the playlist, its links, and its
+	// The editor's panel on a song's page: why it's on the playlist, its lyrics, its links, and its
 	// share image
 	import { beforeNavigate, invalidateAll } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -307,6 +307,24 @@
 					</button>
 				</div>
 			</details>
+		</section>
+
+		<section class="flex flex-col gap-2.5" aria-labelledby="lyrics-heading">
+			<h3 id="lyrics-heading" class="text-lg font-medium">Lyrics</h3>
+			{#if saved.lyrics}
+				<!-- Focusable, so it can be scrolled with the keyboard -->
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+				<div
+					role="region"
+					aria-labelledby="lyrics-heading"
+					tabindex="0"
+					class="max-h-80 overflow-y-auto border-2 border-dream-teal px-3 py-2 leading-relaxed whitespace-pre-line"
+				>
+					{saved.lyrics}
+				</div>
+			{:else}
+				<p class={hintClass}>No lyrics saved for this song.</p>
+			{/if}
 		</section>
 
 		<section class="flex flex-col gap-3.5" aria-labelledby="details-heading">
