@@ -3,12 +3,19 @@
 
 import {
 	bringOut,
+	colorIn,
 	COLORS,
 	COVER_SIZE,
+	gridOf,
+	isLight,
 	layoutCover,
+	letteringColor,
 	settingsInUse,
 	shuffled,
+	sideBySide,
 	split,
+	stripsOf,
+	type Box,
 	type Cover,
 	type CoverFont,
 	type CoverSettings,
@@ -22,7 +29,8 @@ export const COVER_FONTS_URL =
 const FONTS: Record<CoverFont, { css: (size: number) => string; tracking: number }> = {
 	text: { css: (size) => `600 ${size}px 'Inter Tight', system-ui, sans-serif`, tracking: -0.035 },
 	heavy: { css: (size) => `900 ${size}px Archivo, 'Arial Black', sans-serif`, tracking: -0.02 },
-	wide: { css: (size) => `900 expanded ${size}px Archivo, 'Arial Black', sans-serif`, tracking: 0 }
+	wide: { css: (size) => `900 expanded ${size}px Archivo, 'Arial Black', sans-serif`, tracking: 0 },
+	drawn: { css: (size) => `700 ${size}px Verdana, 'DejaVu Sans', sans-serif`, tracking: 0 }
 };
 
 /** The three inks that make every color when printed over each other */
@@ -34,9 +42,10 @@ const INKS = [
 
 type Context = CanvasRenderingContext2D;
 
-function newCanvas(size: number) {
+function newCanvas(width: number, height = width) {
 	const canvas = document.createElement('canvas');
-	canvas.width = canvas.height = size;
+	canvas.width = width;
+	canvas.height = height;
 	const ctx = canvas.getContext('2d', { willReadFrequently: true });
 	if (!ctx) throw new Error('this browser has no canvas');
 	return { canvas, ctx };
@@ -68,6 +77,57 @@ function drawArtwork(ctx: Context, image: HTMLImageElement, size: number) {
 	const x = (image.width - side) / 2;
 	const y = (image.height - side) / 2;
 	ctx.drawImage(image, x, y, side, side, 0, 0, size, size);
+}
+
+/** The box with its edges on whole pixels, so there are no seams between boxes that touch */
+function onPixels({ x, y, width, height }: Box): Box {
+	const left = Math.round(x);
+	const top = Math.round(y);
+	return {
+		x: left,
+		y: top,
+		width: Math.round(x + width) - left,
+		height: Math.round(y + height) - top
+	};
+}
+
+/** One song's artwork, filling a box, with what doesn't fit cropped evenly */
+function drawInto(ctx: Context, image: HTMLImageElement, box: Box) {
+	const scale = Math.max(box.width / image.width, box.height / image.height);
+	const width = box.width / scale;
+	const height = box.height / scale;
+	const x = (image.width - width) / 2;
+	const y = (image.height - height) / 2;
+	ctx.drawImage(image, x, y, width, height, box.x, box.y, box.width, box.height);
+}
+
+/** Each song's artwork as it is, side by side */
+function drawSideBySide(
+	artwork: HTMLImageElement[],
+	{ overlap, rows, gap, direction }: CoverSettings,
+	width: number,
+	height: number,
+	unit: number
+) {
+	const { canvas, ctx } = newCanvas(width, height);
+	const all = { x: 0, y: 0, width, height };
+	if (overlap === 'grid') {
+		gridOf(artwork.length, all, rows, gap * unit).forEach((box, index) =>
+			drawInto(ctx, artwork[index], onPixels(box))
+		);
+		return canvas;
+	}
+	// each strip shows the part of its artwork that's where the strip is
+	stripsOf(artwork.length, all, direction, gap * unit).forEach((box, index) => {
+		const strip = onPixels(box);
+		ctx.save();
+		ctx.beginPath();
+		ctx.rect(strip.x, strip.y, strip.width, strip.height);
+		ctx.clip();
+		drawInto(ctx, artwork[index], all);
+		ctx.restore();
+	});
+	return canvas;
 }
 
 /** Strips of each song's artwork, side by side, or one under another */
@@ -164,14 +224,20 @@ function repeat(source: HTMLCanvasElement, pattern: CoverSettings['pattern'], si
 	return canvas;
 }
 
+/** Changes every pixel on a canvas */
+function eachPixel(canvas: HTMLCanvasElement, change: (pixels: Uint8ClampedArray) => void) {
+	const ctx = canvas.getContext('2d')!;
+	const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+	change(pixels.data);
+	ctx.putImageData(pixels, 0, 0);
+	return canvas;
+}
+
 /** Some songs' artwork overlapped into one picture, with its contrast and color brought out */
 function blend(artwork: HTMLImageElement[], settings: CoverSettings, size: number) {
 	const { canvas, ctx } = newCanvas(size);
 	overlapArtwork(ctx, artwork, settings, size);
-	const pixels = ctx.getImageData(0, 0, size, size);
-	bringOut(pixels.data, settings);
-	ctx.putImageData(pixels, 0, 0);
-	return canvas;
+	return eachPixel(canvas, (pixels) => bringOut(pixels, settings));
 }
 
 /** A third of the songs in each ink, printed over each other */
@@ -194,6 +260,44 @@ function printInks(artwork: HTMLImageElement[], settings: CoverSettings, size: n
 	});
 	ctx.putImageData(printed, 0, 0);
 	return canvas;
+}
+
+/** Some songs' artwork, however the settings arrange it, filling this much of the cover */
+function drawPicture(
+	artwork: HTMLImageElement[],
+	settings: CoverSettings,
+	width: number,
+	height: number,
+	unit: number
+) {
+	const { pattern, grouping } = settings;
+	const apart = sideBySide(settings);
+	let picture: HTMLCanvasElement;
+	if (apart && pattern === 'none') {
+		picture = drawSideBySide(artwork, settings, width, height, unit);
+	} else {
+		// blended or repeated in a square, then cropped to fit
+		const size = Math.max(width, height);
+		let square: HTMLCanvasElement;
+		if (apart) {
+			square = drawSideBySide(artwork, settings, size, size, unit);
+		} else if (grouping === 'inks') {
+			square = printInks(artwork, settings, size);
+		} else {
+			square = blend(artwork, settings, size);
+		}
+		const cropped = newCanvas(width, height);
+		cropped.ctx.drawImage(
+			repeat(square, pattern, size),
+			Math.round((width - size) / 2),
+			Math.round((height - size) / 2)
+		);
+		picture = cropped.canvas;
+	}
+	return eachPixel(picture, (pixels) => {
+		if (apart) bringOut(pixels, settings, false);
+		colorIn(pixels, settings);
+	});
 }
 
 function setFont(ctx: Context, font: CoverFont, size: number) {
@@ -255,24 +359,35 @@ async function renderInside(cover: Cover, size: number) {
 	const artwork = shuffled(loaded, settings.shuffle);
 
 	const { canvas, ctx } = newCanvas(size);
-	const layout = layoutCover(cover.name, settings, (text, fontSize, font) => {
+	const layout = layoutCover(cover.name, settings, loaded.length, (text, fontSize, font) => {
 		setFont(ctx, font, fontSize);
 		return ctx.measureText(text).width;
 	});
+	const unit = size / COVER_SIZE;
+	const placed = ({ x, y, width, height }: Box) =>
+		onPixels({ x: x * unit, y: y * unit, width: width * unit, height: height * unit });
+	const area = placed(layout.area);
 	const picture = (songs: HTMLImageElement[]) =>
-		repeat(
-			settings.grouping === 'inks'
-				? printInks(songs, settings, size)
-				: blend(songs, settings, size),
-			settings.pattern,
-			size
-		);
+		drawPicture(songs, settings, area.width, area.height, unit);
 
 	ctx.fillStyle = COLORS[settings.background];
 	ctx.fillRect(0, 0, size, size);
 
-	if (layout.filled.length === 0) {
-		ctx.drawImage(picture(artwork), 0, 0);
+	if (layout.tiles) {
+		// the featured song's is picked by its number, so shuffling leaves it be
+		const featured = loaded[settings.feature - 1];
+		const others = loaded.filter((_, index) => index !== settings.feature - 1);
+		const order = shuffled(others, settings.shuffle);
+		if (featured) order.unshift(featured);
+		const tiled = newCanvas(size);
+		layout.tiles.forEach((tile, index) => drawInto(tiled.ctx, order[index], placed(tile)));
+		eachPixel(tiled.canvas, (pixels) => {
+			bringOut(pixels, settings, false);
+			colorIn(pixels, settings);
+		});
+		ctx.drawImage(tiled.canvas, 0, 0);
+	} else if (layout.filled.length === 0) {
+		ctx.drawImage(picture(artwork), area.x, area.y);
 	} else {
 		// a picture for each digit, or one across them all
 		const groups =
@@ -280,8 +395,7 @@ async function renderInside(cover: Cover, size: number) {
 		const shared = groups.length ? undefined : picture(artwork);
 		if (settings.overlapDigits) {
 			// see-through where they cross: darker over a light background, lighter over a dark one
-			const light = settings.background === 'cream' || settings.background === 'mint';
-			ctx.globalCompositeOperation = light ? 'multiply' : 'screen';
+			ctx.globalCompositeOperation = isLight(settings.background) ? 'multiply' : 'screen';
 			layout.filled.forEach((digit, index) => {
 				ctx.drawImage(fillLettering(shared ?? groups[index], [digit], size), 0, 0);
 			});
@@ -298,8 +412,7 @@ async function renderInside(cover: Cover, size: number) {
 	ctx.save();
 	ctx.scale(size / COVER_SIZE, size / COVER_SIZE);
 	if (settings.outline) {
-		const light = settings.background === 'cream' || settings.background === 'mint';
-		ctx.strokeStyle = light ? COLORS.navy : COLORS.cream;
+		ctx.strokeStyle = letteringColor(settings.background);
 		for (const lettering of layout.filled) letter(ctx, lettering, 7);
 	}
 	ctx.fillStyle = COLORS[settings.background];
