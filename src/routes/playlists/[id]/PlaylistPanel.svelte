@@ -288,6 +288,7 @@
 				bind:cover={draft.cover}
 				name={draft.name}
 				artwork={saved.card.covers}
+				songs={saved.tracks.map((track) => track.name)}
 				drawing={coverDrawing}
 				original={saved.original}
 				unsaved={needsCover}
