@@ -1,9 +1,9 @@
 // The pictures that show when a page is shared. A song's has its number, name
-// and artist, the lines picked from it, and its cover; a playlist's has its
-// cover, year and title, and every song's cover. Laid out here without the
-// DOM, so they can be tested, then drawn on a canvas in the browser.
+// and artist, and its cover; a playlist's has its cover, year and title, and
+// every song's cover. Laid out here without the DOM, so they can be tested,
+// then drawn on a canvas in the browser.
 
-import { playlistTitle, type LyricLine, type Track } from './playlist';
+import { playlistTitle, type Track } from './playlist';
 
 /**
  * Bumped when the design changes, so every saved picture counts as out of
@@ -26,13 +26,11 @@ export type ShareCard = {
 	img: string;
 	/** The playlist's slug, for the address at the bottom */
 	playlist: string;
-	/** The lines picked to share, with the verse breaks between them */
-	lines: LyricLine[];
 };
 
 /** What goes on a song's picture */
 export function shareCardFor(
-	track: Pick<Track, 'number' | 'name' | 'artist' | 'img' | 'lines'>,
+	track: Pick<Track, 'number' | 'name' | 'artist' | 'img'>,
 	playlist: string
 ): ShareCard {
 	return {
@@ -41,30 +39,8 @@ export function shareCardFor(
 		name: track.name,
 		artist: track.artist,
 		img: track.img,
-		playlist,
-		lines: sharedLines(track.lines ?? [])
+		playlist
 	};
-}
-
-/**
- * The lines picked to share, in order: a verse break between two of them
- * stays, as does one between picked lines with unpicked ones in between
- */
-export function sharedLines(lines: LyricLine[]): LyricLine[] {
-	const shared: LyricLine[] = [];
-	let broke = false;
-	for (const line of lines) {
-		if (line.spacer) {
-			broke = shared.length > 0;
-		} else if (line.words && line.share) {
-			if (broke) {
-				shared.push({ spacer: true });
-			}
-			shared.push({ words: line.words });
-			broke = false;
-		}
-	}
-	return shared;
 }
 
 /** The same for the same picture, so a saved picture can be checked against the song */
@@ -75,8 +51,7 @@ export function cardKey(card: ShareCard) {
 		card.name,
 		card.artist,
 		card.img,
-		card.playlist,
-		card.lines.map((line) => (line.spacer ? null : line.words))
+		card.playlist
 	]);
 }
 
@@ -125,17 +100,9 @@ export type CardLayout = { texts: Text[]; rects: Rect[]; pictures: Picture[] };
 const MARGIN = 64;
 const COVER = { size: 470, shadow: 14 };
 const GAP = 56;
-const TITLE = { size: 48, least: 36, weight: 600, lineHeight: 1.1, maxLines: 2 };
-const ARTIST = { size: 28, weight: 500 };
-const LYRICS = {
-	size: 30,
-	least: 18,
-	weight: 400,
-	lineHeight: 1.3,
-	spacer: 0.6,
-	bar: 4,
-	indent: 24
-};
+const NUMBER = { size: 40, weight: 600 };
+const TITLE = { size: 76, least: 48, weight: 600, lineHeight: 1.08, maxLines: 3 };
+const ARTIST = { size: 34, weight: 500 };
 const FOOTER = { size: 22, weight: 500, square: 12 };
 const EYEBROW = { size: 22, weight: 600 };
 const PLAYLIST_TITLE = { size: 56, least: 36, weight: 600, lineHeight: 1.08, maxLines: 2 };
@@ -161,7 +128,7 @@ export function wrapText(text: string, width: number, measure: (text: string) =>
 }
 
 /** Cuts text short with an ellipsis, if it's wider than `width` */
-function fit(text: string, width: number, measure: (text: string) => number) {
+export function ellipsize(text: string, width: number, measure: (text: string) => number) {
 	if (measure(text) <= width) {
 		return text;
 	}
@@ -178,24 +145,8 @@ function atMost(rows: string[], count: number, width: number, measure: (text: st
 		return rows;
 	}
 	const kept = rows.slice(0, count);
-	kept[count - 1] = fit(`${kept[count - 1]} ${rows.slice(count).join(' ')}`, width, measure);
+	kept[count - 1] = ellipsize(`${kept[count - 1]} ${rows.slice(count).join(' ')}`, width, measure);
 	return kept;
-}
-
-/** The lyrics wrapped to `width` at `size`: each row's text, or null for a verse break */
-function lyricRows(lines: LyricLine[], width: number, size: number, measure: Measure) {
-	return lines.flatMap((line) =>
-		line.spacer
-			? [null]
-			: wrapText(line.words ?? '', width, (text) => measure(text, size, LYRICS.weight))
-	);
-}
-
-function heightOf(rows: (string | null)[], size: number) {
-	return rows.reduce(
-		(height, row) => height + (row === null ? size * LYRICS.spacer : size * LYRICS.lineHeight),
-		0
-	);
 }
 
 /** The cover, square in the middle of the picture's height, with the site's offset shadow */
@@ -237,9 +188,9 @@ function placeFooter(left: number, playlist: string, texts: Text[], rects: Rect[
 
 /**
  * Where everything on the picture goes: the cover on the right, with the
- * site's offset shadow; on the left the number and name (smaller, and over
- * two lines, if it's long), the artist, then the lines in as big a size as
- * fits between them and the address at the bottom
+ * site's offset shadow; on the left the number, the name (smaller, and over a
+ * few lines, if it's long) and the artist, in the middle of the space above the
+ * address at the bottom
  */
 export function layoutCard(card: ShareCard, measure: Measure): CardLayout {
 	const texts: Text[] = [];
@@ -254,36 +205,44 @@ export function layoutCard(card: ShareCard, measure: Measure): CardLayout {
 	const left = MARGIN;
 	const width = coverX - GAP - left;
 
-	// The number, then the name beside it, wrapping under itself
+	const footerY = placeFooter(left, card.playlist, texts, rects);
+
 	let titleSize = TITLE.size;
-	const number = `${card.number}.`;
-	const titleRows = (size: number) => {
-		const numberWidth = measure(number, size, TITLE.weight) + size * 0.3;
-		const nameWidth = width - numberWidth;
-		const measureName = (text: string) => measure(text, size, TITLE.weight);
-		return { numberWidth, nameWidth, rows: wrapText(card.name, nameWidth, measureName) };
-	};
-	let title = titleRows(titleSize);
-	while (title.rows.length > 1 && titleSize > TITLE.least) {
+	const titleRows = (size: number) =>
+		wrapText(card.name, width, (text) => measure(text, size, TITLE.weight));
+	// Smaller until it fits on two lines, with every word on it, or as small as it goes
+	const tooBig = (rows: string[]) =>
+		rows.length > 2 || rows.some((row) => measure(row, titleSize, TITLE.weight) > width);
+	let rows = titleRows(titleSize);
+	while (tooBig(rows) && titleSize > TITLE.least) {
 		titleSize -= 2;
-		title = titleRows(titleSize);
+		rows = titleRows(titleSize);
 	}
-	const nameRows = atMost(title.rows, TITLE.maxLines, title.nameWidth, (text) =>
-		measure(text, titleSize, TITLE.weight)
+	const measureTitle = (text: string) => measure(text, titleSize, TITLE.weight);
+	const nameRows = atMost(rows, TITLE.maxLines, width, measureTitle).map((row) =>
+		ellipsize(row, width, measureTitle)
 	);
-	let y = MARGIN;
+
+	const numberHeight = NUMBER.size * 1.2 + 14;
+	const nameHeight = nameRows.length * titleSize * TITLE.lineHeight;
+	const artistGap = 14;
+	const height = numberHeight + nameHeight + artistGap + ARTIST.size;
+	const top = (CARD.height - COVER.size) / 2;
+	let y = top + (footerY - top - height) / 2;
+
 	texts.push({
-		text: number,
+		text: `No. ${card.number}`,
 		x: left,
 		y,
-		size: titleSize,
-		weight: TITLE.weight,
+		size: NUMBER.size,
+		weight: NUMBER.weight,
 		color: COLORS.teal
 	});
+	y += numberHeight;
 	for (const row of nameRows) {
 		texts.push({
 			text: row,
-			x: left + title.numberWidth,
+			x: left,
 			y,
 			size: titleSize,
 			weight: TITLE.weight,
@@ -291,69 +250,17 @@ export function layoutCard(card: ShareCard, measure: Measure): CardLayout {
 		});
 		y += titleSize * TITLE.lineHeight;
 	}
-	y += 6;
-	const artist = fit(`by ${card.artist}`, width - title.numberWidth, (text) =>
-		measure(text, ARTIST.size, ARTIST.weight)
-	);
+	y += artistGap;
 	texts.push({
-		text: artist,
-		x: left + title.numberWidth,
+		text: ellipsize(`by ${card.artist}`, width, (text) =>
+			measure(text, ARTIST.size, ARTIST.weight)
+		),
+		x: left,
 		y,
 		size: ARTIST.size,
 		weight: ARTIST.weight,
 		color: COLORS.teal
 	});
-	const lyricsTop = y + ARTIST.size * 1.2 + 36;
-
-	const footerY = placeFooter(left, card.playlist, texts, rects);
-	const lyricsBottom = footerY - 36;
-
-	// The lines: as big as fits, then cut short if even the smallest doesn't
-	if (card.lines.length > 0) {
-		const room = lyricsBottom - lyricsTop;
-		const textWidth = width - LYRICS.indent;
-		let size = LYRICS.size;
-		let rows = lyricRows(card.lines, textWidth, size, measure);
-		while (heightOf(rows, size) > room && size > LYRICS.least) {
-			size -= 1;
-			rows = lyricRows(card.lines, textWidth, size, measure);
-		}
-		while (rows.length > 1 && heightOf(rows, size) > room) {
-			rows = rows.slice(0, -1);
-			while (rows.at(-1) === null) {
-				rows = rows.slice(0, -1);
-			}
-			const last = rows.length - 1;
-			rows[last] = fit(`${(rows[last] ?? '').replace(/…$/, '')}…`, textWidth, (text) =>
-				measure(text, size, LYRICS.weight)
-			);
-		}
-
-		const height = heightOf(rows, size);
-		let rowY = lyricsTop + (room - height) / 2;
-		rects.push({
-			x: left,
-			y: rowY,
-			width: LYRICS.bar,
-			height,
-			color: COLORS.teal
-		});
-		for (const row of rows) {
-			if (row === null) {
-				rowY += size * LYRICS.spacer;
-				continue;
-			}
-			texts.push({
-				text: row,
-				x: left + LYRICS.indent,
-				y: rowY + (size * (LYRICS.lineHeight - 1)) / 2,
-				size,
-				weight: LYRICS.weight,
-				color: COLORS.navy
-			});
-			rowY += size * LYRICS.lineHeight;
-		}
-	}
 
 	return { texts, rects, pictures };
 }
@@ -395,8 +302,10 @@ export function layoutPlaylistCard(card: PlaylistCard, measure: Measure): CardLa
 
 	let y = MARGIN;
 	texts.push({
-		text: fit(year ? `${year} · ${songs}`.toUpperCase() : songs.toUpperCase(), width, (text) =>
-			measure(text, EYEBROW.size, EYEBROW.weight)
+		text: ellipsize(
+			year ? `${year} · ${songs}`.toUpperCase() : songs.toUpperCase(),
+			width,
+			(text) => measure(text, EYEBROW.size, EYEBROW.weight)
 		),
 		x: left,
 		y,
@@ -510,14 +419,16 @@ async function loadImage(src: string) {
 
 /**
  * Draws a picture onto a canvas (a new one, if not given), at the size it's
- * saved, once its fonts and images have loaded. In the browser only.
+ * saved, once its fonts and images have loaded. Any images already drawn, by their
+ * address, are used as they are. In the browser only.
  */
 async function render(
 	layout: (measure: Measure) => CardLayout,
-	canvas = document.createElement('canvas')
+	canvas = document.createElement('canvas'),
+	drawn = new Map<string, Loaded>()
 ) {
 	await Promise.all(
-		[TITLE, ARTIST, LYRICS, FOOTER, EYEBROW, PLAYLIST_TITLE].map(({ weight }) =>
+		[NUMBER, TITLE, ARTIST, FOOTER, EYEBROW, PLAYLIST_TITLE].map(({ weight }) =>
 			document.fonts.load(fontFor(20, weight))
 		)
 	);
@@ -533,7 +444,7 @@ async function render(
 	};
 	const laidOut = layout(measure);
 	const sources = [...new Set(laidOut.pictures.map((picture) => picture.src))];
-	const loaded = await Promise.all(sources.map(loadImage));
+	const loaded = await Promise.all(sources.map((src) => drawn.get(src) ?? loadImage(src)));
 	drawCard(ctx, laidOut, new Map(sources.map((src, index) => [src, loaded[index]])));
 	return canvas;
 }
@@ -544,6 +455,10 @@ export function renderCard(card: ShareCard, canvas?: HTMLCanvasElement) {
 }
 
 /** Draws a playlist's picture; see `render` */
-export function renderPlaylistCard(card: PlaylistCard, canvas?: HTMLCanvasElement) {
-	return render((measure) => layoutPlaylistCard(card, measure), canvas);
+export function renderPlaylistCard(
+	card: PlaylistCard,
+	canvas?: HTMLCanvasElement,
+	drawn?: Map<string, HTMLCanvasElement>
+) {
+	return render((measure) => layoutPlaylistCard(card, measure), canvas, drawn);
 }

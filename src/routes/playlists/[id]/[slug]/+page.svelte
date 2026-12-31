@@ -5,17 +5,37 @@
 		appleMusicURL,
 		bandcampEmbedURL,
 		formatTrackTime,
-		sharedVerses,
-		youTubeMusicURL
+		isTODO,
+		youTubeMusicURL,
+		type Track
 	} from '#lib/playlists/playlist.js';
+	import { editing } from '../editing.svelte.js';
 
 	let { data } = $props();
 	let { track, tracks, playlist } = $derived(data);
 
+	/** While it's being edited, the page shows the edits as they're typed */
+	let draft = $derived(editing.songDraft(playlist.slug, track.id));
+	let shown = $derived.by(() => {
+		if (!draft) return track;
+		const buyLink = draft.buyLink.trim() || undefined;
+		return {
+			...track,
+			explicit: draft.explicit,
+			artistWebsite: draft.artistWebsite.trim() || undefined,
+			appleMusicLink: draft.appleMusicLink.trim() || undefined,
+			buyLink,
+			// A new buy link's player is looked up when it's saved
+			bandcampID: buyLink === track.buyLink ? track.bandcampID : undefined
+		};
+	});
+
+	/** Most songs don't have one, and their page is made to do without */
+	let hasBlurb = $derived(draft ? !isTODO(draft.blurb) : data.hasBlurb);
+
 	let playlistTitle = $derived(playlist.name.split(' - ').slice(1).join(' - ') || playlist.name);
 	let previous = $derived(tracks.find((t) => t.number === track.number - 1));
 	let next = $derived(tracks.find((t) => t.number === track.number + 1));
-	let verses = $derived(sharedVerses(track.lines ?? []));
 
 	const pillClass =
 		'inline-flex min-h-11 items-center border-2 border-dream-mint px-3.5 text-[15px] font-medium no-underline hover:bg-dream-cream hover:text-dream-navy hover:border-dream-cream';
@@ -60,6 +80,22 @@
 
 <svelte:window {onkeydown} />
 
+{#snippet neighbor(song: Track, side: 'previous' | 'next')}
+	<a href={song.permalink} class={['neighbor', side]}>
+		<span aria-hidden="true" class="arrow text-2xl text-dream-mint">
+			{side === 'previous' ? '←' : '→'}
+		</span>
+		<img src={song.img} alt="" width="150" height="150" class="size-[150px] object-cover" />
+		<span class="flex min-w-0 flex-col gap-1">
+			<span class="text-[13px] font-semibold tracking-[0.1em] text-dream-mint uppercase">
+				{side === 'previous' ? 'Previous' : 'Next'}
+			</span>
+			<span class="name font-medium">{song.number}. {song.name}</span>
+			<span class="text-base text-dream-mint">{song.artist}</span>
+		</span>
+	</a>
+{/snippet}
+
 <SiteShell>
 	{#snippet hero()}
 		<div class="-mt-6 pb-14">
@@ -100,8 +136,8 @@
 						style:--fit-chars={track.artist.length + 3}
 					>
 						by
-						{#if track.artistWebsite}
-							<a class={linkClass} href={track.artistWebsite} target="_blank" rel="noreferrer">
+						{#if shown.artistWebsite}
+							<a class={linkClass} href={shown.artistWebsite} target="_blank" rel="noreferrer">
 								{track.artist}
 							</a>
 						{:else}
@@ -111,7 +147,7 @@
 					<p class="flex flex-wrap gap-x-4.5 gap-y-1.5 text-[15px]">
 						<span>Released {track.yearReleased}</span>
 						<span>{formatTrackTime(track.duration)}</span>
-						{#if track.explicit}
+						{#if shown.explicit}
 							<span>Explicit</span>
 						{/if}
 					</p>
@@ -121,31 +157,31 @@
 						aria-label="Listen"
 						class="mt-1.5 flex flex-col gap-4 bg-dream-navy p-5 text-dream-cream"
 					>
-						{#if track.bandcampID}
-							{#key track.bandcampID}
+						{#if shown.bandcampID}
+							{#key shown.bandcampID}
 								<iframe
 									title="Play {track.name} by {track.artist} on Bandcamp"
-									src={bandcampEmbedURL(track.bandcampID)}
+									src={bandcampEmbedURL(shown.bandcampID)}
 									class="block h-[42px] w-full border-0"
 								></iframe>
 							{/key}
 						{/if}
 						<div class="flex flex-wrap items-center gap-2.5">
 							<span class="mr-1 text-[15px]">Open in</span>
-							<a class={pillClass} href={appleMusicURL(track)} target="_blank" rel="noreferrer">
+							<a class={pillClass} href={appleMusicURL(shown)} target="_blank" rel="noreferrer">
 								Apple Music ↗
 							</a>
 							<a class={pillClass} href={youTubeMusicURL(track)} target="_blank" rel="noreferrer">
 								YouTube Music ↗
 							</a>
-							{#if track.buyLink}
+							{#if shown.buyLink}
 								<a
 									class="inline-flex min-h-11 items-center bg-dream-mint px-3.5 text-[15px] font-semibold text-dream-navy no-underline hover:bg-dream-cream"
-									href={track.buyLink}
+									href={shown.buyLink}
 									target="_blank"
 									rel="noreferrer"
 								>
-									{track.bandcampID ? 'Buy on Bandcamp' : 'Buy this song'} ↗
+									{shown.bandcampID ? 'Buy on Bandcamp' : 'Buy this song'} ↗
 								</a>
 							{/if}
 						</div>
@@ -155,78 +191,42 @@
 		</div>
 	{/snippet}
 
-	<!-- The way to the songs either side -->
-	<!-- Cancels the shell's top padding so the cards sit right against the cream band -->
-	<nav
-		aria-label="Previous and next songs"
-		class="-mt-16 mb-16 flex flex-wrap gap-4 border-b-2 border-dream-teal sm:-mt-18"
+	<!-- The songs either side, with why this one's here between them, if it has a blurb -->
+	<!-- Cancels the shell's top padding so it sits right against the cream band -->
+	<div
+		class="-mt-16 border-b-2 border-dream-teal sm:-mt-18"
 		style:view-transition-name="track-neighbors"
 	>
-		{#if previous}
-			<a
-				href={previous.permalink}
-				class="flex flex-[1_1_320px] items-center gap-4 px-2 py-4.5 no-underline hover:bg-dream-mint/10"
-			>
-				<span aria-hidden="true" class="text-2xl text-dream-mint">←</span>
-				<img src={previous.img} alt="" width="64" height="64" class="size-16 object-cover" />
-				<span class="flex min-w-0 flex-col gap-1">
-					<span class="text-[13px] font-semibold tracking-[0.1em] text-dream-mint uppercase">
-						Previous
-					</span>
-					<span class="text-lg font-medium">{previous.number}. {previous.name}</span>
-					<span class="text-[15px] text-dream-mint">{previous.artist}</span>
-				</span>
-			</a>
-		{:else}
-			<span class="flex-[1_1_320px]"></span>
-		{/if}
-		{#if next}
-			<a
-				href={next.permalink}
-				class="flex flex-[1_1_320px] items-center justify-end gap-4 px-2 py-4.5 text-right no-underline hover:bg-dream-mint/10"
-			>
-				<span class="flex min-w-0 flex-col gap-1">
-					<span class="text-[13px] font-semibold tracking-[0.1em] text-dream-mint uppercase">
-						Next
-					</span>
-					<span class="text-lg font-medium">{next.number}. {next.name}</span>
-					<span class="text-[15px] text-dream-mint">{next.artist}</span>
-				</span>
-				<img src={next.img} alt="" width="64" height="64" class="size-16 object-cover" />
-				<span aria-hidden="true" class="text-2xl text-dream-mint">→</span>
-			</a>
-		{/if}
-	</nav>
-
-	<div class="flex flex-wrap gap-x-18 gap-y-14" style:view-transition-name="track-body">
-		<section class="flex min-w-0 flex-[999_1_460px] flex-col gap-6">
-			<div class="blurb">
-				{@render data.pageBlurb()}
+		<div class="around">
+			<div class={['spread', hasBlurb && 'with-note']}>
+				{#if hasBlurb}
+					<article
+						aria-label="Why it's here"
+						class={['note', !previous && 'first', !next && 'last']}
+						style:view-transition-name="track-body"
+					>
+						{#if draft && editing.markdown}
+							<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, previewed as it's typed in the editor -->
+							{@html editing.markdown(draft.blurb)}
+						{:else}
+							{@render data.pageBlurb()}
+						{/if}
+					</article>
+				{/if}
+				<nav aria-label="Previous and next songs" class="contents">
+					{#if previous}
+						{@render neighbor(previous, 'previous')}
+					{/if}
+					{#if next}
+						{@render neighbor(next, 'next')}
+					{/if}
+				</nav>
 			</div>
-		</section>
-		{#if verses.length > 0}
-			<section class="flex min-w-0 flex-[1_1_380px] flex-col gap-6">
-				<h2 class="text-3xl font-medium tracking-[-0.02em]">Lines I love</h2>
-				<div
-					class="flex flex-col gap-7 text-[22px] sm:text-[27px] leading-[1.3] font-medium tracking-[-0.01em] text-dream-mint"
-				>
-					{#each verses as verse, index (index)}
-						<p>
-							{#each verse as words, lineIndex (lineIndex)}
-								{#if lineIndex > 0}<br />{/if}{words}
-							{/each}
-						</p>
-					{/each}
-				</div>
-			</section>
-		{/if}
+		</div>
 	</div>
 
 	<!-- Where this song sits in the playlist -->
-	<nav
-		aria-labelledby="all-songs"
-		class="mt-16 flex flex-col gap-3 border-t-2 border-dream-teal pt-10"
-	>
+	<nav aria-labelledby="all-songs" class="mt-14 flex flex-col gap-3">
 		<h2 id="all-songs" class="text-[15px] text-dream-mint">All {tracks.length} songs</h2>
 		<ol class="flex flex-wrap gap-1.5" style:view-transition-name="track-covers">
 			{#each tracks as t (t.id)}
@@ -291,52 +291,170 @@
 		line-height: calc(var(--fit-max) * 1.4);
 	}
 
-	/* The blurb is markdown: paragraphs, links, and maybe a quote from a review */
-	.blurb {
-		display: flex;
-		flex-direction: column;
-		gap: 1em;
-		font-size: 20px;
-		line-height: 1.6;
+	/* Its own width decides its layout, since the editor's panel narrows the page */
+	.around {
+		container-type: inline-size;
 	}
 
-	.blurb :global(a) {
+	/* The songs either side, half the width each. With a note it comes first,
+	   across both, until there's room for it to go between them. */
+	.spread {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.neighbor {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 14px;
+		padding: 32px 12px 32px 0;
+		text-decoration: none;
+	}
+
+	.neighbor:hover .name {
+		color: var(--color-dream-mint);
+	}
+
+	.neighbor.next {
+		grid-column: -2 / -1;
+		align-items: flex-end;
+		padding: 32px 0 32px 12px;
+		text-align: right;
+	}
+
+	.neighbor img {
+		max-width: 100%;
+		height: auto;
+		aspect-ratio: 1;
+	}
+
+	.arrow {
+		display: none;
+	}
+
+	.name {
+		font-size: 21px;
+		line-height: 1.2;
+		overflow-wrap: anywhere;
+	}
+
+	/* The note is markdown: paragraphs, links, maybe a heading, and maybe a quote from a review */
+	.note {
+		display: flex;
+		flex-direction: column;
+		grid-column: 1 / -1;
+		gap: 0.8em;
+		min-width: 0;
+		padding: 40px 0;
+		border-bottom: 2px solid var(--color-dream-teal);
+		font-size: 20px;
+		line-height: 1.55;
+	}
+
+	/* A line marked as a heading (##) is bigger, in mint */
+	.note > :global(:is(h1, h2, h3)) {
+		font-size: 26px;
+		line-height: 1.3;
+		font-weight: 500;
+		letter-spacing: -0.015em;
+		color: var(--color-dream-mint);
+	}
+
+	.note :global(a) {
 		text-decoration: underline;
 		text-decoration-color: var(--color-dream-teal);
 		text-decoration-thickness: 2px;
 		text-underline-offset: 4px;
 	}
 
-	.blurb :global(a:hover) {
+	.note :global(a:hover) {
 		color: var(--color-dream-mint);
 	}
 
-	/* A quote: a teal rule over a big mint quote mark, then the quote */
-	.blurb :global(blockquote) {
+	.note > :global(:is(h1, h2, h3) a:hover) {
+		color: var(--color-dream-cream);
+	}
+
+	/* A quote is someone else's words: a clipping, with the covers' offset shadow */
+	.note :global(blockquote) {
 		display: flex;
 		flex-direction: column;
-		gap: 1em;
-		margin-top: 1em;
-		padding-top: 8px;
-		border-top: 2px solid var(--color-dream-teal);
-		font-size: 21px;
-		line-height: 1.55;
+		gap: 0.7em;
+		/* Room for the shadow */
+		margin: 14px 8px 8px 0;
+		padding: 22px 24px;
+		background: var(--color-dream-cream);
+		box-shadow: 8px 8px 0 var(--color-dream-teal);
+		font-size: 17px;
+		line-height: 1.5;
+		color: var(--color-dream-navy);
 	}
 
-	.blurb :global(blockquote::before) {
-		content: '“';
-		display: block;
-		height: 56px;
-		font-size: 96px;
-		line-height: 0.9;
-		font-weight: 600;
-		color: var(--color-dream-mint);
+	.note :global(blockquote a:hover) {
+		color: inherit;
+		text-decoration-color: currentColor;
 	}
 
 	/* Its last paragraph says where it's from */
-	.blurb :global(blockquote p:last-child) {
-		text-align: right;
-		font-size: 17px;
-		color: var(--color-dream-mint);
+	.note :global(blockquote p:last-child) {
+		font-size: 16px;
+		font-weight: 600;
+	}
+
+	@container (min-width: 40rem) {
+		.spread:not(.with-note) .neighbor {
+			flex-direction: row;
+			align-items: center;
+			gap: 16px;
+		}
+
+		.spread:not(.with-note) .neighbor.next {
+			flex-direction: row-reverse;
+		}
+
+		.spread:not(.with-note) .arrow {
+			display: block;
+		}
+
+		.spread:not(.with-note) .name {
+			font-size: 28px;
+		}
+	}
+
+	@container (min-width: 52rem) {
+		.with-note {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 38rem) minmax(0, 1fr);
+		}
+
+		.with-note .neighbor {
+			grid-row: 1;
+			padding-block: 44px;
+		}
+
+		.note {
+			grid-row: 1;
+			grid-column: 2;
+			padding: 44px 40px 48px;
+			border-inline: 2px solid var(--color-dream-teal);
+			border-bottom: 0;
+		}
+
+		/* With no song on one side, it takes that side's room too */
+		.note.first {
+			grid-column-start: 1;
+			padding-left: 0;
+			border-left: 0;
+		}
+
+		.note.last {
+			padding-right: 0;
+			border-right: 0;
+		}
+
+		.note.first,
+		.note.last {
+			grid-column-end: span 2;
+		}
 	}
 </style>
