@@ -116,6 +116,7 @@
 	const CONTRIBUTION_ROW = 40;
 	/** A playlist's, with its cover */
 	const PLAYLIST_ROW = 56;
+	const COVER = 44;
 	/** Where the first card starts, below the games */
 	let CARDS_TOP = $derived(GAMES_TOP + games.length * GAME_ROW + 24);
 	/** Each year label on the spine between two cards adds this much space between them */
@@ -301,28 +302,66 @@
 		dim: 'border-dream-teal bg-dream-navy text-dream-cream/40'
 	};
 
+	/** One end of a lit line: where it meets the spine, and where it runs up or down to beside it */
+	type LineEnd = {
+		y: number;
+		to: number;
+		/** How far from the spine it runs along to */
+		reach: number;
+		label?: string;
+	};
+
 	/**
-	 * The lit card's finishing line, from behind its top up its column to where it ended (or
-	 * up to Now, if it hasn't), then into the spine. In front of the cards it passes, so it
-	 * can be followed all the way. Only with a column each side; on a phone the cards are one
-	 * column, with no room beside them for it.
+	 * What's lit, lined up with the time it covers. A card's finishing line goes from behind its
+	 * top up its column to where it ended (or up to Now, if it hasn't), then into the spine. A
+	 * playlist's goes both ways from its cover, to the end and the beginning of its year. In
+	 * front of the cards it passes, so it can be followed all the way. Only with a column each
+	 * side; on a phone the cards are one column, with no room beside them for it.
 	 */
-	let litLine = $derived.by(() => {
-		const i = slots.findIndex((slot) => slot.type === 'card' && slot.name === focused);
+	let litLine = $derived.by((): { left: boolean; ends: LineEnd[] } | undefined => {
+		const i = slots.findIndex((slot) => slot.type !== 'contribution' && slot.name === focused);
 		const slot = slots[i];
+		if (!columns || !slot) return undefined;
+		if (slot.type === 'playlist') return { left: false, ends: yearEnds(slot.playlist, tops[i]) };
 		// A one-off happened at its start, so has nowhere to run to
-		if (!columns || slot?.type !== 'card' || slot.entry.milestone) return undefined;
+		if (slot.type !== 'card' || slot.entry.milestone) return undefined;
 
 		const { entry } = slot;
 		const { end } = entrySpan(entry);
 		return {
 			left: entry.kind === 'work',
-			top: end ? positionOnSpine(markers, monthIndex(end)) : NOW_Y,
-			// Starts a little inside the card, so it comes out from behind its top edge
-			bottom: tops[i] + 10,
-			label: end && `Ended ${formatMonth(end)}`
+			ends: [
+				{
+					y: end ? positionOnSpine(markers, monthIndex(end)) : NOW_Y,
+					// Starts a little inside the card, so it comes out from behind its top edge
+					to: tops[i] + 10,
+					reach: HALF_GUTTER + LINE_INSET,
+					label: end && `Ended ${formatMonth(end)}`
+				}
+			]
 		};
 	});
+
+	/** The end and the beginning of a playlist's year, from the top and bottom of its cover */
+	function yearEnds({ year }: Playlist, rowTop: number): LineEnd[] {
+		const coverTop = rowTop + (PLAYLIST_ROW - COVER) / 2;
+		const coverBottom = coverTop + COVER;
+		const middle = HALF_GUTTER + COVER / 2;
+
+		// Level with the cover, it goes straight across to its side
+		const lineEnd = (y: number, to: number, label?: string): LineEnd =>
+			y > coverTop && y < coverBottom
+				? { y, to: y, reach: HALF_GUTTER, label }
+				: { y, to, reach: middle, label };
+
+		const january = monthIndex(`${Number(year)}-01`);
+		const end = positionOnSpine(markers, january + 12);
+		return [
+			// A year that's still going runs up to Now, which labels it
+			lineEnd(end, coverTop, end === NOW_Y ? undefined : `Dec ${year}`),
+			lineEnd(positionOnSpine(markers, january), coverBottom, `Jan ${year}`)
+		];
+	}
 
 	/**
 	 * Each jam game, a row each down the top of the After hours column: a controller with its
@@ -509,31 +548,32 @@
 		{/each}
 
 		{#if litLine}
-			{@const distance = HALF_GUTTER + LINE_INSET}
-			<span
-				aria-hidden="true"
-				class="absolute z-20 border-l-2 border-dotted border-dream-cream"
-				style:left="calc(50% + {(litLine.left ? -distance : distance) - 1}px)"
-				style:top="{litLine.top}px"
-				style:height="{litLine.bottom - litLine.top}px"
-			></span>
-			<span
-				aria-hidden="true"
-				class="absolute z-20 border-t-2 border-dotted border-dream-cream"
-				style:left={litLine.left ? `calc(50% - ${distance}px)` : '50%'}
-				style:width="{distance}px"
-				style:top="{litLine.top - 1}px"
-			></span>
-			<!-- Where it ended, and when; one still going ends at the Now marker instead -->
-			{#if litLine.label}
+			{#each litLine.ends as { y, to, reach, label }, i (i)}
 				<span
 					aria-hidden="true"
-					class="absolute left-1/2 z-30 -translate-x-1/2 bg-dream-cream px-2 py-1 text-[15px] font-semibold whitespace-nowrap text-dream-navy"
-					style:top="{litLine.top - 15}px"
-				>
-					{litLine.label}
-				</span>
-			{/if}
+					class="absolute z-20 border-l-2 border-dotted border-dream-cream"
+					style:left="calc(50% + {(litLine.left ? -reach : reach) - 1}px)"
+					style:top="{Math.min(y, to)}px"
+					style:height="{Math.abs(to - y)}px"
+				></span>
+				<span
+					aria-hidden="true"
+					class="absolute z-20 border-t-2 border-dotted border-dream-cream"
+					style:left={litLine.left ? `calc(50% - ${reach}px)` : '50%'}
+					style:width="{reach}px"
+					style:top="{y - 1}px"
+				></span>
+				<!-- When it is; one still going ends at the Now marker instead -->
+				{#if label}
+					<span
+						aria-hidden="true"
+						class="absolute left-1/2 z-30 -translate-x-1/2 bg-dream-cream px-2 py-1 text-[15px] font-semibold whitespace-nowrap text-dream-navy"
+						style:top="{y - 15}px"
+					>
+						{label}
+					</span>
+				{/if}
+			{/each}
 		{/if}
 
 		<!-- Game jam games, down the top of the After hours column, joined by a dotted trail.
@@ -715,8 +755,8 @@
 							<img
 								src={image}
 								alt=""
-								width="44"
-								height="44"
+								width={COVER}
+								height={COVER}
 								loading="lazy"
 								class="size-11 shrink-0 object-cover transition-transform duration-150 group-hover:scale-110 group-focus-visible:scale-110 motion-reduce:transition-none"
 							/>
