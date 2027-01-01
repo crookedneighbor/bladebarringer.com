@@ -55,6 +55,6 @@ lines: [
 artistWebsite: https://blackcountrynewroad.com/
 ---
 
-## The pH of my gut microbiome was certainly causing my blues
+> The pH of my gut microbiome was certainly causing my blues
 
 This song is _very_ different from _Good Will Hunting_ on my [2022 playlist](/playlists/2022/good-will-hunting), but I love it all the same.

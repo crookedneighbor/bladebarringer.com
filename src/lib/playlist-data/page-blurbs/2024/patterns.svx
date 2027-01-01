@@ -43,7 +43,7 @@ lines: [
 artistWebsite: https://lauramarling.com/
 ---
 
-## Patterns in repeat
+> Patterns in repeat
 
 I chose a lyric from this song for the title of the playlist. In many ways, 2024 felt like patterns repeating over and over again - but there were new patterns too. And confusing patterns that for the first time made sense.
 

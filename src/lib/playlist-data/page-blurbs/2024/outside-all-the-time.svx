@@ -67,7 +67,7 @@ lines: [
 artistWebsite: https://steveslagg.com/
 ---
 
-## We tried the good life, didn't work
+> We tried the good life, didn't work
 
 I've known Steve Slagg a long time, and he's one of my favorite songwriters.
 

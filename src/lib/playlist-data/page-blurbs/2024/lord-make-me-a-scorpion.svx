@@ -52,7 +52,7 @@ lines: [
 artistWebsite: https://www.creekbedcarter.com/
 ---
 
-## Lord, make me a scorpion
+> Lord, make me a scorpion
 
 [Alyssa](https://bsky.app/profile/alyssakaye.bsky.social) found this song and shared it with me, and within a few listens, I was hooked. Check out the [whole album](https://creekbedcarter.bandcamp.com/album/creekbed-carter).
 

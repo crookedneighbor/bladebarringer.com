@@ -53,7 +53,7 @@ lines: [
 artistWebsite: https://illuminatihotties.bandcamp.com/
 ---
 
-## I wrote a song on your guitar and it sounds like
+> I wrote a song on your guitar and it sounds like
 
 Sometimes you just got to pick up a guitar and write some shit.
 

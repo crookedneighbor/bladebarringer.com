@@ -248,7 +248,7 @@
 				<textarea
 					bind:this={blurbField}
 					class="{fieldClass} min-h-56 leading-relaxed"
-					placeholder="Markdown: ## for a big line, [links](https://…), *emphasis*, and pull quotes from below"
+					placeholder="Markdown: start with > for a lyric (end a line with \ to break it), [links](https://…), *emphasis*, and pull quotes from below"
 					bind:value={draft.blurb}></textarea>
 			</label>
 

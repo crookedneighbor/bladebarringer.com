@@ -78,6 +78,6 @@ lines: [
 artistWebsite: https://www.sabapivot.com/
 ---
 
-## Although I live a wild dream, I am not God
+> Although I live a wild dream, I am not God
 
 I'm a sucker for songs about art and being creative.

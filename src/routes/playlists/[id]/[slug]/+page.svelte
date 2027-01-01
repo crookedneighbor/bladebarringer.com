@@ -78,6 +78,14 @@
 	}
 </script>
 
+<svelte:head>
+	<!-- For the lyric that opens the note -->
+	<link
+		href="https://fonts.googleapis.com/css2?family=Newsreader:ital@1&display=swap"
+		rel="stylesheet"
+	/>
+</svelte:head>
+
 <svelte:window {onkeydown} />
 
 {#snippet neighbor(song: Track, side: 'previous' | 'next')}
@@ -339,7 +347,7 @@
 		overflow-wrap: anywhere;
 	}
 
-	/* The note is markdown: paragraphs, links, maybe a heading, and maybe a quote from a review */
+	/* The note is markdown: maybe a lyric to open, paragraphs, links, and maybe a quote from a review */
 	.note {
 		display: flex;
 		flex-direction: column;
@@ -400,6 +408,28 @@
 	.note :global(blockquote p:last-child) {
 		font-size: 16px;
 		font-weight: 600;
+	}
+
+	/* A quote that opens the note is a lyric, in a serif italic. A review's quote has a
+	   second paragraph saying where it's from, so it's still a clipping if it comes first. */
+	.note > :global(blockquote:first-child:not(:has(p + p))) {
+		margin: 0 0 8px;
+		padding: 0;
+		background: none;
+		box-shadow: none;
+		font-family: 'Newsreader', Georgia, serif;
+		font-size: clamp(32px, 9cqi, 38px);
+		font-style: italic;
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+		color: var(--color-dream-cream);
+		text-wrap: balance;
+		overflow-wrap: break-word;
+	}
+
+	.note > :global(blockquote:first-child:not(:has(p + p)) p) {
+		font-size: inherit;
+		font-weight: 400;
 	}
 
 	@container (min-width: 40rem) {

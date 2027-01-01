@@ -49,7 +49,7 @@ lines: [
 artistWebsite: https://officeculture.bandcamp.com/
 ---
 
-## I don’t want to be the hat guy
+> I don’t want to be the hat guy
 
 Confession: I'm a hat guy.
 

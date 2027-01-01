@@ -61,6 +61,6 @@ lines: [
 artistWebsite: https://geeseband.com/
 ---
 
-## Rolling up the pieces of my life
+> Rolling up the pieces of my life
 
 These guys are weirdos - in the best way. The lead singer's [solo album](https://cameronwinter.bandcamp.com/album/heavy-metal) is also quite good, and it was hard to pick just one song!

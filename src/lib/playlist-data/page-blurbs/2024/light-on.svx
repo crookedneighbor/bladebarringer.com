@@ -53,7 +53,7 @@ lines: [
 artistWebsite: https://dehd.horse/
 ---
 
-## Every day, every night, I will leave a light on
+> Every day, every night, I will leave a light on
 
 My friend [Johnny](https://x.com/colonelzachman) introduced me to this song, so I always think of him when I hear it. 
 

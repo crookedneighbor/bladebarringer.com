@@ -43,8 +43,8 @@ lines: [
 artistWebsite: https://www.wednesday.band/
 ---
 
-## I can walk on water
-## I can raise the dead
+> I can walk on water\
+> I can raise the dead
 
 Wednesday was new to me this year, but I couldn't get this song out of my head.
 

@@ -46,7 +46,7 @@ lines: [
 artistWebsite: https://asherewhite.com/
 ---
 
-## Language is an ocean
-## We are two fish in the hot sun
+> Language is an ocean\
+> We are two fish in the hot sun
 
 Something about the Chicago breakdown just gets me every time. Feels so good to listen to.
