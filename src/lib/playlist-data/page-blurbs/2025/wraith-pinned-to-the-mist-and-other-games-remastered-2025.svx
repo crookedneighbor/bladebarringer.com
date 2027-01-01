@@ -6,6 +6,7 @@ name: Wraith Pinned to the Mist and Other Games (Remastered 2025)
 artist: of Montreal
 album: Wraith Pinned to the Mist and Other Games (Remastered 2025)
 img: /playlist-art/2025/wraith-pinned-to-the-mist-and-other-games-remastered-2025.jpg
+color: "#d55f2c"
 duration: 255663
 explicit: false
 yearReleased: 2005
@@ -56,6 +57,6 @@ lines: [
 artistWebsite: https://www.ofmontreal.net/
 ---
 
-## Let's pretend we don't exist
+> Let's pretend we don't exist
 
 This is an old song, but the remaster was new to me, and I love how weird it is.

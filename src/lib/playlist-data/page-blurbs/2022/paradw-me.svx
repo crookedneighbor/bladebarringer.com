@@ -6,6 +6,7 @@ name: PARAD(w/m)E
 artist: Sylvan Esso
 album: PARAD(w/m)E
 img: /playlist-art/2022/paradw-me.jpg
+color: "#a23103"
 duration: 208669
 explicit: false
 yearReleased: 2018

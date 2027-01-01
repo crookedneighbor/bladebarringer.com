@@ -5,6 +5,7 @@ number: 1
 name: Barley
 artist: Water From Your Eyes
 img: /playlist-art/2024/barley.jpg
+color: "#b63f39"
 duration: 209021
 explicit: true
 yearReleased: 2023
@@ -71,7 +72,7 @@ lines: [
 artistWebsite: https://www.waterfromyoureyes.com/
 ---
 
-## 1, 2, 3, 4 Count Mountains
+> 1, 2, 3, 4 Count Mountains
 
 Early on in the year, my friend [Brian](https://bsky.app/profile/brianloveswords.com) shared a link to the [music video](https://www.youtube.com/watch?v=8tdPKlYTWn4) for this song, and I was immediately hooked. The first few seconds of the song played, and I knew it would land on my 2024 playlist.
 

@@ -6,6 +6,7 @@ name: Mark on You
 artist: The Mountain Goats
 album: Bleed Out
 img: /playlist-art/2022/mark-on-you.jpg
+color: "#f7ee02"
 duration: 141400
 explicit: false
 yearReleased: 2022

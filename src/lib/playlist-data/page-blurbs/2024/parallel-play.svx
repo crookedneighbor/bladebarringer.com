@@ -6,6 +6,7 @@ name: Parallel Play
 artist: Silje Sweets
 album: Like Moss Hugs a Tree
 img: /playlist-art/2024/parallel-play.jpg
+color: "#c4531c"
 duration: 195200
 explicit: false
 yearReleased: 2024
@@ -54,6 +55,6 @@ lines: [
 artistWebsite: https://siljesweets.com/
 ---
 
-## Sometimes love's a terrifying / Chasmic, cliffside hang
+> Sometimes love's a terrifying / Chasmic, cliffside hang
 
 This song was recomended to me by [Steve Slagg](https://bsky.app/profile/steveslagg.bsky.social), another songwriter in the Chicago scene, and it's just immaculate.

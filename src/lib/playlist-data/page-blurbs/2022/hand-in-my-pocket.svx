@@ -6,6 +6,7 @@ name: Hand In My Pocket (feat. Damien Jurado) [feat. Damien Jurado]
 artist: Deep Sea Diver
 album: Hand In My Pocket (feat. Damien Jurado)
 img: /playlist-art/2022/hand-in-my-pocket.jpg
+color: "#e4aeab"
 duration: 252587
 explicit: true
 yearReleased: 2021

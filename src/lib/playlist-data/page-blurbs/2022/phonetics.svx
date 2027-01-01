@@ -6,6 +6,7 @@ name: Phonetics
 artist: Reptar
 album: Oblangle Fizz Y'all
 img: /playlist-art/2022/phonetics.jpg
+color: "#947155"
 artworkFile: /var/folders/hz/b81z68kj4y974yy8_c4_jb780000gn/T/artwork-4awwzQ/artwork.jpg
 duration: 350453
 explicit: true

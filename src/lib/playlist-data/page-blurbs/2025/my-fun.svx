@@ -6,6 +6,7 @@ name: My Fun
 artist: Suki Waterhouse
 album: My Fun
 img: /playlist-art/2025/my-fun.jpg
+color: "#a25947"
 duration: 162291
 explicit: false
 yearReleased: 2024
@@ -63,6 +64,6 @@ lines: [
 artistWebsite: https://sukiwaterhouse.tv/
 ---
 
-## I love my fun
+> I love my fun
 
 I don't know. It's fun.

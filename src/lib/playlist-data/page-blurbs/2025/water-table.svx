@@ -6,6 +6,7 @@ name: Water Table
 artist: Cola
 album: Deep in View
 img: /playlist-art/2025/water-table.jpg
+color: "#178851"
 duration: 243693
 explicit: false
 yearReleased: 2022
@@ -37,7 +38,7 @@ lines: [
 artistWebsite: https://cola.band/
 ---
 
-## I think I'm doing alright
-## I don't need additional lives
+> I think I'm doing alright\
+> I don't need additional lives
 
 I don't know what it is about this chill song. I just love listening to it.

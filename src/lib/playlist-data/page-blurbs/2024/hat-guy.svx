@@ -6,6 +6,7 @@ name: Hat Guy
 artist: Office Culture
 album: Enough
 img: /playlist-art/2024/hat-guy.jpg
+color: "#316bd9"
 duration: 271200
 explicit: false
 yearReleased: 2024
@@ -49,7 +50,7 @@ lines: [
 artistWebsite: https://officeculture.bandcamp.com/
 ---
 
-## I don’t want to be the hat guy
+> I don’t want to be the hat guy
 
 Confession: I'm a hat guy.
 

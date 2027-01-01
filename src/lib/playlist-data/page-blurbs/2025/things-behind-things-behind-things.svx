@@ -6,6 +6,7 @@ name: THINGS BEHIND THINGS BEHIND THINGS
 artist: Bon Iver
 album: SABLE, fABLE
 img: /playlist-art/2025/things-behind-things-behind-things.jpg
+color: "#fe947e"
 duration: 200589
 explicit: false
 yearReleased: 2024
@@ -41,6 +42,6 @@ lines: [
 artistWebsite: https://boniver.org/
 ---
 
-## rings within rings within rings
+> rings within rings within rings
 
 This hypnotic song felt like the perfect ending to the year.

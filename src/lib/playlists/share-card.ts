@@ -1,20 +1,27 @@
-// The pictures that show when a page is shared. A song's has its number, name
-// and artist, and its cover; a playlist's has its cover, year and title, and
-// every song's cover. Laid out here without the DOM, so they can be tested,
+// The pictures that show when a page is shared, made to look like the pages. A
+// song's has its cover, and its number, name and artist on the cover's color; a
+// playlist's has its cover, year and title, and every song's color and cover. Laid out here without the DOM, so they can be tested,
 // then drawn on a canvas in the browser.
 
-import { playlistTitle, type Track } from './playlist';
+import { pageColors } from './page-colors';
+import { playlistTitle, splitTrackName, type Track } from './playlist';
 
 /**
  * Bumped when the design changes, so every saved picture counts as out of
  * date and is made again
  */
-export const CARD_VERSION = 1;
+export const CARD_VERSION = 2;
 
 /** The size of the picture, laid out in these units and saved at twice the size */
 export const CARD = { width: 1200, height: 630, scale: 2 };
 
-const COLORS = { navy: '#1f285d', teal: '#4b849a', mint: '#98d8b1', cream: '#ecf2cb' };
+const COLORS = {
+	navy: '#1f285d',
+	teal: '#4b849a',
+	mint: '#98d8b1',
+	cream: '#ecf2cb',
+	deep: '#31667b'
+};
 const FONT = "'Inter Tight', system-ui, sans-serif";
 
 /** Everything on the picture */
@@ -24,13 +31,15 @@ export type ShareCard = {
 	name: string;
 	artist: string;
 	img: string;
+	/** The song's page colors */
+	colors: { background: string; ink: string };
 	/** The playlist's slug, for the address at the bottom */
 	playlist: string;
 };
 
 /** What goes on a song's picture */
 export function shareCardFor(
-	track: Pick<Track, 'number' | 'name' | 'artist' | 'img'>,
+	track: Pick<Track, 'number' | 'name' | 'artist' | 'img' | 'color' | 'colorOverride'>,
 	playlist: string
 ): ShareCard {
 	return {
@@ -39,6 +48,7 @@ export function shareCardFor(
 		name: track.name,
 		artist: track.artist,
 		img: track.img,
+		colors: pageColors(track),
 		playlist
 	};
 }
@@ -51,6 +61,8 @@ export function cardKey(card: ShareCard) {
 		card.name,
 		card.artist,
 		card.img,
+		card.colors.background,
+		card.colors.ink,
 		card.playlist
 	]);
 }
@@ -64,25 +76,36 @@ export type PlaylistCard = {
 	img: string;
 	/** Every song's cover, in the playlist's order */
 	covers: string[];
+	/** Every song's page color, in the same order */
+	colors: string[];
 };
 
 /** What goes on a playlist's picture */
 export function playlistCardFor(
 	playlist: { slug: string; name: string; image: string },
-	tracks: Pick<Track, 'number' | 'img'>[]
+	tracks: Pick<Track, 'number' | 'img' | 'color' | 'colorOverride'>[]
 ): PlaylistCard {
+	const inOrder = tracks.toSorted((a, b) => a.number - b.number);
 	return {
 		version: CARD_VERSION,
 		playlist: playlist.slug,
 		name: playlist.name,
 		img: playlist.image,
-		covers: tracks.toSorted((a, b) => a.number - b.number).map((track) => track.img)
+		covers: inOrder.map((track) => track.img),
+		colors: inOrder.map((track) => pageColors(track).background)
 	};
 }
 
 /** The same for the same picture, so a saved picture can be checked against the playlist */
 export function playlistCardKey(card: PlaylistCard) {
-	return JSON.stringify([card.version, card.playlist, card.name, card.img, card.covers]);
+	return JSON.stringify([
+		card.version,
+		card.playlist,
+		card.name,
+		card.img,
+		card.covers,
+		card.colors
+	]);
 }
 
 /** How wide some text is, at a size and weight */
@@ -97,22 +120,27 @@ type Picture = Box & { src: string };
 /** Where everything goes, in the picture's units, with text placed by its top */
 export type CardLayout = { texts: Text[]; rects: Rect[]; pictures: Picture[] };
 
-const MARGIN = 64;
-const COVER = { size: 470, shadow: 14 };
-const GAP = 56;
-const NUMBER = { size: 40, weight: 600 };
-const TITLE = { size: 76, least: 48, weight: 600, lineHeight: 1.08, maxLines: 3 };
+const MARGIN = 56;
+const COVER = { size: CARD.height - MARGIN * 2 };
+/** Where the right side starts, as far from the cover as the cover is from the edge */
+const SPLIT = MARGIN * 2 + COVER.size;
+/** Between the edge of a song's color and its text */
+const SIDE = 48;
+const NUMBER = { size: 34, weight: 500 };
+const TITLE = { size: 84, least: 46, weight: 500, lineHeight: 1.02, maxLines: 3 };
+const DETAIL = { size: 24, weight: 500 };
 const ARTIST = { size: 34, weight: 500 };
 const FOOTER = { size: 22, weight: 500, square: 12 };
 const EYEBROW = { size: 22, weight: 600 };
-const PLAYLIST_TITLE = { size: 56, least: 36, weight: 600, lineHeight: 1.08, maxLines: 2 };
-const GRID = { gap: 8 };
+const PLAYLIST_TITLE = { size: 64, least: 40, weight: 500, lineHeight: 1.04, maxLines: 2 };
+/** A song on a playlist's picture, and the gap between its color and its cover */
+const TILE = { gap: 8, split: 4, aspect: 1.6 };
 
-/** Breaks text into lines no wider than `width`, between words; a word too long for one line has one to itself */
+/** Breaks text into lines no wider than `width`, between words (but not at non-breaking spaces); a word too long for one line has one to itself */
 export function wrapText(text: string, width: number, measure: (text: string) => number): string[] {
 	const rows: string[] = [];
 	let row = '';
-	for (const word of text.split(/\s+/).filter(Boolean)) {
+	for (const word of text.split(/[^\S\u00a0]+/).filter(Boolean)) {
 		const longer = row ? `${row} ${word}` : word;
 		if (row && measure(longer) > width) {
 			rows.push(row);
@@ -149,24 +177,24 @@ function atMost(rows: string[], count: number, width: number, measure: (text: st
 	return kept;
 }
 
-/** The cover, square in the middle of the picture's height, with the site's offset shadow */
-function placeCover(x: number, src: string, rects: Rect[], pictures: Picture[]) {
+/** The cover, square in the middle of the picture's height */
+function placeCover(x: number, src: string): Picture {
 	const y = (CARD.height - COVER.size) / 2;
-	rects.push({
-		x: x + COVER.shadow,
-		y: y + COVER.shadow,
-		width: COVER.size,
-		height: COVER.size,
-		color: COLORS.teal
-	});
-	pictures.push({ src, x, y, width: COVER.size, height: COVER.size });
+	return { src, x, y, width: COVER.size, height: COVER.size };
 }
 
 /** The address at the bottom, after the site's three squares; gives the top of the address */
-function placeFooter(left: number, playlist: string, texts: Text[], rects: Rect[]) {
+function placeFooter(
+	left: number,
+	playlist: string,
+	color: string,
+	squares: string[],
+	texts: Text[],
+	rects: Rect[]
+) {
 	const footerY = CARD.height - MARGIN - FOOTER.size;
 	const squareY = footerY + (FOOTER.size - FOOTER.square) / 2 + 1;
-	[COLORS.navy, COLORS.teal, COLORS.mint].forEach((color, index) => {
+	squares.forEach((color, index) => {
 		rects.push({
 			x: left + index * FOOTER.square,
 			y: squareY,
@@ -177,39 +205,41 @@ function placeFooter(left: number, playlist: string, texts: Text[], rects: Rect[
 	});
 	texts.push({
 		text: `bladebarringer.com/playlists/${playlist}`,
-		x: left + FOOTER.square * 3 + 14,
+		x: left + FOOTER.square * squares.length + 14,
 		y: footerY,
 		size: FOOTER.size,
 		weight: FOOTER.weight,
-		color: COLORS.navy
+		color
 	});
 	return footerY;
 }
 
 /**
- * Where everything on the picture goes: the cover on the right, with the
- * site's offset shadow; on the left the number, the name (smaller, and over a
- * few lines, if it's long) and the artist, in the middle of the space above the
- * address at the bottom
+ * Where everything on a song's picture goes, like its page: the cover on cream
+ * on the left; on the right, on the cover's color, the number, the name
+ * (smaller, and over a few lines, if it's long), who's featured and the artist,
+ * with the address at the bottom
  */
 export function layoutCard(card: ShareCard, measure: Measure): CardLayout {
+	const { background, ink } = card.colors;
 	const texts: Text[] = [];
 	const rects: Rect[] = [
-		{ x: 0, y: 0, width: CARD.width, height: CARD.height, color: COLORS.cream }
+		{ x: 0, y: 0, width: CARD.width, height: CARD.height, color: COLORS.cream },
+		{ x: SPLIT, y: 0, width: CARD.width - SPLIT, height: CARD.height, color: background }
 	];
+	const pictures = [placeCover(MARGIN, card.img)];
 
-	const pictures: Picture[] = [];
-	const coverX = CARD.width - MARGIN - COVER.size;
-	placeCover(coverX, card.img, rects, pictures);
+	const left = SPLIT + SIDE;
+	const width = CARD.width - MARGIN - left;
+	// The squares in the text's color, fading, since the site's own might not show here
+	placeFooter(left, card.playlist, ink, [ink, `${ink}99`, `${ink}55`], texts, rects);
 
-	const left = MARGIN;
-	const width = coverX - GAP - left;
-
-	const footerY = placeFooter(left, card.playlist, texts, rects);
-
+	const { title, detail } = splitTrackName(card.name);
+	// A bracket with a space inside it, like "( I", stays with its word
+	const unbroken = title.replace(/([([]) /g, '$1\u00a0').replace(/ ([)\]])/g, '\u00a0$1');
 	let titleSize = TITLE.size;
 	const titleRows = (size: number) =>
-		wrapText(card.name, width, (text) => measure(text, size, TITLE.weight));
+		wrapText(unbroken, width, (text) => measure(text, size, TITLE.weight));
 	// Smaller until it fits on two lines, with every word on it, or as small as it goes
 	const tooBig = (rows: string[]) =>
 		rows.length > 2 || rows.some((row) => measure(row, titleSize, TITLE.weight) > width);
@@ -223,55 +253,53 @@ export function layoutCard(card: ShareCard, measure: Measure): CardLayout {
 		ellipsize(row, width, measureTitle)
 	);
 
-	const numberHeight = NUMBER.size * 1.2 + 14;
-	const nameHeight = nameRows.length * titleSize * TITLE.lineHeight;
-	const artistGap = 14;
-	const height = numberHeight + nameHeight + artistGap + ARTIST.size;
-	const top = (CARD.height - COVER.size) / 2;
-	let y = top + (footerY - top - height) / 2;
+	let y = MARGIN;
+	/** Over two lines if it's long, and cut short if that's not enough, then room under it */
+	const addText = (
+		text: string,
+		{ size, weight }: { size: number; weight: number },
+		gap: number
+	) => {
+		const measureText = (part: string) => measure(part, size, weight);
+		const rows = atMost(wrapText(text, width, measureText), 2, width, measureText);
+		for (const row of rows) {
+			texts.push({
+				text: ellipsize(row, width, measureText),
+				x: left,
+				y,
+				size,
+				weight,
+				color: ink
+			});
+			y += size * 1.2;
+		}
+		y += gap;
+	};
 
-	texts.push({
-		text: `No. ${card.number}`,
-		x: left,
-		y,
-		size: NUMBER.size,
-		weight: NUMBER.weight,
-		color: COLORS.teal
-	});
-	y += numberHeight;
+	addText(`No. ${card.number}`, NUMBER, 18);
 	for (const row of nameRows) {
-		texts.push({
-			text: row,
-			x: left,
-			y,
-			size: titleSize,
-			weight: TITLE.weight,
-			color: COLORS.navy
-		});
+		texts.push({ text: row, x: left, y, size: titleSize, weight: TITLE.weight, color: ink });
 		y += titleSize * TITLE.lineHeight;
 	}
-	y += artistGap;
-	texts.push({
-		text: ellipsize(`by ${card.artist}`, width, (text) =>
-			measure(text, ARTIST.size, ARTIST.weight)
-		),
-		x: left,
-		y,
-		size: ARTIST.size,
-		weight: ARTIST.weight,
-		color: COLORS.teal
-	});
+	y += 14;
+	if (detail) {
+		addText(detail, DETAIL, 8);
+	}
+	addText(`by ${card.artist}`, ARTIST, 0);
 
 	return { texts, rects, pictures };
 }
 
-/** The most columns and rows of `count` squares that fit `width` by `height`, with the biggest squares */
-export function gridFor(count: number, width: number, height: number, gap: number) {
+/**
+ * The columns and rows of `count` tiles that fit `width` by `height` with the
+ * biggest tiles, each at least `aspect` times as wide as it's tall; `size` is how tall
+ */
+export function gridFor(count: number, width: number, height: number, gap: number, aspect = 1) {
 	let best = { columns: 1, rows: count, size: 0 };
 	for (let columns = 1; columns <= count; columns++) {
 		const rows = Math.ceil(count / columns);
 		const size = Math.min(
-			(width - gap * (columns - 1)) / columns,
+			(width - gap * (columns - 1)) / columns / aspect,
 			(height - gap * (rows - 1)) / rows
 		);
 		if (size > best.size) {
@@ -282,38 +310,36 @@ export function gridFor(count: number, width: number, height: number, gap: numbe
 }
 
 /**
- * Where everything on a playlist's picture goes: its cover on the left, with
- * the site's offset shadow, as on its page; on the right the year and number
- * of songs, the title (smaller, and over two lines, if it's long), every
- * song's cover in as big a grid as fits, and the address at the bottom
+ * Where everything on a playlist's picture goes: its cover on the left; on the
+ * right the year and number of songs, the title (smaller, and over two lines,
+ * if it's long), the songs, and the address at the bottom. Each song is a small
+ * version of its row on the playlist's page: a band of its color, then its
+ * cover, running off to the picture's right edge.
  */
 export function layoutPlaylistCard(card: PlaylistCard, measure: Measure): CardLayout {
 	const texts: Text[] = [];
 	const rects: Rect[] = [
 		{ x: 0, y: 0, width: CARD.width, height: CARD.height, color: COLORS.cream }
 	];
-	const pictures: Picture[] = [];
-	placeCover(MARGIN, card.img, rects, pictures);
+	const pictures = [placeCover(MARGIN, card.img)];
 
-	const left = MARGIN + COVER.size + GAP;
+	const left = SPLIT;
 	const width = CARD.width - MARGIN - left;
 	const { year, title } = playlistTitle(card.name);
 	const songs = `${card.covers.length} ${card.covers.length === 1 ? 'song' : 'songs'}`;
 
 	let y = MARGIN;
 	texts.push({
-		text: ellipsize(
-			year ? `${year} · ${songs}`.toUpperCase() : songs.toUpperCase(),
-			width,
-			(text) => measure(text, EYEBROW.size, EYEBROW.weight)
+		text: ellipsize(year ? `${year} · ${songs}` : songs, width, (text) =>
+			measure(text, EYEBROW.size, EYEBROW.weight)
 		),
 		x: left,
 		y,
 		size: EYEBROW.size,
 		weight: EYEBROW.weight,
-		color: COLORS.teal
+		color: COLORS.deep
 	});
-	y += EYEBROW.size * 1.2 + 14;
+	y += EYEBROW.size * 1.2 + 12;
 
 	let titleSize = PLAYLIST_TITLE.size;
 	const titleRows = (size: number) =>
@@ -337,23 +363,39 @@ export function layoutPlaylistCard(card: PlaylistCard, measure: Measure): CardLa
 		y += titleSize * PLAYLIST_TITLE.lineHeight;
 	}
 
-	const footerY = placeFooter(left, card.playlist, texts, rects);
+	const footerY = placeFooter(
+		left,
+		card.playlist,
+		COLORS.navy,
+		[COLORS.navy, COLORS.teal, COLORS.mint],
+		texts,
+		rects
+	);
 
-	// The songs' covers, between the title and the address
+	// The songs, between the title and the address
 	if (card.covers.length > 0) {
 		const top = y + 24;
 		const room = footerY - 28 - top;
-		const grid = gridFor(card.covers.length, width, room, GRID.gap);
-		const gridHeight = grid.rows * grid.size + (grid.rows - 1) * GRID.gap;
-		const gridTop = top + (room - gridHeight) / 2;
+		const across = CARD.width - left;
+		const grid = gridFor(card.covers.length, across, room, TILE.gap, TILE.aspect);
+		const tileWidth = (across - TILE.gap * (grid.columns - 1)) / grid.columns;
+		const gridHeight = grid.rows * grid.size + (grid.rows - 1) * TILE.gap;
+		const gridTop = Math.round(top + (room - gridHeight) / 2);
 		card.covers.forEach((src, index) => {
-			pictures.push({
-				src,
-				x: left + (index % grid.columns) * (grid.size + GRID.gap),
-				y: gridTop + Math.floor(index / grid.columns) * (grid.size + GRID.gap),
-				width: grid.size,
-				height: grid.size
+			const column = index % grid.columns;
+			// whole units, so their edges are sharp and the last column ends at the picture's edge
+			const x = Math.round(left + column * (tileWidth + TILE.gap));
+			const right = Math.round(left + column * (tileWidth + TILE.gap) + tileWidth);
+			const y = gridTop + Math.floor(index / grid.columns) * (grid.size + TILE.gap);
+			const coverX = right - grid.size;
+			rects.push({
+				x,
+				y,
+				width: coverX - TILE.split - x,
+				height: grid.size,
+				color: card.colors[index]
 			});
+			pictures.push({ src, x: coverX, y, width: grid.size, height: grid.size });
 		});
 	}
 
@@ -428,7 +470,7 @@ async function render(
 	drawn = new Map<string, Loaded>()
 ) {
 	await Promise.all(
-		[NUMBER, TITLE, ARTIST, FOOTER, EYEBROW, PLAYLIST_TITLE].map(({ weight }) =>
+		[NUMBER, TITLE, DETAIL, ARTIST, FOOTER, EYEBROW, PLAYLIST_TITLE].map(({ weight }) =>
 			document.fonts.load(fontFor(20, weight))
 		)
 	);

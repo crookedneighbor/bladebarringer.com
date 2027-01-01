@@ -6,6 +6,7 @@ name: Albatross
 artist: English Teacher
 album: This Could Be Texas
 img: /playlist-art/2024/albatross.jpg
+color: "#8b6a25"
 duration: 194456
 explicit: false
 yearReleased: 2024
@@ -34,7 +35,7 @@ lines: [
 artistWebsite: https://englishteacherband.com/
 ---
 
-## I stared at the sun and she stared right back
+> I stared at the sun and she stared right back
 
 I enjoyed the whole album this song is on, [This Could Be Texas](https://englishteacher.bandcamp.com/album/this-could-be-texas). Highly recomend listening to it in its entirety.
 

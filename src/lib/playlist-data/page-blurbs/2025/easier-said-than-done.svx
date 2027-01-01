@@ -6,6 +6,7 @@ name: Easier Said Than Done
 artist: Pool Kids
 album: Easier Said Than Done
 img: /playlist-art/2025/easier-said-than-done.jpg
+color: "#aea87a"
 duration: 185905
 explicit: true
 yearReleased: 2025
@@ -72,6 +73,6 @@ lines: [
 artistWebsite: https://www.poolkidsband.com/
 ---
 
-## If only I could let go, it's easier said than done
+> If only I could let go, it's easier said than done
 
 [The Mountain Goats](https://www.mountain-goats.com/) recommended this album and I fell in love with the first song right away - even the part that sounds like a car alarm at the end, I have fond affection for.

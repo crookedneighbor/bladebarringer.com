@@ -6,6 +6,7 @@ name: Light On
 artist: Dehd
 album: Poetry
 img: /playlist-art/2024/light-on.jpg
+color: "#722cc6"
 duration: 233463
 explicit: false
 yearReleased: 2024
@@ -53,7 +54,7 @@ lines: [
 artistWebsite: https://dehd.horse/
 ---
 
-## Every day, every night, I will leave a light on
+> Every day, every night, I will leave a light on
 
 My friend [Johnny](https://x.com/colonelzachman) introduced me to this song, so I always think of him when I hear it. 
 

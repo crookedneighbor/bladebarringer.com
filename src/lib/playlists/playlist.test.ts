@@ -7,6 +7,7 @@ import {
 	lyricsText,
 	parseAppleMusicLink,
 	pullQuote,
+	splitTrackName,
 	trackDirection,
 	youTubeMusicURL
 } from './playlist';
@@ -44,6 +45,24 @@ describe('youTubeMusicURL', () => {
 		expect(youTubeMusicURL({ name: 'Light On', artist: 'Dehd' })).toBe(
 			'https://music.youtube.com/search?q=Dehd%20Light%20On'
 		);
+	});
+});
+
+describe('splitTrackName', () => {
+	it('takes off who is featured and remasters', () => {
+		expect(splitTrackName('Theme (feat. Jarrett Gilgore, Kafari & Bobbie Johnston)')).toEqual({
+			title: 'Theme',
+			detail: '(feat. Jarrett Gilgore, Kafari & Bobbie Johnston)'
+		});
+		expect(splitTrackName('Wraith Pinned to the Mist (Remastered 2025)')).toEqual({
+			title: 'Wraith Pinned to the Mist',
+			detail: '(Remastered 2025)'
+		});
+	});
+
+	it('keeps other names whole, brackets and all', () => {
+		const name = '..THUS IS WHY ( I DON’T SPRING 4 LOVE )';
+		expect(splitTrackName(name)).toEqual({ title: name, detail: '' });
 	});
 });
 

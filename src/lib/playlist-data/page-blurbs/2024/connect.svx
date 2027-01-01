@@ -57,7 +57,7 @@ lines: [
 artistWebsite: https://vampireweekend.com/
 ---
 
-## I know once it's lost, it's never found
+> I know once it's lost, it's never found
 
 Vampire Weekend put out a [great album this year](https://vampireweekend.store/collections/frontpage/products/only-god-was-above-us-cd), and there are many songs from it I enjoyed. It was a difficult choice between this one and [Classical](https://music.apple.com/us/album/classical/1728945682?i=1728945686).
 

@@ -6,6 +6,7 @@ name: I Missed the Bus Man
 artist: Jonny's Day Out
 album: Please excuse our mess
 img: /playlist-art/2024/i-missed-the-bus-man.jpg
+color: "#cc9368"
 duration: 218491
 explicit: true
 yearReleased: 2023
@@ -74,7 +75,7 @@ lines: [
 artistWebsite: https://jonnysdayout.bandcamp.com/
 ---
 
-## I hate everything but you
+> I hate everything but you
 
 This song sounds like a group of friends who know how to find fun in any situation.
 

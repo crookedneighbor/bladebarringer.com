@@ -6,6 +6,7 @@ name: Future Seer
 artist: Tyson Motsenbocker
 album: Modern Worries
 img: /playlist-art/2025/future-seer.jpg
+color: "#d0c06c"
 duration: 241240
 explicit: false
 yearReleased: 2025
@@ -40,6 +41,6 @@ lines: [
 artistWebsite: https://www.tysonmotsenbocker.com/
 ---
 
-## I hate these scary movies, I hate them all
+> I hate these scary movies, I hate them all
 
 I love this little short story in a 4 minute song. There's probably a lot of these kinds of songs on my playlists throughout the years.

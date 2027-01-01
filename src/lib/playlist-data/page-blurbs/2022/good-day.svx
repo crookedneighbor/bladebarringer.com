@@ -6,6 +6,7 @@ name: Good Day
 artist: Bombay Bicycle Club
 album: Everything Else Has Gone Wrong
 img: /playlist-art/2022/good-day.jpg
+color: "#f5e68c"
 duration: 232080
 explicit: false
 yearReleased: 2020

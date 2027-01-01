@@ -6,6 +6,7 @@ name: Straight Line Was a Lie
 artist: The Beths
 album: Straight Line Was a Lie
 img: /playlist-art/2025/straight-line-was-a-lie.jpg
+color: "#56a5c8"
 duration: 244840
 explicit: false
 yearReleased: 2025
@@ -53,6 +54,6 @@ lines: [
 artistWebsite: https://thebeths.com/
 ---
 
-## Guess I'll take the long way
+> Guess I'll take the long way
 
 The Beths are so fun. Discovered them the year before and the songwriting is great, but the harmony of the whole band playing together is matchless.

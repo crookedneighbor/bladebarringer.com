@@ -35,6 +35,7 @@ The script to set up a new playlist page does a bunch of things.
 1. Creates a `.svx` file for the playlist and each of the tracks
 1. Finds each song on Apple Music (with the iTunes Search API) for its link, artwork and explicit tag. Songs it can't find get their artwork from the Music app instead
 1. Imports the lyrics from [LRCLIB](https://lrclib.net)
+1. Picks a color from each song's cover for its page (`color` in its `.svx`). Covers in black and white get one of the site's colors instead
 1. Populates buy links and the embedded player from Bandcamp
 
 It needs no accounts or keys. macOS asks once for permission to control Music.
@@ -51,7 +52,7 @@ node ./scripts/populate-playlist.js
 
 ### Filling in a playlist
 
-With the dev server running (`npm run dev`), open the playlist's page (for instance, [/playlists/2025](http://localhost:5173/playlists/2025)) and press **Edit playlist** in the bottom left. A panel down the side edits whichever page is open, and the page follows along as you type. On the playlist's page, it's the name, description and intro, and each song in the list is marked with what it still needs. On a song's page, it's the blurb (start a line with `##` to make it big, with links that search for reviews to quote, and a way to insert pull quotes), and the artist's website, buy link, Apple Music link and the explicit tag. It saves straight into the `.svx` files (⌘S works), and stays on as you move between songs.
+With the dev server running (`npm run dev`), open the playlist's page (for instance, [/playlists/2025](http://localhost:5173/playlists/2025)) and press **Edit playlist** in the bottom left. A panel down the side edits whichever page is open, and the page follows along as you type. On the playlist's page, it's the name, description and intro, and each song in the list is marked with what it still needs. On a song's page, it's the blurb (start a line with `##` to make it big, with links that search for reviews to quote, and a way to insert pull quotes), and the artist's website, buy link, Apple Music link, the explicit tag, and the page's color (to use another than the one from its cover). It saves straight into the `.svx` files (⌘S works), and stays on as you move between songs.
 
 **Generate Playlist Cover**, on the playlist's page, makes a cover from the songs' artwork and the playlist's name. Start from a preset, then adjust how the artwork is blended or put side by side, where the title goes, and its colors and border, or shuffle the songs. Saving writes it to `static/playlist-covers/<slug>-generated.jpg`, with its settings in the playlist's `index.svx` so it can be adjusted later. It never writes over a cover made by hand, and you can go back to that one. Bump `COVER_VERSION` in `src/lib/playlists/cover.ts` after changing how covers are drawn.
 

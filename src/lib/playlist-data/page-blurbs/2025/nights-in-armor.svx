@@ -6,6 +6,7 @@ name: Nights in Armor
 artist: Water From Your Eyes
 album: It's a Beautiful Place
 img: /playlist-art/2025/nights-in-armor.jpg
+color: "#264d9f"
 duration: 189650
 explicit: false
 yearReleased: 2025
@@ -40,6 +41,6 @@ lines: [
 artistWebsite: https://www.waterfromyoureyes.com/
 ---
 
-## I just wanna fight you 'cause I'm tired
+> I just wanna fight you 'cause I'm tired
 
 Once again, Water From Your Eyes has won my heart. Just like [Barley](/playlists/2024/barley) last year, I love the sound of them.

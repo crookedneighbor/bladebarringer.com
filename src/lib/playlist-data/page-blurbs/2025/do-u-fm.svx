@@ -6,6 +6,7 @@ name: Do U FM
 artist: Eliza Niemi
 album: Progress Bakery
 img: /playlist-art/2025/do-u-fm.jpg
+color: "#98aad5"
 duration: 103013
 explicit: false
 yearReleased: 2025
@@ -37,6 +38,6 @@ lines: [
 artistWebsite: https://elizaniemi.bandcamp.com/
 ---
 
-## Why’d they move the rock to the other side
+> Why’d they move the rock to the other side
 
 The quiet poeticism of this record took me off guard. Probably my favorite individual song from this playlist.

@@ -2,38 +2,76 @@
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 
 	let { data } = $props();
-	let { playlists } = $derived(data);
+	let { playlists, intros } = $derived(data);
 </script>
 
-<SiteShell>
-	{#snippet hero()}
-		<div class="flex flex-col gap-5 pb-14">
-			<h1 class="text-[clamp(44px,5.2vw,72px)] leading-[1.02] font-medium tracking-[-0.03em]">
-				Playlists
-			</h1>
-		</div>
-	{/snippet}
+<svelte:head>
+	<!-- For the intros -->
+	<link
+		href="https://fonts.googleapis.com/css2?family=Newsreader:ital@0;1&display=swap"
+		rel="stylesheet"
+	/>
+</svelte:head>
 
-	<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-12">
-		{#each playlists as playlist (playlist.slug)}
-			<li>
-				<a href={playlist.permalink} class="group flex flex-col gap-5 no-underline">
+<SiteShell tone="light">
+	{#snippet hero()}
+		<h1 class="-mt-4 mb-14 text-[clamp(48px,7vw,96px)] leading-none font-medium tracking-[-0.03em]">
+			Playlists
+		</h1>
+
+		<ul>
+			{#each playlists as playlist (playlist.slug)}
+				{@const Intro = intros[playlist.slug]}
+				<!-- The title's link covers the whole row, under any links in the intro -->
+				<li
+					class="group relative flex flex-wrap items-start gap-x-14 gap-y-7 border-t-2 border-dream-navy py-11"
+				>
 					<img
-						class="aspect-square w-full shadow-[10px_10px_0_var(--color-dream-teal)]"
+						class="aspect-square w-[300px] max-w-full"
 						src={playlist.image}
 						alt=""
 						style:view-transition-name="Art-{playlist.slug}"
 					/>
-					<span class="flex flex-col gap-1">
-						<span
-							class="text-2xl font-medium decoration-dream-mint decoration-2 underline-offset-4 group-hover:underline"
+					<div class="flex min-w-0 flex-[1_1_440px] flex-col gap-3.5">
+						<p class="text-[17px] font-semibold text-dream-deep">{playlist.year}</p>
+						<h2
+							class="text-[clamp(36px,4.6vw,62px)] leading-[1.02] font-medium tracking-[-0.03em] text-balance"
 						>
-							{playlist.name}
-						</span>
-						<span class="text-[15px] text-dream-mint">{playlist.description}</span>
-					</span>
-				</a>
-			</li>
-		{/each}
-	</ul>
+							<a
+								href={playlist.permalink}
+								class="decoration-3 underline-offset-[6px] group-hover:underline after:absolute after:inset-0"
+							>
+								{playlist.title}
+							</a>
+						</h2>
+						<div class="intro max-w-[33em] text-[22px] leading-[1.45]">
+							{#if Intro}
+								<Intro />
+							{:else}
+								<p>{playlist.description}</p>
+							{/if}
+						</div>
+					</div>
+				</li>
+			{/each}
+		</ul>
+	{/snippet}
 </SiteShell>
+
+<style>
+	.intro {
+		font-family: 'Newsreader', Georgia, serif;
+	}
+
+	.intro :global(p + p) {
+		margin-top: 1em;
+	}
+
+	.intro :global(a) {
+		position: relative;
+		text-decoration: underline;
+		text-decoration-color: var(--color-dream-teal);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 4px;
+	}
+</style>

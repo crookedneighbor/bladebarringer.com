@@ -7,6 +7,8 @@
 	--color-dream-teal: #4b849a;
 	--color-dream-mint: #98d8b1;
 	--color-dream-cream: #ecf2cb;
+	/* The teal, dark enough for small text on the cream */
+	--color-dream-deep: #31667b;
 }
 
 /* A phone on its side: too short to see the whole playground at the usual sizes */

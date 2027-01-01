@@ -6,6 +6,7 @@ name: Sweet Tooth
 artist: Maya Hawke
 album: MOSS
 img: /playlist-art/2023/sweet-tooth.jpg
+color: "#d85246"
 duration: 221082
 explicit: false
 yearReleased: 2022

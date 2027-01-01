@@ -6,6 +6,7 @@ name: Zoo (Home Recording)
 artist: Connie Shi
 album: Zoo (Home Recording)
 img: /playlist-art/2023/zoo-home-recording.jpg
+color: "#b79363"
 duration: 114756
 explicit: false
 yearReleased: 2020

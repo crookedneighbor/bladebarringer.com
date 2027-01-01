@@ -6,6 +6,7 @@ name: Feline Wave Race
 artist: Nap Eyes
 album: The Neon Gate
 img: /playlist-art/2024/feline-wave-race.jpg
+color: "#5a3986"
 duration: 370879
 explicit: false
 yearReleased: 2024
@@ -73,7 +74,7 @@ lines: [
 artistWebsite: https://www.napeyes.com/
 ---
 
-## That cat, that cat, that cat.
+> That cat, that cat, that cat.
 
 I don't know what it is about this song. It's dreamy, spacey, nostalgic. I feel peaceful when it's on.
 

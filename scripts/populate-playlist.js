@@ -4,6 +4,7 @@ import { lookupTrack } from './bandcamp/lookup-track.js';
 import { existsSync, createWriteStream, mkdirSync, copyFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { readSVX, writeSVX } from '../src/lib/server/svx-file.js';
+import { coverColor } from '../src/lib/server/cover-color.js';
 import { getLyrics } from './lrclib/lyrics.js';
 import { Readable } from 'node:stream';
 import { finished } from 'node:stream/promises';
@@ -60,8 +61,9 @@ TODO`;
 				// overwrite these fields
 				// becaue we may have made manual edits to these
 				// props after the initial sync
-				// these can be undefined, for songs that aren't on Bandcamp or Apple Music
-				for (const key of ['buyLink', 'bandcampID', 'appleMusicLink']) {
+				// these can be undefined, for songs that aren't on Bandcamp or Apple Music, or
+				// whose covers are black and white
+				for (const key of ['buyLink', 'bandcampID', 'appleMusicLink', 'color', 'colorOverride']) {
 					if (metadata[key]) {
 						track[key] = metadata[key];
 					}
@@ -83,6 +85,8 @@ TODO`;
 					track.bandcampID = bandcampTrack.id;
 				}
 
+				// found once its cover's saved, but it goes before the lyrics in the file
+				track.color = undefined;
 				const lyrics = await getLyrics(track);
 				track.lines = lyrics ?? [];
 
@@ -97,6 +101,7 @@ TODO`;
 					});
 				}
 				track.img = `/playlist-art/${playlist.slug}/${track.id}.jpg`;
+				track.color = coverColor(trackArtPath);
 			}
 			writeSVX(pathToFile, pageData, track);
 		})

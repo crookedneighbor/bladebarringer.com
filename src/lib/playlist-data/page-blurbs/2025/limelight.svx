@@ -6,6 +6,7 @@ name: Limelight
 artist: Tune-Yards
 album: Better Dreaming
 img: /playlist-art/2025/limelight.jpg
+color: "#1a4d97"
 duration: 228093
 explicit: true
 yearReleased: 2025
@@ -97,6 +98,6 @@ lines: [
 artistWebsite: https://tune-yards.com/
 ---
 
-## Seven years until the jubilee
+> Seven years until the jubilee
 
 Tune-Yards is one of my musical heroes - I love what they put out and I'm excited anytime anything new comes out.

@@ -6,6 +6,7 @@ name: Dark Horse Reverve
 artist: The Shanghai Restoration Project
 album: Dark Horse Reverve
 img: /playlist-art/2025/dark-horse-reverve.jpg
+color: "#2f65df"
 duration: 217570
 explicit: false
 yearReleased: 2024

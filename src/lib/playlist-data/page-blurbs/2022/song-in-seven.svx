@@ -6,6 +6,7 @@ name: Song in Seven
 artist: Villagers
 album: Fever Dreams
 img: /playlist-art/2022/song-in-seven.jpg
+color: "#3cabb3"
 duration: 244760
 explicit: false
 yearReleased: 2021

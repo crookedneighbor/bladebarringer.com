@@ -6,6 +6,7 @@ name: Handshakes
 artist: Do Nothing
 album: Handshakes
 img: /playlist-art/2022/handshakes.jpg
+color: "#b69510"
 duration: 210251
 explicit: false
 yearReleased: 2018

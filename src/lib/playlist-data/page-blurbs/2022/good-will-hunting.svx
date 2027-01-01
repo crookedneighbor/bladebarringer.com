@@ -6,6 +6,7 @@ name: Good Will Hunting
 artist: Black Country, New Road
 album: Ants From Up There
 img: /playlist-art/2022/good-will-hunting.jpg
+color: "#9a6836"
 duration: 297907
 explicit: false
 yearReleased: 2022

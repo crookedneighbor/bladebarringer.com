@@ -5,6 +5,7 @@ number: 15
 name: Nothing Changes
 artist: MGMT
 img: /playlist-art/2024/nothing-changes.jpg
+color: "#f1a237"
 duration: 395093
 explicit: true
 yearReleased: 2024
@@ -52,8 +53,8 @@ lines: [
 artistWebsite: https://whoismgmt.com/
 ---
 
-## This is what the gods must have been talking about
-## When they told me, "Nothing changes"
+> This is what the gods must have been talking about\
+> When they told me, "Nothing changes"
 
 This song reminds me of  [Battlestar Gallactica](<https://en.wikipedia.org/wiki/Battlestar_Galactica_(2004_TV_series)>). Part way through the year, I was very ill for several days, and I binged it while stuck in bed.  I first heard this song around the same time, and the two are inexorably tied together.
 

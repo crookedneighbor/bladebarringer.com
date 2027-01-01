@@ -6,6 +6,7 @@ name: Whale
 artist: Yellow Ostrich
 album: The Mistress
 img: /playlist-art/2022/whale.jpg
+color: "#b1921c"
 duration: 224458
 explicit: false
 yearReleased: 2010

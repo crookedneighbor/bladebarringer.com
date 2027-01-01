@@ -6,6 +6,7 @@ name: Borrow Trouble
 artist: Feist
 album: Multitudes
 img: /playlist-art/2024/borrow-trouble.jpg
+color: "#9e3c2a"
 duration: 245281
 explicit: false
 yearReleased: 2023
@@ -71,7 +72,7 @@ lines: [
 artistWebsite: https://www.listentofeist.com/
 ---
 
-## Your thoughts will find a clock to wind
+> Your thoughts will find a clock to wind
 
 This song made its way into a [Music League](https://musicleague.com/) playlist at work, and it was instantly my favorite. Definitely my top song to come out of the Music League all year!
 

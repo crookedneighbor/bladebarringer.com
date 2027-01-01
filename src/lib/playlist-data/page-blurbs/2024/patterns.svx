@@ -6,6 +6,7 @@ name: Patterns
 artist: Laura Marling
 album: Patterns
 img: /playlist-art/2024/patterns.jpg
+color: "#9b5a37"
 duration: 260509
 explicit: false
 yearReleased: 2024
@@ -43,7 +44,7 @@ lines: [
 artistWebsite: https://lauramarling.com/
 ---
 
-## Patterns in repeat
+> Patterns in repeat
 
 I chose a lyric from this song for the title of the playlist. In many ways, 2024 felt like patterns repeating over and over again - but there were new patterns too. And confusing patterns that for the first time made sense.
 

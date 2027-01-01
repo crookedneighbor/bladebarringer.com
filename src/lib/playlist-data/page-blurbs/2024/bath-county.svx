@@ -6,6 +6,7 @@ name: Bath County
 artist: Wednesday
 album: Rat Saw God
 img: /playlist-art/2024/bath-county.jpg
+color: "#b16640"
 duration: 190105
 explicit: false
 yearReleased: 2023
@@ -43,8 +44,8 @@ lines: [
 artistWebsite: https://www.wednesday.band/
 ---
 
-## I can walk on water
-## I can raise the dead
+> I can walk on water\
+> I can raise the dead
 
 Wednesday was new to me this year, but I couldn't get this song out of my head.
 

@@ -6,6 +6,7 @@ name: Drop Stop Roll
 artist: Rainbow Kitten Surprise
 album: Drop Stop Roll
 img: /playlist-art/2023/drop-stop-roll.jpg
+color: "#f99605"
 duration: 170789
 explicit: false
 yearReleased: 2023

@@ -6,6 +6,7 @@ name: BBQ Artist
 artist: Fishboy
 album: Waitsgiving
 img: /playlist-art/2023/bbq-artist.jpg
+color: "#edc4aa"
 duration: 217227
 explicit: false
 yearReleased: 2021

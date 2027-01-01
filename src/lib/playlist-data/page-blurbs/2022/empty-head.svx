@@ -6,6 +6,7 @@ name: Empty Head
 artist: Frankie Cosmos
 album: Inner World Peace
 img: /playlist-art/2022/empty-head.jpg
+color: "#94badb"
 duration: 313375
 explicit: false
 yearReleased: 2022

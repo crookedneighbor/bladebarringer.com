@@ -6,6 +6,7 @@ name: Talk is Cheap
 artist: Dr. Dog
 album: Dr. Dog
 img: /playlist-art/2024/talk-is-cheap.jpg
+color: "#f4c89c"
 duration: 270937
 explicit: false
 yearReleased: 2024
@@ -83,7 +84,7 @@ lines: [
 artistWebsite: https://www.drdogmusic.com/
 ---
 
-## Feelin old and dumb and in the way
+> Feelin old and dumb and in the way
 
 I don't know about you, but several times this year I also felt *old and dumb and in the way*. 
 

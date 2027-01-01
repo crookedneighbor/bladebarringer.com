@@ -6,6 +6,7 @@ name: Heavy Heart
 artist: Bartees Strange
 album: Farm to Table
 img: /playlist-art/2023/heavy-heart.jpg
+color: "#a6563a"
 artworkFile: /var/folders/hz/b81z68kj4y974yy8_c4_jb780000gn/T/artwork-PNKoIs/artwork.jpg
 duration: 263946
 explicit: true

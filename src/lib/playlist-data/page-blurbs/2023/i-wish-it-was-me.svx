@@ -6,6 +6,7 @@ name: I Wish It Was Me
 artist: Obongjayar
 album: Some Nights I Dream of Doors
 img: /playlist-art/2023/i-wish-it-was-me.jpg
+color: "#a44d5d"
 duration: 203800
 explicit: false
 yearReleased: 2022

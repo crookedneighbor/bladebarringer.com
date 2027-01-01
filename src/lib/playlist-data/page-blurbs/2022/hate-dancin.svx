@@ -6,6 +6,7 @@ name: Hate Dancin'
 artist: King Gizzard & The Lizard Wizard
 album: Changes
 img: /playlist-art/2022/hate-dancin.jpg
+color: "#a36a56"
 duration: 196348
 explicit: false
 yearReleased: 2022
