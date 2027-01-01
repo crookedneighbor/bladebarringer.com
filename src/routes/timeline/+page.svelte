@@ -81,13 +81,14 @@
 	);
 
 	/**
-	 * A playlist sums up its year, so it goes at the end of it. The games are all above it
-	 * though, so it's no newer than the oldest of them, to keep the spine in order.
+	 * A playlist goes where its year starts, at the bottom of it, so it's level with its year
+	 * on the spine. The games are all above it though, so it's no newer than the oldest of
+	 * them, to keep the spine in order.
 	 */
 	function playlistMonth({ year }: Playlist): Month {
-		const december: Month = `${Number(year)}-12`;
+		const january: Month = `${Number(year)}-01`;
 		const newest = games.at(-1)?.month ?? data.now;
-		return monthIndex(december) < monthIndex(newest) ? december : newest;
+		return monthIndex(january) < monthIndex(newest) ? january : newest;
 	}
 
 	const kindLabels = {
@@ -120,7 +121,9 @@
 	/** Where the first card starts, below the games */
 	let CARDS_TOP = $derived(GAMES_TOP + games.length * GAME_ROW + 24);
 	/** Each year label on the spine between two cards adds this much space between them */
-	const YEAR_ROOM = 32;
+	const YEAR_ROOM = 72;
+	/** Where one year gives way to the next, so a quiet year still has some space to itself */
+	const YEAR_GAP = 48;
 	/** Between two cards on the same side */
 	const CARD_GAP = 20;
 	/** At least this between one card's top and the next one's, whichever side it's on */
@@ -174,11 +177,25 @@
 	/** The years a card starts in, which its own marker shows on the spine */
 	let startYears = $derived(new Set(entries.map((entry) => entrySpan(entry).start.slice(0, 4))));
 
-	/** How many other years go on the spine above each slot, after the one before it */
-	let yearsAbove = $derived(
+	/** The years labelled level with their playlist, having no card to mark them */
+	let playlistYears = $derived(
+		slots.flatMap((slot, i) => {
+			if (slot.type !== 'playlist') return [];
+			const { year } = slot.playlist;
+			if (startYears.has(year) || slot.start !== `${year}-01`) return [];
+			return [{ year, i }];
+		})
+	);
+
+	/** Every year with a place of its own on the spine */
+	let placedYears = $derived(new Set([...startYears, ...playlistYears.map(({ year }) => year)]));
+
+	/** Extra space above each slot: for the years between it and the one before, if it's an older one */
+	let rooms = $derived(
 		slots.map((slot, i) => {
 			const newer = i === 0 ? (games.at(-1)?.month ?? data.now) : slots[i - 1].start;
-			return yearsBetween(newer, slot.start, startYears).length;
+			if (newer.slice(0, 4) === slot.start.slice(0, 4)) return 0;
+			return YEAR_GAP + yearsBetween(newer, slot.start, placedYears).length * YEAR_ROOM;
 		})
 	);
 
@@ -187,7 +204,7 @@
 			slots.map((slot, i) => ({
 				side: columns && (slot.type !== 'card' || slot.entry.kind !== 'work') ? 1 : 0,
 				height: slotHeight(slot),
-				room: yearsAbove[i] * YEAR_ROOM
+				room: rooms[i]
 			})),
 			{ start: CARDS_TOP, gap: CARD_GAP, step: CARD_STEP }
 		)
@@ -202,8 +219,15 @@
 		...slots.map((slot, i) => ({ month: slot.start, y: tops[i] + slotMiddle(slot) }))
 	]);
 
-	/** Every other year, labelled on the spine evenly between the points either side of it */
-	let years = $derived(spreadYears(points, startYears));
+	/** Every year without a card: level with its playlist, or evenly between the points around it */
+	let years = $derived([
+		...spreadYears(points, placedYears),
+		...playlistYears.map(({ year, i }) => ({
+			year,
+			month: slots[i].start,
+			y: tops[i] + slotMiddle(slots[i])
+		}))
+	]);
 
 	/** All of them, for placing the ends between */
 	let markers = $derived(
@@ -314,7 +338,7 @@
 	/**
 	 * What's lit, lined up with the time it covers. A card's finishing line goes from behind its
 	 * top up its column to where it ended (or up to Now, if it hasn't), then into the spine. A
-	 * playlist's goes both ways from its cover, to the end and the beginning of its year. In
+	 * playlist's goes from its cover to the beginning and the end of its year. In
 	 * front of the cards it passes, so it can be followed all the way. Only with a column each
 	 * side; on a phone the cards are one column, with no room beside them for it.
 	 */
@@ -342,24 +366,25 @@
 		};
 	});
 
-	/** The end and the beginning of a playlist's year, from the top and bottom of its cover */
+	/**
+	 * The end and the beginning of a playlist's year. It's at the beginning itself, so that goes
+	 * straight across from its cover, and the end goes up from the top of it.
+	 */
 	function yearEnds({ year }: Playlist, rowTop: number): LineEnd[] {
-		const coverTop = rowTop + (PLAYLIST_ROW - COVER) / 2;
-		const coverBottom = coverTop + COVER;
-		const middle = HALF_GUTTER + COVER / 2;
-
-		// Level with the cover, it goes straight across to its side
-		const lineEnd = (y: number, to: number, label?: string): LineEnd =>
-			y > coverTop && y < coverBottom
-				? { y, to: y, reach: HALF_GUTTER, label }
-				: { y, to, reach: middle, label };
-
-		const january = monthIndex(`${Number(year)}-01`);
-		const end = positionOnSpine(markers, january + 12);
+		const end = positionOnSpine(markers, monthIndex(`${Number(year)}-12`));
+		// Clear of the next year's playlist, when that's right above
+		const above = slots.findLastIndex((slot, i) => slot.type === 'playlist' && tops[i] < rowTop);
+		const y = above === -1 ? end : Math.max(end, tops[above] + PLAYLIST_ROW);
+		const middle = rowTop + PLAYLIST_ROW / 2;
 		return [
-			// A year that's still going runs up to Now, which labels it
-			lineEnd(end, coverTop, end === NOW_Y ? undefined : `Dec ${year}`),
-			lineEnd(positionOnSpine(markers, january), coverBottom, `Jan ${year}`)
+			{
+				y,
+				to: rowTop + (PLAYLIST_ROW - COVER) / 2,
+				reach: HALF_GUTTER + COVER / 2,
+				// A year that's still going runs up to Now, which labels it
+				label: y === NOW_Y ? undefined : `Dec ${year}`
+			},
+			{ y: middle, to: middle, reach: HALF_GUTTER, label: `Jan ${year}` }
 		];
 	}
 
@@ -532,7 +557,7 @@
 			style:left={onSpine(2)}
 		></span>
 
-		<!-- Every year without a card starting in it -->
+		<!-- Every year without a card starting in it, level with its playlist if it has one -->
 		{#each years as { year, y } (year)}
 			<span
 				aria-hidden="true"
