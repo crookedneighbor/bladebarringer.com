@@ -1,9 +1,16 @@
 import { games } from '#lib/games.js';
 import { inlineMarkdown, markdown, plainMarkdown } from '#lib/markdown.js';
+import { loadPlaylists } from '#lib/server/playlists.js';
 import { contributions, timeline, toMonth } from '#lib/timeline.js';
 
-export function load() {
+export async function load() {
+	const playlists = await loadPlaylists();
+
 	return {
+		/** The ones for a year */
+		playlists: playlists
+			.filter(({ year }) => /^\d{4}$/.test(year))
+			.map(({ year, title, image, permalink }) => ({ year, title, image, permalink })),
 		// The top of the timeline. Worked out once when the page is built, so the page and the
 		// browser agree on it.
 		now: toMonth(new Date()),

@@ -46,13 +46,16 @@
 	/** Newest first, the order they're read in down the page */
 	let entries = $derived(sortTimeline(source.timeline));
 
+	type Playlist = (typeof data.playlists)[number];
+
 	/**
-	 * Down the page in order: each card, and each smaller contribution as a line of its own on
-	 * the After hours side, newest first (a card before a contribution starting the same month)
+	 * Down the page in order: each card, and each smaller contribution and year's playlist as a
+	 * line of its own on the After hours side, newest first (in that order in the same month)
 	 */
 	type Slot =
 		| { type: 'card'; name: string; start: Month; entry: TimelineEntry }
-		| { type: 'contribution'; name: string; start: Month; contribution: Contribution };
+		| { type: 'contribution'; name: string; start: Month; contribution: Contribution }
+		| { type: 'playlist'; name: string; start: Month; playlist: Playlist };
 
 	let slots: Slot[] = $derived(
 		[
@@ -67,9 +70,25 @@
 				name: contribution.name,
 				start: contribution.start,
 				contribution
+			})),
+			...data.playlists.map((playlist) => ({
+				type: 'playlist' as const,
+				name: `Playlist ${playlist.year}`,
+				start: playlistMonth(playlist),
+				playlist
 			}))
 		].sort((a, b) => monthIndex(b.start) - monthIndex(a.start))
 	);
+
+	/**
+	 * A playlist sums up its year, so it goes at the end of it. The games are all above it
+	 * though, so it's no newer than the oldest of them, to keep the spine in order.
+	 */
+	function playlistMonth({ year }: Playlist): Month {
+		const december: Month = `${Number(year)}-12`;
+		const newest = games.at(-1)?.month ?? data.now;
+		return monthIndex(december) < monthIndex(newest) ? december : newest;
+	}
 
 	const kindLabels = {
 		work: 'Work',
@@ -95,6 +114,8 @@
 	const GAME_ICON = 22;
 	/** A contribution's line, between the cards */
 	const CONTRIBUTION_ROW = 40;
+	/** A playlist's, with its cover */
+	const PLAYLIST_ROW = 56;
 	/** Where the first card starts, below the games */
 	let CARDS_TOP = $derived(GAMES_TOP + games.length * GAME_ROW + 24);
 	/** Each year label on the spine between two cards adds this much space between them */
@@ -140,12 +161,13 @@
 	}
 
 	function slotHeight(slot: Slot) {
-		return slot.type === 'card' ? cardHeight(slot.entry) : CONTRIBUTION_ROW;
+		if (slot.type === 'card') return cardHeight(slot.entry);
+		return slot.type === 'playlist' ? PLAYLIST_ROW : CONTRIBUTION_ROW;
 	}
 
 	/** Where across a slot's middle is from its top: a card's start marker, or a line's middle */
 	function slotMiddle(slot: Slot) {
-		return slot.type === 'card' ? MARKER_MIDDLE : CONTRIBUTION_ROW / 2;
+		return slot.type === 'card' ? MARKER_MIDDLE : slotHeight(slot) / 2;
 	}
 
 	/** The years a card starts in, which its own marker shows on the spine */
@@ -162,7 +184,7 @@
 	let tops = $derived(
 		interlock(
 			slots.map((slot, i) => ({
-				side: columns && (slot.type === 'contribution' || slot.entry.kind !== 'work') ? 1 : 0,
+				side: columns && (slot.type !== 'card' || slot.entry.kind !== 'work') ? 1 : 0,
 				height: slotHeight(slot),
 				room: yearsAbove[i] * YEAR_ROOM
 			})),
@@ -322,8 +344,10 @@
 		})
 	);
 
-	/** The games' and contributions' names, which are lines rather than cards */
-	let lineNames = $derived(new Set([...games, ...source.contributions].map(({ name }) => name)));
+	/** The names of the games, contributions and playlists, which are lines rather than cards */
+	let lineNames = $derived(
+		new Set([...games, ...slots.filter(({ type }) => type !== 'card')].map(({ name }) => name))
+	);
 
 	/** A line stands out while it's pointed at, and dims while a card is */
 	function lineEmphasis(name: string): Emphasis {
@@ -665,6 +689,48 @@
 						>
 							{entrySpan(entry).start.slice(0, 4)}
 						</span>
+					</li>
+				{:else if slot.type === 'playlist'}
+					{@const { year, title, image, permalink } = slot.playlist}
+					<!-- The year's playlist: a line with its cover -->
+					<li
+						class="absolute"
+						style:top="{tops[i]}px"
+						style:left={cardStyle({ kind: 'music' }).left}
+						style:right="0"
+						onpointerenter={() => (hovered = slot.name)}
+						onpointerleave={() => hovered === slot.name && (hovered = undefined)}
+						onfocusin={() => (hovered = slot.name)}
+						onfocusout={(event) => leaveLine(event, slot.name)}
+					>
+						<a
+							href={permalink}
+							class={[
+								'group flex items-center gap-3 outline-dream-cream focus-visible:outline-2',
+								FADE,
+								lineClasses[lineEmphasis(slot.name)]
+							]}
+							style:height="{PLAYLIST_ROW}px"
+						>
+							<img
+								src={image}
+								alt=""
+								width="44"
+								height="44"
+								loading="lazy"
+								class="size-11 shrink-0 object-cover transition-transform duration-150 group-hover:scale-110 group-focus-visible:scale-110 motion-reduce:transition-none"
+							/>
+							<!-- Its year goes under its title where there's no room beside it -->
+							<span
+								class={[
+									'flex min-w-0',
+									columns ? 'items-center gap-2.5' : 'flex-col leading-tight'
+								]}
+							>
+								<span class="truncate text-lg font-medium">{title}</span>
+								<span class="shrink-0 text-[15px] opacity-70">{year} playlist</span>
+							</span>
+						</a>
 					</li>
 				{:else}
 					{@const contribution = slot.contribution}
