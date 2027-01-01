@@ -6,6 +6,7 @@ name: Nothing to Lose (feat. Gibbz & Eric Benny Bloom)
 artist: The Floozies
 album: Funk Jesus
 img: /playlist-art/2023/nothing-to-lose.jpg
+color: "#fc6b5a"
 duration: 240000
 explicit: false
 yearReleased: 2017

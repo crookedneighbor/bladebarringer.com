@@ -6,6 +6,7 @@ name: Forever Howlong
 artist: Black Country, New Road
 album: Forever Howlong
 img: /playlist-art/2025/forever-howlong.jpg
+color: "#d12626"
 duration: 288143
 explicit: true
 yearReleased: 2025

@@ -6,6 +6,7 @@ name: Do U FM
 artist: Eliza Niemi
 album: Progress Bakery
 img: /playlist-art/2025/do-u-fm.jpg
+color: "#98aad5"
 duration: 103013
 explicit: false
 yearReleased: 2025

@@ -6,6 +6,7 @@ name: Going to Dallas
 artist: The Mountain Goats
 album: Jenny from Thebes
 img: /playlist-art/2023/going-to-dallas.jpg
+color: "#ccb491"
 duration: 122080
 explicit: false
 yearReleased: 2023

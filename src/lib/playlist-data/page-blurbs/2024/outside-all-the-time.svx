@@ -6,6 +6,7 @@ name: Outside All the Time
 artist: Steve Slagg
 album: I Don't Want to Get Adjusted to This World
 img: /playlist-art/2024/outside-all-the-time.jpg
+color: "#a58c71"
 duration: 228506
 explicit: false
 yearReleased: 2024

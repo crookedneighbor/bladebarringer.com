@@ -6,6 +6,7 @@ name: Patterns
 artist: Laura Marling
 album: Patterns
 img: /playlist-art/2024/patterns.jpg
+color: "#9b5a37"
 duration: 260509
 explicit: false
 yearReleased: 2024

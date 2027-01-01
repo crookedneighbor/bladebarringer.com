@@ -6,6 +6,7 @@ name: Easier Said Than Done
 artist: Pool Kids
 album: Easier Said Than Done
 img: /playlist-art/2025/easier-said-than-done.jpg
+color: "#aea87a"
 duration: 185905
 explicit: true
 yearReleased: 2025

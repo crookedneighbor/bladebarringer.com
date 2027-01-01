@@ -6,6 +6,7 @@ name: Fire Excape
 artist: Zsela
 album: Fire Excape
 img: /playlist-art/2024/fire-excape.jpg
+color: "#532617"
 duration: 198184
 explicit: false
 yearReleased: 2024

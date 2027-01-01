@@ -6,6 +6,7 @@ name: Dividual Individual
 artist: Yama Warashi
 album: Crispy Moon
 img: /playlist-art/2024/dividual-individual.jpg
+color: "#d3a65d"
 duration: 300866
 explicit: false
 yearReleased: 2022

@@ -6,6 +6,7 @@ name: 3D Country
 artist: Geese
 album: 3D Country
 img: /playlist-art/2025/3d-country.jpg
+color: "#0e6fa7"
 duration: 313577
 explicit: true
 yearReleased: 2023

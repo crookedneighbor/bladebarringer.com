@@ -6,6 +6,7 @@ name: Big Fish/No Fun
 artist: Rosie Tucker
 album: UTOPIA NOW!
 img: /playlist-art/2025/big-fish-no-fun.jpg
+color: "#46a2b8"
 duration: 203173
 explicit: false
 yearReleased: 2024

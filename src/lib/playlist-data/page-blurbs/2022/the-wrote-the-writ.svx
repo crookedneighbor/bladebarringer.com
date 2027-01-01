@@ -6,6 +6,7 @@ name: The Wrote & the Writ
 artist: Johnny Flynn
 album: A Larum
 img: /playlist-art/2022/the-wrote-the-writ.jpg
+color: "#684e30"
 duration: 247080
 explicit: false
 yearReleased: 2008

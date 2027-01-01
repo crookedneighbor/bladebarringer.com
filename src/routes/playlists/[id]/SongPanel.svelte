@@ -4,6 +4,7 @@
 	import { beforeNavigate, invalidateAll } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { CardDrawing } from '#lib/playlists/card-drawing.svelte.js';
+	import { baseColor, pageColors } from '#lib/playlists/page-colors.js';
 	import { parseAppleMusicLink, pullQuote } from '#lib/playlists/playlist.js';
 	import { reviewSearches } from '#lib/playlists/review-searches.js';
 	import { cardKey, renderCard, shareCardFor } from '#lib/playlists/share-card.js';
@@ -34,7 +35,8 @@
 			artistWebsite: value.artistWebsite.trim(),
 			buyLink: value.buyLink.trim(),
 			appleMusicLink: value.appleMusicLink.trim(),
-			explicit: value.explicit
+			explicit: value.explicit,
+			colorOverride: value.colorOverride
 		});
 	}
 	let savedSnapshot = $state('');
@@ -53,7 +55,8 @@
 						artistWebsite: data.track.artistWebsite,
 						buyLink: data.track.buyLink,
 						appleMusicLink: data.track.appleMusicLink,
-						explicit: data.track.explicit
+						explicit: data.track.explicit,
+						colorOverride: data.track.colorOverride
 					};
 					savedSnapshot = snapshot(start);
 					imageKey =
@@ -70,9 +73,14 @@
 		};
 	});
 
+	/** The song with the color that's picked, if one is */
+	let colored = $derived(
+		saved && draft && { ...saved.track, colorOverride: draft.colorOverride || undefined }
+	);
+
 	// The share image is drawn here, and saved with the song whenever the saved
 	// one doesn't show what it would now
-	let card = $derived(saved && shareCardFor(saved.track, id));
+	let card = $derived(colored && shareCardFor(colored, id));
 	let imageKey = $state<string>();
 	let needsImage = $derived(card ? cardKey(card) !== imageKey : false);
 
@@ -131,6 +139,20 @@
 			return 'Not a Bandcamp song page, so the page shows “Buy this song” with no player.';
 		}
 		return 'A Bandcamp song page adds the player. Any other store shows as “Buy this song”.';
+	});
+
+	/** Where the page's color comes from, and whether it's shown a little differently */
+	let colorStatus = $derived.by(() => {
+		if (!colored) return '';
+		let source = 'The cover’s in black and white, so this is one of the site’s colors.';
+		if (colored.colorOverride) {
+			source = 'Picked by hand.';
+		} else if (colored.color) {
+			source = 'From the cover.';
+		}
+		const { background } = pageColors(colored);
+		if (background === baseColor(colored)) return source;
+		return `${source} The page shows it as ${background}, so its text is easy to read.`;
 	});
 
 	let searches = $derived(saved ? reviewSearches(saved.track) : []);
@@ -363,6 +385,39 @@
 				<span>Explicit</span>
 			</label>
 		</section>
+
+		{#if colored}
+			<section class="flex flex-col gap-2.5" aria-labelledby="color-heading">
+				<h3 id="color-heading" class="text-lg font-medium">Page color</h3>
+				<div class="flex flex-wrap items-center gap-3">
+					<label class="flex items-center gap-2.5">
+						<span class="sr-only">Page color</span>
+						<input
+							type="color"
+							class="h-10 w-16 cursor-pointer border-2 border-dream-teal bg-dream-navy p-0.5"
+							aria-describedby="color-status"
+							value={baseColor(colored)}
+							oninput={(event) => {
+								if (draft) draft.colorOverride = event.currentTarget.value;
+							}}
+						/>
+						<span class="tabular-nums">{baseColor(colored)}</span>
+					</label>
+					{#if draft.colorOverride}
+						<button
+							type="button"
+							class={outlineButton}
+							onclick={() => {
+								if (draft) draft.colorOverride = '';
+							}}
+						>
+							{colored.color ? 'Use the cover’s color' : 'Use the site’s color'}
+						</button>
+					{/if}
+				</div>
+				<p id="color-status" class={hintClass}>{colorStatus}</p>
+			</section>
+		{/if}
 
 		<section class="flex flex-col gap-2" aria-labelledby="image-heading">
 			<div class="flex items-baseline justify-between gap-4">

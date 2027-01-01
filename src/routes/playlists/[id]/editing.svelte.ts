@@ -23,6 +23,8 @@ export type SongDraft = {
 	buyLink: string;
 	appleMusicLink: string;
 	explicit: boolean;
+	/** Blank for the cover's own color */
+	colorOverride: string;
 };
 
 /** Remembers, across reloads in the same tab, that the playlists were being edited */

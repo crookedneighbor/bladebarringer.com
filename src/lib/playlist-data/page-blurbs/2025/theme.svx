@@ -6,6 +6,7 @@ name: Theme (feat. Jarrett Gilgore, Kafari & Bobbie Johnston)
 artist: Abderraouf B Grissa & Dan Drohan
 album: Theme (feat. Jarrett Gilgore, Kafari & Bobbie Johnston)
 img: /playlist-art/2025/theme.jpg
+color: "#eec804"
 duration: 196642
 explicit: false
 yearReleased: 2023

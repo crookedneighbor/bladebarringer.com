@@ -6,6 +6,7 @@ name: Self - Help
 artist: Wasuremono
 album: Are You Ok?
 img: /playlist-art/2023/self-help.jpg
+color: "#e7533a"
 duration: 190210
 explicit: false
 yearReleased: 2019

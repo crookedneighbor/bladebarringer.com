@@ -6,6 +6,7 @@ name: Comes In Waves
 artist: Dawes
 album: Misadventures Of Doomscroller
 img: /playlist-art/2022/comes-in-waves.jpg
+color: "#96995c"
 duration: 330653
 explicit: false
 yearReleased: 2022

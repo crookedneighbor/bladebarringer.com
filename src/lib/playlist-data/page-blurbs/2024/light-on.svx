@@ -6,6 +6,7 @@ name: Light On
 artist: Dehd
 album: Poetry
 img: /playlist-art/2024/light-on.jpg
+color: "#722cc6"
 duration: 233463
 explicit: false
 yearReleased: 2024

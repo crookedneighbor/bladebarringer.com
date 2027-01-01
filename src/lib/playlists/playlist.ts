@@ -16,6 +16,10 @@ export interface Track {
 	/** Without " - Single" or " - EP"; older playlists don't have it */
 	album?: string;
 	img: string;
+	/** From its cover, for its pages, like "#d12626"; covers in black and white don't have one */
+	color?: string;
+	/** Picked by hand in the editor, to use instead */
+	colorOverride?: string;
 	/** In milliseconds */
 	duration: number;
 	explicit: boolean;
@@ -99,6 +103,18 @@ export function playlistTitle(name: string) {
 		return { year: '', title: name };
 	}
 	return { year, title: rest.join(' - ') };
+}
+
+/**
+ * A song's name without who's featured or which remaster it is, which is smaller after it:
+ * "Theme (feat. Kafari)" is "Theme" and "(feat. Kafari)"
+ */
+export function splitTrackName(name: string) {
+	const match = name.match(/^(.+?)\s+(\((?:feat\.|remastered)[^)]*\))$/i);
+	if (!match) {
+		return { title: name, detail: '' };
+	}
+	return { title: match[1], detail: match[2] };
 }
 
 /** "3:14" */

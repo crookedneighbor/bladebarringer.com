@@ -6,6 +6,7 @@ name: Eye on the Bat
 artist: Palehound
 album: Eye on the Bat
 img: /playlist-art/2023/eye-on-the-bat.jpg
+color: "#c4ac3b"
 duration: 176870
 explicit: false
 yearReleased: 2023

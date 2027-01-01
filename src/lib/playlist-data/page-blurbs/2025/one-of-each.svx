@@ -6,6 +6,7 @@ name: One of Each
 artist: Frankie Cosmos
 album: Different Talking
 img: /playlist-art/2025/one-of-each.jpg
+color: "#dfb2a9"
 duration: 115739
 explicit: false
 yearReleased: 2025

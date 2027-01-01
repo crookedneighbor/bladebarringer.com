@@ -6,6 +6,7 @@ name: Hat Guy
 artist: Office Culture
 album: Enough
 img: /playlist-art/2024/hat-guy.jpg
+color: "#316bd9"
 duration: 271200
 explicit: false
 yearReleased: 2024

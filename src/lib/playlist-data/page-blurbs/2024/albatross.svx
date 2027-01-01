@@ -6,6 +6,7 @@ name: Albatross
 artist: English Teacher
 album: This Could Be Texas
 img: /playlist-art/2024/albatross.jpg
+color: "#8b6a25"
 duration: 194456
 explicit: false
 yearReleased: 2024

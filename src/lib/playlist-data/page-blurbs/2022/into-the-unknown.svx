@@ -6,6 +6,7 @@ name: Into the Unknown (feat. Jack Jones)
 artist: Over The Garden Wall & The Blasting Company
 album: Over the Garden Wall (Original Television Soundtrack)
 img: /playlist-art/2022/into-the-unknown.jpg
+color: "#724e22"
 duration: 87920
 explicit: false
 yearReleased: 2016

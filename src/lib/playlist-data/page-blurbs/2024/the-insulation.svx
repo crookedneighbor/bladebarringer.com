@@ -6,6 +6,7 @@ name: The Insulation
 artist: Menomena
 album: The Insulation EP
 img: /playlist-art/2024/the-insulation.jpg
+color: "#e38977"
 duration: 256834
 explicit: false
 yearReleased: 2024

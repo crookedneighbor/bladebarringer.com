@@ -6,6 +6,7 @@ name: Morning in the Jungle (feat. Meskerem Mees)
 artist: Black Flower
 album: Magma
 img: /playlist-art/2022/morning-in-the-jungle.jpg
+color: "#b1553e"
 duration: 311338
 explicit: false
 yearReleased: 2022

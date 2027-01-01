@@ -6,6 +6,7 @@ name: Limelight
 artist: Tune-Yards
 album: Better Dreaming
 img: /playlist-art/2025/limelight.jpg
+color: "#1a4d97"
 duration: 228093
 explicit: true
 yearReleased: 2025

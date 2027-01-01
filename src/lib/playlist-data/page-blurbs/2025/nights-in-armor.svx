@@ -6,6 +6,7 @@ name: Nights in Armor
 artist: Water From Your Eyes
 album: It's a Beautiful Place
 img: /playlist-art/2025/nights-in-armor.jpg
+color: "#264d9f"
 duration: 189650
 explicit: false
 yearReleased: 2025

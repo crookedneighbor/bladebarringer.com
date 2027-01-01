@@ -6,6 +6,7 @@ name: Velodrome
 artist: Dessa
 album: Chime
 img: /playlist-art/2023/velodrome.jpg
+color: "#531524"
 duration: 188267
 explicit: false
 yearReleased: 2018

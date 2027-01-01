@@ -6,6 +6,7 @@ name: This Is My Fault
 artist: Green Gardens
 album: This Is Not Your Fault
 img: /playlist-art/2023/this-is-my-fault.jpg
+color: "#9c8b3e"
 duration: 230827
 explicit: false
 yearReleased: 2023

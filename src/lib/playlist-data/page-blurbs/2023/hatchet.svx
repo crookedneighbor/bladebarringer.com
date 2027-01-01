@@ -6,6 +6,7 @@ name: Hatchet
 artist: Langkamer
 album: The Noon And Midnight Manual
 img: /playlist-art/2023/hatchet.jpg
+color: "#f4a1a0"
 duration: 127413
 explicit: false
 yearReleased: 2023

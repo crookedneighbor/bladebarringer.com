@@ -6,6 +6,7 @@ name: The Hustle Unlimited
 artist: Lambchop
 album: The Hustle Unlimited
 img: /playlist-art/2022/the-hustle-unlimited.jpg
+color: "#df2468"
 duration: 328783
 explicit: false
 yearReleased: 2017

@@ -6,6 +6,7 @@ name: Run the Credits
 artist: Oliver Sim
 album: Hideous Bastard
 img: /playlist-art/2023/run-the-credits.jpg
+color: "#a17052"
 duration: 261120
 explicit: false
 yearReleased: 2022

@@ -10,4 +10,4 @@ cover: { layout: "grid", overlap: "stacked", direction: "down", pattern: "none",
 originalImage: https://mosaic.scdn.co/640/ab67616d00001e0227e49a37460c4445053eeb4fab67616d00001e026750cd6f82b980a630d3c58aab67616d00001e02ae2503181c57c964f4f03e6aab67616d00001e02ec25f9f91c263839abfb1435
 ---
 
-TODO
+This was a year of big change for me. I left my job at Braintree/PayPal after 8 years, got a new job at Bandcamp, only to be laid-off at the end of it and get another new job at Splice at the end of the year.

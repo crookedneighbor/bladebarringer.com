@@ -5,6 +5,7 @@ number: 1
 name: Barley
 artist: Water From Your Eyes
 img: /playlist-art/2024/barley.jpg
+color: "#b63f39"
 duration: 209021
 explicit: true
 yearReleased: 2023

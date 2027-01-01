@@ -10,6 +10,7 @@ import {
 	playlistCardKey,
 	shareCardFor
 } from '#lib/playlists/share-card.js';
+import { isHexColor } from '#lib/playlists/page-colors.js';
 import { coverURL, parseCoverSettings, type Cover } from '#lib/playlists/cover.js';
 import {
 	hasGeneratedCover,
@@ -109,6 +110,8 @@ export async function playlistForEditing(id: string) {
 				name: track.name,
 				artist: track.artist,
 				img: track.img,
+				color: track.color,
+				colorOverride: track.colorOverride,
 				hasBlurb: !isTODO(page),
 				hasAppleMusic: Boolean(track.appleMusicLink),
 				card,
@@ -253,6 +256,8 @@ export async function songForEditing(id: string, slug: string) {
 			img: track.img,
 			permalink: track.permalink,
 			explicit: Boolean(track.explicit),
+			color: track.color,
+			colorOverride: track.colorOverride ?? '',
 			artistWebsite: track.artistWebsite ?? ''
 		},
 		shareImage: {
@@ -273,6 +278,8 @@ export type SongSave = {
 	buyLink: string;
 	appleMusicLink: string;
 	explicit: boolean;
+	/** Like "#d12626", or blank for the cover's own color */
+	colorOverride: string;
 	/** The share image drawn for what's saved, as a PNG data URL, when the saved one's out of date */
 	shareImage?: string;
 };
@@ -381,6 +388,11 @@ export async function saveSong(
 ): Promise<Refusal | { buyLink: string; appleMusicLink: string; bandcampID?: number }> {
 	const path = existingSVX(id, slug);
 
+	const colorOverride = String(sent.colorOverride ?? '').trim();
+	if (colorOverride && !isHexColor(colorOverride)) {
+		return { message: 'The page color needs to be like #d12626' };
+	}
+
 	const { metadata } = await readSVX(path);
 	const buy = await buyLinkFields(String(sent.buyLink ?? '').trim(), metadata);
 	if (isRefusal(buy)) return buy;
@@ -393,6 +405,7 @@ export async function saveSong(
 	const artistWebsite = String(sent.artistWebsite ?? '').trim();
 	const saved = withFieldsBeforeLines(metadata, {
 		explicit: sent.explicit === true,
+		colorOverride: colorOverride || undefined,
 		...buy,
 		...appleMusic,
 		artistWebsite: artistWebsite || undefined

@@ -6,6 +6,7 @@ name: Prior Things
 artist: Hop Along
 album: Bark Your Head Off, Dog
 img: /playlist-art/2022/prior-things.jpg
+color: "#d5ad9d"
 duration: 342720
 explicit: false
 yearReleased: 2018

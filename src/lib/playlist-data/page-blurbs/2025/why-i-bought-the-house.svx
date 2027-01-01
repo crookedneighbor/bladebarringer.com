@@ -6,6 +6,7 @@ name: Why I Bought the House
 artist: Asher White
 album: 8 Tips for Full Catastrophe Living
 img: /playlist-art/2025/why-i-bought-the-house.jpg
+color: "#c77c99"
 duration: 206557
 explicit: false
 yearReleased: 2025

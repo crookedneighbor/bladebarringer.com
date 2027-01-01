@@ -6,6 +6,7 @@ name: Bath County
 artist: Wednesday
 album: Rat Saw God
 img: /playlist-art/2024/bath-county.jpg
+color: "#b16640"
 duration: 190105
 explicit: false
 yearReleased: 2023

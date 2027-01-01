@@ -6,6 +6,7 @@ name: Everywhere I Go I Bring the Rain
 artist: Caroline Rose
 album: The Art of Forgetting
 img: /playlist-art/2023/everywhere-i-go-i-bring-the-rain.jpg
+color: "#d1995d"
 artworkFile: /var/folders/hz/b81z68kj4y974yy8_c4_jb780000gn/T/artwork-xYEGEC/artwork.jpg
 duration: 304960
 explicit: true

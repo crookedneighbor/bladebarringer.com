@@ -6,6 +6,7 @@ name: Home
 artist: Caribou
 album: Suddenly
 img: /playlist-art/2023/home.jpg
+color: "#0aa6db"
 duration: 156293
 explicit: false
 yearReleased: 2019

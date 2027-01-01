@@ -6,6 +6,7 @@ name: Future Seer
 artist: Tyson Motsenbocker
 album: Modern Worries
 img: /playlist-art/2025/future-seer.jpg
+color: "#d0c06c"
 duration: 241240
 explicit: false
 yearReleased: 2025

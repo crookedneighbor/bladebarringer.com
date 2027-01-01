@@ -5,6 +5,7 @@ number: 15
 name: Nothing Changes
 artist: MGMT
 img: /playlist-art/2024/nothing-changes.jpg
+color: "#f1a237"
 duration: 395093
 explicit: true
 yearReleased: 2024

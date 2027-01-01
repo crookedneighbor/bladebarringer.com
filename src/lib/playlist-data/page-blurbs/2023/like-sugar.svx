@@ -6,6 +6,7 @@ name: Like Sugar
 artist: Chaka Khan
 album: Hello Happiness
 img: /playlist-art/2023/like-sugar.jpg
+color: "#6aa1b2"
 duration: 239621
 explicit: false
 yearReleased: 2019

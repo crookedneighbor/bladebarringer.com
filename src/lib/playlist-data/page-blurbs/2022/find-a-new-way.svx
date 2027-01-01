@@ -6,6 +6,7 @@ name: Find a New Way
 artist: Tune-Yards
 album: Nikki Nack
 img: /playlist-art/2022/find-a-new-way.jpg
+color: "#ce282a"
 duration: 207636
 explicit: false
 yearReleased: 2014

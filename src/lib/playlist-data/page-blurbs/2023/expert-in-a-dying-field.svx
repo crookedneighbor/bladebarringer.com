@@ -6,6 +6,7 @@ name: Expert in a Dying Field
 artist: The Beths
 album: Expert in a Dying Field
 img: /playlist-art/2023/expert-in-a-dying-field.jpg
+color: "#c7c765"
 duration: 251213
 explicit: false
 yearReleased: 2022

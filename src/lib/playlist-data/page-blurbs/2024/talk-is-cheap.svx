@@ -6,6 +6,7 @@ name: Talk is Cheap
 artist: Dr. Dog
 album: Dr. Dog
 img: /playlist-art/2024/talk-is-cheap.jpg
+color: "#f4c89c"
 duration: 270937
 explicit: false
 yearReleased: 2024
