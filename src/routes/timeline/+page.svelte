@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Attachment } from 'svelte/attachments';
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 	import {
 		contributions,
@@ -7,6 +8,7 @@
 		formatEntrySpan,
 		formatMonth,
 		formatSpan,
+		hasLanded,
 		layoutSpans,
 		monthIndex,
 		positionOnSpine,
@@ -97,6 +99,8 @@
 		music: 'Music'
 	};
 
+	const CARD = 'flex flex-col gap-1.5 border-2 px-5 py-4 text-dream-navy sm:px-6 sm:py-5';
+
 	/** Jobs are mint cards; everything after hours is cream */
 	const cardClasses = {
 		work: 'border-dream-mint bg-dream-mint',
@@ -134,6 +138,8 @@
 	/** A project's bar, and the space between two that are stuck */
 	const BAR = 44;
 	const BAR_GAP = 6;
+	/** The space below a project's card once it's far enough into view for its bar to drop to it */
+	const LAND_MARGIN = 24;
 	/** A project going for at least this many months gets a bar */
 	const LONG = 12;
 	/** Each side of the spine, between it and the cards; the years sit in it */
@@ -231,21 +237,86 @@
 		Math.max(...placed.map(({ bottom }) => bottom), ...years.map(({ y }) => y + HALF_LABEL))
 	);
 
+	let spine = $state<HTMLElement>();
+	/** How far down the timeline the top of the window is, and how tall the window is */
+	let scrolled = $state(-Infinity);
+	let view = $state(0);
+
+	function measureScroll() {
+		if (!spine) return;
+		scrolled = -spine.getBoundingClientRect().top;
+		view = document.documentElement.clientHeight;
+	}
+
+	// To begin with, and whenever the page gets longer or shorter
+	$effect(() => {
+		void height;
+		measureScroll();
+	});
+
 	/**
-	 * The long projects' bars. Each sticks to the top of the window from where the project ended
-	 * down to its card, where it started, stacked with any others going at the time.
+	 * The long projects, by name. Each is a slim bar that sticks to the top of the window from
+	 * where the project ended, stacked with any others going at the time. Once where the project
+	 * started is in view, it drops down to there and opens into its card.
 	 */
 	let bars = $derived.by(() => {
 		const spans = slots
 			.flatMap((slot, i) => {
-				const { top, end } = placed[i];
-				if (slot.type !== 'card' || spineKind(slot) !== 'bar' || end === undefined) return [];
-				return [{ entry: slot.entry, top: end - BAR / 2, bottom: top - BAR_GAP }];
+				const { top: start, bottom, end } = placed[i];
+				if (spineKind(slot) !== 'bar' || end === undefined) return [];
+				const height = bottom - start;
+				return [{ name: slot.name, top: end - BAR / 2, bottom: start - BAR_GAP, start, height }];
 			})
 			.sort((a, b) => a.top - b.top);
 		const rows = stackRows(spans);
-		return spans.map((span, i) => ({ ...span, row: rows[i] }));
+		return new Map(spans.map((span, i) => [span.name, { ...span, row: rows[i] }]));
 	});
+
+	type Bar = NonNullable<ReturnType<typeof bars.get>>;
+
+	/** How far below the top of the window a bar sticks */
+	function stickAt({ row }: Bar) {
+		return BAR_STICK + row * (BAR + BAR_GAP);
+	}
+
+	function isLanded(bar: Bar) {
+		const at = { start: bar.start, height: bar.height, stick: stickAt(bar) };
+		return hasLanded(at, { scrolled, view, margin: LAND_MARGIN });
+	}
+
+	/** Whether a project's still a bar, rather than a card where it started */
+	function riding(name: string) {
+		const bar = bars.get(name);
+		return bar !== undefined && !isLanded(bar);
+	}
+
+	/** Moves a project between its bar and where it lands, rather than having it vanish from one */
+	function drop(name: string): Attachment<HTMLElement> {
+		return (node) => {
+			let was: boolean | undefined;
+			$effect(() => {
+				const bar = bars.get(name);
+				// Not as the page loads, when it's only finding out how far down it is
+				if (!bar || view === 0) return;
+				const landed = isLanded(bar);
+				const moved = was !== undefined && was !== landed;
+				was = landed;
+				if (!moved || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+				const stuck = scrolled + stickAt(bar);
+				const riding = Math.min(Math.max(stuck, bar.top), bar.start);
+				const from = landed ? riding - bar.start : bar.start - riding;
+				const timing = { duration: DROP, easing: 'ease-in-out' };
+				// Added to any that's still going, so turning back partway doesn't make it jump
+				node.animate([{ transform: `translateY(${from}px)` }, { transform: 'translateY(0)' }], {
+					...timing,
+					composite: 'add'
+				});
+				// In front of what it passes
+				node.animate([{ zIndex: 50 }, { zIndex: 50 }], timing);
+			});
+		};
+	}
 
 	/** Everything that's on the spine, for placing the dates between */
 	let markers = $derived(
@@ -310,6 +381,18 @@
 		if (hovered === entry.name) hovered = undefined;
 	}
 
+	/** A finger leaves as soon as it's lifted, so a tapped bar stays open until a tap elsewhere */
+	function leaveBar(event: PointerEvent, entry: TimelineEntry) {
+		if (event.pointerType !== 'touch') blur(entry);
+	}
+
+	function tapAway(event: PointerEvent) {
+		if (event.pointerType !== 'touch') return;
+		if (!(event.target as Element).closest('article')) hovered = undefined;
+	}
+
+	/** How long a project takes to drop to where it started, in ms */
+	const DROP = 350;
 	const FADE = 'transition duration-150 motion-reduce:transition-none';
 
 	const cardEmphasis: Record<Emphasis, string> = {
@@ -374,7 +457,10 @@
 		const left = entry.kind === 'work';
 		const { start, end } = entrySpan(entry);
 		const from = placed[i].start;
-		const started = { y: from, to: from, reach: HALF_GUTTER };
+		// A bar's line goes all the way down to where it started, as its card isn't there yet
+		const inset = HALF_GUTTER + LINE_INSET;
+		const onBar = riding(entry.name);
+		const started = { y: from, to: from, reach: onBar ? inset : HALF_GUTTER };
 		// A one-off happened at its start, so has nowhere to run to
 		if (entry.milestone) return { left, ends: [{ ...started, label: formatMonth(start) }] };
 
@@ -387,7 +473,7 @@
 				left
 					? { ...ended, to: y, reach: HALF_GUTTER }
 					: // Starts a little inside the card, so it comes out from behind its top edge
-						{ ...ended, to: placed[i].top + 10, reach: HALF_GUTTER + LINE_INSET }
+						{ ...ended, to: onBar ? from : placed[i].top + 10, reach: inset }
 			]
 		};
 	});
@@ -486,6 +572,73 @@
 	}
 </script>
 
+<svelte:window onscroll={measureScroll} onresize={measureScroll} onpointerdown={tapAway} />
+
+<!-- A long project: a bar on its way down to where it started, then its card. Pointing at the
+     bar opens the card early, over whatever's below it. -->
+{#snippet project(entry: TimelineEntry, bar: Bar)}
+	{@const landed = isLanded(bar)}
+	{@const open = landed || focused === entry.name}
+	<!-- From where it ended down to where it started. While it's a bar it's in front of everything,
+	     which all scrolls by behind it. -->
+	<div
+		class={['pointer-events-none absolute right-0', !landed && (open ? 'z-[52]' : 'z-50')]}
+		style:top="{bar.top}px"
+		style:height="{bar.start + BAR - bar.top}px"
+		style:left={cardStyle(entry).left}
+		{@attach drop(entry.name)}
+	>
+		<!-- Always a bar's height, so it stays put as the card opens out of the bottom of it -->
+		<div
+			class={landed ? 'absolute inset-x-0 bottom-0' : 'sticky'}
+			style:top={landed ? undefined : `${stickAt(bar)}px`}
+			style:height="{BAR}px"
+		>
+			<article
+				class={[
+					'pointer-events-auto absolute inset-x-0 top-0 overflow-clip transition-[height,opacity] duration-200 motion-reduce:transition-none',
+					open && cardEmphasis[emphasis(entry)],
+					editing.on && 'cursor-pointer'
+				]}
+				style:height="{open ? cardHeight(entry) : BAR}px"
+				style:box-shadow={landed
+					? undefined
+					: // Hides what's going by in the gap above it
+						`0 -${bar.row === 0 ? BAR_STICK : BAR_GAP}px var(--color-dream-navy)`}
+				onpointerenter={() => focus(entry)}
+				onpointerleave={(event) => leaveBar(event, entry)}
+				onfocusin={() => focus(entry)}
+				onfocusout={() => blur(entry)}
+				onclickcapture={(event) => pick(event, 'timeline', entry.name)}
+			>
+				<div class={[CARD, cardClasses[entry.kind]]} bind:offsetHeight={heights[entry.name]}>
+					{@render card(entry)}
+				</div>
+				<!-- Covers the top of the card until it's open. The card says all this, so it's only for
+				     show. -->
+				<div
+					aria-hidden="true"
+					class={[
+						'absolute inset-x-0 top-0 flex items-center gap-3 border-2 bg-dream-navy px-3',
+						FADE,
+						barEmphasis[emphasis(entry)],
+						open && 'pointer-events-none opacity-0'
+					]}
+					style:height="{BAR}px"
+				>
+					{#if entry.logo}
+						<span class="grid size-7 shrink-0 place-items-center bg-dream-cream">
+							<img src={entry.logo} alt="" class="size-6 object-contain" />
+						</span>
+					{/if}
+					<span class="truncate text-lg font-medium">{entry.name}</span>
+					<span class="ml-auto shrink-0 text-[15px] opacity-70">{formatEntrySpan(entry)}</span>
+				</div>
+			</article>
+		</div>
+	</div>
+{/snippet}
+
 {#snippet card(entry: TimelineEntry)}
 	<p class="text-[13px] font-semibold tracking-wider uppercase">
 		{kindLabels[entry.kind]} · {formatEntrySpan(entry)}
@@ -574,9 +727,9 @@
 
 	<!-- Jobs down the left of the spine and open source down the right. Each card hooks onto the
 	     spine when it started, between the years. A job's card rides down from where it ended, and a long
-	     project has a bar that does. Pointing at a card dims everything else and marks where it
+	     project does as a bar. Pointing at a card dims everything else and marks where it
 	     ended. On a phone it's all one column, with each card where it started. -->
-	<div class="relative" style:height="{height}px" bind:clientWidth={width}>
+	<div class="relative" style:height="{height}px" bind:clientWidth={width} bind:this={spine}>
 		<span
 			aria-hidden="true"
 			class="absolute bottom-0 w-0.5 bg-dream-teal"
@@ -741,36 +894,41 @@
 				{#if slot.type === 'card'}
 					{@const entry = slot.entry}
 					{@const onTrack = columns && entry.kind === 'work'}
+					{@const bar = bars.get(entry.name)}
 					<li>
-						<!-- A job's card starts at the top of this, where the job ended, and sticks to the
+						{#if bar}
+							{@render project(entry, bar)}
+						{:else}
+							<!-- A job's card starts at the top of this, where the job ended, and sticks to the
 						     window on the way down to the bottom, where it started -->
-						<div
-							class="absolute"
-							style:top="{placed[i].top}px"
-							style:height={onTrack ? `${placed[i].bottom - placed[i].top}px` : undefined}
-							style:left={cardStyle(entry).left}
-							style:right={cardStyle(entry).right}
-						>
-							<article
-								class={[
-									'flex flex-col gap-1.5 border-2 px-5 py-4 text-dream-navy sm:px-6 sm:py-5',
-									onTrack && 'sticky',
-									cardClasses[entry.kind],
-									FADE,
-									cardEmphasis[emphasis(entry)],
-									editing.on && 'cursor-pointer'
-								]}
-								style:top={onTrack ? `${STICK}px` : undefined}
-								bind:offsetHeight={heights[entry.name]}
-								onpointerenter={() => focus(entry)}
-								onpointerleave={() => blur(entry)}
-								onfocusin={() => focus(entry)}
-								onfocusout={() => blur(entry)}
-								onclickcapture={(event) => pick(event, 'timeline', entry.name)}
+							<div
+								class="absolute"
+								style:top="{placed[i].top}px"
+								style:height={onTrack ? `${placed[i].bottom - placed[i].top}px` : undefined}
+								style:left={cardStyle(entry).left}
+								style:right={cardStyle(entry).right}
 							>
-								{@render card(entry)}
-							</article>
-						</div>
+								<article
+									class={[
+										CARD,
+										onTrack && 'sticky',
+										cardClasses[entry.kind],
+										FADE,
+										cardEmphasis[emphasis(entry)],
+										editing.on && 'cursor-pointer'
+									]}
+									style:top={onTrack ? `${STICK}px` : undefined}
+									bind:offsetHeight={heights[entry.name]}
+									onpointerenter={() => focus(entry)}
+									onpointerleave={() => blur(entry)}
+									onfocusin={() => focus(entry)}
+									onfocusout={() => blur(entry)}
+									onclickcapture={(event) => pick(event, 'timeline', entry.name)}
+								>
+									{@render card(entry)}
+								</article>
+							</div>
+						{/if}
 
 						<!-- The track down the side of it, hooked onto the spine when it ended -->
 						{#if onTrack}
@@ -791,10 +949,15 @@
 						{/if}
 
 						<!-- Hooked onto the spine when it started. A job's is along the bottom of its card, once
-						     it's ridden down. -->
+						     it's ridden down. A long project's shows once its card's there. -->
 						<span
 							aria-hidden="true"
-							class={['absolute h-0.5', FADE, markEmphasis[emphasis(entry)]]}
+							class={[
+								'absolute h-0.5',
+								FADE,
+								markEmphasis[emphasis(entry)],
+								riding(entry.name) && 'invisible'
+							]}
 							style:top="{placed[i].start - (onTrack ? 2 : 1)}px"
 							style:left={hookLeft(entry)}
 							style:width="{HALF_GUTTER}px"
@@ -900,45 +1063,6 @@
 				{/if}
 			{/each}
 		</ol>
-
-		<!-- What was still going on during everything beside it. Each card says all this, so these
-		     are only for show. In front of everything, as it all scrolls by behind them. -->
-		{#if columns}
-			{#each bars as { entry, top, bottom, row } (entry.name)}
-				<div
-					aria-hidden="true"
-					class="pointer-events-none absolute right-0 z-50"
-					style:top="{top}px"
-					style:height="{bottom - top}px"
-					style:left="calc(50% + {HALF_GUTTER}px)"
-				>
-					<div
-						role="presentation"
-						class={[
-							// Its shadow hides what's going by in the gap above it
-							'pointer-events-auto sticky flex items-center gap-3 border-2 bg-dream-navy px-3',
-							FADE,
-							barEmphasis[emphasis(entry)],
-							editing.on && 'cursor-pointer'
-						]}
-						style:top="{BAR_STICK + row * (BAR + BAR_GAP)}px"
-						style:box-shadow="0 -{row === 0 ? BAR_STICK : BAR_GAP}px var(--color-dream-navy)"
-						style:height="{BAR}px"
-						onpointerenter={() => focus(entry)}
-						onpointerleave={() => blur(entry)}
-						onclickcapture={(event) => pick(event, 'timeline', entry.name)}
-					>
-						{#if entry.logo}
-							<span class="grid size-7 shrink-0 place-items-center bg-dream-cream">
-								<img src={entry.logo} alt="" class="size-6 object-contain" />
-							</span>
-						{/if}
-						<span class="truncate text-lg font-medium">{entry.name}</span>
-						<span class="ml-auto shrink-0 text-[15px] opacity-70">{formatEntrySpan(entry)}</span>
-					</div>
-				</div>
-			{/each}
-		{/if}
 
 		<!-- In front of the rest, even a lit line, which ends under it -->
 		<span

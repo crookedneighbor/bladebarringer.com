@@ -3,6 +3,7 @@ import {
 	entrySpan,
 	formatEntrySpan,
 	formatSpan,
+	hasLanded,
 	januaries,
 	layoutSpans,
 	positionOnSpine,
@@ -201,5 +202,19 @@ describe('stackRows', () => {
 				{ top: 600, bottom: 700 }
 			])
 		).toEqual([0, 1, 1, 0]);
+	});
+});
+
+describe('hasLanded', () => {
+	const bar = { start: 1000, height: 200, stick: 12 };
+
+	it('lands once the whole card would be in view', () => {
+		expect(hasLanded(bar, { scrolled: 423, view: 800, margin: 24 })).toBe(false);
+		expect(hasLanded(bar, { scrolled: 424, view: 800, margin: 24 })).toBe(true);
+	});
+
+	it('lands at the top of a window too short for the card', () => {
+		expect(hasLanded(bar, { scrolled: 987, view: 150, margin: 24 })).toBe(false);
+		expect(hasLanded(bar, { scrolled: 988, view: 150, margin: 24 })).toBe(true);
 	});
 });

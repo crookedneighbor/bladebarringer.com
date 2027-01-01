@@ -263,3 +263,15 @@ export function stackRows(spans: { top: number; bottom: number }[]): number[] {
 		return row;
 	});
 }
+
+/**
+ * Whether a bar has landed where it started, as its card: once the whole card would be in view
+ * there, or in a window too short for that, once the card's top is up to where the bar sticks
+ */
+export function hasLanded(
+	{ start, height, stick }: { start: number; height: number; stick: number },
+	/** How far down the timeline the top of the window is, how tall it is, and the space to leave */
+	{ scrolled, view, margin }: { scrolled: number; view: number; margin: number }
+): boolean {
+	return scrolled >= Math.min(start - stick, start + height + margin - view);
+}
