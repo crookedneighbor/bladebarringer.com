@@ -56,4 +56,6 @@ lines: [
 artistWebsite: https://www.ofmontreal.net/
 ---
 
-This is an old song, but the remaster was new to me, and I love how weird they are.
+## Let's pretend we don't exist
+
+This is an old song, but the remaster was new to me, and I love how weird it is.

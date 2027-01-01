@@ -7,12 +7,13 @@ artist: Tune-Yards
 album: Better Dreaming
 img: /playlist-art/2025/limelight.jpg
 duration: 228093
-explicit: false
+explicit: true
 yearReleased: 2025
 previousLink: /playlists/2025/im-a-bug-now
 nextLink: /playlists/2025/future-seer
 buyLink: https://tune-yards.bandcamp.com/track/limelight
 bandcampID: 1568096979
+appleMusicLink: https://music.apple.com/us/album/limelight/1795927797?i=1795927807
 lines: [
    { position: 40, words: "Mama (mm-hm?)" },
    { position: 1700, words: "Ma-ma-ma (yeah?)" },
@@ -96,4 +97,6 @@ lines: [
 artistWebsite: https://tune-yards.com/
 ---
 
-TODO
+## Seven years until the jubilee
+
+Tune-Yards is one of my musical heroes - I love what they put out and I'm excited anytime anything new comes out.

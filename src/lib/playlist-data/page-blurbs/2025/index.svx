@@ -10,4 +10,4 @@ cover: { layout: "over", overlap: "grid", direction: "down", pattern: "none", gr
 originalImage: /playlist-covers/2025.jpg
 ---
 
-I didn't write these reflections until the last day of 2026. Probably more an indication of how difficult 2026 was than 2025 - overall, we settled into new rhythms after making it through 2024. Figured out how the brains in our family worked a little better, felt secure getting through the second year of my new job, and most importantly, listened to a lot of great music.
+I didn't finish writing these reflections until the last day of 2026. Probably more an indication of how difficult 2026 was than 2025 - overall, we settled into new rhythms after making it through 2024. Figured out how the brains in our family worked a little better, felt secure getting through the second year of my new job, and most importantly, listened to a lot of great music.

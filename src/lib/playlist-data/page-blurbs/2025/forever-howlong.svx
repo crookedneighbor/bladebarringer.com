@@ -13,6 +13,7 @@ previousLink: /playlists/2025/easier-said-than-done
 nextLink: /playlists/2025/cotton-mouth
 buyLink: https://blackcountrynewroad.bandcamp.com/track/forever-howlong
 bandcampID: 3161910510
+appleMusicLink: https://music.apple.com/us/album/forever-howlong/1783713554?i=1783713624
 lines: [
    { position: 1350, words: "Uncurtain the day" },
    { position: 5700, words: "My head pops out" },
@@ -54,4 +55,6 @@ lines: [
 artistWebsite: https://blackcountrynewroad.com/
 ---
 
-This song is _very_ different from the version on my previous year's playlist, but I love it all the same.
+## The pH of my gut microbiome was certainly causing my blues
+
+This song is _very_ different from _Good Will Hunting_ on my [2022 playlist](/playlists/2022/good-will-hunting), but I love it all the same.

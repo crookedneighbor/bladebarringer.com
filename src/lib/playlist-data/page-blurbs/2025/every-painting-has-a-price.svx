@@ -11,6 +11,7 @@ explicit: false
 yearReleased: 2025
 previousLink: /playlists/2025/dark-horse-reverve
 nextLink: /playlists/2025/fifty-odd-secrets-of-the-fastloop
+appleMusicLink: https://music.apple.com/us/album/every-painting-has-a-price-feat-eryn-allen-kane-bj/1792985706?i=1792985707
 lines: [
    { position: 2300, words: "Yeah" },
    { position: 4840, words: "Yeah, yeah" },
@@ -77,4 +78,6 @@ lines: [
 artistWebsite: https://www.sabapivot.com/
 ---
 
-TODO
+## Although I live a wild dream, I am not God
+
+I'm a sucker for songs about art and being creative.

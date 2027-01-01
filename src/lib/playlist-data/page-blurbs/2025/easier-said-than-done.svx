@@ -7,12 +7,13 @@ artist: Pool Kids
 album: Easier Said Than Done
 img: /playlist-art/2025/easier-said-than-done.jpg
 duration: 185905
-explicit: false
+explicit: true
 yearReleased: 2025
 previousLink: /playlists/2025/field-of-hopes-and-dreams
 nextLink: /playlists/2025/forever-howlong
 buyLink: https://poolkidsband.bandcamp.com/track/easier-said-than-done
 bandcampID: 2126242766
+appleMusicLink: https://music.apple.com/us/album/easier-said-than-done/1813894286?i=1813894287
 lines: [
    { position: 650, words: "I know you're bad for me" },
    { position: 3210, words: "But sometimes you're the only one I want" },
@@ -70,5 +71,7 @@ lines: [
 ]
 artistWebsite: https://www.poolkidsband.com/
 ---
+
+## If only I could let go, it's easier said than done
 
 [The Mountain Goats](https://www.mountain-goats.com/) recommended this album and I fell in love with the first song right away - even the part that sounds like a car alarm at the end, I have fond affection for.

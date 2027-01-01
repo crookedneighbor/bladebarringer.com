@@ -32,4 +32,6 @@ lines: [
 artistWebsite: https://thomasflynn.bandcamp.com/
 ---
 
-TODO
+## I'm a bug now
+
+My family has a running bit whenever we wake up not feeling great to say "I think I woke up as a bug", so this feels perfect.
