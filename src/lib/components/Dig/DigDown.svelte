@@ -1,16 +1,21 @@
 <script lang="ts">
+	import type { HomeContent, YearNote } from '#lib/home.js';
+
 	type Layer = {
 		year: string;
 		playlist: { slug: string; title: string; image: string; permalink: string };
-		note?: { title: string; text: string; logo?: string };
+		/** Left out until it's written */
+		note?: YearNote;
 	};
 
 	let {
 		layers,
+		words,
 		bedrock
 	}: {
 		/** Newest first, from the grass down */
 		layers: Layer[];
+		words: Pick<HomeContent, 'timelineCaption' | 'playlistsCaption' | 'digLink'>;
 		/** The year the timeline goes back to */
 		bedrock: string;
 	} = $props();
@@ -33,13 +38,17 @@
 				<h2 class={headingClass}>
 					<a href="/timeline" class={headingLinkClass}>Timeline</a>
 				</h2>
-				<p class="mt-3.5 hidden text-lg md:block">What I was working on</p>
+				<p class="mt-3.5 hidden text-lg md:block" data-edit="timelineCaption">
+					{words.timelineCaption}
+				</p>
 			</div>
 			<div class="md:col-start-3">
 				<h2 class={headingClass}>
 					<a href="/playlists" class={headingLinkClass}>Playlists</a>
 				</h2>
-				<p class="mt-3.5 hidden text-lg md:block">What I was listening to</p>
+				<p class="mt-3.5 hidden text-lg md:block" data-edit="playlistsCaption">
+					{words.playlistsCaption}
+				</p>
 			</div>
 		</div>
 	</div>
@@ -56,6 +65,7 @@
 					{#if note}
 						<a
 							href="/timeline"
+							data-edit={year}
 							class="group flex flex-col gap-1.5 col-start-1 row-start-1 items-end text-right"
 						>
 							{#if note.logo}
@@ -64,7 +74,9 @@
 								</span>
 							{/if}
 							<span class={titleClass}>{note.title}</span>
-							<span class="max-w-[36ch] text-[17px] leading-[1.45]">{note.text}</span>
+							{#if note.text}
+								<span class="max-w-[36ch] text-[17px] leading-[1.45]">{note.text}</span>
+							{/if}
 						</a>
 					{/if}
 
@@ -91,9 +103,11 @@
 	<div class="layer px-[6vw] text-center md:pt-11" style:--depth="100%">
 		<a
 			href="/timeline"
+			data-edit="digLink"
 			class="hidden min-h-11 items-center text-[22px] font-semibold underline md:inline-flex decoration-dream-teal decoration-3 underline-offset-[6px] hover:text-dream-mint"
 		>
-			Keep digging, down to {bedrock}
+			{words.digLink}
+			{bedrock}
 		</a>
 	</div>
 </section>

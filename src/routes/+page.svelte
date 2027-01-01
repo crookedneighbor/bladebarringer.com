@@ -7,8 +7,10 @@
 	import { AstronautSky } from '#lib/components/Astronaut/astronautSky.svelte.js';
 	import DebugMenu from '#lib/components/Debug/DebugMenu.svelte';
 	import PauseOverlay from '#lib/components/Pause/PauseOverlay.svelte';
+	import { home } from '#lib/home.js';
 	import { dev } from '$app/env';
 	import { pikuniku, uno } from '#lib/components/Character/characters.js';
+	import { editing } from './editing.svelte.js';
 
 	let { data } = $props();
 
@@ -16,8 +18,22 @@
 	/** Shared by the astronaut and the characters, who can catch it or draw it over */
 	const astronaut = new AstronautSky();
 
-	const linkClass =
-		'underline decoration-dream-teal decoration-3 underline-offset-[6px] hover:text-dream-teal';
+	/** Only on the dev server: editing the page right on it */
+	const editor = import.meta.env.DEV ? import('./HomeEditor.svelte') : undefined;
+
+	/** While it's being edited, the page shows the edits as they're made */
+	let words = $derived((editing.on && editing.cleaned) || home);
+	/** The Markdown renderer, while editing, for the heading and intro as they're typed */
+	let render = $derived(editing.on ? editing.markdown : undefined);
+
+	/** The ground under the page: a layer for each playlist's year */
+	let layers = $derived(
+		data.playlists.map((playlist) => ({
+			year: playlist.year,
+			playlist,
+			note: words.years.find(({ year }) => year === playlist.year)
+		}))
+	);
 </script>
 
 <SiteShell header={false}>
@@ -44,102 +60,46 @@
 			</div>
 
 			<!-- Now and then an astronaut zooms past, in front of the text -->
-			<Astronaut sky={astronaut} />
+			{#if !editing.on}
+				<Astronaut sky={astronaut} />
+			{/if}
 
-			<!-- The text the characters play on: the heading, then a blank line, then the rest -->
-			<div
-				bind:this={heading}
-				class="text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em] phone-landscape:text-[clamp(20px,3.08vw,26px)] phone-landscape:leading-[1.4] narrow-phone-landscape:leading-[1.6]"
-			>
-				<h1>Hi, my name is <span data-pick>Blade</span>.</h1>
-
-				<p class="mt-[1lh]">
-					<span data-pick>During</span> the day, I write <span data-pick>software</span> for a
-					<a
-						class={linkClass}
-						href="https://splice.com"
-						target="_blank"
-						rel="noreferrer"
-						data-ledge
-					>
-						music technology company
-					</a>. In my spare time, I <span data-pick>help</span>
-					<a
-						class={linkClass}
-						href="https://magic.wizards.com/"
-						target="_blank"
-						rel="noreferrer"
-						data-ledge
-					>
-						Magic
-					</a>
-					players
-					<a
-						class={linkClass}
-						href="https://tagger.scryfall.com/"
-						target="_blank"
-						rel="noreferrer"
-						data-ledge
-					>
-						categorize artwork and cards
-					</a>
-					and make
-					<a
-						class={linkClass}
-						href="https://bladebarringer.itch.io/"
-						target="_blank"
-						rel="noreferrer"
-						data-ledge
-					>
-						very tiny games
-					</a>
-					with my <span data-pick>friends</span>.<br />
-					Find me
-					<a
-						class={linkClass}
-						href="https://bandcamp.com/crookedneighbor"
-						target="_blank"
-						rel="noreferrer"
-						data-ledge
-					>
-						listening to music
-					</a>, <span data-pick>reading</span>
-					<a
-						class={linkClass}
-						href="https://en.wikipedia.org/wiki/The_Unbeatable_Squirrel_Girl"
-						target="_blank"
-						rel="noreferrer"
-						data-ledge
-					>
-						Squirrel Girl
-					</a>
-					or <span data-pick>playing</span>
-					<a
-						class={linkClass}
-						href="https://deltarune.com/"
-						target="_blank"
-						rel="noreferrer"
-						data-ledge
-					>
-						Deltarune
-					</a>.
-				</p>
-			</div>
+			<!-- The text the characters play on: the heading, then a blank line, then the rest.
+			     Drawn afresh when editing starts or stops, as they may have moved its letters. -->
+			{#key editing.on}
+				<div
+					bind:this={heading}
+					class="words text-[clamp(32px,3.9vw,52px)] leading-[1.18] font-medium tracking-[-0.02em] phone-landscape:text-[clamp(20px,3.08vw,26px)] phone-landscape:leading-[1.4] narrow-phone-landscape:leading-[1.6]"
+				>
+					<!-- eslint-disable svelte/no-at-html-tags -- my own Markdown, rendered at build -->
+					<h1 data-edit="heading">
+						{@html render ? render.homeHeading(words.heading) : data.heading}
+					</h1>
+					<div data-edit="intro">
+						{@html render ? render.homeIntro(words.intro) : data.intro}
+					</div>
+					<!-- eslint-enable svelte/no-at-html-tags -->
+				</div>
+			{/key}
 
 			<!-- The grass spans the window; the characters stay within the text column -->
 			<div class="relative h-8">
 				<div aria-hidden="true" class="grass h-8"></div>
 				<!-- The cloud floats over the heading, down to the grass -->
-				<Playground characters={[uno, pikuniku]} text={heading} {astronaut} />
+				{#if !editing.on}
+					<Playground characters={[uno, pikuniku]} text={heading} {astronaut} />
+				{/if}
 			</div>
 
 			<!-- Over the playground while the game's paused, with a way to carry on -->
-			<PauseOverlay />
+			{#if !editing.on}
+				<PauseOverlay />
+			{/if}
 		</div>
 	{/snippet}
 
 	{#snippet bleed()}
-		<DigDown layers={data.layers} bedrock={data.bedrock} />
+		<DigDown {layers} {words} bedrock={data.bedrock} />
 	{/snippet}
 </SiteShell>
 
@@ -147,7 +107,28 @@
 	<DebugMenu />
 {/if}
 
+{#if editor}
+	{#await editor then { default: HomeEditor }}
+		<HomeEditor file={home} playlists={data.playlists} />
+	{/await}
+{/if}
+
 <style>
+	/* The intro's Markdown: a blank line before each paragraph */
+	.words :global(p) {
+		margin-top: 1lh;
+	}
+
+	/* Their underlines are ledges the characters can stand on */
+	.words :global(a) {
+		text-decoration: underline 3px var(--color-dream-teal);
+		text-underline-offset: 6px;
+	}
+
+	.words :global(a:hover) {
+		color: var(--color-dream-teal);
+	}
+
 	/* Behind the text, the astronaut and the characters, and faded together, so
 	   overlapping scenery doesn't show through itself */
 	.scenery-layer {

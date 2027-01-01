@@ -86,7 +86,7 @@ export function replaceList(source: string, start: string, items: string[]): str
  * Formatted by the prettier command, the same as `npm run format`. Its Node API won't load in
  * the tests, which resolve packages for the browser.
  */
-function formatted(source: string, path: string): string {
+export function formatted(source: string, path: string): string {
 	return execFileSync('node_modules/.bin/prettier', ['--stdin-filepath', path], {
 		input: source,
 		encoding: 'utf8'
