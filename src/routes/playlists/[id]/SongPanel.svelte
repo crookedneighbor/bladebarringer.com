@@ -1,15 +1,10 @@
 <script lang="ts">
-	// The editor's panel on a song's page: why it's on the playlist, the lines to share, its
-	// links, and its share image
+	// The editor's panel on a song's page: why it's on the playlist, its lyrics, its links, and its
+	// share image
 	import { beforeNavigate, invalidateAll } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { CardDrawing } from '#lib/playlists/card-drawing.svelte.js';
-	import {
-		linesFromText,
-		parseAppleMusicLink,
-		pullQuote,
-		tidyLines
-	} from '#lib/playlists/playlist.js';
+	import { parseAppleMusicLink, pullQuote } from '#lib/playlists/playlist.js';
 	import { reviewSearches } from '#lib/playlists/review-searches.js';
 	import { cardKey, renderCard, shareCardFor } from '#lib/playlists/share-card.js';
 	import type { SongForEditing } from '#lib/server/playlist-editor.js';
@@ -35,7 +30,6 @@
 	/** Everything a save writes, to tell whether there's anything unsaved */
 	function snapshot(value: SongDraft) {
 		return JSON.stringify({
-			lines: tidyLines(value.lines),
 			blurb: value.blurb.trim(),
 			artistWebsite: value.artistWebsite.trim(),
 			buyLink: value.buyLink.trim(),
@@ -55,7 +49,6 @@
 				(data) => {
 					saved = data;
 					const start: SongDraft = {
-						lines: structuredClone(data.track.lines),
 						blurb: data.blurb,
 						artistWebsite: data.track.artistWebsite,
 						buyLink: data.track.buyLink,
@@ -77,11 +70,9 @@
 		};
 	});
 
-	// The share image is drawn here, from the lines as they're picked, and saved
-	// with the song whenever the saved one doesn't show what it would now
-	let card = $derived(
-		saved && draft && shareCardFor({ ...saved.track, lines: tidyLines(draft.lines) }, id)
-	);
+	// The share image is drawn here, and saved with the song whenever the saved
+	// one doesn't show what it would now
+	let card = $derived(saved && shareCardFor(saved.track, id));
 	let imageKey = $state<string>();
 	let needsImage = $derived(card ? cardKey(card) !== imageKey : false);
 
@@ -143,7 +134,6 @@
 	});
 
 	let searches = $derived(saved ? reviewSearches(saved.track) : []);
-	let sharedCount = $derived(draft?.lines.filter((line) => line.words && line.share).length ?? 0);
 
 	async function save() {
 		if (!draft || !card || saving) return;
@@ -151,7 +141,6 @@
 		message = '';
 		try {
 			const sent = $state.snapshot(draft) as SongDraft;
-			sent.lines = tidyLines(sent.lines);
 			const image = needsImage ? await drawing.current(cardKey(card)) : undefined;
 			const response = await fetch(`/playlists/${id}/${slug}/edit`, {
 				method: 'POST',
@@ -166,7 +155,7 @@
 			// The links as they were saved: looked up and tidied
 			const links = { buyLink: result.buyLink, appleMusicLink: result.appleMusicLink };
 			Object.assign(sent, links);
-			Object.assign(draft, links, { lines: sent.lines });
+			Object.assign(draft, links);
 			if (saved) {
 				saved.track = { ...saved.track, ...links, bandcampID: result.bandcampID };
 			}
@@ -181,33 +170,6 @@
 		} finally {
 			saving = false;
 		}
-	}
-
-	// Shift-click shares or unshares every line between this one and the last one clicked
-	let lastClicked: number | undefined;
-	function toggleLine(index: number, event: MouseEvent) {
-		if (!draft) return;
-		const { lines } = draft;
-		const share = !lines[index].share;
-		const from = event.shiftKey && lastClicked !== undefined ? lastClicked : index;
-		const [start, end] = from < index ? [from, index] : [index, from];
-		for (let i = start; i <= end; i++) {
-			if (lines[i].words) {
-				lines[i].share = share;
-			}
-		}
-		lastClicked = index;
-	}
-
-	let pastedLyrics = $state('');
-	function usePastedLyrics() {
-		if (!draft) return;
-		if (sharedCount > 0 && !confirm('Replace the lyrics? The lines you picked will be lost.')) {
-			return;
-		}
-		draft.lines = linesFromText(pastedLyrics);
-		pastedLyrics = '';
-		lastClicked = undefined;
 	}
 
 	let blurbField = $state<HTMLTextAreaElement>();
@@ -286,7 +248,7 @@
 				<textarea
 					bind:this={blurbField}
 					class="{fieldClass} min-h-56 leading-relaxed"
-					placeholder="Markdown: [links](https://…), *emphasis*, and pull quotes from below"
+					placeholder="Markdown: ## for a big line, [links](https://…), *emphasis*, and pull quotes from below"
 					bind:value={draft.blurb}></textarea>
 			</label>
 
@@ -347,84 +309,22 @@
 			</details>
 		</section>
 
-		<section class="flex flex-col gap-2.5" aria-labelledby="lines-heading">
-			<div class="flex items-baseline justify-between gap-4">
-				<h3 id="lines-heading" class="text-lg font-medium">Lines I love</h3>
-				<span class="text-[14px] text-dream-mint">
-					{sharedCount}
-					{sharedCount === 1 ? 'line' : 'lines'} picked
-				</span>
-			</div>
-			<p class={hintClass}>
-				Click a line to pick it, shift-click to pick a run of lines. Click between two lines to
-				break the verse there.
-			</p>
-
-			{#if draft.lines.length > 0}
-				<ol class="flex flex-col">
-					{#each draft.lines as line, index (index)}
-						{#if line.spacer}
-							<li class="flex">
-								<button
-									type="button"
-									class="my-1 flex-1 border-y border-dashed border-dream-teal py-0.5 text-[12px] tracking-[0.1em] text-dream-teal uppercase hover:border-dream-cream hover:text-dream-cream"
-									onclick={() => draft?.lines.splice(index, 1)}
-								>
-									Verse break · click to remove
-								</button>
-							</li>
-						{:else}
-							<li class="flex flex-col">
-								<button
-									type="button"
-									aria-pressed={Boolean(line.share)}
-									class={[
-										'border-l-4 px-2.5 py-0.5 text-left select-none',
-										line.share
-											? 'border-dream-mint bg-dream-mint/15 text-dream-mint'
-											: 'border-transparent hover:bg-dream-cream/5'
-									]}
-									onclick={(event) => toggleLine(index, event)}
-								>
-									{line.words}
-								</button>
-								{#if draft.lines[index + 1] && !draft.lines[index + 1].spacer}
-									<button
-										type="button"
-										class="group h-2 w-full"
-										aria-label="Break the verse after “{line.words}”"
-										onclick={() => draft?.lines.splice(index + 1, 0, { spacer: true })}
-									>
-										<span
-											class="block h-px w-full bg-transparent group-hover:bg-dream-teal group-focus-visible:bg-dream-teal"
-										></span>
-									</button>
-								{/if}
-							</li>
-						{/if}
-					{/each}
-				</ol>
-			{/if}
-
-			<details class="flex flex-col gap-2" open={draft.lines.length === 0}>
-				<summary class="cursor-pointer text-[14px] text-dream-mint">
-					{draft.lines.length === 0 ? 'Paste the lyrics' : 'Replace the lyrics'}
-				</summary>
-				<div class="mt-2 flex flex-col gap-2">
-					<textarea
-						class="{fieldClass} min-h-48"
-						placeholder="A line each, with a blank line between verses"
-						bind:value={pastedLyrics}></textarea>
-					<button
-						type="button"
-						class="{outlineButton} self-start"
-						disabled={!pastedLyrics.trim()}
-						onclick={usePastedLyrics}
-					>
-						Use these lyrics
-					</button>
+		<section class="flex flex-col gap-2.5" aria-labelledby="lyrics-heading">
+			<h3 id="lyrics-heading" class="text-lg font-medium">Lyrics</h3>
+			{#if saved.lyrics}
+				<!-- Focusable, so it can be scrolled with the keyboard -->
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+				<div
+					role="region"
+					aria-labelledby="lyrics-heading"
+					tabindex="0"
+					class="max-h-80 overflow-y-auto border-2 border-dream-teal px-3 py-2 leading-relaxed whitespace-pre-line"
+				>
+					{saved.lyrics}
 				</div>
-			</details>
+			{:else}
+				<p class={hintClass}>No lyrics saved for this song.</p>
+			{/if}
 		</section>
 
 		<section class="flex flex-col gap-3.5" aria-labelledby="details-heading">

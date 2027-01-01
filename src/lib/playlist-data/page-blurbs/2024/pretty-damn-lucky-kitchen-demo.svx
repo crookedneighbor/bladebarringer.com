@@ -58,6 +58,8 @@ lines: [
 artistWebsite: https://www.tiktok.com/@father_yaga
 ---
 
+## i've got blood and i've got veins
+
 [Sue](https://bsky.app/profile/deathbear.bsky.social) (who shared this song with me) helped me get my new job this year. She got me an interview, which I promptly and completely bombed.
 
 I know because Sue texted me right after to ask me if I even really wanted the job, because the recruiter was not impressed and was recommending that they not go forward with my interview process. I was so depressed in the aftermath of being laid off from Bandcamp, shook in my confidence as a competent software engineer, and it really tanked me during that initial interview.

@@ -32,6 +32,9 @@ TODO`;
 		indexPageData.name = metadata.name;
 		indexPageData.description = metadata.description;
 		indexPageData.image = metadata.image;
+		// a generated cover's settings, and the image it stands in for
+		indexPageData.cover = metadata.cover;
+		indexPageData.originalImage = metadata.originalImage;
 	}
 
 	writeSVX(indexPath, indexPage, indexPageData);

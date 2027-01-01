@@ -1,4 +1,4 @@
-const publicPlaylists = ['2024'];
+const publicPlaylists = ['2025', '2024', '2023', '2022'];
 
 export async function load() {
 	const playlists = await Promise.all(

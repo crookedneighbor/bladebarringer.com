@@ -9,6 +9,7 @@
 	/** While it's being edited, the page shows the edits as they're typed */
 	let draft = $derived(editing.playlistDraft(playlist.slug));
 	let name = $derived(draft?.name.trim() || playlist.name);
+	let art = $derived(editing.playlistArt(playlist.slug) ?? playlist.art);
 	/** While editing, what each song still needs, by its slug */
 	let statuses = $derived(editing.songStatuses(playlist.slug));
 
@@ -32,7 +33,7 @@
 	{#snippet hero()}
 		<div class="flex flex-wrap items-center gap-14 pb-14">
 			<img
-				src={playlist.art}
+				src={art}
 				alt="Cover art for {playlist.name}"
 				width="380"
 				height="380"
@@ -120,11 +121,6 @@
 						<!-- While editing, what the song still needs -->
 						<span class="flex shrink-0 gap-1 text-[11px] font-semibold uppercase">
 							<span class={status.hasBlurb ? doneBadge : todoBadge}>Blurb</span>
-							{#if status.hasLyrics}
-								<span class={status.hasSharedLines ? doneBadge : todoBadge}>Lines</span>
-							{:else}
-								<span class="{todoBadge} border-dashed">No lyrics</span>
-							{/if}
 							<span
 								class={status.hasAppleMusic ? doneBadge : todoBadge}
 								title={status.hasAppleMusic ? 'Has its Apple Music ID' : 'No Apple Music ID yet'}
