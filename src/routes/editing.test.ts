@@ -15,12 +15,18 @@ const file: HomeContent = {
 };
 
 describe('withYears', () => {
-	it('adds a blank note for a playlist without one, newest first', () => {
+	it('adds a blank note for a year without one, newest first', () => {
 		const draft = withYears(file, ['2025', '2024']);
 		expect(draft.years.map(({ year, title }) => [year, title])).toEqual([
 			['2025', ''],
 			['2024', 'A new job']
 		]);
+	});
+
+	it('adds a year before or after the rest, and leaves one that’s there alone', () => {
+		const years = withYears(file, ['2027', '2012', '2024']).years;
+		expect(years.map(({ year }) => year)).toEqual(['2027', '2024', '2012']);
+		expect(years[1].title).toBe('A new job');
 	});
 
 	it('doesn’t count as a change until it’s filled in', () => {

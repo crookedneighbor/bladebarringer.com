@@ -62,7 +62,7 @@ The song page also draws the song's share image (the picture a link to the song 
 
 With the dev server running, open [the home page](http://localhost:5173/) and press **Edit home page** in the bottom left. Clicking any of its words goes to them in a panel down the side, and the page follows along as you type. In the heading and intro, which are Markdown, links are ledges the characters can stand on, and the letters of `==a word==` can be picked up. The characters are away while you edit. **Save** (or ⌘S) writes it all into `src/lib/home.ts`. The button is only there on the dev server.
 
-Under the grass is a layer for each playlist, with what I was working on that year beside it. After adding a playlist to `publicPlaylists` in `src/lib/server/playlists.ts`, its year is there in the panel to fill in.
+Under the grass is a layer for each year, with what I was working on and that year's playlist, if it has one. **Add a year** in the panel adds one, and **Delete** takes one off the home page, leaving its playlist alone. After adding a playlist to `publicPlaylists` in `src/lib/server/playlists.ts`, add its year here too.
 
 ### Editing the timeline
 

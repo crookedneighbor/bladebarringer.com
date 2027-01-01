@@ -1,6 +1,5 @@
-/** What I was working on in a year, next to that year's playlist */
+/** What I was working on in a year, next to that year's playlist if it has one */
 export type YearNote = {
-	/** Goes with the playlist for the same year */
 	year: string;
 	title: string;
 	text?: string;
@@ -18,6 +17,7 @@ export type HomeContent = {
 	playlistsCaption: string;
 	/** The link at the bottom; the year the timeline goes back to comes after it */
 	digLink: string;
+	/** The years under the grass */
 	years: YearNote[];
 };
 
@@ -31,6 +31,18 @@ export const home: HomeContent = {
 	digLink: 'Keep digging, down to',
 	years: [
 		{
+			year: '2027',
+			title: 'Fourth year at Splice',
+			text: '???',
+			logo: '/timeline-logos/splice.png'
+		},
+		{
+			year: '2026',
+			title: 'Third year at Splice',
+			text: 'Agentic development.',
+			logo: '/timeline-logos/splice.png'
+		},
+		{
 			year: '2025',
 			title: 'Second year at Splice',
 			text: 'Plus a fix to Svelte’s dev mode warnings in March, which had been breaking payment iframes.',
@@ -41,18 +53,6 @@ export const home: HomeContent = {
 			title: 'Started at Splice',
 			text: 'Senior Software Engineer, from January.',
 			logo: '/timeline-logos/splice.png'
-		},
-		{
-			year: '2023',
-			title: 'Eight years at Braintree, then Bandcamp',
-			text: 'Left Braintree/PayPal in March for Bandcamp, until October.',
-			logo: '/timeline-logos/bandcamp.png'
-		},
-		{
-			year: '2022',
-			title: 'Became an engineering manager',
-			text: 'At Braintree/PayPal, in May. After hours, Commander Spellbook.',
-			logo: '/timeline-logos/paypal.png'
 		}
 	]
 };

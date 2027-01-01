@@ -2,7 +2,7 @@
 	// Editing the home page right on it, on the dev server only. A button turns it on; then
 	// clicking any of its words goes to their field in a panel down the side, the page follows
 	// along as they're edited, and they're all saved into the file at once.
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import type { HomeContent } from '#lib/home.js';
 	import { editing, fieldID, partNames, type Part } from './editing.svelte.js';
 	import {
@@ -19,23 +19,16 @@
 	}: {
 		/** What's in the file, to start editing from */
 		file: HomeContent;
-		/** Each has a year to write a note for */
+		/** The ones that go beside the years */
 		playlists: { year: string; title: string; permalink: string }[];
 	} = $props();
 
 	/** The logos there are to pick from */
 	let logos = $state<string[]>([]);
 
-	function start() {
-		editing.start(
-			file,
-			playlists.map(({ year }) => year)
-		);
-	}
-
 	onMount(() => {
 		// Still going from before the page hot reloaded, or the tab reloaded
-		if (!editing.on && editing.remembered) start();
+		if (!editing.on && editing.remembered) editing.start(file);
 	});
 
 	$effect(() => {
@@ -54,11 +47,33 @@
 
 	function toggle() {
 		if (!editing.on) {
-			start();
+			editing.start(file);
 			return;
 		}
 		if (editing.changes.length > 0 && !confirm('Stop editing, and lose what isn’t saved?')) return;
 		editing.stop();
+	}
+
+	let years = $derived(editing.draft?.years.map(({ year }) => year) ?? []);
+	/** The year typed in to add, or else the one after the newest */
+	let typedYear = $state('');
+	let newYear = $derived(
+		typedYear.trim() || String(years[0] ? Number(years[0]) + 1 : new Date().getFullYear())
+	);
+	let canAdd = $derived(/^\d{4}$/.test(newYear) && !years.includes(newYear));
+
+	async function addYear(event: SubmitEvent) {
+		event.preventDefault();
+		if (!canAdd) return;
+		const year = newYear;
+		editing.addYear(year);
+		typedYear = '';
+		await tick();
+		document.getElementById(fieldID(year))?.focus();
+	}
+
+	function deleteYear(year: string, title: string) {
+		if (!title.trim() || confirm(`Delete ${year} from the home page?`)) editing.deleteYear(year);
 	}
 
 	/** Clicking some words on the page goes to their field, rather than where they link to */
@@ -140,17 +155,47 @@
 			{@render line('timelineCaption')}
 			{@render line('playlistsCaption')}
 
+			<form class="flex flex-col gap-1 border-t-2 border-dream-teal/50 pt-3" onsubmit={addYear}>
+				<label class={labelClass} for="home-new-year">Add a year</label>
+				<span class={hintClass}>
+					It doesn’t need a playlist. If it gets one, that goes beside it.
+				</span>
+				<div class="flex gap-2">
+					<input
+						id="home-new-year"
+						class={fieldClass}
+						inputmode="numeric"
+						maxlength="4"
+						placeholder={newYear}
+						bind:value={typedYear}
+					/>
+					<button type="submit" class="{outlineButton} shrink-0" disabled={!canAdd}>
+						Add {newYear}
+					</button>
+				</div>
+			</form>
+
 			{#each editing.draft.years as note (note.year)}
 				{@const playlist = playlists.find(({ year }) => year === note.year)}
 				<fieldset class="flex flex-col gap-2 border-t-2 border-dream-teal/50 pt-3">
 					<legend class="sr-only">{note.year}</legend>
 					<div class="flex items-baseline justify-between gap-3">
 						<span class="text-lg font-semibold text-dream-mint">{note.year}</span>
-						{#if playlist}
-							<a href={playlist.permalink} class="text-[14px] underline hover:text-dream-mint">
-								{playlist.title}
-							</a>
-						{/if}
+						<div class="flex items-baseline gap-4 text-[14px]">
+							{#if playlist}
+								<a href={playlist.permalink} class="underline hover:text-dream-mint">
+									{playlist.title}
+								</a>
+							{/if}
+							<button
+								type="button"
+								class="text-dream-cream/70 hover:text-dream-mint"
+								aria-label="Delete {note.year}"
+								onclick={() => deleteYear(note.year, note.title)}
+							>
+								Delete
+							</button>
+						</div>
 					</div>
 					<input
 						id={fieldID(note.year)}

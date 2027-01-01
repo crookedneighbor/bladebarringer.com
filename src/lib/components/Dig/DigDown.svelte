@@ -1,12 +1,6 @@
 <script lang="ts">
-	import type { HomeContent, YearNote } from '#lib/home.js';
-
-	type Layer = {
-		year: string;
-		playlist: { slug: string; title: string; image: string; permalink: string };
-		/** Left out until it's written */
-		note?: YearNote;
-	};
+	import type { Layer } from '#lib/home-layers.js';
+	import type { HomeContent } from '#lib/home.js';
 
 	let {
 		layers,
@@ -62,38 +56,38 @@
 						{year}
 					</h3>
 
-					{#if note}
+					<a
+						href="/timeline"
+						data-edit={year}
+						class="group flex flex-col gap-1.5 col-start-1 row-start-1 items-end text-right"
+					>
+						{#if note.logo}
+							<span class="mb-1 grid size-11 place-items-center bg-dream-cream">
+								<img src={note.logo} alt="" class="size-8 object-contain" />
+							</span>
+						{/if}
+						<span class={titleClass}>{note.title}</span>
+						{#if note.text}
+							<span class="max-w-[36ch] text-[17px] leading-[1.45]">{note.text}</span>
+						{/if}
+					</a>
+
+					{#if playlist}
 						<a
-							href="/timeline"
-							data-edit={year}
-							class="group flex flex-col gap-1.5 col-start-1 row-start-1 items-end text-right"
+							href={playlist.permalink}
+							class="group flex items-center gap-5.5 col-start-3 row-start-1"
 						>
-							{#if note.logo}
-								<span class="mb-1 grid size-11 place-items-center bg-dream-cream">
-									<img src={note.logo} alt="" class="size-8 object-contain" />
-								</span>
-							{/if}
-							<span class={titleClass}>{note.title}</span>
-							{#if note.text}
-								<span class="max-w-[36ch] text-[17px] leading-[1.45]">{note.text}</span>
-							{/if}
+							<img
+								src={playlist.image}
+								alt=""
+								width="176"
+								height="176"
+								loading="lazy"
+								class="size-28 shrink-0 object-cover lg:size-44"
+							/>
+							<span class={titleClass}>{playlist.title}</span>
 						</a>
 					{/if}
-
-					<a
-						href={playlist.permalink}
-						class="group flex items-center gap-5.5 col-start-3 row-start-1"
-					>
-						<img
-							src={playlist.image}
-							alt=""
-							width="176"
-							height="176"
-							loading="lazy"
-							class="size-28 shrink-0 object-cover lg:size-44"
-						/>
-						<span class={titleClass}>{playlist.title}</span>
-					</a>
 				</div>
 			</li>
 		{/each}

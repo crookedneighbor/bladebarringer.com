@@ -7,6 +7,7 @@
 	import { AstronautSky } from '#lib/components/Astronaut/astronautSky.svelte.js';
 	import DebugMenu from '#lib/components/Debug/DebugMenu.svelte';
 	import PauseOverlay from '#lib/components/Pause/PauseOverlay.svelte';
+	import { homeLayers } from '#lib/home-layers.js';
 	import { home } from '#lib/home.js';
 	import { dev } from '$app/env';
 	import { pikuniku, uno } from '#lib/components/Character/characters.js';
@@ -26,14 +27,8 @@
 	/** The Markdown renderer, while editing, for the heading and intro as they're typed */
 	let render = $derived(editing.on ? editing.markdown : undefined);
 
-	/** The ground under the page: a layer for each playlist's year */
-	let layers = $derived(
-		data.playlists.map((playlist) => ({
-			year: playlist.year,
-			playlist,
-			note: words.years.find(({ year }) => year === playlist.year)
-		}))
-	);
+	/** The ground under the page */
+	let layers = $derived(homeLayers(words.years, data.playlists));
 </script>
 
 <SiteShell header={false}>

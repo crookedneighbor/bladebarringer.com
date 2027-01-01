@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { checkHome } from '../home-check.js';
 import { home } from '../home.js';
 import { HOME_FILE, homeSource } from './home-source.js';
-import { publicPlaylists } from './playlists.js';
 
 describe('homeSource', () => {
 	it('writes the words as they are back into the very same file', () => {
@@ -22,10 +21,6 @@ describe('homeSource', () => {
 describe('the home page’s words', () => {
 	it('have nothing wrong with them', () => {
 		expect(checkHome(home)).toEqual([]);
-	});
-
-	it.each(publicPlaylists)('have a note to go with the %s playlist', (year) => {
-		expect(home.years.map((note) => note.year)).toContain(year);
 	});
 
 	it.each(home.years)('have a logo that’s there for $year', ({ logo }) => {

@@ -27,7 +27,7 @@ export function fieldID(part: string) {
 	return `home-edit-${part}`;
 }
 
-/** The words, with a note to fill in for each playlist's year that doesn't have one */
+/** The words, with a blank note to fill in for each of these years that doesn't have one */
 export function withYears(home: HomeContent, years: string[]): HomeContent {
 	const missing = years.filter((year) => !home.years.some((note) => note.year === year));
 	return {
@@ -74,16 +74,13 @@ class HomeEditing {
 		this.saved && this.cleaned ? changedParts(cleanHome(this.saved), this.cleaned) : []
 	);
 
-	#years: string[] = [];
-
 	/** Whether the home page was being edited before this tab reloaded */
 	get remembered() {
 		return sessionStorage.getItem(STORAGE_KEY) === 'on';
 	}
 
-	/** Start editing what's in the file, with a note for each of these years */
-	async start(file: HomeContent, years: string[]) {
-		this.#years = years;
+	/** Start editing what's in the file */
+	async start(file: HomeContent) {
 		this.saved = file;
 		this.discard();
 		this.on = true;
@@ -100,8 +97,18 @@ class HomeEditing {
 	/** Back to what's in the file */
 	discard() {
 		if (!this.saved) return;
-		this.draft = withYears(this.saved, this.#years);
+		this.draft = structuredClone(this.saved);
 		this.saveProblems = [];
+	}
+
+	/** A blank note for another year, with or without a playlist. It's on the page once it's filled in. */
+	addYear(year: string) {
+		if (this.draft) this.draft = withYears(this.draft, [year]);
+	}
+
+	/** Take a year off the page. Its playlist, if it has one, is left alone. */
+	deleteYear(year: string) {
+		if (this.draft) this.draft.years = this.draft.years.filter((note) => note.year !== year);
 	}
 
 	/** Writes the draft into the file, through the dev server */
