@@ -138,6 +138,8 @@
 	/** A project's bar, and the space between two that are stuck */
 	const BAR = 44;
 	const BAR_GAP = 6;
+	/** Between a project's line and its card, or the line of another going at the same time */
+	const LANE = 8;
 	/** The space below a project's card once it's far enough into view for its bar to drop to it */
 	const LAND_MARGIN = 24;
 	/** A project going for at least this many months gets a bar */
@@ -150,6 +152,8 @@
 	/** Narrow, the spine runs down the left with the cards to its right */
 	const NARROW_SPINE = MARKER_WIDTH / 2;
 	const NARROW_CARDS_LEFT = NARROW_SPINE + HALF_GUTTER;
+	/** How far from the spine a lit line's label can get to its card, to be clear of its outline */
+	const LABEL_REACH = 38;
 	/** How far into a card's column its finishing line runs */
 	const LINE_INSET = 32;
 	/** From this wide, jobs go left of the spine and open source right; narrower, one column */
@@ -284,10 +288,9 @@
 		return hasLanded(at, { scrolled, view, margin: LAND_MARGIN });
 	}
 
-	/** Whether a project's still a bar, rather than a card where it started */
-	function riding(name: string) {
-		const bar = bars.get(name);
-		return bar !== undefined && !isLanded(bar);
+	/** How far from the spine a project's line goes down, in a lane of its own beside the cards */
+	function laneAt({ row }: Bar) {
+		return HALF_GUTTER - LANE * (row + 1);
 	}
 
 	/** Moves a project between its bar and where it lands, rather than having it vanish from one */
@@ -438,12 +441,12 @@
 	};
 
 	/**
-	 * What's lit, lined up with the time it covers. A job's card is on its own track, so it only
-	 * needs its start and end marked. A project's line goes from behind its card's top up its
-	 * column to where it ended (or up to Now, if it hasn't), then into the spine. A playlist's
-	 * goes from its cover to the beginning and the end of its year. In front of the cards it
-	 * passes, so it can be followed all the way. Only with a column each side; on a phone the
-	 * cards are one column, with no room beside them for it.
+	 * What's lit, lined up with the time it covers. A job or a long project has its own line, so
+	 * only needs its start and end marked. A shorter project's goes from behind its card's top up
+	 * its column to where it ended, then into the spine. A playlist's goes from its cover to the
+	 * beginning and the end of its year. In front of the cards it passes, so it can be followed
+	 * all the way. Only with a column each side; on a phone the cards are one column, with no
+	 * room beside them for it.
 	 */
 	let litLine = $derived.by((): { left: boolean; ends: LineEnd[] } | undefined => {
 		const i = slots.findIndex((slot) => slot.type !== 'contribution' && slot.name === focused);
@@ -457,23 +460,29 @@
 		const left = entry.kind === 'work';
 		const { start, end } = entrySpan(entry);
 		const from = placed[i].start;
-		// A bar's line goes all the way down to where it started, as its card isn't there yet
-		const inset = HALF_GUTTER + LINE_INSET;
-		const onBar = riding(entry.name);
-		const started = { y: from, to: from, reach: onBar ? inset : HALF_GUTTER };
+		const started = { y: from, to: from, reach: HALF_GUTTER };
 		// A one-off happened at its start, so has nowhere to run to
 		if (entry.milestone) return { left, ends: [{ ...started, label: formatMonth(start) }] };
 
 		const y = placed[i].end ?? (end ? positionOnSpine(markers, monthIndex(end)) : NOW_Y);
 		const ended = { y, label: end && `Ended ${formatMonth(end)}` };
+		const bar = bars.get(entry.name);
+		// One with a line of its own only needs its ends marked
+		if (left || bar) {
+			const reach = bar ? laneAt(bar) : HALF_GUTTER;
+			const ends = [
+				{ ...started, reach, label: `Started ${formatMonth(start)}` },
+				{ ...ended, to: y, reach }
+			];
+			return { left, ends };
+		}
+		// Starts a little inside the card, so it comes out from behind its top edge
+		const to = placed[i].top + 10;
 		return {
 			left,
 			ends: [
 				{ ...started, label: `Started ${formatMonth(start)}` },
-				left
-					? { ...ended, to: y, reach: HALF_GUTTER }
-					: // Starts a little inside the card, so it comes out from behind its top edge
-						{ ...ended, to: onBar ? from : placed[i].top + 10, reach: inset }
+				{ ...ended, to, reach: HALF_GUTTER + LINE_INSET }
 			]
 		};
 	});
@@ -594,6 +603,13 @@
 			style:top={landed ? undefined : `${stickAt(bar)}px`}
 			style:height="{BAR}px"
 		>
+			<!-- Joins it to its line, wherever it is along it -->
+			<span
+				aria-hidden="true"
+				class={['absolute right-full h-0.5', FADE, markEmphasis[emphasis(entry)]]}
+				style:top="{(landed ? CARD_MIDDLE : BAR / 2) - 1}px"
+				style:width="{HALF_GUTTER - laneAt(bar)}px"
+			></span>
 			<article
 				class={[
 					'pointer-events-auto absolute inset-x-0 top-0 overflow-clip transition-[height,opacity] duration-200 motion-reduce:transition-none',
@@ -769,12 +785,15 @@
 					style:width="{reach}px"
 					style:top="{y - 1}px"
 				></span>
-				<!-- When it is, in front of the bars; one still going ends at the Now marker instead -->
+				<!-- When it is. Up to its own card but not over it, and in front of what's dimmed on the
+				     other side. One still going ends at the Now marker instead. -->
 				{#if label}
 					<span
 						aria-hidden="true"
-						class="absolute left-1/2 z-[51] -translate-x-1/2 bg-dream-cream px-2 py-1 text-[15px] font-semibold whitespace-nowrap text-dream-navy"
+						class="absolute z-[51] bg-dream-cream px-2 py-1 text-[15px] font-semibold whitespace-nowrap text-dream-navy"
 						style:top="{y - 15}px"
+						style:left={litLine.left ? `calc(50% - ${LABEL_REACH}px)` : undefined}
+						style:right={litLine.left ? undefined : `calc(50% - ${LABEL_REACH}px)`}
 					>
 						{label}
 					</span>
@@ -930,37 +949,33 @@
 							</div>
 						{/if}
 
-						<!-- The track down the side of it, hooked onto the spine when it ended -->
-						{#if onTrack}
+						<!-- The line from when it ended to when it started, hooked onto the spine at both -->
+						{#if onTrack || bar}
+							{@const reach = bar ? laneAt(bar) : HALF_GUTTER}
+							{@const end = placed[i].end ?? NOW_Y}
 							<span
 								aria-hidden="true"
 								class={['absolute w-0.5', FADE, markEmphasis[emphasis(entry)]]}
-								style:top="{placed[i].top}px"
-								style:height="{placed[i].start - placed[i].top}px"
-								style:left="calc(50% - {HALF_GUTTER}px)"
+								style:top="{end}px"
+								style:height="{placed[i].start - end}px"
+								style:left="calc(50% + {bar ? reach - 2 : -reach}px)"
 							></span>
 							<span
 								aria-hidden="true"
 								class={['absolute h-0.5', FADE, markEmphasis[emphasis(entry)]]}
-								style:top="{placed[i].end ?? NOW_Y}px"
-								style:left="calc(50% - {HALF_GUTTER}px)"
-								style:width="{HALF_GUTTER}px"
+								style:top="{end}px"
+								style:left={bar ? '50%' : `calc(50% - ${reach}px)`}
+								style:width="{reach}px"
 							></span>
 						{/if}
 
-						<!-- Hooked onto the spine when it started. A job's is along the bottom of its card, once
-						     it's ridden down. A long project's shows once its card's there. -->
+						<!-- A job's start is along the bottom of its card, once it's ridden down -->
 						<span
 							aria-hidden="true"
-							class={[
-								'absolute h-0.5',
-								FADE,
-								markEmphasis[emphasis(entry)],
-								riding(entry.name) && 'invisible'
-							]}
+							class={['absolute h-0.5', FADE, markEmphasis[emphasis(entry)]]}
 							style:top="{placed[i].start - (onTrack ? 2 : 1)}px"
 							style:left={hookLeft(entry)}
-							style:width="{HALF_GUTTER}px"
+							style:width="{bar ? laneAt(bar) : HALF_GUTTER}px"
 						></span>
 					</li>
 				{:else if slot.type === 'playlist'}
