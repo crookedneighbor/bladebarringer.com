@@ -7,15 +7,15 @@
 		formatEntrySpan,
 		formatMonth,
 		formatSpan,
-		interlock,
+		layoutSpans,
 		monthIndex,
 		positionOnSpine,
 		type Month,
 		sortTimeline,
-		spreadYears,
-		yearsBetween,
+		stackRows,
 		timeline,
 		type Contribution,
+		type SpineItem,
 		type TimelineEntry
 	} from '#lib/timeline.js';
 	import { games as allGames, type Game } from '#lib/games.js';
@@ -120,22 +120,30 @@
 	const COVER = 44;
 	/** Where the first card starts, below the games */
 	let CARDS_TOP = $derived(GAMES_TOP + games.length * GAME_ROW + 24);
-	/** Each year label on the spine between two cards adds this much space between them */
-	const YEAR_ROOM = 72;
-	/** Where one year gives way to the next, so a quiet year still has some space to itself */
-	const YEAR_GAP = 48;
-	/** Between two cards on the same side */
+	/** At least this for each month down the spine, so a quiet year still has some space to itself */
+	const PER_MONTH = 10;
+	/** Between two cards on the same side, and two jobs, which are often in the same month */
 	const CARD_GAP = 20;
-	/** At least this between one card's top and the next one's, whichever side it's on */
-	const CARD_STEP = 48;
-	/** Each side of the spine, between it and the cards; the year markers sit in it */
+	const JOB_GAP = 12;
+	/** How far a year's label has to be from the Now marker, and half its own height */
+	const NOW_CLEAR = 30;
+	const HALF_LABEL = 10;
+	/** How far below the top of the window a job's card sticks, and the first project's bar */
+	const STICK = 24;
+	const BAR_STICK = 12;
+	/** A project's bar, and the space between two that are stuck */
+	const BAR = 44;
+	const BAR_GAP = 6;
+	/** A project going for at least this many months gets a bar */
+	const LONG = 12;
+	/** Each side of the spine, between it and the cards; the years sit in it */
 	const HALF_GUTTER = 48;
-	/** A year marker's width, and how far down from its card's top its middle is */
+	/** The Now marker's width, and how far down from its top a card hooks onto the spine */
 	const MARKER_WIDTH = 56;
-	const MARKER_MIDDLE = 29;
+	const CARD_MIDDLE = 29;
 	/** Narrow, the spine runs down the left with the cards to its right */
 	const NARROW_SPINE = MARKER_WIDTH / 2;
-	const NARROW_CARDS_LEFT = MARKER_WIDTH + 20;
+	const NARROW_CARDS_LEFT = NARROW_SPINE + HALF_GUTTER;
 	/** How far into a card's column its finishing line runs */
 	const LINE_INSET = 32;
 	/** From this wide, jobs go left of the spine and open source right; narrower, one column */
@@ -169,69 +177,79 @@
 		return slot.type === 'playlist' ? PLAYLIST_ROW : CONTRIBUTION_ROW;
 	}
 
-	/** Where across a slot's middle is from its top: a card's start marker, or a line's middle */
+	/** How far down from its top a slot meets the spine */
 	function slotMiddle(slot: Slot) {
-		return slot.type === 'card' ? MARKER_MIDDLE : slotHeight(slot) / 2;
+		return slot.type === 'card' ? CARD_MIDDLE : slotHeight(slot) / 2;
 	}
 
-	/** The years a card starts in, which its own marker shows on the spine */
-	let startYears = $derived(new Set(entries.map((entry) => entrySpan(entry).start.slice(0, 4))));
-
-	/** The years labelled level with their playlist, having no card to mark them */
-	let playlistYears = $derived(
-		slots.flatMap((slot, i) => {
-			if (slot.type !== 'playlist') return [];
-			const { year } = slot.playlist;
-			if (startYears.has(year) || slot.start !== `${year}-01`) return [];
-			return [{ year, i }];
-		})
+	let gamePoints = $derived(
+		games.map((game, i) => ({ month: game.month, y: GAMES_TOP + (i + 0.5) * GAME_ROW }))
 	);
 
-	/** Every year with a place of its own on the spine */
-	let placedYears = $derived(new Set([...startYears, ...playlistYears.map(({ year }) => year)]));
+	/** How a slot goes down the spine. On a phone, everything's in one column where it started. */
+	function spineKind(slot: Slot): SpineItem['kind'] {
+		if (!columns || slot.type !== 'card' || slot.entry.milestone) return 'point';
+		if (slot.entry.kind === 'work') return 'track';
+		const { start, end = data.now } = entrySpan(slot.entry);
+		return monthIndex(end) - monthIndex(start) >= LONG ? 'bar' : 'point';
+	}
 
-	/** Extra space above each slot: for the years between it and the one before, if it's an older one */
-	let rooms = $derived(
-		slots.map((slot, i) => {
-			const newer = i === 0 ? (games.at(-1)?.month ?? data.now) : slots[i - 1].start;
-			if (newer.slice(0, 4) === slot.start.slice(0, 4)) return 0;
-			return YEAR_GAP + yearsBetween(newer, slot.start, placedYears).length * YEAR_ROOM;
-		})
-	);
-
-	let tops = $derived(
-		interlock(
-			slots.map((slot, i) => ({
-				side: columns && (slot.type !== 'card' || slot.entry.kind !== 'work') ? 1 : 0,
-				height: slotHeight(slot),
-				room: rooms[i]
-			})),
-			{ start: CARDS_TOP, gap: CARD_GAP, step: CARD_STEP }
+	/**
+	 * Each job from its end down to its start, a long project's bar and card at either end, and
+	 * the years between them all
+	 */
+	let layout = $derived(
+		layoutSpans(
+			slots.map((slot) => {
+				const kind = spineKind(slot);
+				return {
+					kind,
+					side: columns && slot.type === 'card' && slot.entry.kind === 'work' ? 0 : 1,
+					start: slot.start,
+					end: slot.type === 'card' ? entrySpan(slot.entry).end : undefined,
+					height: slotHeight(slot),
+					// A job's card has its top where it ended, and its bottom where it started
+					middle: kind === 'track' ? 0 : slotMiddle(slot)
+				};
+			}),
+			{
+				now: { month: data.now, y: NOW_Y },
+				fixed: gamePoints,
+				start: CARDS_TOP,
+				gaps: [JOB_GAP, CARD_GAP],
+				perMonth: PER_MONTH,
+				bar: BAR,
+				clear: NOW_CLEAR
+			}
 		)
 	);
+	let placed = $derived(layout.placed);
 
-	let height = $derived(Math.max(...slots.map((slot, i) => tops[i] + slotHeight(slot))));
+	let years = $derived(layout.years);
 
-	/** Now at the top, then each game, card and contribution, down the spine */
-	let points = $derived([
-		{ month: data.now, y: NOW_Y },
-		...games.map((game, i) => ({ month: game.month, y: GAMES_TOP + (i + 0.5) * GAME_ROW })),
-		...slots.map((slot, i) => ({ month: slot.start, y: tops[i] + slotMiddle(slot) }))
-	]);
+	let height = $derived(
+		Math.max(...placed.map(({ bottom }) => bottom), ...years.map(({ y }) => y + HALF_LABEL))
+	);
 
-	/** Every year without a card: level with its playlist, or evenly between the points around it */
-	let years = $derived([
-		...spreadYears(points, placedYears),
-		...playlistYears.map(({ year, i }) => ({
-			year,
-			month: slots[i].start,
-			y: tops[i] + slotMiddle(slots[i])
-		}))
-	]);
+	/**
+	 * The long projects' bars. Each sticks to the top of the window from where the project ended
+	 * down to its card, where it started, stacked with any others going at the time.
+	 */
+	let bars = $derived.by(() => {
+		const spans = slots
+			.flatMap((slot, i) => {
+				const { top, end } = placed[i];
+				if (slot.type !== 'card' || spineKind(slot) !== 'bar' || end === undefined) return [];
+				return [{ entry: slot.entry, top: end - BAR / 2, bottom: top - BAR_GAP }];
+			})
+			.sort((a, b) => a.top - b.top);
+		const rows = stackRows(spans);
+		return spans.map((span, i) => ({ ...span, row: rows[i] }));
+	});
 
-	/** All of them, for placing the ends between */
+	/** Everything that's on the spine, for placing the dates between */
 	let markers = $derived(
-		[...points, ...years]
+		[{ month: data.now, y: NOW_Y }, ...gamePoints, ...years, ...layout.points]
 			.map(({ month, y }) => ({ month: monthIndex(month), y }))
 			.sort((a, b) => a.y - b.y)
 	);
@@ -306,10 +324,11 @@
 		dim: 'bg-dream-mint opacity-30'
 	};
 
-	const markerEmphasis: Record<Emphasis, string> = {
-		rest: 'border-dream-mint bg-dream-navy',
-		lit: 'border-dream-cream bg-dream-cream text-dream-navy',
-		dim: 'border-dream-teal bg-dream-navy text-dream-cream/40'
+	/** Dimmed by its colors, not see-through, as things scroll by behind it */
+	const barEmphasis: Record<Emphasis, string> = {
+		rest: 'border-dream-cream text-dream-cream',
+		lit: 'border-dream-mint text-dream-mint',
+		dim: 'border-dream-teal text-dream-cream/40'
 	};
 
 	/** Now stands out with a card that's still going, and dims with one that isn't */
@@ -336,32 +355,39 @@
 	};
 
 	/**
-	 * What's lit, lined up with the time it covers. A card's finishing line goes from behind its
-	 * top up its column to where it ended (or up to Now, if it hasn't), then into the spine. A
-	 * playlist's goes from its cover to the beginning and the end of its year. In
-	 * front of the cards it passes, so it can be followed all the way. Only with a column each
-	 * side; on a phone the cards are one column, with no room beside them for it.
+	 * What's lit, lined up with the time it covers. A job's card is on its own track, so it only
+	 * needs its start and end marked. A project's line goes from behind its card's top up its
+	 * column to where it ended (or up to Now, if it hasn't), then into the spine. A playlist's
+	 * goes from its cover to the beginning and the end of its year. In front of the cards it
+	 * passes, so it can be followed all the way. Only with a column each side; on a phone the
+	 * cards are one column, with no room beside them for it.
 	 */
 	let litLine = $derived.by((): { left: boolean; ends: LineEnd[] } | undefined => {
 		const i = slots.findIndex((slot) => slot.type !== 'contribution' && slot.name === focused);
 		const slot = slots[i];
 		if (!columns || !slot) return undefined;
-		if (slot.type === 'playlist') return { left: false, ends: yearEnds(slot.playlist, tops[i]) };
-		// A one-off happened at its start, so has nowhere to run to
-		if (slot.type !== 'card' || slot.entry.milestone) return undefined;
+		if (slot.type === 'playlist')
+			return { left: false, ends: yearEnds(slot.playlist, placed[i].top) };
+		if (slot.type !== 'card') return undefined;
 
 		const { entry } = slot;
-		const { end } = entrySpan(entry);
+		const left = entry.kind === 'work';
+		const { start, end } = entrySpan(entry);
+		const from = placed[i].start;
+		const started = { y: from, to: from, reach: HALF_GUTTER };
+		// A one-off happened at its start, so has nowhere to run to
+		if (entry.milestone) return { left, ends: [{ ...started, label: formatMonth(start) }] };
+
+		const y = placed[i].end ?? (end ? positionOnSpine(markers, monthIndex(end)) : NOW_Y);
+		const ended = { y, label: end && `Ended ${formatMonth(end)}` };
 		return {
-			left: entry.kind === 'work',
+			left,
 			ends: [
-				{
-					y: end ? positionOnSpine(markers, monthIndex(end)) : NOW_Y,
-					// Starts a little inside the card, so it comes out from behind its top edge
-					to: tops[i] + 10,
-					reach: HALF_GUTTER + LINE_INSET,
-					label: end && `Ended ${formatMonth(end)}`
-				}
+				{ ...started, label: `Started ${formatMonth(start)}` },
+				left
+					? { ...ended, to: y, reach: HALF_GUTTER }
+					: // Starts a little inside the card, so it comes out from behind its top edge
+						{ ...ended, to: placed[i].top + 10, reach: HALF_GUTTER + LINE_INSET }
 			]
 		};
 	});
@@ -373,8 +399,10 @@
 	function yearEnds({ year }: Playlist, rowTop: number): LineEnd[] {
 		const end = positionOnSpine(markers, monthIndex(`${Number(year)}-12`));
 		// Clear of the next year's playlist, when that's right above
-		const above = slots.findLastIndex((slot, i) => slot.type === 'playlist' && tops[i] < rowTop);
-		const y = above === -1 ? end : Math.max(end, tops[above] + PLAYLIST_ROW);
+		const above = slots.findLastIndex(
+			(slot, i) => slot.type === 'playlist' && placed[i].top < rowTop
+		);
+		const y = above === -1 ? end : Math.max(end, placed[above].top + PLAYLIST_ROW);
 		const middle = rowTop + PLAYLIST_ROW / 2;
 		return [
 			{
@@ -451,11 +479,10 @@
 		return columns ? `calc(50% - ${itemWidth / 2}px)` : `${NARROW_SPINE - itemWidth / 2}px`;
 	}
 
-	/** The short line from a card's side to its year marker */
+	/** Where the line between a card and the spine goes across, as wide as the gap between them */
 	function hookLeft(entry: TimelineEntry) {
-		if (!columns) return `${MARKER_WIDTH}px`;
-		if (entry.kind === 'work') return `calc(50% - ${HALF_GUTTER}px)`;
-		return `calc(50% + ${MARKER_WIDTH / 2}px)`;
+		if (!columns) return `${NARROW_SPINE}px`;
+		return entry.kind === 'work' ? `calc(50% - ${HALF_GUTTER}px)` : '50%';
 	}
 </script>
 
@@ -545,10 +572,10 @@
 		</div>
 	{/if}
 
-	<!-- Jobs down the left of the spine and open source down the right, each side stacking on
-	     its own so the two tuck in beside each other. Each card hooks onto the spine at the
-	     year it started. Pointing at a card dims everything else and runs a dotted line from
-	     behind it up to where it ended. -->
+	<!-- Jobs down the left of the spine and open source down the right. Each card hooks onto the
+	     spine when it started, between the years. A job's card rides down from where it ended, and a long
+	     project has a bar that does. Pointing at a card dims everything else and marks where it
+	     ended. On a phone it's all one column, with each card where it started. -->
 	<div class="relative" style:height="{height}px" bind:clientWidth={width}>
 		<span
 			aria-hidden="true"
@@ -557,17 +584,18 @@
 			style:left={onSpine(2)}
 		></span>
 
-		<!-- Every year without a card starting in it, level with its playlist if it has one -->
-		{#each years as { year, y } (year)}
+		<!-- Where each year starts, whatever else is going on. In front of a card's hook, for one
+		     that started or ended that January. -->
+		{#each years as { month, y } (month)}
 			<span
 				aria-hidden="true"
-				class="absolute flex justify-center"
-				style:top="{y - 10}px"
+				class="absolute z-[25] flex justify-center"
+				style:top="{y - HALF_LABEL}px"
 				style:left={onSpine(MARKER_WIDTH)}
 				style:width="{MARKER_WIDTH}px"
 			>
 				<span class="bg-dream-navy px-1 text-[13px] leading-5 font-semibold text-dream-teal">
-					{year}
+					{month.slice(0, 4)}
 				</span>
 			</span>
 		{/each}
@@ -588,11 +616,11 @@
 					style:width="{reach}px"
 					style:top="{y - 1}px"
 				></span>
-				<!-- When it is; one still going ends at the Now marker instead -->
+				<!-- When it is, in front of the bars; one still going ends at the Now marker instead -->
 				{#if label}
 					<span
 						aria-hidden="true"
-						class="absolute left-1/2 z-30 -translate-x-1/2 bg-dream-cream px-2 py-1 text-[15px] font-semibold whitespace-nowrap text-dream-navy"
+						class="absolute left-1/2 z-[51] -translate-x-1/2 bg-dream-cream px-2 py-1 text-[15px] font-semibold whitespace-nowrap text-dream-navy"
 						style:top="{y - 15}px"
 					>
 						{label}
@@ -712,55 +740,72 @@
 			{#each slots as slot, i (`${slot.type}:${slot.name}`)}
 				{#if slot.type === 'card'}
 					{@const entry = slot.entry}
+					{@const onTrack = columns && entry.kind === 'work'}
 					<li>
-						<article
-							class={[
-								'absolute flex flex-col gap-1.5 border-2 px-5 py-4 text-dream-navy sm:px-6 sm:py-5',
-								cardClasses[entry.kind],
-								FADE,
-								cardEmphasis[emphasis(entry)],
-								editing.on && 'cursor-pointer'
-							]}
-							style:top="{tops[i]}px"
+						<!-- A job's card starts at the top of this, where the job ended, and sticks to the
+						     window on the way down to the bottom, where it started -->
+						<div
+							class="absolute"
+							style:top="{placed[i].top}px"
+							style:height={onTrack ? `${placed[i].bottom - placed[i].top}px` : undefined}
 							style:left={cardStyle(entry).left}
 							style:right={cardStyle(entry).right}
-							bind:offsetHeight={heights[entry.name]}
-							onpointerenter={() => focus(entry)}
-							onpointerleave={() => blur(entry)}
-							onfocusin={() => focus(entry)}
-							onfocusout={() => blur(entry)}
-							onclickcapture={(event) => pick(event, 'timeline', entry.name)}
 						>
-							{@render card(entry)}
-						</article>
+							<article
+								class={[
+									'flex flex-col gap-1.5 border-2 px-5 py-4 text-dream-navy sm:px-6 sm:py-5',
+									onTrack && 'sticky',
+									cardClasses[entry.kind],
+									FADE,
+									cardEmphasis[emphasis(entry)],
+									editing.on && 'cursor-pointer'
+								]}
+								style:top={onTrack ? `${STICK}px` : undefined}
+								bind:offsetHeight={heights[entry.name]}
+								onpointerenter={() => focus(entry)}
+								onpointerleave={() => blur(entry)}
+								onfocusin={() => focus(entry)}
+								onfocusout={() => blur(entry)}
+								onclickcapture={(event) => pick(event, 'timeline', entry.name)}
+							>
+								{@render card(entry)}
+							</article>
+						</div>
 
-						<!-- Hooked onto the spine at the year it started -->
+						<!-- The track down the side of it, hooked onto the spine when it ended -->
+						{#if onTrack}
+							<span
+								aria-hidden="true"
+								class={['absolute w-0.5', FADE, markEmphasis[emphasis(entry)]]}
+								style:top="{placed[i].top}px"
+								style:height="{placed[i].start - placed[i].top}px"
+								style:left="calc(50% - {HALF_GUTTER}px)"
+							></span>
+							<span
+								aria-hidden="true"
+								class={['absolute h-0.5', FADE, markEmphasis[emphasis(entry)]]}
+								style:top="{placed[i].end ?? NOW_Y}px"
+								style:left="calc(50% - {HALF_GUTTER}px)"
+								style:width="{HALF_GUTTER}px"
+							></span>
+						{/if}
+
+						<!-- Hooked onto the spine when it started. A job's is along the bottom of its card, once
+						     it's ridden down. -->
 						<span
 							aria-hidden="true"
-							class={['absolute h-0.5 w-5', FADE, markEmphasis[emphasis(entry)]]}
-							style:top="{tops[i] + MARKER_MIDDLE - 1}px"
+							class={['absolute h-0.5', FADE, markEmphasis[emphasis(entry)]]}
+							style:top="{placed[i].start - (onTrack ? 2 : 1)}px"
 							style:left={hookLeft(entry)}
+							style:width="{HALF_GUTTER}px"
 						></span>
-						<span
-							aria-hidden="true"
-							class={[
-								'absolute z-10 border-2 py-1 text-center text-[15px] font-semibold',
-								FADE,
-								markerEmphasis[emphasis(entry)]
-							]}
-							style:top="{tops[i] + MARKER_MIDDLE - 16}px"
-							style:left={onSpine(MARKER_WIDTH)}
-							style:width="{MARKER_WIDTH}px"
-						>
-							{entrySpan(entry).start.slice(0, 4)}
-						</span>
 					</li>
 				{:else if slot.type === 'playlist'}
 					{@const { year, title, image, permalink } = slot.playlist}
 					<!-- The year's playlist: a line with its cover -->
 					<li
 						class="absolute"
-						style:top="{tops[i]}px"
+						style:top="{placed[i].top}px"
 						style:left={cardStyle({ kind: 'music' }).left}
 						style:right="0"
 						onpointerenter={() => (hovered = slot.name)}
@@ -802,7 +847,7 @@
 					<!-- A smaller contribution: a line with a GitHub mark, saying what it was when pointed at -->
 					<li
 						class={['absolute', focused === contribution.name && 'z-40']}
-						style:top="{tops[i]}px"
+						style:top="{placed[i].top}px"
 						style:left={cardStyle({ kind: 'open-source' }).left}
 						style:right="0"
 						onpointerenter={() => (hovered = contribution.name)}
@@ -856,7 +901,46 @@
 			{/each}
 		</ol>
 
-		<!-- In front of everything, even a lit line, which ends under it -->
+		<!-- What was still going on during everything beside it. Each card says all this, so these
+		     are only for show. In front of everything, as it all scrolls by behind them. -->
+		{#if columns}
+			{#each bars as { entry, top, bottom, row } (entry.name)}
+				<div
+					aria-hidden="true"
+					class="pointer-events-none absolute right-0 z-50"
+					style:top="{top}px"
+					style:height="{bottom - top}px"
+					style:left="calc(50% + {HALF_GUTTER}px)"
+				>
+					<div
+						role="presentation"
+						class={[
+							// Its shadow hides what's going by in the gap above it
+							'pointer-events-auto sticky flex items-center gap-3 border-2 bg-dream-navy px-3',
+							FADE,
+							barEmphasis[emphasis(entry)],
+							editing.on && 'cursor-pointer'
+						]}
+						style:top="{BAR_STICK + row * (BAR + BAR_GAP)}px"
+						style:box-shadow="0 -{row === 0 ? BAR_STICK : BAR_GAP}px var(--color-dream-navy)"
+						style:height="{BAR}px"
+						onpointerenter={() => focus(entry)}
+						onpointerleave={() => blur(entry)}
+						onclickcapture={(event) => pick(event, 'timeline', entry.name)}
+					>
+						{#if entry.logo}
+							<span class="grid size-7 shrink-0 place-items-center bg-dream-cream">
+								<img src={entry.logo} alt="" class="size-6 object-contain" />
+							</span>
+						{/if}
+						<span class="truncate text-lg font-medium">{entry.name}</span>
+						<span class="ml-auto shrink-0 text-[15px] opacity-70">{formatEntrySpan(entry)}</span>
+					</div>
+				</div>
+			{/each}
+		{/if}
+
+		<!-- In front of the rest, even a lit line, which ends under it -->
 		<span
 			aria-hidden="true"
 			class={[

@@ -3,12 +3,13 @@ import {
 	entrySpan,
 	formatEntrySpan,
 	formatSpan,
-	interlock,
+	januaries,
+	layoutSpans,
 	positionOnSpine,
 	sortTimeline,
-	spreadYears,
+	stackRows,
 	timeline,
-	yearsBetween,
+	type SpineItem,
 	type TimelineEntry
 } from './timeline.js';
 
@@ -71,44 +72,6 @@ describe('formatEntrySpan', () => {
 	});
 });
 
-describe('interlock', () => {
-	const options = { start: 0, gap: 20, step: 50 };
-
-	it('stacks cards on the same side one under another', () => {
-		const cards = [
-			{ side: 0, height: 100 },
-			{ side: 0, height: 100 }
-		];
-		expect(interlock(cards, options)).toEqual([0, 120]);
-	});
-
-	it('tucks a card on the other side in beside the one before it', () => {
-		const cards = [
-			{ side: 0, height: 300 },
-			{ side: 1, height: 100 }
-		];
-		expect(interlock(cards, options)).toEqual([0, 50]);
-	});
-
-	it('keeps each card below the one before it, so they read in order', () => {
-		const cards = [
-			{ side: 1, height: 100 },
-			{ side: 0, height: 100 },
-			{ side: 1, height: 100 },
-			{ side: 0, height: 100 }
-		];
-		expect(interlock(cards, options)).toEqual([0, 50, 120, 170]);
-	});
-
-	it('leaves room above a card that asks for it, after the one before it or the start', () => {
-		const cards = [
-			{ side: 0, height: 100, room: 10 },
-			{ side: 1, height: 100, room: 30 }
-		];
-		expect(interlock(cards, options)).toEqual([10, 90]);
-	});
-});
-
 describe('positionOnSpine', () => {
 	const markers = [
 		{ month: 120, y: 0 },
@@ -131,27 +94,112 @@ describe('positionOnSpine', () => {
 	});
 });
 
-describe('yearsBetween', () => {
-	it('lists the years starting between two months, newest first', () => {
-		expect(yearsBetween('2019-10', '2015-03')).toEqual(['2019', '2018', '2017', '2016']);
+describe('januaries', () => {
+	it('lists the start of each year, back to the one the oldest month is in', () => {
+		expect(januaries('2019-10', '2017-03')).toEqual(['2019-01', '2018-01', '2017-01']);
 	});
 
-	it("leaves out the years it's told to, and a year starting on either month", () => {
-		expect(yearsBetween('2019-01', '2015-01', new Set(['2017']))).toEqual(['2018', '2016']);
+	it('leaves out one that’s only just starting', () => {
+		expect(januaries('2019-01', '2018-01')).toEqual(['2018-01']);
 	});
 });
 
-describe('spreadYears', () => {
-	it('spreads the years between each pair of points evenly', () => {
-		const points = [
-			{ month: '2020-06', y: 0 },
-			{ month: '2017-06', y: 90 },
-			{ month: '2016-06', y: 150 }
-		] as const;
-		expect(spreadYears([...points], new Set(['2019']))).toEqual([
-			{ year: '2020', month: '2020-01', y: 30 },
-			{ year: '2018', month: '2018-01', y: 60 },
-			{ year: '2017', month: '2017-01', y: 120 }
+describe('layoutSpans', () => {
+	const now = { month: '2026-01', y: 20 } as const;
+	const options = {
+		now,
+		fixed: [],
+		start: 60,
+		gaps: [10, 10] as [number, number],
+		perMonth: 5,
+		bar: 30,
+		clear: 30
+	};
+	const item = (fields: Partial<SpineItem>): SpineItem => ({
+		kind: 'track',
+		side: 0,
+		start: '2020-01',
+		height: 100,
+		middle: 0,
+		...fields
+	});
+
+	it('runs a job from its end to its start, as far apart as the months between', () => {
+		const { placed, years } = layoutSpans([item({ start: '2020-07' })], options);
+		// Still going, so level with Now
+		expect(placed[0]).toMatchObject({ top: 20, end: 20, start: 20 + 66 * 5 });
+		expect(placed[0].bottom).toBe(placed[0].start);
+		// Each year's on its own, whenever the job started
+		expect(years.slice(0, 2)).toEqual([
+			{ month: '2025-01', y: 80 },
+			{ month: '2024-01', y: 140 }
 		]);
+		expect(years.at(-1)).toEqual({ month: '2020-01', y: placed[0].start + 30 });
+	});
+
+	it('makes a short job’s months longer, so its card fits', () => {
+		const { placed } = layoutSpans([item({ start: '2025-10' })], options);
+		expect(placed[0].start).toBe(120);
+	});
+
+	it('follows one job with the last, when that’s the same month, without overlapping', () => {
+		const { placed } = layoutSpans(
+			[item({ start: '2023-03' }), item({ start: '2015-03', end: '2023-03' })],
+			options
+		);
+		expect(placed[1].top).toBe(placed[0].bottom + 10);
+	});
+
+	it('puts what happened in the same month level, on either side', () => {
+		const { placed, years } = layoutSpans(
+			[
+				item({ start: '2024-01' }),
+				item({ kind: 'point', side: 1, start: '2024-02', middle: 20 }),
+				item({ kind: 'point', side: 1, start: '2024-01', middle: 20 })
+			],
+			options
+		);
+		expect(placed[2].top).toBe(placed[1].bottom + 10);
+		expect(placed[0].start).toBe(placed[2].start);
+		expect(years.at(-1)).toEqual({ month: '2024-01', y: placed[0].start });
+	});
+
+	it('gives a bar a place at its end, and its card one at its start', () => {
+		const { placed } = layoutSpans(
+			[
+				item({ kind: 'bar', side: 1, start: '2020-01', end: '2024-01' }),
+				item({ kind: 'point', side: 1, start: '2022-01' })
+			],
+			options
+		);
+		expect(placed[0].end! + 15).toBeLessThanOrEqual(placed[1].top - 10);
+		expect(placed[0].top).toBeGreaterThanOrEqual(placed[1].bottom + 10);
+	});
+
+	it('puts a job’s end and a new year among what’s already on the spine', () => {
+		const fixed = [
+			{ month: '2025-12', y: 100 },
+			{ month: '2024-12', y: 400 }
+		] as const;
+		const { placed, years } = layoutSpans([item({ end: '2025-06' })], {
+			...options,
+			fixed: [...fixed]
+		});
+		expect(placed[0].end).toBe(250);
+		expect(placed[0].start).toBeGreaterThan(400);
+		expect(years[0]).toEqual({ month: '2025-01', y: 375 });
+	});
+});
+
+describe('stackRows', () => {
+	it('stacks ones going at once, and uses a row again once it’s free', () => {
+		expect(
+			stackRows([
+				{ top: 0, bottom: 500 },
+				{ top: 100, bottom: 300 },
+				{ top: 300, bottom: 400 },
+				{ top: 600, bottom: 700 }
+			])
+		).toEqual([0, 1, 1, 0]);
 	});
 });
