@@ -1,6 +1,7 @@
 <script lang="ts">
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 	import Playground from '#lib/components/Character/Playground.svelte';
+	import DigDown from '#lib/components/Dig/DigDown.svelte';
 	import Astronaut from '#lib/components/Astronaut/Astronaut.svelte';
 	import Backdrop from '#lib/components/Scenery/Backdrop.svelte';
 	import { AstronautSky } from '#lib/components/Astronaut/astronautSky.svelte.js';
@@ -8,6 +9,8 @@
 	import PauseOverlay from '#lib/components/Pause/PauseOverlay.svelte';
 	import { dev } from '$app/env';
 	import { pikuniku, uno } from '#lib/components/Character/characters.js';
+
+	let { data } = $props();
 
 	let heading = $state<HTMLElement>();
 	/** Shared by the astronaut and the characters, who can catch it or draw it over */
@@ -133,6 +136,10 @@
 			<!-- Over the playground while the game's paused, with a way to carry on -->
 			<PauseOverlay />
 		</div>
+	{/snippet}
+
+	{#snippet bleed()}
+		<DigDown layers={data.layers} bedrock={data.bedrock} />
 	{/snippet}
 </SiteShell>
 

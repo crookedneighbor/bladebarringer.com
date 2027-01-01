@@ -58,6 +58,10 @@ With the dev server running (`npm run dev`), open the playlist's page (for insta
 
 The song page also draws the song's share image (the picture a link to the song shows) from its number, name, artist and cover, and saving saves it to `static/og-shares/playlists/<slug>/<song>.png` whenever the saved one is missing or out of date. The song list marks each song's image, and has a button that makes every missing or out-of-date one. The playlist page draws the playlist's own share image the same way (its cover, year, title and every song's cover), and saving the playlist saves it to `static/og-shares/playlists/<slug>.png`. Bump `CARD_VERSION` in `src/lib/playlists/share-card.ts` after changing either design, so every image counts as out of date. It only runs on the dev server; the site's build leaves it out.
 
+### The years on the home page
+
+Under the grass, the home page has a layer for each playlist, with what I was working on that year beside it. After adding a playlist to `publicPlaylists` in `src/lib/server/playlists.ts`, write its year's line in `src/lib/year-notes.ts`.
+
 ### Editing the timeline
 
 With the dev server running, open [/timeline](http://localhost:5173/timeline) and press **Edit timeline** in the bottom left. Clicking a card, contribution or game opens it in a panel down the side, and the timeline follows along as you type, Markdown and all. **Save** (or ⌘S) writes every change into `src/lib/timeline.ts` and `src/lib/games.ts` at once. The button is only there on the dev server.
