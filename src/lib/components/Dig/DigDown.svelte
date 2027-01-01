@@ -73,19 +73,19 @@
 					</a>
 
 					{#if playlist}
+						<!-- Its title is on its cover -->
 						<a
 							href={playlist.permalink}
-							class="group flex items-center gap-5.5 col-start-3 row-start-1"
+							class="col-start-3 row-start-1 justify-self-start outline-offset-4 outline-dream-mint hover:outline-3 focus-visible:outline-3"
 						>
 							<img
 								src={playlist.image}
-								alt=""
+								alt={playlist.title}
 								width="176"
 								height="176"
 								loading="lazy"
-								class="size-28 shrink-0 object-cover lg:size-44"
+								class="size-44 object-cover"
 							/>
-							<span class={titleClass}>{playlist.title}</span>
 						</a>
 					{/if}
 				</div>
