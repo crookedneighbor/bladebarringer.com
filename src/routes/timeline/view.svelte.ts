@@ -143,10 +143,20 @@ export class TimelineView {
 
 	/** The year whose playlist is open, one at a time as they open over everything */
 	openYear = $state<string>();
+	/** Whether it's only open from coming back to the page, so it's just there, without sliding in */
+	reopened = $state(false);
 
 	setYear(year: string, open: boolean) {
-		if (open) this.openYear = year;
-		else if (this.openYear === year) this.openYear = undefined;
+		if (open) {
+			if (this.openYear !== year) this.reopened = false;
+			this.openYear = year;
+		} else if (this.openYear === year) this.openYear = undefined;
+	}
+
+	/** Opens a year's playlist again, on coming back to the page */
+	reopenYear(year?: string) {
+		this.reopened = year !== undefined;
+		this.openYear = year;
 	}
 
 	/** Closes any bar that's open over the rest of the timeline, unless it's back where it started */

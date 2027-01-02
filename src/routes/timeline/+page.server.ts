@@ -10,7 +10,8 @@ export async function load() {
 		/** The ones for a year */
 		playlists: playlists
 			.filter(({ year }) => /^\d{4}$/.test(year))
-			.map(({ year, title, description, image, permalink }) => ({
+			.map(({ slug, year, title, description, image, permalink }) => ({
+				slug,
 				year,
 				title,
 				description,

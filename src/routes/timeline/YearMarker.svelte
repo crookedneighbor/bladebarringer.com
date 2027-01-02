@@ -17,7 +17,13 @@
 		year: string;
 		/** How far down the spine it starts */
 		y: number;
-		playlist?: { title: string; description: string; image: string; permalink: string };
+		playlist?: {
+			slug: string;
+			title: string;
+			description: string;
+			image: string;
+			permalink: string;
+		};
 	} = $props();
 
 	const view = getView();
@@ -69,13 +75,23 @@
 			style:height="{LIT}px"
 		></span>
 		<div
-			class="card @container absolute z-[60] bg-dream-cream text-dream-navy"
+			class={[
+				'card @container absolute z-[60] bg-dream-cream text-dream-navy',
+				!view.reopened && 'appears'
+			]}
 			style:top="{y - 24}px"
 			style:left={view.across().left}
 			style:right="0"
 		>
 			<div class="flex flex-col gap-4 p-5 @xs:flex-row @xs:items-center">
-				<img src={playlist.image} alt="" loading="lazy" class="size-32 shrink-0 object-cover" />
+				<!-- Named the same as on the playlist's page, so it grows into that one -->
+				<img
+					src={playlist.image}
+					alt=""
+					loading="lazy"
+					class="size-32 shrink-0 object-cover"
+					style:view-transition-name="Art-{playlist.slug}"
+				/>
 				<div class="flex flex-col gap-1.5 leading-normal">
 					<h3 class="text-xl leading-tight font-medium">{playlist.title}</h3>
 					<p>{playlist.description}</p>
@@ -114,7 +130,7 @@
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		details[open] .card {
+		details[open] .appears {
 			animation: open 180ms ease-out;
 		}
 	}

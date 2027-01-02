@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { onNavigate } from '$app/navigation';
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 	import { games, type Game } from '#lib/games.js';
 	import { timeline, type TimelineEntry } from '#lib/timeline.js';
@@ -29,6 +30,31 @@
 	let render = $derived(editing.on ? editing.markdown : undefined);
 
 	const view = setView(new TimelineView(() => ({ source, now: data.now })));
+
+	/** Coming back to the page opens the same year again, for the cover to shrink back into */
+	export const snapshot = {
+		capture: () => view.openYear,
+		restore: (year?: string) => view.reopenYear(year)
+	};
+
+	// From an open year to its playlist, its cover grows into the one there. The playlists'
+	// layout does the same on the way back.
+	onNavigate((navigation) => {
+		if (
+			!view.openYear ||
+			!navigation.to?.route.id?.startsWith('/playlists') ||
+			!document.startViewTransition ||
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		)
+			return;
+
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
+	});
 
 	// It can start part way down, like when coming back to it
 	onMount(view.scroll);
