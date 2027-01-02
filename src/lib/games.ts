@@ -24,8 +24,8 @@ export type Game = {
 };
 
 /**
- * Tiny games made for game jams (the timeline puts them newest first), with how each placed in its jam's ratings
- * (from itch.io). Trijam is the 3 hour game jam; Tiny Game Jam is GameDev Insiders'.
+ * Tiny games made for game jams (the timeline has a card for each year's), with how each placed
+ * in its jam's ratings (from itch.io). Trijam is the 3 hour game jam; Tiny Game Jam is GameDev Insiders'.
  *
  * Once a month, `.github/workflows/update-games.yml` runs `scripts/update-games.ts`, which adds
  * any new jam games from itch.io to the top of this list and opens a pull request. To keep one

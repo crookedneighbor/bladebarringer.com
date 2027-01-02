@@ -3,7 +3,7 @@
 	Marks the start and end of what's pointed at on the spine, in front of the cards it passes
 -->
 <script lang="ts">
-	import { LABEL_REACH } from './measurements.js';
+	import { LABEL_REACH, LABEL_TOP } from './measurements.js';
 	import { getView } from './view.svelte.js';
 
 	const view = getView();
@@ -32,7 +32,7 @@
 			<span
 				aria-hidden="true"
 				class="absolute z-[51] bg-dream-cream px-2 py-1 text-[15px] font-semibold whitespace-nowrap text-dream-navy"
-				style:top="{y - 15}px"
+				style:top="{Math.max(y - 15, LABEL_TOP)}px"
 				style:left={line.left ? `calc(50% - ${LABEL_REACH}px)` : undefined}
 				style:right={line.left ? undefined : `calc(50% - ${LABEL_REACH}px)`}
 			>

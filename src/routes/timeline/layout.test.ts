@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Game } from '#lib/games.js';
 import type { Contribution, Month, TimelineEntry } from '#lib/timeline.js';
-import { buildSlots, gamesHeight, laneAt, layoutTimeline, litLine, stickAt } from './layout.js';
-import { GAMES_TOP, HALF_GUTTER, NOW_Y, PLAYLIST_ROW } from './measurements.js';
+import { buildSlots, gamesByYear, laneAt, layoutTimeline, litLine, stickAt } from './layout.js';
+import { CARDS_TOP, HALF_GUTTER, NOW_Y, PLAYLIST_ROW } from './measurements.js';
 
 const entry = (fields: Partial<TimelineEntry> & { start: Month; end?: Month }): TimelineEntry => {
 	const { start, end, ...rest } = fields;
@@ -15,12 +15,8 @@ const playlist = (year: string) => ({
 	permalink: `/playlists/${year}`
 });
 const contribution: Contribution = { name: 'Fix', href: '', start: '2022-06', summary: '' };
-const game: Game = {
-	name: 'Game',
-	href: '',
-	month: '2025-11',
-	blurb: '',
-	jam: { name: '', href: '' }
+const game = (name: string, month: Month, hidden?: boolean): Game => {
+	return { name, href: '', month, blurb: '', jam: { name: '', href: '' }, hidden };
 };
 
 const job = entry({ kind: 'work', name: 'Job', start: '2021-03' });
@@ -32,17 +28,17 @@ const album = entry({ kind: 'music', name: 'Album', start: '2018-11', milestone:
 function layOut(entries: TimelineEntry[], { columns = true, playlists = ['2024', '2023'] } = {}) {
 	const slots = buildSlots({
 		entries,
+		games: [game('First', '2025-05'), game('Second', '2025-11')],
 		contributions: [contribution],
-		playlists: playlists.map(playlist),
-		newest: game.month
+		playlists: playlists.map(playlist)
 	});
-	const games = [game];
-	return layoutTimeline({ slots, games, now: '2026-01', columns, cardHeight: () => 200 });
+	return layoutTimeline({ slots, now: '2026-01', columns, cardHeight: () => 200 });
 }
 
 describe('buildSlots', () => {
 	it('puts everything in one list, newest start first', () => {
 		expect(layOut([job, long]).slots.map(({ name }) => name)).toEqual([
+			'2025 games',
 			'Playlist 2024',
 			'Playlist 2023',
 			'Fix',
@@ -50,18 +46,27 @@ describe('buildSlots', () => {
 			'Long'
 		]);
 	});
+});
 
-	it('keeps a playlist below the games, when its year started after the oldest of them', () => {
-		const [slot] = layOut([], { playlists: ['2026'] }).slots;
-		expect(slot.start).toBe(game.month);
+describe('gamesByYear', () => {
+	it('has a card for each year, newest first, without the hidden ones', () => {
+		const cards = gamesByYear([
+			game('B', '2026-05'),
+			game('A', '2025-03'),
+			game('D', '2026-12'),
+			game('C', '2026-07'),
+			game('Hidden', '2024-01', true)
+		]);
+		expect(cards.map(({ name }) => name)).toEqual(['2026 games', '2025 games']);
+		expect(cards[0].games.map(({ name }) => name)).toEqual(['D', 'C', 'B']);
+		expect(cards[0]).toMatchObject({ start: '2026-05', end: '2026-12' });
 	});
 });
 
 describe('layoutTimeline', () => {
-	it('starts below the games', () => {
+	it('starts below what’s level with Now', () => {
 		const { placed } = layOut([long]);
-		expect(placed[0].top).toBeGreaterThanOrEqual(gamesHeight([game]));
-		expect(gamesHeight([game])).toBeGreaterThan(GAMES_TOP);
+		expect(placed[0].top).toBeGreaterThanOrEqual(CARDS_TOP);
 	});
 
 	it('makes a bar of each long project, but not a job, short project or one-off', () => {
@@ -107,6 +112,12 @@ describe('litLine', () => {
 
 	it('only says when a one-off was', () => {
 		expect(labels('Album')).toEqual(['Nov 2018']);
+	});
+
+	it('marks the first and last of a year’s games', () => {
+		expect(labels('2025 games')).toEqual(['May 2025', 'Nov 2025']);
+		const [first, last] = litLine(layout, '2025 games')!.ends;
+		expect(last.y).toBeLessThan(first.y);
 	});
 
 	it('marks a playlist’s whole year, clear of the next year’s playlist', () => {

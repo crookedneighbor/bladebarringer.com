@@ -2,12 +2,8 @@
 
 /** The Now marker at the top of the spine, and the middle of it */
 export const NOW_Y = 24;
-/** The jam games come first, below the Now marker, a row each, newest first */
-export const GAMES_TOP = 64;
-export const GAME_ROW = 40;
-/** How far a game's icon can wander out from the column's edge, so they zig-zag down */
-export const GAME_WANDER = 36;
-export const GAME_ICON = 22;
+/** Where the After hours side starts, below a bar that's level with Now */
+export const CARDS_TOP = 64;
 /** A contribution's line, between the cards */
 export const CONTRIBUTION_ROW = 40;
 /** A playlist's, with its cover */
@@ -41,6 +37,8 @@ export const CARD_MIDDLE = 29;
 /** Narrow, the spine runs down the left with the cards to its right */
 export const NARROW_SPINE = MARKER_WIDTH / 2;
 export const NARROW_CARDS_LEFT = NARROW_SPINE + HALF_GUTTER;
+/** As far up as a lit line's label goes, so one for just before Now is below its marker */
+export const LABEL_TOP = NOW_Y + 20;
 /** How far from the spine a lit line's label can get to its card, to be clear of its outline */
 export const LABEL_REACH = 38;
 /** How far into a card's column its finishing line runs */

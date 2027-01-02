@@ -1,11 +1,11 @@
 <script lang="ts">
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
-	import { games, type Game } from '#lib/games.js';
+	import { games } from '#lib/games.js';
 	import { contributions, timeline, type Contribution, type TimelineEntry } from '#lib/timeline.js';
 	import ContributionRow from './ContributionRow.svelte';
 	import { editing } from './editing.svelte.js';
 	import EntryCard from './EntryCard.svelte';
-	import Games from './Games.svelte';
+	import GamesCard from './GamesCard.svelte';
 	import LitLine from './LitLine.svelte';
 	import { HALF_LABEL, MARKER_WIDTH, NOW_Y } from './measurements.js';
 	import PlaylistRow from './PlaylistRow.svelte';
@@ -50,11 +50,6 @@
 			html: render.inlineMarkdown(contribution.summary),
 			text: render.plainMarkdown(contribution.summary)
 		};
-	}
-
-	function gameBlurb(game: Game) {
-		if (!render) return data.gameBlurbs[game.name];
-		return render.inlineMarkdown(game.blurb);
 	}
 
 	const nowClasses: Record<Emphasis, string> = {
@@ -130,9 +125,7 @@
 
 			<LitLine />
 
-			<Games blurb={gameBlurb} />
-
-			<ol class="slots">
+			<ol class="slots" style:--top="{view.layout.placed[0]?.top}px">
 				{#each view.slots as slot, i (`${slot.type}:${slot.name}`)}
 					{@const place = view.layout.placed[i]}
 					{#if slot.type === 'card'}
@@ -144,7 +137,12 @@
 							{:else}
 								<EntryCard {entry} {place} summary={summary(entry)} />
 							{/if}
-							<SpineHooks {entry} {place} {bar} />
+							<SpineHooks name={entry.name} kind={entry.kind} {place} {bar} />
+						</li>
+					{:else if slot.type === 'games'}
+						<li>
+							<GamesCard card={slot.card} top={place.top} />
+							<SpineHooks name={slot.name} {place} />
 						</li>
 					{:else if slot.type === 'playlist'}
 						<PlaylistRow name={slot.name} playlist={slot.playlist} top={place.top} />
@@ -214,18 +212,13 @@
 			left: 0 !important;
 		}
 
-		/* NARROW_CARDS_LEFT */
-		.unmeasured :global(.games) {
-			position: relative;
-			left: 0 !important;
-			margin-left: 76px;
-		}
-
+		/* NARROW_CARDS_LEFT, and the first thing as far down as it's placed */
 		.unmeasured .slots {
 			display: flex;
 			flex-direction: column;
 			gap: 20px;
 			margin-left: 76px;
+			padding-top: var(--top);
 		}
 
 		.unmeasured .slots > :global(li),

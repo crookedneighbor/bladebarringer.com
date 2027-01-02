@@ -21,12 +21,9 @@ import {
 	BAR_STICK,
 	CARD_GAP,
 	CARD_MIDDLE,
+	CARDS_TOP,
 	CONTRIBUTION_ROW,
 	COVER,
-	GAME_ICON,
-	GAME_ROW,
-	GAME_WANDER,
-	GAMES_TOP,
 	HALF_GUTTER,
 	HALF_LABEL,
 	JOB_GAP,
@@ -41,27 +38,37 @@ import {
 
 export type Playlist = { year: string; title: string; image: string; permalink: string };
 
+/** The jam games from one year, which share a card */
+export type YearOfGames = {
+	name: string;
+	/** Newest first */
+	games: Game[];
+	/** When the first and last of them came out */
+	start: Month;
+	end: Month;
+};
+
 /**
- * Down the page in order: each card, and each smaller contribution and year's playlist as a
+ * Down the page in order: each card, each year's games, and each smaller contribution and year's playlist as a
  * line of its own on the After hours side, newest first (in that order in the same month)
  */
 export type Slot =
 	| { type: 'card'; name: string; start: Month; entry: TimelineEntry }
+	| { type: 'games'; name: string; start: Month; card: YearOfGames }
 	| { type: 'contribution'; name: string; start: Month; contribution: Contribution }
 	| { type: 'playlist'; name: string; start: Month; playlist: Playlist };
 
 export function buildSlots({
 	entries,
+	games,
 	contributions,
-	playlists,
-	newest
+	playlists
 }: {
 	/** Newest first */
 	entries: TimelineEntry[];
+	games: Game[];
 	contributions: Contribution[];
 	playlists: Playlist[];
-	/** The oldest of the games above them all, or now if there aren't any */
-	newest: Month;
 }): Slot[] {
 	return [
 		...entries.map((entry) => ({
@@ -69,6 +76,12 @@ export function buildSlots({
 			name: entry.name,
 			start: entrySpan(entry).start,
 			entry
+		})),
+		...gamesByYear(games).map((card) => ({
+			type: 'games' as const,
+			name: card.name,
+			start: card.start,
+			card
 		})),
 		...contributions.map((contribution) => ({
 			type: 'contribution' as const,
@@ -79,58 +92,48 @@ export function buildSlots({
 		...playlists.map((playlist) => ({
 			type: 'playlist' as const,
 			name: `Playlist ${playlist.year}`,
-			start: playlistMonth(playlist, newest),
+			// Where its year starts, at the bottom of it, so it's level with its year on the spine
+			start: `${Number(playlist.year)}-01` as const,
 			playlist
 		}))
 	].sort((a, b) => monthIndex(b.start) - monthIndex(a.start));
 }
 
-/**
- * A playlist goes where its year starts, at the bottom of it, so it's level with its year
- * on the spine. The games are all above it though, so it's no newer than the oldest of
- * them, to keep the spine in order.
- */
-function playlistMonth({ year }: Playlist, newest: Month): Month {
-	const january: Month = `${Number(year)}-01`;
-	return monthIndex(january) < monthIndex(newest) ? january : newest;
-}
-
-/** Where the first card starts, below the games */
-export function gamesHeight(games: Game[]) {
-	return GAMES_TOP + games.length * GAME_ROW + 24;
-}
-
-/**
- * Each jam game, a row each down the top of the After hours column: a controller with its
- * title beside it. Each wanders out a little from the column's edge, by the golden ratio so
- * neighbours don't line up, and a dotted trail joins them in order.
- */
-export function gameRows(games: Game[]) {
-	return games.map((game, i) => {
-		const x = ((i * 0.618) % 1) * GAME_WANDER;
+/** The games that go on the timeline, wherever they are in the list, a card for each year */
+export function gamesByYear(games: Game[]): YearOfGames[] {
+	const shown = games
+		.filter((game) => !game.hidden)
+		.toSorted((a, b) => b.month.localeCompare(a.month));
+	return [...new Set(shown.map(({ month }) => month.slice(0, 4)))].map((year) => {
+		const games = shown.filter(({ month }) => month.startsWith(year));
 		return {
-			game,
-			/** Where the row starts, in px from the column's edge */
-			x,
-			/** Its row's top */
-			y: GAMES_TOP + i * GAME_ROW,
-			/** The middle of its icon, for the trail joining them */
-			centre: { x: x + GAME_ICON / 2, y: GAMES_TOP + i * GAME_ROW + GAME_ROW / 2 }
+			name: `${year} games`,
+			games,
+			start: games[games.length - 1].month,
+			end: games[0].month
 		};
 	});
 }
 
 /** How tall a card will be, from how many lines its text will wrap to, until it's measured */
-export function guessHeight(entry: TimelineEntry, width: number) {
+export function guessHeight(card: TimelineEntry | YearOfGames, width: number) {
 	const lettersPerLine = (width - 52) / 7.6;
-	const summaryLines = Math.ceil((entry.summary?.length ?? 0) / lettersPerLine);
-	const roleLines = entry.roles.length > 1 ? entry.roles.length : 0;
-	const linkLines = entry.links ? 1 : 0;
+	if ('games' in card) {
+		// Each has a gap after it, about two letters wide
+		const letters = card.games.reduce((sum, { name }) => sum + name.length + 2, 0);
+		return 110 + Math.ceil(letters / lettersPerLine) * 28;
+	}
+	const summaryLines = Math.ceil((card.summary?.length ?? 0) / lettersPerLine);
+	const roleLines = card.roles.length > 1 ? card.roles.length : 0;
+	const linkLines = card.links ? 1 : 0;
 	return 144 + summaryLines * 24 + roleLines * 37 + linkLines * 30;
 }
 
-function slotHeight(slot: Slot, cardHeight: (entry: TimelineEntry) => number) {
+type CardHeight = (card: TimelineEntry | YearOfGames) => number;
+
+function slotHeight(slot: Slot, cardHeight: CardHeight) {
 	if (slot.type === 'card') return cardHeight(slot.entry);
+	if (slot.type === 'games') return cardHeight(slot.card);
 	return slot.type === 'playlist' ? PLAYLIST_ROW : CONTRIBUTION_ROW;
 }
 
@@ -180,27 +183,21 @@ export type TimelineLayout = {
  */
 export function layoutTimeline({
 	slots,
-	games,
 	now,
 	columns,
 	cardHeight
 }: {
 	slots: Slot[];
-	games: Game[];
 	now: Month;
 	/** Whether there's a column each side of the spine, rather than just the one */
 	columns: boolean;
-	cardHeight: (entry: TimelineEntry) => number;
+	cardHeight: CardHeight;
 }): TimelineLayout {
-	const gamePoints = games.map((game, i) => ({
-		month: game.month,
-		y: GAMES_TOP + (i + 0.5) * GAME_ROW
-	}));
-
 	const items = slots.map((slot): SpineItem => {
 		const kind = spineKind(slot, { now, columns });
 		const height = slotHeight(slot, cardHeight);
-		const middle = slot.type === 'card' ? CARD_MIDDLE : height / 2;
+		const isCard = slot.type === 'card' || slot.type === 'games';
+		const middle = isCard ? CARD_MIDDLE : height / 2;
 		return {
 			kind,
 			side: columns && slot.type === 'card' && slot.entry.kind === 'work' ? 0 : 1,
@@ -214,8 +211,7 @@ export function layoutTimeline({
 
 	const { placed, points, years } = layoutSpans(items, {
 		now: { month: now, y: NOW_Y },
-		fixed: gamePoints,
-		start: gamesHeight(games),
+		start: CARDS_TOP,
 		gaps: [JOB_GAP, CARD_GAP],
 		perMonth: PER_MONTH,
 		bar: BAR,
@@ -236,7 +232,7 @@ export function layoutTimeline({
 		placed,
 		years,
 		bars: new Map(spans.map((span, i) => [span.name, { ...span, row: rows[i] }])),
-		markers: [{ month: now, y: NOW_Y }, ...gamePoints, ...years, ...points]
+		markers: [{ month: now, y: NOW_Y }, ...years, ...points]
 			.map(({ month, y }) => ({ month: monthIndex(month), y }))
 			.sort((a, b) => a.y - b.y),
 		height: Math.max(...placed.map(({ bottom }) => bottom), ...years.map(({ y }) => y + HALF_LABEL))
@@ -263,13 +259,17 @@ export type LineEnd = {
 	label?: string;
 };
 
+/** A line from a card starts this far inside it, so it comes out from behind its top edge */
+const INSIDE = 10;
+
 export type LitLine = { left: boolean; ends: LineEnd[] };
 
 /**
  * What's lit, lined up with the time it covers. A job or a long project has its own line, so
  * only needs its start and end marked. A shorter project's goes from behind its card's top up
  * its column to where it ended, then into the spine. A playlist's goes from its cover to the
- * beginning and the end of its year. In front of the cards it passes, so it can be followed
+ * beginning and the end of its year. A year's games go
+ * like a shorter project, from the first of them to the last. In front of the cards it passes, so it can be followed
  * all the way. Only for a column each side; on a phone the cards are one column, with no room
  * beside them for it.
  */
@@ -280,6 +280,15 @@ export function litLine(layout: TimelineLayout, name: string | undefined): LitLi
 	if (!slot) return undefined;
 	if (slot.type === 'playlist') {
 		return { left: false, ends: yearEnds(slot.playlist, placed[i].top, layout) };
+	}
+	if (slot.type === 'games') {
+		const { start, end } = slot.card;
+		const { start: from, top } = placed[i];
+		const first = { y: from, to: from, reach: HALF_GUTTER, label: formatMonth(start) };
+		if (start === end) return { left: false, ends: [first] };
+		const y = positionOnSpine(markers, monthIndex(end));
+		const last = { y, to: top + INSIDE, reach: HALF_GUTTER + LINE_INSET, label: formatMonth(end) };
+		return { left: false, ends: [first, last] };
 	}
 	if (slot.type !== 'card') return undefined;
 
@@ -303,8 +312,7 @@ export function litLine(layout: TimelineLayout, name: string | undefined): LitLi
 		];
 		return { left, ends };
 	}
-	// Starts a little inside the card, so it comes out from behind its top edge
-	const to = placed[i].top + 10;
+	const to = placed[i].top + INSIDE;
 	return {
 		left,
 		ends: [

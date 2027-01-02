@@ -140,7 +140,6 @@ export function layoutSpans(
 	items: SpineItem[],
 	{
 		now,
-		fixed,
 		start,
 		gaps,
 		perMonth,
@@ -148,9 +147,7 @@ export function layoutSpans(
 		clear
 	}: {
 		now: { month: Month; y: number };
-		/** What's already on the spine, newest first, which everything but a track goes below */
-		fixed: { month: Month; y: number }[];
-		/** Where the right side starts, below what's fixed */
+		/** Where the right side starts, below what's level with Now */
 		start: number;
 		/** Between one thing and the next on each side */
 		gaps: [number, number];
@@ -165,7 +162,7 @@ export function layoutSpans(
 	const points: SpinePoint[] = [];
 	const years: SpinePoint[] = [];
 	const bottoms = [-Infinity, start - gaps[1]];
-	let last = fixed.at(-1) ?? now;
+	let last = now;
 
 	// What's still going ends at Now, one bar below another
 	let bars = 0;
@@ -213,35 +210,23 @@ export function layoutSpans(
 				(a.i === b.i ? Number(b.ending) - Number(a.ending) : Number(a.ending) - Number(b.ending))
 		);
 
-	const oldest = events.at(-1)?.month ?? last.month;
-	const newYears = januaries(now.month, oldest);
-
-	// A job or a year that's among what's already there goes at its date between them
-	const among = [now, ...fixed].map(({ month, y }) => ({ month: monthIndex(month), y }));
-	const fixedTo = last.month;
-	const isAmong = ({ i, month }: { i: number; month: Month }) =>
-		items[i].kind === 'track' && month > fixedTo;
-	for (const event of events.filter(isAmong)) {
-		place(event, positionOnSpine(among, monthIndex(event.month)));
-	}
-	for (const month of newYears.filter((month) => month > fixedTo)) {
-		const y = Math.max(positionOnSpine(among, monthIndex(month)), now.y + clear);
-		years.push({ month, y });
-	}
-
-	// The rest goes below, and is no newer than that, so the spine stays in order
-	const rest = events
-		.filter((event) => !isAmong(event))
-		.map((event) => ({ ...event, month: event.month < fixedTo ? event.month : fixedTo }));
-	const months = new Set([...rest.map(({ month }) => month), ...newYears]);
-	const order = [...months].filter((month) => month <= fixedTo).sort((a, b) => b.localeCompare(a));
+	// Nothing's newer than Now, so the spine stays in order
+	const past = events.map((event) => ({
+		...event,
+		month: event.month < now.month ? event.month : now.month
+	}));
+	const newYears = januaries(now.month, past.at(-1)?.month ?? now.month);
+	const months = new Set([...past.map(({ month }) => month), ...newYears]);
+	const order = [...months].sort((a, b) => b.localeCompare(a));
 	for (const month of order) {
-		const during = rest.filter((event) => event.month === month);
+		const during = past.filter((event) => event.month === month);
+		const isNewYear = newYears.includes(month);
 		const y = Math.max(
+			isNewYear ? now.y + clear : 0,
 			last.y + (monthIndex(last.month) - monthIndex(month)) * perMonth,
 			...during.map(highest)
 		);
-		if (newYears.includes(month)) years.push({ month, y });
+		if (isNewYear) years.push({ month, y });
 		points.push({ month, y });
 		last = { month, y: Math.max(y, ...during.map((event) => place(event, y))) };
 		if (last.y > y) points.push(last);

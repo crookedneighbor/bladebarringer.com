@@ -12,19 +12,23 @@
 	import { getView } from './view.svelte.js';
 
 	let {
-		entry,
+		name,
+		kind,
 		place,
 		bar
 	}: {
-		entry: TimelineEntry;
+		/** The card's */
+		name: string;
+		/** Left out for a year's games */
+		kind?: TimelineEntry['kind'];
 		place: PlacedItem;
 		/** For a long project */
 		bar?: Bar;
 	} = $props();
 
 	const view = getView();
-	let emphasis = $derived(view.emphasis(entry.name));
-	let onTrack = $derived(view.columns && entry.kind === 'work');
+	let emphasis = $derived(view.emphasis(name));
+	let onTrack = $derived(view.columns && kind === 'work');
 	/** How far from the spine its line is */
 	let reach = $derived(bar ? laneAt(bar) : HALF_GUTTER);
 </script>
@@ -53,6 +57,6 @@
 	aria-hidden="true"
 	class={['extra absolute h-0.5', FADE, markEmphasis[emphasis]]}
 	style:top="{place.start - (onTrack ? 2 : 1)}px"
-	style:left={view.hookLeft(entry.kind)}
+	style:left={view.hookLeft(kind)}
 	style:width="{reach}px"
 ></span>

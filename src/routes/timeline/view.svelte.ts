@@ -1,5 +1,4 @@
 import { createContext } from 'svelte';
-import type { Game } from '#lib/games.js';
 import { entrySpan, hasLanded, sortTimeline } from '#lib/timeline-helpers.js';
 import type { Month, TimelineEntry } from '#lib/timeline.js';
 import type { TimelineData } from '#lib/timeline-check.js';
@@ -11,7 +10,8 @@ import {
 	litLine,
 	stickAt,
 	type Bar,
-	type Playlist
+	type Playlist,
+	type YearOfGames
 } from './layout.js';
 import {
 	COLUMNS_FROM,
@@ -36,24 +36,13 @@ export class TimelineView {
 		this.#input = input;
 	}
 
-	/** The jam games that go on the timeline, newest first, wherever they are in the list */
-	games: Game[] = $derived.by(() =>
-		this.#input()
-			.source.games.filter((game) => !game.hidden)
-			.toSorted((a, b) => b.month.localeCompare(a.month))
-	);
-
 	/** Newest first, the order they're read in down the page */
 	#entries = $derived.by(() => sortTimeline(this.#input().source.timeline));
 
 	slots = $derived.by(() => {
-		const { source, playlists, now } = this.#input();
-		return buildSlots({
-			entries: this.#entries,
-			contributions: source.contributions,
-			playlists,
-			newest: this.games.at(-1)?.month ?? now
-		});
+		const { source, playlists } = this.#input();
+		const { contributions, games } = source;
+		return buildSlots({ entries: this.#entries, games, contributions, playlists });
 	});
 
 	/**
@@ -70,13 +59,12 @@ export class TimelineView {
 	/** Each card's measured height, by name, once it's on the page */
 	heights = $state<Record<string, number>>({});
 
-	cardHeight = (entry: TimelineEntry) =>
-		this.heights[entry.name] ?? guessHeight(entry, this.#cardWidth);
+	cardHeight = (card: TimelineEntry | YearOfGames) =>
+		this.heights[card.name] ?? guessHeight(card, this.#cardWidth);
 
 	layout = $derived.by(() =>
 		layoutTimeline({
 			slots: this.slots,
-			games: this.games,
 			now: this.#input().now,
 			columns: this.columns,
 			cardHeight: this.cardHeight
@@ -107,8 +95,14 @@ export class TimelineView {
 	 * entry in a proxy that's never `===` it.
 	 */
 	#hovered = $state<string>();
-	/** While editing, the item open in the editor */
-	#picked = $derived(editing.on ? editing.item?.name : undefined);
+	/** While editing, the item open in the editor, or the card it's on for a game */
+	#picked = $derived.by(() => {
+		const name = editing.on ? editing.item?.name : undefined;
+		if (editing.selected?.list !== 'games') return name;
+		return this.slots.find(
+			(slot) => slot.type === 'games' && slot.card.games.some((game) => game.name === name)
+		)?.name;
+	});
 	/**
 	 * What stands out while everything else dims: what's pointed at, or else what's being
 	 * edited, so its popover stays open to see the edits in
@@ -119,9 +113,19 @@ export class TimelineView {
 		if (this.#hovered === name) this.#hovered = undefined;
 	}
 
+	/** While editing, clicking something opens it in the editor, rather than its link */
+	picking(list: List, name: string) {
+		return (event: MouseEvent) => {
+			if (!editing.on) return;
+			event.preventDefault();
+			event.stopPropagation();
+			editing.select(list, name);
+		};
+	}
+
 	/**
 	 * For an element to spread, so it stands out while it's pointed at or tabbed into. With the
-	 * `list` it's in, clicking it while editing opens it in the editor, rather than its link.
+	 * `list` it's in, it can be clicked to edit it too.
 	 */
 	pointing(name: string, { list, tappable = false }: { list?: List; tappable?: boolean } = {}) {
 		const focus = () => (this.#hovered = name);
@@ -134,16 +138,11 @@ export class TimelineView {
 			},
 			onfocusin: focus,
 			onfocusout: (event: FocusEvent) => {
-				// Unless it's for another link that's in it too, like a popover's
+				// Unless it's for another link that's in it too
 				const element = event.currentTarget as HTMLElement;
 				if (!element.contains(event.relatedTarget as Node | null)) this.#blur(name);
 			},
-			onclickcapture: (event: MouseEvent) => {
-				if (!editing.on || !list) return;
-				event.preventDefault();
-				event.stopPropagation();
-				editing.select(list, name);
-			}
+			onclickcapture: list && this.picking(list, name)
 		};
 	}
 
@@ -158,9 +157,11 @@ export class TimelineView {
 		return this.focused === name ? 'lit' : 'dim';
 	}
 
-	/** The names of the games, contributions and playlists, which are lines rather than cards */
+	/** The names of the contributions and playlists, which are lines rather than cards */
 	#lineNames = $derived(
-		[...this.games, ...this.slots.filter(({ type }) => type !== 'card')].map(({ name }) => name)
+		this.slots
+			.filter(({ type }) => type === 'contribution' || type === 'playlist')
+			.map(({ name }) => name)
 	);
 
 	/** A line stands out while it's pointed at, and dims while a card is */
@@ -193,7 +194,7 @@ export class TimelineView {
 	}
 
 	/** Where the line between a card and the spine goes across, as wide as the gap between them */
-	hookLeft(kind: TimelineEntry['kind']) {
+	hookLeft(kind?: TimelineEntry['kind']) {
 		if (!this.columns) return `${NARROW_SPINE}px`;
 		return kind === 'work' ? `calc(50% - ${HALF_GUTTER}px)` : '50%';
 	}

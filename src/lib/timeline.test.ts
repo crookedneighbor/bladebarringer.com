@@ -109,7 +109,6 @@ describe('layoutSpans', () => {
 	const now = { month: '2026-01', y: 20 } as const;
 	const options = {
 		now,
-		fixed: [],
 		start: 60,
 		gaps: [10, 10] as [number, number],
 		perMonth: 5,
@@ -177,18 +176,17 @@ describe('layoutSpans', () => {
 		expect(placed[0].top).toBeGreaterThanOrEqual(placed[1].bottom + 10);
 	});
 
-	it('puts a job’s end and a new year among what’s already on the spine', () => {
-		const fixed = [
-			{ month: '2025-12', y: 100 },
-			{ month: '2024-12', y: 400 }
-		] as const;
-		const { placed, years } = layoutSpans([item({ end: '2025-06' })], {
+	it('keeps a year that’s just started clear of Now', () => {
+		const { years } = layoutSpans([item({ start: '2025-10' })], {
 			...options,
-			fixed: [...fixed]
+			now: { month: '2026-02', y: 20 }
 		});
-		expect(placed[0].end).toBe(250);
-		expect(placed[0].start).toBeGreaterThan(400);
-		expect(years[0]).toEqual({ month: '2025-01', y: 375 });
+		expect(years[0]).toEqual({ month: '2026-01', y: 50 });
+	});
+
+	it('puts anything dated after Now at Now', () => {
+		const { placed } = layoutSpans([item({ kind: 'point', start: '2026-05' })], options);
+		expect(placed[0].start).toBe(20);
 	});
 });
 

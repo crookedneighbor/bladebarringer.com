@@ -344,7 +344,7 @@
 					<label class="flex flex-col gap-1">
 						{@render field(
 							'Blurb',
-							'A line, shown when it’s pointed at. Markdown for links, **bold**, *italics* and `code`'
+							'A line, for when games have their own pages. Markdown for links, **bold**, *italics* and `code`'
 						)}
 						<textarea class="{fieldClass} min-h-20 leading-relaxed" bind:value={game.blurb}
 						></textarea>

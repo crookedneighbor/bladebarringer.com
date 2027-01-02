@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { formatContribution } from '#lib/timeline-helpers.js';
 	import type { Contribution } from '#lib/timeline.js';
-	import { CONTRIBUTION_ROW, GAME_ICON } from './measurements.js';
+	import { CONTRIBUTION_ROW } from './measurements.js';
 	import { FADE, lineClasses, MARKDOWN } from './styles.js';
 	import { getView } from './view.svelte.js';
 
@@ -43,9 +43,7 @@
 	>
 		<svg
 			viewBox="0 0 16 16"
-			class="shrink-0 transition-transform duration-150 group-hover:scale-125 group-focus-visible:scale-125 motion-reduce:transition-none"
-			style:width="{GAME_ICON - 2}px"
-			style:height="{GAME_ICON - 2}px"
+			class="size-5 shrink-0 transition-transform duration-150 group-hover:scale-125 group-focus-visible:scale-125 motion-reduce:transition-none"
 			aria-hidden="true"
 		>
 			<path

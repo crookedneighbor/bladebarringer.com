@@ -31,7 +31,7 @@ export const markEmphasis: Record<Emphasis, string> = {
 	dim: 'bg-dream-mint opacity-30'
 };
 
-/** A game, contribution or playlist, which are lines rather than cards */
+/** A contribution or playlist, which are lines rather than cards */
 export const lineClasses: Record<Emphasis, string> = {
 	rest: 'text-dream-cream',
 	lit: 'text-dream-mint',
