@@ -99,7 +99,8 @@
 					d="M7 6h10a5 5 0 0 1 4.9 4l1 5.2a3 3 0 0 1-5.2 2.6L15.5 16h-7l-2.2 1.8a3 3 0 0 1-5.2-2.6l1-5.2A5 5 0 0 1 7 6zM7 9v1.5H5.5V12H7v1.5h1.5V12H10v-1.5H8.5V9zm9 .5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm2.2 2.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"
 				/>
 			</svg>
-			{games.length} tiny {games.length === 1 ? 'game' : 'games'}
+			{games.length}
+			{games.length === 1 ? 'game' : 'games'}
 		</h3>
 		<ol
 			class="mt-1 grid grid-cols-[repeat(var(--narrow),minmax(0,var(--tile)))] gap-y-3 @sm:grid-cols-[repeat(var(--wide),minmax(0,var(--tile)))]"
