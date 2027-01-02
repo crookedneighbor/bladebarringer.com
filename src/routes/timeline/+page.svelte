@@ -136,12 +136,7 @@
 						{#if slot.type === 'card' && isJob(slot)}
 							<JobCard entry={slot.entry} summary={summary(slot.entry)} {place} />
 						{:else if slot.type === 'card' && bar}
-							<ProjectCard
-								entry={slot.entry}
-								summary={summary(slot.entry)}
-								{bar}
-								height={view.openHeight(slot)}
-							/>
+							<ProjectCard entry={slot.entry} summary={summary(slot.entry)} {bar} />
 						{:else}
 							<div
 								class="place absolute"

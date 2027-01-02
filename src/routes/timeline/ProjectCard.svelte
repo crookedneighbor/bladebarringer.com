@@ -13,15 +13,12 @@
 	let {
 		entry,
 		summary,
-		bar,
-		height
+		bar
 	}: {
 		entry: TimelineEntry;
 		/** Its summary, as HTML */
 		summary?: string;
 		bar: Bar;
-		/** When it's open */
-		height: number;
 	} = $props();
 
 	const view = getView();
@@ -54,12 +51,7 @@
 		></span>
 		<div
 			data-project={entry.name}
-			class={[
-				'project pointer-events-auto absolute inset-x-0 top-0 transition-[height] duration-200 motion-reduce:transition-none',
-				// Not while it's open in the editor, whose outline goes outside it
-				view.picked !== entry.name && 'overflow-clip [overflow-clip-margin:5px]'
-			]}
-			style:height="{open ? height : BAR}px"
+			class="project pointer-events-auto absolute inset-x-0 top-0"
 			style:box-shadow={shadow}
 		>
 			<EntryDisclosure {entry} {summary} height={BAR} stacks={view.measuredWidth === undefined} />

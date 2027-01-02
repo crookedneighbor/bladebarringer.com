@@ -61,10 +61,14 @@ export class TimelineView {
 
 	rowHeight = (slot: Slot) => rowHeight(slot, { width: this.#cardWidth, bar: this.isBar(slot) });
 
-	/** How tall something is when it's open */
-	openHeight(slot: Slot) {
+	/** How far open each of them is, from 0 to 1, while it's opening or closing */
+	openness = $state<Record<string, number>>({});
+
+	/** How much there is to see of what opens under something's row */
+	#bodyHeight(slot: Slot) {
+		const openness = this.openness[slot.name] ?? Number(this.isOpen(slot.name));
 		const body = this.bodies[slot.name] || guessBodyHeight(slot, this.#cardWidth);
-		return this.rowHeight(slot) + body;
+		return Math.round(body * openness);
 	}
 
 	#slotHeight = (slot: Slot) => {
@@ -73,7 +77,7 @@ export class TimelineView {
 		}
 		// For a project that's open as a bar, this is the room for it where it started, so nothing
 		// moves when it gets there
-		return this.isOpen(slot.name) ? this.openHeight(slot) : this.rowHeight(slot);
+		return this.rowHeight(slot) + this.#bodyHeight(slot);
 	};
 
 	layout = $derived.by(() =>

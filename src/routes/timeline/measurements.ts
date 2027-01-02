@@ -47,6 +47,8 @@ export const NARROW_CARDS_LEFT = NARROW_SPINE + HALF_GUTTER;
 export const LABEL_TOP = NOW_Y + 20;
 /** How far from the spine a lit line's label can get to its card, to be clear of its outline */
 export const LABEL_REACH = 38;
+/** How long something takes to open or close, in ms */
+export const OPENING = 220;
 /** How far into a card's column its finishing line runs */
 export const LINE_INSET = 32;
 /** From this wide, jobs go left of the spine and open source right; narrower, one column */

@@ -5,8 +5,10 @@
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { cubicOut } from 'svelte/easing';
+	import { prefersReducedMotion, Tween } from 'svelte/motion';
 	import { editing, type List } from './editing.svelte.js';
-	import { ROW_INSET } from './measurements.js';
+	import { OPENING, ROW_INSET } from './measurements.js';
 	import { PICKED } from './styles.js';
 	import { getView } from './view.svelte.js';
 
@@ -41,6 +43,17 @@
 	const view = getView();
 	let open = $derived(view.isOpen(name));
 
+	/** How far open it is. The timeline's laid out from it, so everything else moves along with it. */
+	const openness = Tween.of(() => Number(open), {
+		duration: () => (prefersReducedMotion.current ? 0 : OPENING),
+		easing: cubicOut
+	});
+	$effect.pre(() => {
+		view.openness[name] = openness.current;
+	});
+	/** Until it's all the way closed */
+	let showing = $derived(open || openness.current > 0);
+
 	function onclick(event: MouseEvent) {
 		// Opened from here instead, so everything below moves in the same frame
 		event.preventDefault();
@@ -49,12 +62,12 @@
 
 	/** For what opens it without a click, like finding some text that's in it */
 	function ontoggle(event: Event & { currentTarget: HTMLDetailsElement }) {
-		if (event.currentTarget.open !== open) view.setOpen(name, event.currentTarget.open);
+		if (event.currentTarget.open !== showing) view.setOpen(name, event.currentTarget.open);
 	}
 </script>
 
 <details
-	{open}
+	open={showing}
 	{ontoggle}
 	class={['group @container text-dream-navy', view.picked === name && PICKED]}
 	onclickcapture={list && view.picking(list, name)}
@@ -93,13 +106,21 @@
 			<path d="M6 0v12" stroke="currentColor" stroke-width="2" class="group-open:hidden" />
 		</svg>
 	</summary>
+	<!-- As much of it as there is to see so far, and all of it once it's open -->
 	<div
-		class={['px-5 pt-1.5 pb-5 sm:px-6', editing.on && list && 'cursor-pointer']}
+		class="overflow-clip bg-dream-cream"
+		style:height={showing && openness.current < 1
+			? `${Math.round(openness.current * (view.bodies[name] ?? 0))}px`
+			: undefined}
 		inert={view.measuredWidth !== undefined && !open}
-		bind:offsetHeight={view.bodies[name]}
 	>
-		<div class="@container flex flex-col gap-1.5">
-			{@render children()}
+		<div
+			class={['px-5 pt-1.5 pb-5 sm:px-6', editing.on && list && 'cursor-pointer']}
+			bind:offsetHeight={view.bodies[name]}
+		>
+			<div class="@container flex flex-col gap-1.5">
+				{@render children()}
+			</div>
 		</div>
 	</div>
 </details>
