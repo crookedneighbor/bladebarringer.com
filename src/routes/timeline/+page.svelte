@@ -96,6 +96,7 @@
 	const kindLabels = {
 		work: 'Work',
 		'open-source': 'Open source',
+		'side-project': 'Side project',
 		music: 'Music'
 	};
 
@@ -105,6 +106,7 @@
 	const cardClasses = {
 		work: 'border-dream-mint bg-dream-mint',
 		'open-source': 'border-dream-cream bg-dream-cream',
+		'side-project': 'border-dream-cream bg-dream-cream',
 		music: 'border-dream-cream bg-dream-cream'
 	};
 
@@ -728,7 +730,7 @@
 				Timeline
 			</h1>
 			<p class="max-w-[60ch] text-lg">
-				Where I’ve worked, and the open source I’ve made outside of work along the way.
+				Where I’ve worked, and what I’ve made outside of work along the way.
 			</p>
 		</div>
 	{/snippet}

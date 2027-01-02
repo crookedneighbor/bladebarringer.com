@@ -155,6 +155,7 @@
 							<select class={fieldClass} bind:value={card.kind}>
 								<option value="work">Work</option>
 								<option value="open-source">Open source</option>
+								<option value="side-project">Side project</option>
 								<option value="music">Music</option>
 							</select>
 						</label>

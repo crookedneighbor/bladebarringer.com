@@ -10,7 +10,7 @@ export type Role = {
 
 export type TimelineEntry = {
 	/** Work goes on the Day jobs side; everything else is After hours */
-	kind: 'work' | 'open-source' | 'music';
+	kind: 'work' | 'open-source' | 'side-project' | 'music';
 	/** The company, or the project */
 	name: string;
 	href?: string;
@@ -27,8 +27,8 @@ export type TimelineEntry = {
 };
 
 /**
- * Jobs (from LinkedIn), the open source I've done outside of work (from GitHub), and music.
- * Open source done for a job (all the Braintree repos) belongs to the job.
+ * Jobs (from LinkedIn), the open source and side projects I've done outside of work (from
+ * GitHub), and music. Open source done for a job (all the Braintree repos) belongs to the job.
  */
 export const timeline: TimelineEntry[] = [
 	{
@@ -66,7 +66,7 @@ export const timeline: TimelineEntry[] = [
 			'Helped build the modern version of the site for finding Magic: The Gathering Commander combos, with 60+ merged pull requests.'
 	},
 	{
-		kind: 'open-source',
+		kind: 'side-project',
 		name: 'Scryfall Tagger',
 		href: 'https://tagger.scryfall.com',
 		logo: '/timeline-logos/scryfall-tagger.png',

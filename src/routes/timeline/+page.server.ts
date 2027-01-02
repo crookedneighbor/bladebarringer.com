@@ -33,7 +33,7 @@ export async function load() {
 		og: {
 			title: 'Timeline | BladeBarringer.com',
 			image: '/og-shares/default-share.png',
-			description: 'Where I’ve worked, and the open source I’ve made along the way'
+			description: 'Where I’ve worked, and what I’ve made outside of work along the way'
 		}
 	};
 }
