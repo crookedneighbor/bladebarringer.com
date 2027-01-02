@@ -86,7 +86,7 @@
 				Timeline
 			</h1>
 			<p class="max-w-[60ch] text-lg">
-				Where I’ve worked, and what I’ve made outside of work along the way.
+				My work history, and what I've made outside of work along the way.
 			</p>
 		</div>
 	{/snippet}
