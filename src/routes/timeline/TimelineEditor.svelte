@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import type { Game } from '#lib/games.js';
 	import type { TimelineData } from '#lib/timeline-check.js';
-	import type { Contribution, Month, Span, TimelineEntry } from '#lib/timeline.js';
+	import type { Month, Span, TimelineEntry } from '#lib/timeline.js';
 	import { editing, itemNames, type List } from './editing.svelte.js';
 
 	/** What's in the files, to start editing from */
@@ -65,9 +65,6 @@
 
 	let card = $derived(
 		editing.selected?.list === 'timeline' ? (editing.item as TimelineEntry) : undefined
-	);
-	let contribution = $derived(
-		editing.selected?.list === 'contributions' ? (editing.item as Contribution) : undefined
 	);
 	let game = $derived(editing.selected?.list === 'games' ? (editing.item as Game) : undefined);
 
@@ -306,44 +303,6 @@
 						</button>
 					</fieldset>
 				</section>
-			{:else if contribution}
-				<section class="flex flex-col gap-3.5" aria-label="The open contribution">
-					<label class="flex flex-col gap-1">
-						{@render field('Name')}
-						<input class={fieldClass} bind:value={contribution.name} />
-					</label>
-					<label class="flex flex-col gap-1">
-						{@render field('Link', 'Its pull request, or its repo')}
-						<input
-							class={fieldClass}
-							type="url"
-							bind:value={contribution.href}
-							placeholder="https://github.com/"
-						/>
-					</label>
-					<div class="grid grid-cols-2 gap-2">
-						<label class="flex flex-col gap-1">
-							{@render field('Start')}
-							<input class={fieldClass} type="month" bind:value={contribution.start} />
-						</label>
-						<label class="flex flex-col gap-1">
-							{@render field('End')}
-							<input class={fieldClass} type="month" bind:value={contribution.end} />
-						</label>
-					</div>
-					<p class="-mt-2 text-[13px] text-dream-cream/70">
-						Leave the end blank for a one-off, like a single fix.
-					</p>
-					<label class="flex flex-col gap-1">
-						{@render field(
-							'Summary',
-							'A line, shown once it’s opened. Markdown for links, **bold**, *italics* and `code`'
-						)}
-						<textarea
-							class="{fieldClass} min-h-24 leading-relaxed"
-							bind:value={contribution.summary}></textarea>
-					</label>
-				</section>
 			{:else if game}
 				<section class="flex flex-col gap-3.5" aria-label="The open game">
 					<label class="flex items-start gap-2 text-[15px] leading-snug">
@@ -476,8 +435,8 @@
 				</section>
 			{:else}
 				<p class="leading-relaxed text-dream-cream/80">
-					Click a card, contribution or game on the timeline to edit it. The timeline follows along
-					as you type; nothing’s written to the files until you save.
+					Click a card or game on the timeline to edit it. The timeline follows along as you type;
+					nothing’s written to the files until you save.
 				</p>
 				{#if hiddenGames.length > 0}
 					<section class="flex flex-col gap-1.5">

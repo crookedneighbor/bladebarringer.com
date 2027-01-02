@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { games } from '../games.js';
-import { contributions, timeline } from '../timeline.js';
+import { timeline } from '../timeline.js';
 import {
 	GAMES_FILE,
 	TIMELINE_FILE,
@@ -58,7 +58,7 @@ describe('replaceList', () => {
 
 describe('timelineSources', () => {
 	it('writes the lists as they are back into the very same files', () => {
-		const sources = timelineSources({ timeline, contributions, games });
+		const sources = timelineSources({ timeline, games });
 		expect(sources[TIMELINE_FILE]).toBe(readFileSync(TIMELINE_FILE, 'utf8'));
 		expect(sources[GAMES_FILE]).toBe(readFileSync(GAMES_FILE, 'utf8'));
 	});
@@ -67,7 +67,6 @@ describe('timelineSources', () => {
 		const [game] = games;
 		const sources = await timelineSources({
 			timeline,
-			contributions,
 			games: [{ ...game, hidden: true, jam: { name: game.jam.name, href: game.jam.href } }]
 		});
 		expect(sources[GAMES_FILE]).toContain('hidden: true');

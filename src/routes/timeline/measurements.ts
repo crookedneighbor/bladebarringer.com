@@ -33,7 +33,7 @@ export const BAR = ROW;
 export const BAR_GAP = 6;
 /** Between a project's line and its card, or the line of another going at the same time */
 export const LANE = 6;
-/** A project or contribution going for at least this many months gets a bar */
+/** A project going for at least this many months gets a bar */
 export const LONG = 12;
 /** Each side of the spine, between it and the cards; the years sit in it */
 export const HALF_GUTTER = 48;

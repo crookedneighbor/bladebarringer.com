@@ -2,8 +2,7 @@
 	import { onMount } from 'svelte';
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 	import { games, type Game } from '#lib/games.js';
-	import { contributions, timeline, type Contribution, type TimelineEntry } from '#lib/timeline.js';
-	import ContributionRow from './ContributionRow.svelte';
+	import { timeline, type TimelineEntry } from '#lib/timeline.js';
 	import { editing } from './editing.svelte.js';
 	import EntryDisclosure from './EntryDisclosure.svelte';
 	import GamesCard from './GamesCard.svelte';
@@ -19,7 +18,7 @@
 	let { data } = $props();
 
 	/** What's in the files */
-	const files = { timeline, contributions, games };
+	const files = { timeline, games };
 
 	/** Only on the dev server: editing the timeline right on it */
 	const editor = import.meta.env.DEV ? import('./TimelineEditor.svelte') : undefined;
@@ -40,11 +39,6 @@
 	function summary(entry: TimelineEntry) {
 		if (!render) return data.summaries[entry.name];
 		return entry.summary && render.markdown(entry.summary);
-	}
-
-	/** A contribution's, which is only a line */
-	function contributionSummary({ name, summary }: Contribution) {
-		return render ? render.inlineMarkdown(summary) : data.contributionSummaries[name];
 	}
 
 	/** What a game's about, as HTML */
@@ -68,16 +62,8 @@
 		<EntryDisclosure entry={slot.entry} summary={summary(slot.entry)} {height} {stacks} />
 	{:else if slot.type === 'games'}
 		<GamesCard card={slot.card} {blurb} {height} />
-	{:else if slot.type === 'playlist'}
-		<PlaylistRow name={slot.name} playlist={slot.playlist} {height} />
 	{:else}
-		<ContributionRow
-			contribution={slot.contribution}
-			summary={contributionSummary(slot.contribution)}
-			{height}
-			{stacks}
-			outlined={isBar}
-		/>
+		<PlaylistRow name={slot.name} playlist={slot.playlist} {height} />
 	{/if}
 {/snippet}
 
@@ -107,7 +93,7 @@
 
 		<!-- Jobs down the left of the spine and everything else down the right. Each card hooks onto
 		     the spine when it started, between the years. A job's card rides down from where it
-		     ended, and a long project or contribution does as a bar. Everything but the jobs opens in place,
+		     ended, and a long project does as a bar. Everything but the jobs opens in place,
 		     moving what's below it down, and lights up the time it covers on the spine. On a phone it's
 		     all one column, with each card where it started. -->
 		<div
@@ -160,7 +146,7 @@
 								{@render row(slot, false)}
 							</div>
 						{/if}
-						{#if slot.type === 'card' || slot.type === 'games' || bar}
+						{#if slot.type !== 'playlist'}
 							<SpineHooks kind={slot.type === 'card' ? slot.entry.kind : undefined} {place} {bar} />
 						{/if}
 					</li>

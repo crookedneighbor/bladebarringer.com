@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Game } from '#lib/games.js';
-import type { Contribution, Month, TimelineEntry } from '#lib/timeline.js';
+import type { Month, TimelineEntry } from '#lib/timeline.js';
 import {
 	buildSlots,
 	gamesByMonth,
@@ -33,7 +33,7 @@ const playlist = (year: string) => ({
 	image: '',
 	permalink: `/playlists/${year}`
 });
-const contribution: Contribution = { name: 'Fix', href: '', start: '2022-06', summary: '' };
+const fix = entry({ name: 'Fix', start: '2022-06', milestone: true });
 const game = (name: string, month: Month, hidden?: boolean): Game => {
 	return { name, href: '', month, blurb: '', jam: { name: '', href: '' }, hidden };
 };
@@ -46,17 +46,11 @@ const album = entry({ kind: 'music', name: 'Album', start: '2018-11', milestone:
 
 function layOut(
 	entries: TimelineEntry[],
-	{
-		columns = true,
-		playlists = ['2024', '2023'],
-		height = 200,
-		contributions = [contribution]
-	} = {}
+	{ columns = true, playlists = ['2024', '2023'], height = 200 } = {}
 ) {
 	const slots = buildSlots({
 		entries,
 		games: [game('First', '2025-05'), game('Second', '2025-11')],
-		contributions,
 		playlists: playlists.map(playlist)
 	});
 	return layoutTimeline({
@@ -70,7 +64,7 @@ function layOut(
 
 describe('buildSlots', () => {
 	it('puts everything in one list, newest start first', () => {
-		expect(layOut([job, long]).slots.map(({ name }) => name)).toEqual([
+		expect(layOut([job, long, fix]).slots.map(({ name }) => name)).toEqual([
 			'2025 games',
 			'Playlist 2024',
 			'Playlist 2023',
@@ -120,14 +114,6 @@ describe('layoutTimeline', () => {
 		expect([...bars.keys()]).toEqual(['Ongoing', 'Long']);
 	});
 
-	it('makes a bar of a long contribution too, but not one without an end', () => {
-		const plugins: Contribution = { ...contribution, name: 'Plugins', end: '2024-01' };
-		const { bars, slots, placed } = layOut([], { contributions: [contribution, plugins] });
-		expect([...bars.keys()]).toEqual(['Plugins']);
-		const { start, end } = placed[slots.findIndex(({ name }) => name === 'Plugins')];
-		expect(end).toBeLessThan(start);
-	});
-
 	it('stacks bars going at once, each with a lane of its own', () => {
 		const { bars } = layOut([long, ongoing]);
 		const [first, second] = [bars.get('Ongoing')!, bars.get('Long')!];
@@ -163,7 +149,7 @@ describe('layoutTimeline', () => {
 });
 
 describe('litLine', () => {
-	const layout = layOut([job, long, short, album]);
+	const layout = layOut([job, long, short, album, fix]);
 	const placeOf = (name: string) => layout.placed[layout.slots.findIndex((s) => s.name === name)];
 
 	it('goes along a job’s own line, up to Now for one still going', () => {

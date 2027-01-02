@@ -3,13 +3,7 @@
  * using only these (like the timeline editor) isn't reloaded when the data's saved.
  */
 import type { Game } from './games.js';
-import type { Contribution, Month, Span, TimelineEntry } from './timeline.js';
-
-/** `Mar 2025` for a one-off, or `2016–2023` for a span */
-export function formatContribution({ start, end }: Contribution): string {
-	if (!end) return formatMonth(start);
-	return `${start.slice(0, 4)}–${end.slice(0, 4)}`;
-}
+import type { Month, Span, TimelineEntry } from './timeline.js';
 
 const monthNames = [
 	'Jan',

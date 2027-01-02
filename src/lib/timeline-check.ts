@@ -1,10 +1,9 @@
 import type { Game } from './games.js';
-import type { Contribution, TimelineEntry } from './timeline.js';
+import type { TimelineEntry } from './timeline.js';
 
 /** Everything on the timeline, as the timeline editor saves it */
 export type TimelineData = {
 	timeline: TimelineEntry[];
-	contributions: Contribution[];
 	games: Game[];
 };
 
@@ -22,10 +21,10 @@ function checkSpan(problems: string[], where: string, start?: string, end?: stri
  * What's wrong with the timeline's data, if anything, before it's saved. Names have to be
  * unique across all of it, as the timeline page keys everything by name.
  */
-export function checkTimeline({ timeline, contributions, games }: TimelineData): string[] {
+export function checkTimeline({ timeline, games }: TimelineData): string[] {
 	const problems: string[] = [];
 	const names = new Map<string, number>();
-	for (const { name } of [...timeline, ...contributions, ...games]) {
+	for (const { name } of [...timeline, ...games]) {
 		names.set(name.trim(), (names.get(name.trim()) ?? 0) + 1);
 	}
 	for (const [name, count] of names) {
@@ -52,13 +51,6 @@ export function checkTimeline({ timeline, contributions, games }: TimelineData):
 				problems.push(`${where}: every link needs a label and an address`);
 			}
 		}
-	}
-
-	for (const contribution of contributions) {
-		const where = contribution.name || 'A contribution';
-		if (!contribution.href.trim()) problems.push(`${where}: needs a link`);
-		if (!contribution.summary.trim()) problems.push(`${where}: needs a summary`);
-		checkSpan(problems, where, contribution.start, contribution.end);
 	}
 
 	for (const game of games) {

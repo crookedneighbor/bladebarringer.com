@@ -6,7 +6,7 @@
 
 import { invalidateAll } from '$app/navigation';
 import type { Game } from '#lib/games.js';
-import type { Contribution, Month, TimelineEntry } from '#lib/timeline.js';
+import type { Month, TimelineEntry } from '#lib/timeline.js';
 import { checkTimeline, type TimelineData } from '#lib/timeline-check.js';
 
 export type List = keyof TimelineData;
@@ -15,7 +15,6 @@ export type Item = TimelineData[List][number];
 /** What each list's items are called */
 export const itemNames: Record<List, string> = {
 	timeline: 'Card',
-	contributions: 'Contribution',
 	games: 'Game'
 };
 
@@ -30,6 +29,11 @@ export function clean(value: TimelineData): TimelineData {
 	return {
 		timeline: value.timeline.map((entry) => ({
 			...entry,
+			href: blank(entry.href),
+			logo: blank(entry.logo),
+			location: blank(entry.location),
+			milestone: entry.milestone || undefined,
+			summary: blank(entry.summary),
 			roles: entry.roles.map((role) => ({
 				...role,
 				start: blank(role.start),
@@ -40,10 +44,6 @@ export function clean(value: TimelineData): TimelineData {
 					? { ...entry.dates, end: blank(entry.dates.end) }
 					: undefined,
 			links: entry.links?.length ? entry.links : undefined
-		})),
-		contributions: value.contributions.map((contribution) => ({
-			...contribution,
-			end: blank(contribution.end)
 		})),
 		games: value.games.map((game) => ({
 			...game,
@@ -84,7 +84,6 @@ const blanks: { [L in List]: () => TimelineData[L][number] } = {
 		name: '',
 		roles: [{ title: '', start: thisMonth() }]
 	}),
-	contributions: (): Contribution => ({ name: '', href: '', start: thisMonth(), summary: '' }),
 	games: (): Game => ({
 		name: '',
 		href: 'https://bladebarringer.itch.io/',

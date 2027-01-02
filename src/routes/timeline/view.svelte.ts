@@ -45,8 +45,8 @@ export class TimelineView {
 
 	slots = $derived.by(() => {
 		const { source, playlists } = this.#input();
-		const { contributions, games } = source;
-		return buildSlots({ entries: this.#entries, games, contributions, playlists });
+		const { games } = source;
+		return buildSlots({ entries: this.#entries, games, playlists });
 	});
 
 	/**

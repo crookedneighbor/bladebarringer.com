@@ -66,4 +66,4 @@ Under the grass is a layer for each year, with what I was working on and that ye
 
 ### Editing the timeline
 
-With the dev server running, open [/timeline](http://localhost:5173/timeline) and press **Edit timeline** in the bottom left. Clicking a card, contribution or game opens it in a panel down the side, and the timeline follows along as you type, Markdown and all. **Save** (or ⌘S) writes every change into `src/lib/timeline.ts` and `src/lib/games.ts` at once. The button is only there on the dev server.
+With the dev server running, open [/timeline](http://localhost:5173/timeline) and press **Edit timeline** in the bottom left. Clicking a card or game opens it in a panel down the side, and the timeline follows along as you type, Markdown and all. **Save** (or ⌘S) writes every change into `src/lib/timeline.ts` and `src/lib/games.ts` at once. The button is only there on the dev server.

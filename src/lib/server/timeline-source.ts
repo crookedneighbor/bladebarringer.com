@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import type { Game } from '../games.js';
 import type { TimelineData } from '../timeline-check.js';
-import type { Contribution, TimelineEntry } from '../timeline.js';
+import type { TimelineEntry } from '../timeline.js';
 import { gameSource } from './itch.js';
 
 export const TIMELINE_FILE = 'src/lib/timeline.ts';
@@ -14,7 +14,6 @@ export const GAMES_FILE = 'src/lib/games.ts';
 
 const LISTS = {
 	timeline: 'export const timeline: TimelineEntry[] = [\n',
-	contributions: 'export const contributions: Contribution[] = [\n',
 	games: 'export const games: Game[] = [\n'
 };
 
@@ -62,17 +61,6 @@ export function entrySource(entry: TimelineEntry): string {
 	return `\t${literal(tidy, '\t')},\n`;
 }
 
-export function contributionSource(contribution: Contribution): string {
-	const tidy: Contribution = blankless({
-		name: contribution.name.trim(),
-		href: contribution.href.trim(),
-		start: contribution.start,
-		end: contribution.end,
-		summary: contribution.summary.trim()
-	});
-	return `\t${literal(tidy, '\t')},\n`;
-}
-
 /** The source with the list that starts with `start` holding these items instead */
 export function replaceList(source: string, start: string, items: string[]): string {
 	const at = source.indexOf(start);
@@ -99,9 +87,7 @@ export function timelineSources(
 	data: TimelineData,
 	read: (path: string) => string = (path) => readFileSync(path, 'utf8')
 ): Record<string, string> {
-	let timeline = read(TIMELINE_FILE);
-	timeline = replaceList(timeline, LISTS.timeline, data.timeline.map(entrySource));
-	timeline = replaceList(timeline, LISTS.contributions, data.contributions.map(contributionSource));
+	const timeline = replaceList(read(TIMELINE_FILE), LISTS.timeline, data.timeline.map(entrySource));
 	const games = replaceList(
 		read(GAMES_FILE),
 		LISTS.games,

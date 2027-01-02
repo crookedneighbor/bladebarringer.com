@@ -1,8 +1,8 @@
 import { games } from './games.js';
-import { contributions, timeline } from './timeline.js';
+import { timeline } from './timeline.js';
 import { checkTimeline, type TimelineData } from './timeline-check.js';
 
-const data: TimelineData = { timeline, contributions, games };
+const data: TimelineData = { timeline, games };
 
 describe('checkTimeline', () => {
 	it('finds nothing wrong with the timeline as it is', () => {
@@ -12,19 +12,23 @@ describe('checkTimeline', () => {
 	it('wants every name to be unique, as the page keys by them', () => {
 		const problems = checkTimeline({
 			...data,
-			contributions: [...contributions, { ...contributions[0] }]
+			timeline: [...timeline, { ...timeline[0] }]
 		});
-		expect(problems).toContain(
-			`"${contributions[0].name}" is used 2 times; names have to be unique`
-		);
+		expect(problems).toContain(`"${timeline[0].name}" is used 2 times; names have to be unique`);
 	});
 
 	it('wants spans to end after they start', () => {
 		const problems = checkTimeline({
 			...data,
-			contributions: [{ ...contributions[0], start: '2020-05', end: '2019-01' }]
+			timeline: [
+				{
+					kind: 'work',
+					name: 'Job',
+					roles: [{ title: 'One', start: '2020-05', end: '2019-01' }]
+				}
+			]
 		});
-		expect(problems).toContain(`${contributions[0].name}: ends before it starts`);
+		expect(problems).toContain('Job, One: ends before it starts');
 	});
 
 	it('lets roles go without dates only when the whole time there has some', () => {

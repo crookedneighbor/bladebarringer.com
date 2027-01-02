@@ -1,6 +1,6 @@
 <!--
 	@component
-	A long project or contribution: a bar on its way down to where it started. Clicking it on the way opens it
+	A long project: a bar on its way down to where it started. Clicking it on the way opens it
 	over whatever's below it, and it's still open when it gets there.
 -->
 <script lang="ts">

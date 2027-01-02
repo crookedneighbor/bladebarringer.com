@@ -138,50 +138,36 @@ export const timeline: TimelineEntry[] = [
 		roles: [{ title: 'IT Support', start: '2012-09', end: '2015-03' }],
 		summary:
 			'Set up and supported employees’ Macs, PCs, printers, tablets and phones, and troubleshot software and hardware.'
-	}
-];
-
-/**
- * A smaller piece of open source: a fix to someone else's project, or a little library of my
- * own. These go on the timeline as a line each, not a card.
- */
-export type Contribution = {
-	name: string;
-	href: string;
-	start: Month;
-	/** Left out for a one-off, like a single fix */
-	end?: Month;
-	/** A line on what it was */
-	summary: string;
-};
-
-/** Newest first, from GitHub and npm */
-export const contributions: Contribution[] = [
+	},
 	{
+		kind: 'open-source',
 		name: 'Svelte',
 		href: 'https://github.com/sveltejs/svelte/pull/15577',
-		start: '2025-03',
+		roles: [{ title: 'Contributor', start: '2025-03' }],
+		milestone: true,
 		summary: 'Fixed Svelte’s dev mode warnings breaking third-party payment iframes.'
 	},
 	{
+		kind: 'open-source',
 		name: 'Slack Node SDK',
 		href: 'https://github.com/slackapi/node-slack-sdk/pull/232',
-		start: '2016-08',
+		roles: [{ title: 'Contributor', start: '2016-08' }],
+		milestone: true,
 		summary: 'Added support for Incoming Webhooks to Slack’s official Node SDK.'
 	},
 	{
+		kind: 'open-source',
 		name: 'markdown-it plugins',
 		href: 'https://github.com/crookedneighbor?tab=repositories&q=markdown-it',
-		start: '2016-04',
-		end: '2023-01',
+		roles: [{ title: 'Author', start: '2016-04', end: '2023-01' }],
 		summary:
 			'link-attributes, linkify-images and link-target. link-attributes is downloaded millions of times a year.'
 	},
 	{
+		kind: 'open-source',
 		name: 'amplitude',
 		href: 'https://github.com/crookedneighbor/amplitude',
-		start: '2015-06',
-		end: '2019-07',
+		roles: [{ title: 'Author', start: '2015-06', end: '2019-07' }],
 		summary:
 			'A Node library for Amplitude’s analytics API, transferred to another maintainer after four years and still downloaded hundreds of thousands of times a year.'
 	}

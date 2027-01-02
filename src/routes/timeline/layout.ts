@@ -13,7 +13,7 @@ import {
 	type SpineItem,
 	type SpinePoint
 } from '#lib/timeline-helpers.js';
-import type { Contribution, Month, TimelineEntry } from '#lib/timeline.js';
+import type { Month, TimelineEntry } from '#lib/timeline.js';
 import {
 	BAR,
 	BAR_GAP,
@@ -58,25 +58,21 @@ export type YearOfGames = {
 };
 
 /**
- * Down the page in order: each card, each year's games, and each smaller contribution and each year's
- * playlist, newest first (in that order in the same month)
+ * Down the page in order: each card, each year's games and each year's playlist, newest first (in that order in the same month)
  */
 export type Slot =
 	| { type: 'card'; name: string; start: Month; entry: TimelineEntry }
 	| { type: 'games'; name: string; start: Month; card: YearOfGames }
-	| { type: 'contribution'; name: string; start: Month; contribution: Contribution }
 	| { type: 'playlist'; name: string; start: Month; playlist: Playlist };
 
 export function buildSlots({
 	entries,
 	games,
-	contributions,
 	playlists
 }: {
 	/** Newest first */
 	entries: TimelineEntry[];
 	games: Game[];
-	contributions: Contribution[];
 	playlists: Playlist[];
 }): Slot[] {
 	return [
@@ -91,12 +87,6 @@ export function buildSlots({
 			name: card.name,
 			start: card.start,
 			card
-		})),
-		...contributions.map((contribution) => ({
-			type: 'contribution' as const,
-			name: contribution.name,
-			start: contribution.start,
-			contribution
 		})),
 		...playlists.map((playlist) => ({
 			type: 'playlist' as const,
@@ -179,12 +169,11 @@ export function guessJobHeight({ summary, roles, links }: TimelineEntry, width: 
 export function guessBodyHeight(slot: Slot, width: number): number {
 	if (slot.type === 'games') return guessGamesHeight(slot.card, width);
 	if (slot.type === 'playlist') return 148;
-	if (slot.type === 'contribution') return 56 + linesOf(slot.contribution.summary, width) * 24;
 	return 90 + linesOf(slot.entry.summary, width) * 24;
 }
 
 /**
- * A long project or contribution: a slim bar that sticks to the top of the window from where the project ended,
+ * A long project: a slim bar that sticks to the top of the window from where the project ended,
  * stacked with any others going at the time, until it gets to where the project started.
  */
 export type Bar = {
@@ -229,7 +218,7 @@ export type TimelineLayout = {
 	placed: PlacedItem[];
 	/** Where each year starts */
 	years: SpinePoint[];
-	/** The long projects and contributions, by name */
+	/** The long projects, by name */
 	bars: Map<string, Bar>;
 	/** Everything that's on the spine, for placing the dates between */
 	markers: { month: number; y: number }[];
@@ -368,8 +357,6 @@ function lastMonth(slot: Slot): Month | undefined {
 			return `${Number(slot.playlist.year)}-12`;
 		case 'games':
 			return slot.card.end;
-		case 'contribution':
-			return slot.contribution.end ?? slot.start;
 		case 'card':
 			// A one-off happened at its start
 			return slot.entry.milestone ? slot.start : entrySpan(slot.entry).end;

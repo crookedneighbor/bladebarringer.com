@@ -10,10 +10,13 @@ const files: TimelineData = {
 			kind: 'work',
 			name: 'Splice',
 			roles: [{ title: 'Engineer', start: '2021-05' }]
+		},
+		{
+			kind: 'open-source',
+			name: 'Svelte',
+			roles: [{ title: 'Contributor', start: '2025-03' }],
+			summary: 'A fix'
 		}
-	],
-	contributions: [
-		{ name: 'Svelte', href: 'https://github.com/', start: '2025-03', summary: 'A fix' }
 	],
 	games: [
 		{
@@ -32,13 +35,12 @@ describe('clean', () => {
 		// What blanked inputs leave behind
 		Object.assign(draft.timeline[0].roles[0], { end: '' });
 		draft.timeline[0].links = [];
-		Object.assign(draft.contributions[0], { end: '' });
+		Object.assign(draft.timeline[0], { location: '', milestone: false });
 		draft.games[0].jam.theme = '  ';
 
 		const cleaned = clean(draft);
 		expect(cleaned.timeline[0].roles[0].end).toBeUndefined();
 		expect(cleaned.timeline[0].links).toBeUndefined();
-		expect(cleaned.contributions[0].end).toBeUndefined();
 		expect(cleaned.games[0].jam.theme).toBeUndefined();
 		expect(JSON.stringify(cleaned)).toBe(JSON.stringify(clean(files)));
 	});
@@ -51,13 +53,13 @@ describe('describeChanges', () => {
 
 	it('finds what was added, changed and removed, by name', () => {
 		const after = structuredClone(files);
-		after.contributions[0].summary = 'A better fix';
+		after.timeline[1].summary = 'A better fix';
 		after.games = [];
 		after.timeline.unshift({ kind: 'music', name: 'An album', roles: [] });
 
 		expect(describeChanges(files, after)).toEqual([
 			{ list: 'timeline', name: 'An album', change: 'Added' },
-			{ list: 'contributions', name: 'Svelte', change: 'Changed' },
+			{ list: 'timeline', name: 'Svelte', change: 'Changed' },
 			{ list: 'games', name: 'Tearful', change: 'Removed' }
 		]);
 	});
