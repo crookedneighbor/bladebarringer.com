@@ -94,7 +94,7 @@
 	{/snippet}
 
 	{#snippet bleed()}
-		<DigDown {layers} {words} bedrock={data.bedrock} />
+		<DigDown {layers} {words} />
 	{/snippet}
 </SiteShell>
 

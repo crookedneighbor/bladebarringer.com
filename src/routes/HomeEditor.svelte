@@ -229,7 +229,7 @@
 			{/each}
 
 			<div class="border-t-2 border-dream-teal/50 pt-3">
-				{@render line('digLink', 'The year the timeline goes back to comes after it')}
+				{@render line('digLink')}
 			</div>
 		</div>
 

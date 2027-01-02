@@ -4,14 +4,11 @@
 
 	let {
 		layers,
-		words,
-		bedrock
+		words
 	}: {
 		/** Newest first, from the grass down */
 		layers: Layer[];
 		words: Pick<HomeContent, 'timelineCaption' | 'playlistsCaption' | 'digLink'>;
-		/** The year the timeline goes back to */
-		bedrock: string;
 	} = $props();
 
 	const headingClass =
@@ -101,7 +98,6 @@
 			class="hidden min-h-11 items-center text-[22px] font-semibold underline md:inline-flex decoration-dream-teal decoration-3 underline-offset-[6px] hover:text-dream-mint"
 		>
 			{words.digLink}
-			{bedrock}
 		</a>
 	</div>
 </section>
