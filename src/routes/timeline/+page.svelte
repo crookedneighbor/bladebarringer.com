@@ -3,6 +3,7 @@
 	import { onNavigate } from '$app/navigation';
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 	import { games, type Game } from '#lib/games.js';
+	import { transitionPage } from '#lib/playlists/card-transition.js';
 	import { timeline, type TimelineEntry } from '#lib/timeline.js';
 	import { editing } from './editing.svelte.js';
 	import EntryDisclosure from './EntryDisclosure.svelte';
@@ -37,23 +38,12 @@
 		restore: (year?: string) => view.reopenYear(year)
 	};
 
-	// From an open year to its playlist, its cover grows into the one there. The playlists'
-	// layout does the same on the way back.
+	// An open year's card opens out into its playlist's page. The playlists' layout closes it again
+	// on the way back.
 	onNavigate((navigation) => {
-		if (
-			!view.openYear ||
-			!navigation.to?.route.id?.startsWith('/playlists') ||
-			!document.startViewTransition ||
-			window.matchMedia('(prefers-reduced-motion: reduce)').matches
-		)
-			return;
-
-		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
-				resolve();
-				await navigation.complete;
-			});
-		});
+		if (view.openYear && navigation.to?.route.id?.startsWith('/playlists')) {
+			return transitionPage(navigation);
+		}
 	});
 
 	// It can start part way down, like when coming back to it
@@ -135,7 +125,12 @@
 			     that started or ended that January. -->
 			{#each view.layout.years as { month, y } (month)}
 				{@const year = month.slice(0, 4)}
-				<YearMarker {year} {y} playlist={data.playlists.find((each) => each.year === year)} />
+				<YearMarker
+					{year}
+					{y}
+					playlist={data.playlists.find((each) => each.year === year)}
+					intros={data.intros}
+				/>
 			{/each}
 
 			<LitLine />

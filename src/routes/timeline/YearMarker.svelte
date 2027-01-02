@@ -5,14 +5,16 @@
 	JavaScript too.
 -->
 <script lang="ts">
+	import type { Component } from 'svelte';
 	import { HALF_LABEL, LIT, MARKER_WIDTH } from './measurements.js';
-	import { LINK } from './styles.js';
+	import { LINK, MARKDOWN } from './styles.js';
 	import { getView } from './view.svelte.js';
 
 	let {
 		year,
 		y,
-		playlist
+		playlist,
+		intros
 	}: {
 		year: string;
 		/** How far down the spine it starts */
@@ -24,9 +26,13 @@
 			image: string;
 			permalink: string;
 		};
+		/** What's written about each playlist, by its slug. Without one, its description stands in. */
+		intros: Record<string, Component>;
 	} = $props();
 
 	const view = getView();
+	let open = $derived(view.openYear === year);
+	let Intro = $derived(playlist && intros[playlist.slug]);
 	const labelClass = 'bg-dream-navy px-1 text-[13px] leading-5 font-semibold';
 </script>
 
@@ -34,7 +40,7 @@
 	<details
 		class="group extra"
 		data-year={year}
-		open={view.openYear === year}
+		{open}
 		ontoggle={(event) => view.setYear(year, event.currentTarget.open)}
 	>
 		<summary
@@ -82,8 +88,9 @@
 			style:top="{y - 24}px"
 			style:left={view.across().left}
 			style:right="0"
+			style:view-transition-name={open ? 'playlist-card' : undefined}
 		>
-			<div class="flex flex-col gap-4 p-5 @xs:flex-row @xs:items-center">
+			<div class="flex flex-col gap-4 p-5 @xs:flex-row">
 				<!-- Named the same as on the playlist's page, so it grows into that one -->
 				<img
 					src={playlist.image}
@@ -93,8 +100,21 @@
 					style:view-transition-name="Art-{playlist.slug}"
 				/>
 				<div class="flex flex-col gap-1.5 leading-normal">
-					<h3 class="text-xl leading-tight font-medium">{playlist.title}</h3>
-					<p>{playlist.description}</p>
+					<!-- These move to their places on the playlist's page, along with the cover. Only one
+					     thing can have each name at a time. -->
+					<h3
+						class="w-fit text-xl leading-tight font-medium tracking-[-0.03em]"
+						style:view-transition-name={open ? 'playlist-title' : undefined}
+					>
+						{playlist.title}
+					</h3>
+					<div class={MARKDOWN} style:view-transition-name={open ? 'playlist-intro' : undefined}>
+						{#if Intro}
+							<Intro />
+						{:else}
+							<p>{playlist.description}</p>
+						{/if}
+					</div>
 					<p class="font-medium">
 						<a href={playlist.permalink} class={LINK}>Open the playlist</a>
 					</p>

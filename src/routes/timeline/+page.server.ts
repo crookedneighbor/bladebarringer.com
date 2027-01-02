@@ -10,13 +10,14 @@ export async function load() {
 		/** The ones for a year */
 		playlists: playlists
 			.filter(({ year }) => /^\d{4}$/.test(year))
-			.map(({ slug, year, title, description, image, permalink }) => ({
+			.map(({ slug, year, title, description, image, permalink, hasIntro }) => ({
 				slug,
 				year,
 				title,
 				description,
 				image,
-				permalink
+				permalink,
+				hasIntro
 			})),
 		// The top of the timeline. Worked out once when the page is built, so the page and the
 		// browser agree on it.
