@@ -10,7 +10,17 @@ import {
 	litLine,
 	stickAt
 } from './layout.js';
-import { CARDS_TOP, HALF_GUTTER, LIT_CLEAR, LIT_LANE, NOW_Y, ROW } from './measurements.js';
+import {
+	BAR,
+	BAR_GAP,
+	BAR_STICK,
+	CARDS_TOP,
+	HALF_GUTTER,
+	LIT_CLEAR,
+	LIT_LANE,
+	NOW_Y,
+	ROW
+} from './measurements.js';
 
 const entry = (fields: Partial<TimelineEntry> & { start: Month; end?: Month }): TimelineEntry => {
 	const { start, end, ...rest } = fields;
@@ -36,12 +46,17 @@ const album = entry({ kind: 'music', name: 'Album', start: '2018-11', milestone:
 
 function layOut(
 	entries: TimelineEntry[],
-	{ columns = true, playlists = ['2024', '2023'], height = 200 } = {}
+	{
+		columns = true,
+		playlists = ['2024', '2023'],
+		height = 200,
+		contributions = [contribution]
+	} = {}
 ) {
 	const slots = buildSlots({
 		entries,
 		games: [game('First', '2025-05'), game('Second', '2025-11')],
-		contributions: [contribution],
+		contributions,
 		playlists: playlists.map(playlist)
 	});
 	return layoutTimeline({
@@ -105,11 +120,30 @@ describe('layoutTimeline', () => {
 		expect([...bars.keys()]).toEqual(['Ongoing', 'Long']);
 	});
 
+	it('makes a bar of a long contribution too, but not one without an end', () => {
+		const plugins: Contribution = { ...contribution, name: 'Plugins', end: '2024-01' };
+		const { bars, slots, placed } = layOut([], { contributions: [contribution, plugins] });
+		expect([...bars.keys()]).toEqual(['Plugins']);
+		const { start, end } = placed[slots.findIndex(({ name }) => name === 'Plugins')];
+		expect(end).toBeLessThan(start);
+	});
+
 	it('stacks bars going at once, each with a lane of its own', () => {
 		const { bars } = layOut([long, ongoing]);
 		const [first, second] = [bars.get('Ongoing')!, bars.get('Long')!];
-		expect(stickAt(second)).toBeGreaterThan(stickAt(first));
+		const sticks = stickAt(bars, 0);
+		expect(sticks.get('Long')).toBeGreaterThan(sticks.get('Ongoing')!);
 		expect(laneAt(second)).toBeLessThan(laneAt(first));
+	});
+
+	it('moves a bar up as the one above it leaves', () => {
+		const old = entry({ name: 'Old', start: '2017-01', end: '2021-06' });
+		const { bars } = layOut([ongoing, old]);
+		const above = bars.get('Ongoing')!;
+		const stick = (past: number) => stickAt(bars, above.start + past).get('Old');
+		expect(stick(-BAR_STICK)).toBe(BAR_STICK + BAR + BAR_GAP);
+		expect(stick(0)).toBe(BAR + BAR_GAP);
+		expect(stick(BAR + BAR_GAP)).toBe(BAR_STICK);
 	});
 
 	it('moves only what’s older down when something opens', () => {

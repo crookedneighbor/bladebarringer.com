@@ -11,13 +11,18 @@
 	let {
 		contribution,
 		summary,
-		height
+		height,
+		stacks,
+		outlined
 	}: {
 		contribution: Contribution;
 		/** As HTML */
 		summary: string;
 		/** Its row's */
 		height: number;
+		stacks?: boolean;
+		/** For a long one, which rides down in front of everything */
+		outlined?: boolean;
 	} = $props();
 </script>
 
@@ -26,6 +31,8 @@
 	dates={formatContribution(contribution)}
 	list="contributions"
 	{height}
+	{stacks}
+	{outlined}
 >
 	{#snippet icon()}
 		<svg viewBox="0 0 16 16" class="size-5 shrink-0" aria-hidden="true">

@@ -13,10 +13,19 @@ import {
 	rowHeight,
 	spineKind,
 	stickAt,
+	type Bar,
 	type Playlist,
 	type Slot
 } from './layout.js';
-import { COLUMNS_FROM, HALF_GUTTER, NARROW_CARDS_LEFT, NARROW_SPINE } from './measurements.js';
+import {
+	BAR,
+	BAR_GAP,
+	BAR_STICK,
+	COLUMNS_FROM,
+	HALF_GUTTER,
+	NARROW_CARDS_LEFT,
+	NARROW_SPINE
+} from './measurements.js';
 
 type Input = { source: TimelineData; playlists: Playlist[]; now: Month };
 
@@ -92,6 +101,19 @@ export class TimelineView {
 
 	/** The timeline itself, to measure how far down it the window is */
 	element = $state<HTMLElement>();
+	#scrolled = $state(0);
+	#sticks = $derived(stickAt(this.layout.bars, this.#scrolled));
+
+	scroll = () => {
+		this.#scrolled = -(this.element?.getBoundingClientRect().top ?? 0);
+	};
+
+	/** How far below the top of the window a bar sticks */
+	stickAt({ name, row }: Bar) {
+		// Without JavaScript there's no telling how far down the window is, so they keep to their rows
+		if (this.measuredWidth === undefined) return BAR_STICK + row * (BAR + BAR_GAP);
+		return this.#sticks.get(name) ?? BAR_STICK;
+	}
 	/** What's been opened or closed, by name. The rest are closed. */
 	#toggled = $state<Record<string, boolean>>({});
 	/** The last thing opened, which has the time it covers lit up on the spine */
@@ -122,9 +144,8 @@ export class TimelineView {
 
 	/** Closes any bar that's open over the rest of the timeline, unless it's back where it started */
 	#closeBars(except?: string) {
-		const scrolled = -(this.element?.getBoundingClientRect().top ?? 0);
 		for (const [name, bar] of this.layout.bars) {
-			const riding = scrolled + stickAt(bar) < bar.start;
+			const riding = this.#scrolled + this.stickAt(bar) < bar.start;
 			if (name !== except && riding && this.#toggled[name]) this.setOpen(name, false);
 		}
 	}

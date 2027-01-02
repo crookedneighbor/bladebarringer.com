@@ -18,7 +18,7 @@
 		/** Left out for what isn't a job or a project */
 		kind?: TimelineEntry['kind'];
 		place: PlacedItem;
-		/** For a long project */
+		/** For a long project or contribution */
 		bar?: Bar;
 	} = $props();
 

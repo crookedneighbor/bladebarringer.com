@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
 	import { games, type Game } from '#lib/games.js';
 	import { contributions, timeline, type Contribution, type TimelineEntry } from '#lib/timeline.js';
@@ -32,6 +33,9 @@
 		new TimelineView(() => ({ source, playlists: data.playlists, now: data.now }))
 	);
 
+	// It can start part way down, like when coming back to it
+	onMount(view.scroll);
+
 	/** Each card's summary, rendered as it's typed while editing */
 	function summary(entry: TimelineEntry) {
 		if (!render) return data.summaries[entry.name];
@@ -49,12 +53,19 @@
 	}
 </script>
 
-<svelte:window onpointerdown={view.pressAway} onkeydown={view.escape} />
+<svelte:window
+	onscroll={view.scroll}
+	onresize={view.scroll}
+	onpointerdown={view.pressAway}
+	onkeydown={view.escape}
+/>
 
-{#snippet row(slot: Slot)}
+{#snippet row(slot: Slot, isBar: boolean)}
 	{@const height = view.rowHeight(slot)}
+	<!-- A bar's row only gets taller before the page has measured itself -->
+	{@const stacks = !isBar || view.measuredWidth === undefined}
 	{#if slot.type === 'card'}
-		<EntryDisclosure entry={slot.entry} summary={summary(slot.entry)} {height} />
+		<EntryDisclosure entry={slot.entry} summary={summary(slot.entry)} {height} {stacks} />
 	{:else if slot.type === 'games'}
 		<GamesCard card={slot.card} {blurb} {height} />
 	{:else if slot.type === 'playlist'}
@@ -64,6 +75,8 @@
 			contribution={slot.contribution}
 			summary={contributionSummary(slot.contribution)}
 			{height}
+			{stacks}
+			outlined={isBar}
 		/>
 	{/if}
 {/snippet}
@@ -94,7 +107,7 @@
 
 		<!-- Jobs down the left of the spine and everything else down the right. Each card hooks onto
 		     the spine when it started, between the years. A job's card rides down from where it
-		     ended, and a long project does as a bar. Everything but the jobs opens in place,
+		     ended, and a long project or contribution does as a bar. Everything but the jobs opens in place,
 		     moving what's below it down, and lights up the time it covers on the spine. On a phone it's
 		     all one column, with each card where it started. -->
 		<div
@@ -135,8 +148,8 @@
 					<li>
 						{#if slot.type === 'card' && isJob(slot)}
 							<JobCard entry={slot.entry} summary={summary(slot.entry)} {place} />
-						{:else if slot.type === 'card' && bar}
-							<ProjectCard entry={slot.entry} summary={summary(slot.entry)} {bar} />
+						{:else if bar}
+							<ProjectCard {bar}>{@render row(slot, true)}</ProjectCard>
 						{:else}
 							<div
 								class="place absolute"
@@ -144,10 +157,10 @@
 								style:left={view.across().left}
 								style:right={view.across().right}
 							>
-								{@render row(slot)}
+								{@render row(slot, false)}
 							</div>
 						{/if}
-						{#if slot.type === 'card' || slot.type === 'games'}
+						{#if slot.type === 'card' || slot.type === 'games' || bar}
 							<SpineHooks kind={slot.type === 'card' ? slot.entry.kind : undefined} {place} {bar} />
 						{/if}
 					</li>

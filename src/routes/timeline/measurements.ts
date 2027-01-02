@@ -32,8 +32,8 @@ export const BAR_STICK = 12;
 export const BAR = ROW;
 export const BAR_GAP = 6;
 /** Between a project's line and its card, or the line of another going at the same time */
-export const LANE = 8;
-/** A project going for at least this many months gets a bar */
+export const LANE = 6;
+/** A project or contribution going for at least this many months gets a bar */
 export const LONG = 12;
 /** Each side of the spine, between it and the cards; the years sit in it */
 export const HALF_GUTTER = 48;
@@ -49,7 +49,7 @@ export const LIT_DOT = 16;
 /** How far that dot has to be from the middle of a year's label, which would cover it */
 export const LIT_CLEAR = HALF_LABEL + LIT_DOT / 2 + 2;
 /** How far from the spine it is for what has no line of its own: past the years, short of the projects' lines */
-export const LIT_LANE = 26;
+export const LIT_LANE = 24;
 /** How long something takes to open or close, in ms */
 export const OPENING = 220;
 /** From this wide, jobs go left of the spine and open source right; narrower, one column */

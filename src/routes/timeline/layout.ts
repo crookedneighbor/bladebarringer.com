@@ -184,7 +184,7 @@ export function guessBodyHeight(slot: Slot, width: number): number {
 }
 
 /**
- * A long project: a slim bar that sticks to the top of the window from where the project ended,
+ * A long project or contribution: a slim bar that sticks to the top of the window from where the project ended,
  * stacked with any others going at the time, until it gets to where the project started.
  */
 export type Bar = {
@@ -195,13 +195,27 @@ export type Bar = {
 	bottom: number;
 	/** Where it stops, level with when the project started */
 	start: number;
-	/** Which it is of the ones stuck at once, from the top */
+	/** Which lane its line goes down, of the ones going at once */
 	row: number;
+	/** How many bars come before it down the page */
+	order: number;
 };
 
-/** How far below the top of the window a bar sticks */
-export function stickAt({ row }: Bar) {
-	return BAR_STICK + row * (BAR + BAR_GAP);
+/**
+ * How far below the top of the window each bar sticks, by name, once the window is `scrolled`
+ * this far down the timeline. Each goes under the ones before it, and follows them up as they
+ * leave, so a new one never has to cross one that's already there.
+ */
+export function stickAt(bars: Map<string, Bar>, scrolled: number): Map<string, number> {
+	const sticks = new Map<string, number>();
+	const above: number[] = [];
+	for (const { name, start } of bars.values()) {
+		const stick = Math.max(BAR_STICK, ...above.map((top) => top + BAR + BAR_GAP));
+		sticks.set(name, stick);
+		// It scrolls away with the page once it's back where it started
+		above.push(Math.min(stick, start - scrolled));
+	}
+	return sticks;
 }
 
 /** How far from the spine a project's line goes down, in a lane of its own beside the cards */
@@ -215,7 +229,7 @@ export type TimelineLayout = {
 	placed: PlacedItem[];
 	/** Where each year starts */
 	years: SpinePoint[];
-	/** The long projects, by name */
+	/** The long projects and contributions, by name */
 	bars: Map<string, Bar>;
 	/** Everything that's on the spine, for placing the dates between */
 	markers: { month: number; y: number }[];
@@ -250,7 +264,7 @@ export function layoutTimeline({
 			kind,
 			side: columns && isJob(slot) ? 0 : 1,
 			start: slot.start,
-			end: slot.type === 'card' ? entrySpan(slot.entry).end : undefined,
+			end: lastMonth(slot),
 			height: slotHeight(slot),
 			// A job's card has its top where it ended, and its bottom where it started
 			middle: kind === 'track' ? 0 : middle
@@ -279,7 +293,7 @@ export function layoutTimeline({
 		slots,
 		placed,
 		years,
-		bars: new Map(spans.map((span, i) => [span.name, { ...span, row: rows[i] }])),
+		bars: new Map(spans.map((span, i) => [span.name, { ...span, row: rows[i], order: i }])),
 		markers: [{ month: now, y: NOW_Y }, ...years, ...points]
 			.map(({ month, y }) => ({ month: monthIndex(month), y }))
 			.sort((a, b) => a.y - b.y),
@@ -292,10 +306,11 @@ export function spineKind(
 	slot: Slot,
 	{ now, columns }: { now: Month; columns: boolean }
 ): SpineItem['kind'] {
-	if (!columns || slot.type !== 'card' || slot.entry.milestone) return 'point';
-	if (slot.entry.kind === 'work') return 'track';
-	const { start, end = now } = entrySpan(slot.entry);
-	return monthIndex(end) - monthIndex(start) >= LONG ? 'bar' : 'point';
+	// A playlist and a year's games are always from the one year
+	if (!columns || slot.type === 'playlist' || slot.type === 'games') return 'point';
+	if (isJob(slot)) return 'track';
+	const end = lastMonth(slot) ?? now;
+	return monthIndex(end) - monthIndex(slot.start) >= LONG ? 'bar' : 'point';
 }
 
 /** The time something covers, lit up beside the spine */
