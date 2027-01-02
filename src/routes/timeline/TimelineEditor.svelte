@@ -11,8 +11,9 @@
 	/** What's in the files, to start editing from */
 	let { files }: { files: TimelineData } = $props();
 
-	/** The logos there are to pick from */
+	/** The logos and game covers there are to pick from */
 	let logos = $state<string[]>([]);
+	let covers = $state<string[]>([]);
 
 	onMount(() => {
 		// Still going from before the page hot reloaded, or the tab reloaded
@@ -23,7 +24,7 @@
 		if (!editing.on || logos.length > 0) return;
 		fetch('/timeline/edit')
 			.then((response) => response.json())
-			.then((result) => (logos = result.logos))
+			.then((result) => ({ logos, covers } = result))
 			.catch(() => {});
 	});
 
@@ -342,13 +343,19 @@
 						<input class={fieldClass} type="url" bind:value={game.href} />
 					</label>
 					<label class="flex flex-col gap-1">
-						{@render field(
-							'Blurb',
-							'A line, for when games have their own pages. Markdown for links, **bold**, *italics* and `code`'
-						)}
+						{@render field('Blurb', 'A line. Markdown for links, **bold**, *italics* and `code`')}
 						<textarea class="{fieldClass} min-h-20 leading-relaxed" bind:value={game.blurb}
 						></textarea>
 					</label>
+					<div class="grid grid-cols-[1fr_auto] items-end gap-2">
+						<label class="flex flex-col gap-1">
+							{@render field('Cover', 'A file in static/game-covers, 315 by 250')}
+							<input class={fieldClass} list="game-covers" bind:value={game.cover} />
+						</label>
+						{#if game.cover}
+							<img src={game.cover} alt="" class="h-10 border-2 border-dream-teal" />
+						{/if}
+					</div>
 
 					<fieldset class="flex flex-col gap-1.5">
 						<legend class="{labelClass} mb-1">Jam</legend>
@@ -531,6 +538,11 @@
 			</div>
 		</footer>
 
+		<datalist id="game-covers">
+			{#each covers as cover (cover)}
+				<option value={cover}></option>
+			{/each}
+		</datalist>
 		<datalist id="timeline-logos">
 			{#each logos as logo (logo)}
 				<option value={logo}></option>

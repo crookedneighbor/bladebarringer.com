@@ -1,3 +1,4 @@
+import { games } from '#lib/games.js';
 import { inlineMarkdown, markdown, plainMarkdown } from '#lib/markdown.js';
 import { loadPlaylists } from '#lib/server/playlists.js';
 import { contributions, timeline, toMonth } from '#lib/timeline.js';
@@ -27,6 +28,8 @@ export async function load() {
 				{ html: inlineMarkdown(summary), text: plainMarkdown(summary) }
 			])
 		),
+		/** What each game's about, as HTML, by its name */
+		blurbs: Object.fromEntries(games.map(({ name, blurb }) => [name, inlineMarkdown(blurb)])),
 		og: {
 			title: 'Timeline | BladeBarringer.com',
 			image: '/og-shares/default-share.png',

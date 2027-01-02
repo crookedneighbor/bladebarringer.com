@@ -1,6 +1,6 @@
 <script lang="ts">
 	import SiteShell from '#lib/components/SiteShell/SiteShell.svelte';
-	import { games } from '#lib/games.js';
+	import { games, type Game } from '#lib/games.js';
 	import { contributions, timeline, type Contribution, type TimelineEntry } from '#lib/timeline.js';
 	import ContributionRow from './ContributionRow.svelte';
 	import { editing } from './editing.svelte.js';
@@ -50,6 +50,11 @@
 			html: render.inlineMarkdown(contribution.summary),
 			text: render.plainMarkdown(contribution.summary)
 		};
+	}
+
+	/** What a game's about, as HTML */
+	function blurb(game: Game) {
+		return render ? render.inlineMarkdown(game.blurb) : data.blurbs[game.name];
 	}
 
 	const nowClasses: Record<Emphasis, string> = {
@@ -141,7 +146,7 @@
 						</li>
 					{:else if slot.type === 'games'}
 						<li>
-							<GamesCard card={slot.card} top={place.top} />
+							<GamesCard card={slot.card} {blurb} top={place.top} />
 							<SpineHooks name={slot.name} {place} />
 						</li>
 					{:else if slot.type === 'playlist'}

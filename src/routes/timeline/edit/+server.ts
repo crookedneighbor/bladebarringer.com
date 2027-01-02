@@ -1,4 +1,4 @@
-// For editing the timeline on the dev server: the logos there are to pick from, and saving
+// For editing the timeline on the dev server: the logos and game covers there are to pick from, and saving
 import { json } from '@sveltejs/kit';
 import { readdirSync } from 'node:fs';
 import { saveTimeline } from '#lib/server/timeline-source.js';
@@ -7,13 +7,17 @@ import { requireDev } from '#lib/server/playlist-editor.js';
 
 export const prerender = false;
 
-/** The logos there are to pick from, from `static/timeline-logos` */
+/** The pictures in one of the folders in `static`, by their paths on the site */
+function pictures(folder: string): string[] {
+	return readdirSync(`static/${folder}`)
+		.filter((file) => !file.startsWith('.'))
+		.map((file) => `/${folder}/${file}`);
+}
+
+/** The logos and game covers there are to pick from */
 export function GET() {
 	requireDev();
-	const logos = readdirSync('static/timeline-logos')
-		.filter((file) => !file.startsWith('.'))
-		.map((file) => `/timeline-logos/${file}`);
-	return json({ logos });
+	return json({ logos: pictures('timeline-logos'), covers: pictures('game-covers') });
 }
 
 /** Writes everything on the timeline back into `src/lib/timeline.ts` and `src/lib/games.ts` */

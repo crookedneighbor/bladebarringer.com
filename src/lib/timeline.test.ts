@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
 	entrySpan,
 	formatEntrySpan,
+	formatPlacing,
 	formatSpan,
 	hasLanded,
 	januaries,
 	layoutSpans,
+	ordinal,
 	positionOnSpine,
 	sortTimeline,
 	stackRows,
@@ -13,6 +15,23 @@ import {
 	type SpineItem,
 	type TimelineEntry
 } from './timeline.js';
+
+describe('formatPlacing', () => {
+	const jam = { name: 'Trijam #401', href: '' };
+
+	it('says how it placed in its best category and overall', () => {
+		const game = { jam, rank: { overall: 22, of: 51 }, best: { category: 'Theme', rank: 3 } };
+		expect(formatPlacing(game)).toBe('3rd in Theme, 22nd of 51 overall');
+	});
+
+	it('says just the jam until its results are out', () => {
+		expect(formatPlacing({ jam })).toBe('Trijam #401');
+	});
+
+	it('uses th for the teens', () => {
+		expect([1, 11, 12, 13, 21].map(ordinal)).toEqual(['1st', '11th', '12th', '13th', '21st']);
+	});
+});
 
 describe('formatSpan', () => {
 	it('formats a finished span', () => {

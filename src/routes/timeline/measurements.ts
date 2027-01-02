@@ -9,6 +9,9 @@ export const CONTRIBUTION_ROW = 40;
 /** A playlist's, with its cover */
 export const PLAYLIST_ROW = 56;
 export const COVER = 44;
+/** The widest a game's cover gets in its month, and how wide its card is inside to fit a year across */
+export const GAME_TILE = 60;
+export const GAMES_WIDE = 384;
 /** At least this for each month down the spine, so a quiet year still has some space to itself */
 export const PER_MONTH = 10;
 /** Between two cards on the same side, and two jobs, which are often in the same month */

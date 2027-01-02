@@ -2,8 +2,10 @@ import {
 	addGames,
 	decodeEntities,
 	findTheme,
+	coverFile,
 	gameSource,
 	listedGames,
+	parseCovers,
 	parseGamePage,
 	parseJamPage,
 	parseProfile,
@@ -36,6 +38,16 @@ describe('parseProfile', () => {
 			'https://bladebarringer.itch.io/tearful',
 			'https://bladebarringer.itch.io/doodle-dot'
 		]);
+	});
+});
+
+describe('parseCovers and coverFile', () => {
+	it('finds each game’s cover, and names its file after the game', () => {
+		const html = `<div class="game_thumb"><a href="https://bladebarringer.itch.io/tearful" class="thumb_link game_link" tabindex="-1"><img data-lazy_src="https://img.itch.zone/aW1n==/315x250%23c/aVJ25s.png" class="lazy_loaded" height="250" width="315"/></a></div>`;
+		const href = 'https://bladebarringer.itch.io/tearful';
+		const cover = parseCovers(html).get(href);
+		expect(cover).toBe('https://img.itch.zone/aW1n==/315x250%23c/aVJ25s.png');
+		expect(coverFile(href, cover!)).toBe('tearful.png');
 	});
 });
 

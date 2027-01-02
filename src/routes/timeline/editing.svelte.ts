@@ -39,6 +39,7 @@ export function clean(value: TimelineData): TimelineData {
 		})),
 		games: value.games.map((game) => ({
 			...game,
+			cover: blank(game.cover),
 			jam: { ...game.jam, theme: blank(game.jam.theme) }
 		}))
 	};

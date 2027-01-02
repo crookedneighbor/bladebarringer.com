@@ -37,6 +37,23 @@ export function parseProfile(html: string, user = ITCH_USER): string[] {
 	return [...new Set([...links].map(([, href]) => href))];
 }
 
+/** Each game's cover on an itch.io profile page, cropped to 315 by 250, by the game's link */
+export function parseCovers(html: string, user = ITCH_USER): Map<string, string> {
+	const covers = html.matchAll(
+		new RegExp(
+			`<a href="(https://${user}\\.itch\\.io/[a-z0-9-]+)"[^>]*><img[^>]* data-lazy_src="([^"]+)"`,
+			'g'
+		)
+	);
+	return new Map([...covers].map(([, href, cover]) => [href, decodeEntities(cover)]));
+}
+
+/** What a game's cover is called in `static/game-covers`: its name in its link, and its type */
+export function coverFile(href: string, cover: string): string {
+	const extension = new URL(cover).pathname.match(/\.(png|jpe?g|gif|webp)$/i)?.[1] ?? 'png';
+	return `${new URL(href).pathname.slice(1)}.${extension.toLowerCase()}`;
+}
+
 export type GamePage = {
 	name: string;
 	blurb: string;
@@ -178,6 +195,8 @@ export function gameSource(game: Game, { review = true } = {}): string {
 		`month: ${JSON.stringify(game.month)},`,
 		`blurb: ${JSON.stringify(game.blurb)},`
 	];
+	if (game.cover) lines.push(`cover: ${JSON.stringify(game.cover)},`);
+	else if (review) lines.push('// TODO: add its cover, in `static/game-covers`');
 	if (!game.jam.theme) lines.push("// TODO: add the jam's theme");
 	else if (review) lines.push("// TODO: check the jam's theme, found in its description");
 	lines.push(

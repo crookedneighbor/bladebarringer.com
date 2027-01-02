@@ -6,8 +6,10 @@ export type Game = {
 	href: string;
 	/** When it came out */
 	month: Month;
-	/** What it's about, in a line */
+	/** What it's about, in a line of Markdown */
 	blurb: string;
+	/** Its cover from itch.io, 315 by 250, in `static/game-covers` */
+	cover?: string;
 	jam: {
 		name: string;
 		/** What everyone made a game about, when it's known */
@@ -37,6 +39,7 @@ export const games: Game[] = [
 		href: 'https://bladebarringer.itch.io/you-are-the-intrusive-thought',
 		month: '2026-12',
 		blurb: 'Play as the intrusive thought. It’s weird.',
+		cover: '/game-covers/you-are-the-intrusive-thought.png',
 		jam: {
 			name: 'Trijam #401',
 			href: 'https://itch.io/jam/trijam-401/rate/5526252',
@@ -50,6 +53,7 @@ export const games: Game[] = [
 		href: 'https://bladebarringer.itch.io/forensic-sketch-artist',
 		month: '2026-11',
 		blurb: 'Sketch the killer from a witness’s description.',
+		cover: '/game-covers/forensic-sketch-artist.png',
 		// TODO: add the jam's theme
 		jam: { name: 'Trijam #399', href: 'https://itch.io/jam/trijam-399/rate/5415259' },
 		rank: { overall: 7, of: 17 },
@@ -60,6 +64,7 @@ export const games: Game[] = [
 		href: 'https://bladebarringer.itch.io/party-escape',
 		month: '2026-11',
 		blurb: 'An introvert’s worst nightmare: caught at a party, desperate to escape.',
+		cover: '/game-covers/party-escape.png',
 		// TODO: add the jam's theme
 		jam: { name: 'Trijam #397', href: 'https://itch.io/jam/trijam-397/rate/5317603' },
 		rank: { overall: 6, of: 18 },
@@ -70,6 +75,7 @@ export const games: Game[] = [
 		href: 'https://bladebarringer.itch.io/grandma-and-the-mission-to-mars',
 		month: '2026-10',
 		blurb: 'Help grandma feed the aliens cookies.',
+		cover: '/game-covers/grandma-and-the-mission-to-mars.png',
 		// TODO: add the jam's theme
 		jam: { name: 'Trijam #394', href: 'https://itch.io/jam/trijam-394/rate/5176535' },
 		rank: { overall: 8, of: 17 },
@@ -80,6 +86,7 @@ export const games: Game[] = [
 		href: 'https://bladebarringer.itch.io/but-when-you-close-your-eye',
 		month: '2026-10',
 		blurb: 'Navigate a maze as a wall with an eye.',
+		cover: '/game-covers/but-when-you-close-your-eye.png',
 		// TODO: add the jam's theme
 		jam: { name: 'Trijam #393', href: 'https://itch.io/jam/trijam-393/rate/5143118' },
 		rank: { overall: 30, of: 51 },
@@ -90,6 +97,7 @@ export const games: Game[] = [
 		href: 'https://bladebarringer.itch.io/tearful',
 		month: '2026-09',
 		blurb: 'Made for Trijam #390.',
+		cover: '/game-covers/tearful.png',
 		jam: {
 			name: 'Trijam #390',
 			href: 'https://itch.io/jam/trijam-390/rate/5034673',
@@ -103,6 +111,7 @@ export const games: Game[] = [
 		href: 'https://bladebarringer.itch.io/afrogalypse',
 		month: '2026-09',
 		blurb: 'It’s the end of the world. You’re a frog and you’re hungry.',
+		cover: '/game-covers/afrogalypse.png',
 		jam: {
 			name: 'Trijam #388',
 			href: 'https://itch.io/jam/trijam-388/rate/4973314',
@@ -116,6 +125,7 @@ export const games: Game[] = [
 		href: 'https://bladebarringer.itch.io/big-smile-stokely-bear',
 		month: '2026-08',
 		blurb: 'Feed the bear, before he eats you.',
+		cover: '/game-covers/big-smile-stokely-bear.png',
 		// TODO: add the jam's theme
 		jam: { name: 'Trijam #385', href: 'https://itch.io/jam/trijam-385/rate/4901742' },
 		rank: { overall: 16, of: 34 },
@@ -126,6 +136,7 @@ export const games: Game[] = [
 		href: 'https://bladebarringer.itch.io/moog-moves-to-the-moon',
 		month: '2026-07',
 		blurb: 'Help Moog the dust bunny move to the Moon.',
+		cover: '/game-covers/moog-moves-to-the-moon.png',
 		// TODO: add the jam's theme
 		jam: { name: 'Tiny Game Jam', href: 'https://itch.io/jam/tiny-game-jam-7-17/rate/4797661' },
 		rank: { overall: 3, of: 12 },
@@ -136,6 +147,7 @@ export const games: Game[] = [
 		href: 'https://bladebarringer.itch.io/doodle-dot',
 		month: '2026-05',
 		blurb: 'Connect the dots without running into any obstacles.',
+		cover: '/game-covers/doodle-dot.png',
 		// TODO: add the jam's theme
 		jam: { name: 'Tiny Game Jam', href: 'https://itch.io/jam/tiny-game-jam-5-26/rate/4613123' },
 		rank: { overall: 10, of: 37 },

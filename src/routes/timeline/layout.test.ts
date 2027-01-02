@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Game } from '#lib/games.js';
 import type { Contribution, Month, TimelineEntry } from '#lib/timeline.js';
-import { buildSlots, gamesByYear, laneAt, layoutTimeline, litLine, stickAt } from './layout.js';
+import {
+	buildSlots,
+	gamesByMonth,
+	gamesByYear,
+	laneAt,
+	layoutTimeline,
+	litLine,
+	stickAt
+} from './layout.js';
 import { CARDS_TOP, HALF_GUTTER, NOW_Y, PLAYLIST_ROW } from './measurements.js';
 
 const entry = (fields: Partial<TimelineEntry> & { start: Month; end?: Month }): TimelineEntry => {
@@ -60,6 +68,19 @@ describe('gamesByYear', () => {
 		expect(cards.map(({ name }) => name)).toEqual(['2026 games', '2025 games']);
 		expect(cards[0].games.map(({ name }) => name)).toEqual(['D', 'C', 'B']);
 		expect(cards[0]).toMatchObject({ start: '2026-05', end: '2026-12' });
+	});
+});
+
+describe('gamesByMonth', () => {
+	it('has every month from the first game to the last, even without any', () => {
+		const [year] = gamesByYear([game('A', '2026-08'), game('B', '2026-10'), game('C', '2026-10')]);
+		expect(
+			gamesByMonth(year).map(({ month, games }) => [month, games.map(({ name }) => name)])
+		).toEqual([
+			['2026-08', ['A']],
+			['2026-09', []],
+			['2026-10', ['B', 'C']]
+		]);
 	});
 });
 

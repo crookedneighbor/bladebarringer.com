@@ -1,7 +1,8 @@
 name: Update jam games
 
 # Once a month, looks on itch.io for jam games that aren't on the timeline yet, and opens a pull
-# request adding them to src/lib/games.ts, with TODOs for what to check or fill in. If last
+# request adding them to src/lib/games.ts, with TODOs for what to check or fill in, and their
+# covers to static/game-covers. If last
 # month's pull request is still open, adds to it instead, keeping any edits made there.
 on:
   schedule:
@@ -70,6 +71,8 @@ jobs:
 
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # New covers aren't tracked yet, so `--all` would leave them out
+          git add static/game-covers
           git commit --all --message 'feat: add new jam games'
 
           if [ -n "$OPEN_PR" ]; then

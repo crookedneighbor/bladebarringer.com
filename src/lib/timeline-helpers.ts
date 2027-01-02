@@ -2,6 +2,7 @@
  * Dates and laying out the timeline. Kept apart from the data in `timeline.ts`, so a page
  * using only these (like the timeline editor) isn't reloaded when the data's saved.
  */
+import type { Game } from './games.js';
 import type { Contribution, Month, Role, TimelineEntry } from './timeline.js';
 
 /** `Mar 2025` for a one-off, or `2016–2023` for a span */
@@ -34,6 +35,28 @@ export function formatMonth(month: Month): string {
 /** `Mar 2015 – Apr 2018`, or `Jan 2024 – Present` */
 export function formatSpan({ start, end }: Pick<Role, 'start' | 'end'>): string {
 	return `${formatMonth(start)} – ${end ? formatMonth(end) : 'Present'}`;
+}
+
+const ordinals = new Intl.PluralRules('en', { type: 'ordinal' });
+const suffixes: Partial<Record<Intl.LDMLPluralRule, string>> = { one: 'st', two: 'nd', few: 'rd' };
+
+/** `1` as `1st` */
+export function ordinal(place: number): string {
+	return `${place}${suffixes[ordinals.select(place)] ?? 'th'}`;
+}
+
+/** `1st in Audio, 6th of 18 overall`, or just the jam it was in until its results are out */
+export function formatPlacing({ jam, rank, best }: Pick<Game, 'jam' | 'rank' | 'best'>): string {
+	const places = [
+		best && `${ordinal(best.rank)} in ${best.category}`,
+		rank && `${ordinal(rank.overall)} of ${rank.of} overall`
+	].filter(Boolean);
+	return places.length > 0 ? places.join(', ') : jam.name;
+}
+
+/** `May` for `2026-05` */
+export function shortMonth(month: Month): string {
+	return formatMonth(month).slice(0, 3);
 }
 
 /** The whole span of an entry, from its earliest role's start to its latest role's end */

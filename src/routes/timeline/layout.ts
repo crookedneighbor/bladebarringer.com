@@ -24,6 +24,8 @@ import {
 	CARDS_TOP,
 	CONTRIBUTION_ROW,
 	COVER,
+	GAME_TILE,
+	GAMES_WIDE,
 	HALF_GUTTER,
 	HALF_LABEL,
 	JOB_GAP,
@@ -115,14 +117,39 @@ export function gamesByYear(games: Game[]): YearOfGames[] {
 	});
 }
 
+/** Every month from a year's first game to its last, with what came out in each, newest first */
+export function gamesByMonth({ games, start, end }: YearOfGames) {
+	return Array.from({ length: monthIndex(end) - monthIndex(start) + 1 }, (_, i) => {
+		const number = String(Number(start.slice(5)) + i).padStart(2, '0');
+		const month = `${start.slice(0, 4)}-${number}` as Month;
+		return { month, games: games.filter((game) => game.month === month) };
+	});
+}
+
+/** How many months go across a year's games on a narrow card: half of them, if they wouldn't fit */
+export function narrowMonths(months: number): number {
+	return months > 6 ? Math.ceil(months / 2) : months;
+}
+
+/** How tall a year of games will be, which goes by the month with the most in it in each row */
+function guessGamesHeight(card: YearOfGames, width: number) {
+	const months = gamesByMonth(card);
+	const inside = width - 52;
+	const wide = inside >= GAMES_WIDE;
+	const across = wide ? months.length : narrowMonths(months.length);
+	const tile = Math.min(GAME_TILE, inside / across);
+	let height = wide ? 220 : 320;
+	for (let i = 0; i < months.length; i += across) {
+		const most = Math.max(...months.slice(i, i + across).map(({ games }) => games.length));
+		height += most * tile + 32;
+	}
+	return height;
+}
+
 /** How tall a card will be, from how many lines its text will wrap to, until it's measured */
 export function guessHeight(card: TimelineEntry | YearOfGames, width: number) {
+	if ('games' in card) return guessGamesHeight(card, width);
 	const lettersPerLine = (width - 52) / 7.6;
-	if ('games' in card) {
-		// Each has a gap after it, about two letters wide
-		const letters = card.games.reduce((sum, { name }) => sum + name.length + 2, 0);
-		return 110 + Math.ceil(letters / lettersPerLine) * 28;
-	}
 	const summaryLines = Math.ceil((card.summary?.length ?? 0) / lettersPerLine);
 	const roleLines = card.roles.length > 1 ? card.roles.length : 0;
 	const linkLines = card.links ? 1 : 0;
