@@ -142,8 +142,8 @@
 	const BAR_GAP = 6;
 	/** Between a project's line and its card, or the line of another going at the same time */
 	const LANE = 8;
-	/** The space below a project's card once it's far enough into view for its bar to drop to it */
-	const LAND_MARGIN = 24;
+	/** How near a project's bar gets to where it started before it drops there, leaving time to read it */
+	const NEAR = 300;
 	/** A project going for at least this many months gets a bar */
 	const LONG = 12;
 	/** Each side of the spine, between it and the cards; the years sit in it */
@@ -244,14 +244,15 @@
 	);
 
 	let spine = $state<HTMLElement>();
-	/** How far down the timeline the top of the window is, and how tall the window is */
+	/** How far down the timeline the top of the window is, and the furthest it can get */
 	let scrolled = $state(-Infinity);
-	let view = $state(0);
+	let lastScroll = $state(Infinity);
 
 	function measureScroll() {
 		if (!spine) return;
 		scrolled = -spine.getBoundingClientRect().top;
-		view = document.documentElement.clientHeight;
+		const { scrollHeight, clientHeight } = document.documentElement;
+		lastScroll = scrolled + scrollHeight - clientHeight - window.scrollY;
 	}
 
 	// To begin with, and whenever the page gets longer or shorter
@@ -262,16 +263,15 @@
 
 	/**
 	 * The long projects, by name. Each is a slim bar that sticks to the top of the window from
-	 * where the project ended, stacked with any others going at the time. Once where the project
-	 * started is in view, it drops down to there and opens into its card.
+	 * where the project ended, stacked with any others going at the time. Once it's near
+	 * where the project started, it drops down to there and opens into its card.
 	 */
 	let bars = $derived.by(() => {
 		const spans = slots
 			.flatMap((slot, i) => {
-				const { top: start, bottom, end } = placed[i];
+				const { top: start, end } = placed[i];
 				if (spineKind(slot) !== 'bar' || end === undefined) return [];
-				const height = bottom - start;
-				return [{ name: slot.name, top: end - BAR / 2, bottom: start - BAR_GAP, start, height }];
+				return [{ name: slot.name, top: end - BAR / 2, bottom: start - BAR_GAP, start }];
 			})
 			.sort((a, b) => a.top - b.top);
 		const rows = stackRows(spans);
@@ -286,8 +286,8 @@
 	}
 
 	function isLanded(bar: Bar) {
-		const at = { start: bar.start, height: bar.height, stick: stickAt(bar) };
-		return hasLanded(at, { scrolled, view, margin: LAND_MARGIN });
+		const at = { start: bar.start, stick: stickAt(bar) };
+		return hasLanded(at, { scrolled, last: lastScroll, near: NEAR });
 	}
 
 	/** How far from the spine a project's line goes down, in a lane of its own beside the cards */
@@ -302,7 +302,7 @@
 			$effect(() => {
 				const bar = bars.get(name);
 				// Not as the page loads, when it's only finding out how far down it is
-				if (!bar || view === 0) return;
+				if (!bar || !Number.isFinite(scrolled)) return;
 				const landed = isLanded(bar);
 				const moved = was !== undefined && was !== landed;
 				was = landed;

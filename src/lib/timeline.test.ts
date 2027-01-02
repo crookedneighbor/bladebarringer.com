@@ -206,15 +206,19 @@ describe('stackRows', () => {
 });
 
 describe('hasLanded', () => {
-	const bar = { start: 1000, height: 200, stick: 12 };
+	const bar = { start: 1000, stick: 12 };
 
-	it('lands once the whole card would be in view', () => {
-		expect(hasLanded(bar, { scrolled: 423, view: 800, margin: 24 })).toBe(false);
-		expect(hasLanded(bar, { scrolled: 424, view: 800, margin: 24 })).toBe(true);
+	it('lands once it’s near where it started', () => {
+		expect(hasLanded(bar, { scrolled: 837, last: 2000, near: 150 })).toBe(false);
+		expect(hasLanded(bar, { scrolled: 838, last: 2000, near: 150 })).toBe(true);
 	});
 
-	it('lands at the top of a window too short for the card', () => {
-		expect(hasLanded(bar, { scrolled: 987, view: 150, margin: 24 })).toBe(false);
-		expect(hasLanded(bar, { scrolled: 988, view: 150, margin: 24 })).toBe(true);
+	it('lands near the end of a page that ends before it gets there', () => {
+		expect(hasLanded(bar, { scrolled: 349, last: 500, near: 150 })).toBe(false);
+		expect(hasLanded(bar, { scrolled: 350, last: 500, near: 150 })).toBe(true);
+	});
+
+	it('has already landed when there’s nowhere to scroll', () => {
+		expect(hasLanded(bar, { scrolled: -300, last: -300, near: 150 })).toBe(true);
 	});
 });
