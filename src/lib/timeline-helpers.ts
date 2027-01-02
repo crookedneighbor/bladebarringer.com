@@ -3,7 +3,7 @@
  * using only these (like the timeline editor) isn't reloaded when the data's saved.
  */
 import type { Game } from './games.js';
-import type { Contribution, Month, Role, TimelineEntry } from './timeline.js';
+import type { Contribution, Month, Span, TimelineEntry } from './timeline.js';
 
 /** `Mar 2025` for a one-off, or `2016–2023` for a span */
 export function formatContribution({ start, end }: Contribution): string {
@@ -33,7 +33,7 @@ export function formatMonth(month: Month): string {
 }
 
 /** `Mar 2015 – Apr 2018`, or `Jan 2024 – Present` */
-export function formatSpan({ start, end }: Pick<Role, 'start' | 'end'>): string {
+export function formatSpan({ start, end }: Span): string {
 	return `${formatMonth(start)} – ${end ? formatMonth(end) : 'Present'}`;
 }
 
@@ -66,10 +66,12 @@ export function shortMonth(month: Month): string {
 	return formatMonth(month).slice(0, 3);
 }
 
-/** The whole span of an entry, from its earliest role's start to its latest role's end */
-export function entrySpan(entry: TimelineEntry): Pick<Role, 'start' | 'end'> {
-	const starts = entry.roles.map((role) => role.start);
-	const ends = entry.roles.map((role) => role.end);
+/** The whole span of an entry: its own, or from its earliest role's start to its latest role's end */
+export function entrySpan(entry: TimelineEntry): Span {
+	if (entry.dates) return entry.dates;
+	const spans = entry.roles.filter((role): role is typeof role & Span => role.start !== undefined);
+	const starts = spans.map(({ start }) => start);
+	const ends = spans.map(({ end }) => end);
 	const earliest = (a: Month, b: Month) => (monthIndex(a) <= monthIndex(b) ? a : b);
 	const latest = (a: Month, b: Month) => (monthIndex(a) >= monthIndex(b) ? a : b);
 	return {

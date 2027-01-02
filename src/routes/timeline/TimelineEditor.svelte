@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import type { Game } from '#lib/games.js';
 	import type { TimelineData } from '#lib/timeline-check.js';
-	import type { Contribution, Month, TimelineEntry } from '#lib/timeline.js';
+	import type { Contribution, Month, Span, TimelineEntry } from '#lib/timeline.js';
 	import { editing, itemNames, type List } from './editing.svelte.js';
 
 	/** What's in the files, to start editing from */
@@ -80,6 +80,11 @@
 	);
 
 	const thisMonth = new Date().toISOString().slice(0, 7) as Month;
+
+	/** Changes when the open card's whole time there started or ended */
+	function setDates(change: { start?: string; end?: string }) {
+		if (card) card.dates = { start: '', ...card.dates, ...change } as Span;
+	}
 
 	const fieldClass =
 		'w-full min-w-0 border-2 border-dream-teal bg-dream-navy px-2.5 py-1.5 text-base text-dream-cream placeholder:text-dream-cream/40 focus:border-dream-mint focus:outline-none';
@@ -240,6 +245,27 @@
 						>
 							+ Role
 						</button>
+					</fieldset>
+
+					<fieldset class="flex flex-col gap-1.5">
+						<legend class="mb-1 flex flex-col">
+							{@render field('Whole time there', 'For when I don’t remember each role’s own dates')}
+						</legend>
+						<div class="grid grid-cols-2 gap-1.5">
+							<input
+								class={fieldClass}
+								type="month"
+								aria-label="Start of the whole time there"
+								bind:value={() => card?.dates?.start ?? '', (start) => setDates({ start })}
+							/>
+							<input
+								class={fieldClass}
+								type="month"
+								aria-label="End of the whole time there, blank if still going"
+								title="Blank if still going"
+								bind:value={() => card?.dates?.end ?? '', (end) => setDates({ end })}
+							/>
+						</div>
 					</fieldset>
 
 					<fieldset class="flex flex-col gap-2">

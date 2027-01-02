@@ -75,6 +75,11 @@ describe('entrySpan, across roles out of order', () => {
 		expect(entrySpan(entry)).toEqual({ start: '2016-04', end: '2023-01' });
 	});
 
+	it('goes by its own dates when its roles don’t have any', () => {
+		const dates = { start: '2010-06', end: '2012-09' } as const;
+		expect(entrySpan({ ...entry, roles: [{ title: 'One' }], dates })).toEqual(dates);
+	});
+
 	it('is still going while any role is', () => {
 		const going: TimelineEntry = {
 			...entry,

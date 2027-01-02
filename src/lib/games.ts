@@ -96,7 +96,7 @@ export const games: Game[] = [
 		name: 'Tearful',
 		href: 'https://bladebarringer.itch.io/tearful',
 		month: '2026-09',
-		blurb: 'Made for Trijam #390.',
+		blurb: "Run for your life! The monster's tears will drown you!",
 		cover: '/game-covers/tearful.png',
 		jam: {
 			name: 'Trijam #390',
@@ -124,7 +124,7 @@ export const games: Game[] = [
 		name: 'Big Smile Stokely Bear',
 		href: 'https://bladebarringer.itch.io/big-smile-stokely-bear',
 		month: '2026-08',
-		blurb: 'Feed the bear, before he eats you.',
+		blurb: 'Feed the bear, before he eats you. He will always eat you.',
 		cover: '/game-covers/big-smile-stokely-bear.png',
 		// TODO: add the jam's theme
 		jam: { name: 'Trijam #385', href: 'https://itch.io/jam/trijam-385/rate/4901742' },

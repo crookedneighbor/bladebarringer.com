@@ -1,12 +1,14 @@
 /** A month as `YYYY-MM` */
 export type Month = `${number}-${number}`;
 
-export type Role = {
-	title: string;
+export type Span = {
 	start: Month;
 	/** Left out while it's still going */
 	end?: Month;
 };
+
+/** Without dates of its own, for one I don't remember them for, when its entry has some */
+export type Role = { title: string } & Partial<Span>;
 
 export type TimelineEntry = {
 	/** Work goes on the Day jobs side; everything else is After hours */
@@ -19,6 +21,8 @@ export type TimelineEntry = {
 	location?: string;
 	/** Newest first. A project's role is what I did there. */
 	roles: Role[];
+	/** The whole time it covers, when its roles don't say */
+	dates?: Span;
 	/** A one-off, like a package's first release: a moment, not a span, so it has no end */
 	milestone?: boolean;
 	summary?: string;
@@ -37,7 +41,14 @@ export const timeline: TimelineEntry[] = [
 		href: 'https://www.apple.com/',
 		logo: '/timeline-logos/apple.png',
 		location: 'Oakbrook, IL',
-		roles: [{ title: 'Specialist', start: '2010-06', end: '2012-09' }]
+		roles: [
+			{ title: 'Genius Admin' },
+			{ title: 'Technical Specialist' },
+			{ title: 'Sales Specialist' }
+		],
+		dates: { start: '2010-06', end: '2012-09' },
+		summary:
+			"I helped people buy Apple products, then helped people fix their Apple products, then helped Apple technicians fix people's Apple products."
 	},
 	{
 		kind: 'work',
@@ -46,7 +57,8 @@ export const timeline: TimelineEntry[] = [
 		logo: '/timeline-logos/splice.png',
 		location: 'Remote',
 		roles: [{ title: 'Senior Software Engineer', start: '2024-01' }],
-		summary: '* TODO\n* TODO'
+		summary:
+			"Joined the team responsible for maintaining Splice's website. Migrated it from one frontend framework to another (Svelte!), maintained a complex routing layer for Splice's various pieces of the website, and re-learned how to be a developer in the age of agentic development."
 	},
 	{
 		kind: 'work',
@@ -54,32 +66,35 @@ export const timeline: TimelineEntry[] = [
 		href: 'https://bandcamp.com',
 		logo: '/timeline-logos/bandcamp.png',
 		location: 'Remote',
-		roles: [{ title: 'Senior Software Engineer', start: '2023-03', end: '2023-10' }]
+		roles: [{ title: 'Senior Software Engineer', start: '2023-03', end: '2023-10' }],
+		summary:
+			'Worked on the Sellers Tools team to make sure Bandcamp and their sellers were compliant with all sales and tax regulations.'
 	},
 	{
 		kind: 'open-source',
 		name: 'Commander Spellbook',
-		href: 'https://github.com/SpaceCowMedia/commander-spellbook-site',
+		href: 'https://github.com/SpaceCowMedia/commander-spellbook-site/pulls?q=is%3Apr+state%3Aclosed+author%3Acrookedneighbor',
 		logo: '/timeline-logos/commander-spellbook.svg',
 		roles: [{ title: 'Contributor', start: '2020-10', end: '2023-03' }],
 		summary:
-			'Helped build the modern version of the site for finding Magic: The Gathering Commander combos, with 60+ merged pull requests.'
+			'Helped build the modern version of the site for finding Magic: The Gathering Commander combos.'
 	},
 	{
 		kind: 'side-project',
 		name: 'Scryfall Tagger',
 		href: 'https://tagger.scryfall.com',
 		logo: '/timeline-logos/scryfall-tagger.png',
-		roles: [{ title: 'Contributor', start: '2019-10' }],
+		location: 'The Blind Eternities',
+		roles: [{ title: 'Maintainer', start: '2019-10' }],
 		summary:
-			'Help Magic players tag artwork and cards on Scryfall: 200+ merged pull requests to Tagger, plus work on the main site and its art-guessing game.'
+			"Maintain the development of Scryfall's Tagger platform, where Magic enthusiasts can tag features of artwork and cards."
 	},
 	{
 		kind: 'work',
 		name: 'Braintree/PayPal',
 		href: 'https://www.braintreepayments.com',
 		logo: '/timeline-logos/paypal.png',
-		location: 'Chicago',
+		location: 'Chicago, IL',
 		roles: [
 			{ title: 'Software Engineering Manager', start: '2022-05', end: '2023-03' },
 			{ title: 'Software Engineer, Staff 1', start: '2021-07', end: '2022-05' },
@@ -168,7 +183,7 @@ export const contributions: Contribution[] = [
 		start: '2015-06',
 		end: '2019-07',
 		summary:
-			'A Node library for Amplitude’s analytics API, handed on after four years and still downloaded hundreds of thousands of times a year.'
+			'A Node library for Amplitude’s analytics API, transferred to another maintainer after four years and still downloaded hundreds of thousands of times a year.'
 	}
 ];
 

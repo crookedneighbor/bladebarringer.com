@@ -54,6 +54,7 @@ export function entrySource(entry: TimelineEntry): string {
 		logo: entry.logo?.trim(),
 		location: entry.location?.trim(),
 		roles: entry.roles.map((role) => blankless({ ...role, title: role.title.trim() })),
+		dates: entry.dates && blankless(entry.dates),
 		milestone: entry.milestone,
 		summary: entry.summary?.trim(),
 		links: entry.links?.length ? entry.links : undefined

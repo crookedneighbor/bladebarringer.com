@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { formatSpan, linkLabel } from '#lib/timeline-helpers.js';
-	import type { TimelineEntry } from '#lib/timeline.js';
+	import type { Role, TimelineEntry } from '#lib/timeline.js';
 	import { LINK, MARKDOWN } from './styles.js';
 
 	let {
@@ -21,6 +21,11 @@
 		/** Whether to link to it, where its name isn't a link */
 		linked?: boolean;
 	} = $props();
+
+	/** Its dates, if it has its own */
+	function roleDates({ start, end }: Role) {
+		return start && formatSpan({ start, end });
+	}
 
 	let facts = $derived(
 		[kind, entry.roles.length === 1 && entry.roles[0].title, entry.location].filter(Boolean)
@@ -56,7 +61,7 @@
 		{#each entry.roles as role, i (i)}
 			<li class="flex flex-wrap justify-between gap-x-4 border-t border-current/30 py-2">
 				<span class="font-semibold">{role.title}</span>
-				<span>{formatSpan(role)}</span>
+				<span>{roleDates(role)}</span>
 			</li>
 		{/each}
 	</ol>

@@ -27,6 +27,14 @@ describe('checkTimeline', () => {
 		expect(problems).toContain(`${contributions[0].name}: ends before it starts`);
 	});
 
+	it('lets roles go without dates only when the whole time there has some', () => {
+		const job = { kind: 'work' as const, name: 'Job', roles: [{ title: 'One' }, { title: 'Two' }] };
+		const check = (entry: TimelineData['timeline'][number]) =>
+			checkTimeline({ ...data, timeline: [entry] });
+		expect(check({ ...job, dates: { start: '2010-06', end: '2012-09' } })).toEqual([]);
+		expect(check(job)).toEqual(['Job, One: needs a start month', 'Job, Two: needs a start month']);
+	});
+
 	it("wants a game's placing to be within its jam's entries", () => {
 		const problems = checkTimeline({
 			...data,

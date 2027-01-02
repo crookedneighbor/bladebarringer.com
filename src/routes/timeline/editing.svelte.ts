@@ -30,7 +30,15 @@ export function clean(value: TimelineData): TimelineData {
 	return {
 		timeline: value.timeline.map((entry) => ({
 			...entry,
-			roles: entry.roles.map((role) => ({ ...role, end: blank(role.end) })),
+			roles: entry.roles.map((role) => ({
+				...role,
+				start: blank(role.start),
+				end: blank(role.end)
+			})),
+			dates:
+				entry.dates?.start || entry.dates?.end
+					? { ...entry.dates, end: blank(entry.dates.end) }
+					: undefined,
 			links: entry.links?.length ? entry.links : undefined
 		})),
 		contributions: value.contributions.map((contribution) => ({

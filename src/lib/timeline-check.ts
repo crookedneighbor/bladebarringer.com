@@ -10,11 +10,11 @@ export type TimelineData = {
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-function checkSpan(problems: string[], where: string, start: string, end?: string) {
-	if (!MONTH.test(start)) problems.push(`${where}: needs a start month`);
+function checkSpan(problems: string[], where: string, start?: string, end?: string) {
+	if (!start || !MONTH.test(start)) problems.push(`${where}: needs a start month`);
 	if (end !== undefined) {
 		if (!MONTH.test(end)) problems.push(`${where}: its end isn't a month`);
-		else if (end < start) problems.push(`${where}: ends before it starts`);
+		else if (start && end < start) problems.push(`${where}: ends before it starts`);
 	}
 }
 
@@ -41,8 +41,12 @@ export function checkTimeline({ timeline, contributions, games }: TimelineData):
 			if (!role.title.trim()) problems.push(`${where}: every role needs a title`);
 			else if (titles.has(role.title)) problems.push(`${where}: "${role.title}" is there twice`);
 			titles.add(role.title);
-			checkSpan(problems, `${where}, ${role.title || 'a role'}`, role.start, role.end);
+			// It can do without, when the whole time there is known
+			if (role.start || role.end || !entry.dates) {
+				checkSpan(problems, `${where}, ${role.title || 'a role'}`, role.start, role.end);
+			}
 		}
+		if (entry.dates) checkSpan(problems, where, entry.dates.start, entry.dates.end);
 		for (const link of entry.links ?? []) {
 			if (!link.label.trim() || !link.href.trim()) {
 				problems.push(`${where}: every link needs a label and an address`);
