@@ -95,6 +95,83 @@
 	navigation: auto;
 }
 
+/* A playlist's intro wraps differently on the timeline than on its own page, so the one fades into
+   the other on the way over, each at its own size rather than stretched */
+::view-transition-old(playlist-intro),
+::view-transition-new(playlist-intro) {
+	width: auto;
+	height: auto;
+}
+
+/*
+ * From the timeline to a playlist, its card opens out until it's the playlist's page, and closes
+ * back into the card on the way back. `card-transition.ts` marks which way it's going.
+ */
+:root[data-playlist-card] .site:has(.playlist-cover) {
+	view-transition-name: playlist-card;
+}
+
+/* Part of the page for this, rather than holding still over it */
+:root[data-playlist-card] :is(.site-header, .site footer, .site:has(.playlist-cover) .songs img) {
+	view-transition-name: none !important;
+}
+
+/* It has one of its own as it moves, below */
+:root[data-playlist-card] [data-year] .card {
+	box-shadow: none;
+}
+
+:root[data-playlist-card]::view-transition-group(*) {
+	animation-duration: 420ms;
+	animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+:root[data-playlist-card]::view-transition-group(playlist-card) {
+	overflow: clip;
+	background: var(--color-dream-cream);
+	box-shadow: 0 12px 32px 6px #000a;
+}
+
+/* What's in the card and on the page stay their own size in it, rather than stretching */
+:root[data-playlist-card]::view-transition-old(playlist-card),
+:root[data-playlist-card]::view-transition-new(playlist-card) {
+	width: auto;
+	height: auto;
+}
+
+:root[data-playlist-card='open']::view-transition-new(playlist-card),
+:root[data-playlist-card='close']::view-transition-old(playlist-card) {
+	top: var(--page-shift);
+}
+
+/* The rest of what's in the card is out of the way before what's on the page comes in */
+:root[data-playlist-card]::view-transition-old(playlist-card) {
+	animation-duration: 110ms;
+}
+
+:root[data-playlist-card]::view-transition-new(playlist-card) {
+	animation-duration: 200ms;
+	animation-delay: 130ms;
+}
+
+:root[data-playlist-card]::view-transition-old(playlist-title),
+:root[data-playlist-card]::view-transition-old(playlist-intro),
+:root[data-playlist-card]::view-transition-new(playlist-title),
+:root[data-playlist-card]::view-transition-new(playlist-intro) {
+	animation-duration: 180ms;
+}
+
+/* The timeline stays put behind it */
+:root[data-playlist-card='open']::view-transition-old(root),
+:root[data-playlist-card='close']::view-transition-new(root) {
+	animation: none;
+}
+
+:root[data-playlist-card='open']::view-transition-new(root),
+:root[data-playlist-card='close']::view-transition-old(root) {
+	display: none;
+}
+
 body {
 	/* https://www.svgbackgrounds.com/set/free-svg-backgrounds-and-patterns */
 	background-color: rgb(241, 229, 164);

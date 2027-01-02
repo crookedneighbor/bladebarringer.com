@@ -29,6 +29,11 @@
 		children?: Snippet;
 	} = $props();
 
+	const navLinks = [
+		{ label: 'Timeline', href: '/timeline' },
+		{ label: 'Playlists', href: '/playlists' }
+	];
+
 	/** Text that stands back a little */
 	let quiet = $derived(tone === 'light' ? 'text-dream-deep' : 'text-dream-mint');
 
@@ -83,18 +88,20 @@
 					</span>
 					Blade Barringer
 				</a>
-				<nav aria-label="Site" class={['font-medium', headerSplit && 'split-nav']}>
-					<a
-						href="/playlists"
-						class={[
-							'no-underline',
-							headerSplit && 'hover:underline',
-							!headerSplit &&
-								(headerTone === 'light' ? 'hover:text-dream-teal' : 'hover:text-dream-mint')
-						]}
-					>
-						Playlists
-					</a>
+				<nav aria-label="Site" class={['flex gap-7 font-medium', headerSplit && 'split-nav']}>
+					{#each navLinks as link (link.href)}
+						<a
+							href={link.href}
+							class={[
+								'no-underline',
+								headerSplit && 'hover:underline',
+								!headerSplit &&
+									(headerTone === 'light' ? 'hover:text-dream-teal' : 'hover:text-dream-mint')
+							]}
+						>
+							{link.label}
+						</a>
+					{/each}
 				</nav>
 			</div>
 		</header>

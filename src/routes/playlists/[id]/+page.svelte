@@ -42,7 +42,7 @@
 				alt="Cover art for {playlist.name}"
 				width="360"
 				height="360"
-				class="aspect-square w-[360px] max-w-full shrink-0"
+				class="playlist-cover aspect-square w-[360px] max-w-full shrink-0"
 				style:view-transition-name="Art-{playlist.slug}"
 			/>
 			<div class="flex min-w-0 flex-[1_1_440px] flex-col gap-5">
@@ -50,11 +50,12 @@
 					{year ? `${year} · ` : ''}{tracks.length} songs · {totalTime}
 				</p>
 				<h1
-					class="text-[clamp(48px,6.6vw,92px)] leading-[0.95] font-medium tracking-[-0.03em] text-balance"
+					class="w-fit text-[clamp(48px,6.6vw,92px)] leading-[0.95] font-medium tracking-[-0.03em] text-balance"
+					style:view-transition-name="playlist-title"
 				>
 					{title}
 				</h1>
-				<div class="intro text-[19px] leading-normal">
+				<div class="intro text-[19px] leading-normal" style:view-transition-name="playlist-intro">
 					{#if draft && editing.markdown}
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, previewed as it's typed in the editor -->
 						{@html editing.markdown(draft.intro)}

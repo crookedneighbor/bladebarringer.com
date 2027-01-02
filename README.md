@@ -57,3 +57,13 @@ With the dev server running (`npm run dev`), open the playlist's page (for insta
 **Generate Playlist Cover**, on the playlist's page, makes a cover from the songs' artwork and the playlist's name. Start from a preset, then adjust how the artwork is blended or put side by side, where the title goes, and its colors and border, or shuffle the songs. Saving writes it to `static/playlist-covers/<slug>-generated.jpg`, with its settings in the playlist's `index.svx` so it can be adjusted later. It never writes over a cover made by hand, and you can go back to that one. Bump `COVER_VERSION` in `src/lib/playlists/cover.ts` after changing how covers are drawn.
 
 The song page also draws the song's share image (the picture a link to the song shows) from its number, name, artist and cover, and saving saves it to `static/og-shares/playlists/<slug>/<song>.png` whenever the saved one is missing or out of date. The song list marks each song's image, and has a button that makes every missing or out-of-date one. The playlist page draws the playlist's own share image the same way (its cover, year, title and every song's cover), and saving the playlist saves it to `static/og-shares/playlists/<slug>.png`. Bump `CARD_VERSION` in `src/lib/playlists/share-card.ts` after changing either design, so every image counts as out of date. It only runs on the dev server; the site's build leaves it out.
+
+### Editing the home page
+
+With the dev server running, open [the home page](http://localhost:5173/) and press **Edit home page** in the bottom left. Clicking any of its words goes to them in a panel down the side, and the page follows along as you type. In the heading and intro, which are Markdown, links are ledges the characters can stand on, and the letters of `==a word==` can be picked up. The characters are away while you edit. **Save** (or ⌘S) writes it all into `src/lib/home.ts`. The button is only there on the dev server.
+
+Under the grass is a layer for each year, with what I was working on and that year's playlist, if it has one. **Add a year** in the panel adds one, and **Delete** takes one off the home page, leaving its playlist alone. After adding a playlist to `publicPlaylists` in `src/lib/server/playlists.ts`, add its year here too.
+
+### Editing the timeline
+
+With the dev server running, open [/timeline](http://localhost:5173/timeline) and press **Edit timeline** in the bottom left. Clicking a card or game opens it in a panel down the side, and the timeline follows along as you type, Markdown and all. **Save** (or ⌘S) writes every change into `src/lib/timeline.ts` and `src/lib/games.ts` at once. The button is only there on the dev server.

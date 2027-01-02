@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { canTransition, transitionPage } from '#lib/playlists/card-transition.js';
 	import { trackDirection } from '#lib/playlists/playlist.js';
 
 	let { children } = $props();
@@ -14,11 +15,7 @@
 	const TRACK_TRANSITION: 'slide' | 'records' = 'records';
 
 	onNavigate((navigation) => {
-		if (
-			!document.startViewTransition ||
-			window.matchMedia('(prefers-reduced-motion: reduce)').matches
-		)
-			return;
+		if (!canTransition()) return;
 
 		// From one song to another, the song moves the way you're going through the
 		// playlist. Marked on the page (not as a view transition type) so it works in
@@ -39,16 +36,10 @@
 			}
 		}
 
-		return new Promise((resolve) => {
-			const transition = document.startViewTransition(async () => {
-				resolve();
-				await navigation.complete;
-			});
-			transition.finished.finally(() => {
-				delete root.dataset.trackDirection;
-				delete root.dataset.trackTransition;
-				delete root.dataset.trackJump;
-			});
+		return transitionPage(navigation, () => {
+			delete root.dataset.trackDirection;
+			delete root.dataset.trackTransition;
+			delete root.dataset.trackJump;
 		});
 	});
 </script>
