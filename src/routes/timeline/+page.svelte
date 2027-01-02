@@ -186,6 +186,12 @@
 		container-type: inline-size;
 	}
 
+	/* Without JavaScript nothing makes room for what's opened, so it goes over what's below */
+	.unmeasured :global(details[open]) {
+		position: relative;
+		z-index: 40;
+	}
+
 	/* COLUMNS_FROM */
 	@container (width < 640px) {
 		.unmeasured :global(.extra) {

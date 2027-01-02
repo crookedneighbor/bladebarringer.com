@@ -70,6 +70,7 @@
 	open={showing}
 	{ontoggle}
 	class={['group @container text-dream-navy', view.picked === name && PICKED]}
+	style:--open={view.measuredWidth === undefined ? undefined : openness.current}
 	onclickcapture={list && view.picking(list, name)}
 >
 	<summary
@@ -126,6 +127,15 @@
 </details>
 
 <style>
+	/* How far open it is, for what's in it to move along with. Only these without JavaScript. */
+	details {
+		--open: 0;
+	}
+
+	details[open] {
+		--open: 1;
+	}
+
 	summary {
 		height: var(--row);
 	}
