@@ -8,11 +8,11 @@
 	import GamesCard from './GamesCard.svelte';
 	import JobCard from './JobCard.svelte';
 	import LitLine from './LitLine.svelte';
-	import { HALF_LABEL, MARKER_WIDTH, NOW_Y } from './measurements.js';
-	import PlaylistRow from './PlaylistRow.svelte';
+	import { MARKER_WIDTH, NOW_Y } from './measurements.js';
 	import ProjectCard from './ProjectCard.svelte';
 	import SpineHooks from './SpineHooks.svelte';
 	import { isJob, type Slot } from './layout.js';
+	import YearMarker from './YearMarker.svelte';
 	import { setView, TimelineView } from './view.svelte.js';
 
 	let { data } = $props();
@@ -28,9 +28,7 @@
 	/** The Markdown renderer, while editing, for summaries as they're typed */
 	let render = $derived(editing.on ? editing.markdown : undefined);
 
-	const view = setView(
-		new TimelineView(() => ({ source, playlists: data.playlists, now: data.now }))
-	);
+	const view = setView(new TimelineView(() => ({ source, now: data.now })));
 
 	// It can start part way down, like when coming back to it
 	onMount(view.scroll);
@@ -60,10 +58,8 @@
 	{@const stacks = !isBar || view.measuredWidth === undefined}
 	{#if slot.type === 'card'}
 		<EntryDisclosure entry={slot.entry} summary={summary(slot.entry)} {height} {stacks} />
-	{:else if slot.type === 'games'}
-		<GamesCard card={slot.card} {blurb} {height} />
 	{:else}
-		<PlaylistRow name={slot.name} playlist={slot.playlist} {height} />
+		<GamesCard card={slot.card} {blurb} {height} />
 	{/if}
 {/snippet}
 
@@ -112,17 +108,8 @@
 			<!-- Where each year starts, whatever else is going on. In front of a card's hook, for one
 			     that started or ended that January. -->
 			{#each view.layout.years as { month, y } (month)}
-				<span
-					aria-hidden="true"
-					class="extra absolute z-[25] flex justify-center"
-					style:top="{y - HALF_LABEL}px"
-					style:left={view.onSpine(MARKER_WIDTH)}
-					style:width="{MARKER_WIDTH}px"
-				>
-					<span class="bg-dream-navy px-1 text-[13px] leading-5 font-semibold text-dream-cream/70">
-						{month.slice(0, 4)}
-					</span>
-				</span>
+				{@const year = month.slice(0, 4)}
+				<YearMarker {year} {y} playlist={data.playlists.find((each) => each.year === year)} />
 			{/each}
 
 			<LitLine />
@@ -146,9 +133,7 @@
 								{@render row(slot, false)}
 							</div>
 						{/if}
-						{#if slot.type !== 'playlist'}
-							<SpineHooks kind={slot.type === 'card' ? slot.entry.kind : undefined} {place} {bar} />
-						{/if}
+						<SpineHooks kind={slot.type === 'card' ? slot.entry.kind : undefined} {place} {bar} />
 					</li>
 				{/each}
 			</ol>
@@ -186,7 +171,7 @@
 	}
 
 	/* Without JavaScript nothing makes room for what's opened, so it goes over what's below */
-	.unmeasured :global(details[open]) {
+	.unmeasured .slots :global(details[open]) {
 		position: relative;
 		z-index: 40;
 	}

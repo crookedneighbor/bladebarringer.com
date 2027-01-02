@@ -14,7 +14,6 @@ import {
 	spineKind,
 	stickAt,
 	type Bar,
-	type Playlist,
 	type Slot
 } from './layout.js';
 import {
@@ -27,7 +26,7 @@ import {
 	NARROW_SPINE
 } from './measurements.js';
 
-type Input = { source: TimelineData; playlists: Playlist[]; now: Month };
+type Input = { source: TimelineData; now: Month };
 
 /**
  * The timeline as it is in the window: laid out to fit, and what's open. One for the page, which everything on it gets with `getView`.
@@ -44,9 +43,9 @@ export class TimelineView {
 	#entries = $derived.by(() => sortTimeline(this.#input().source.timeline));
 
 	slots = $derived.by(() => {
-		const { source, playlists } = this.#input();
+		const { source } = this.#input();
 		const { games } = source;
-		return buildSlots({ entries: this.#entries, games, playlists });
+		return buildSlots({ entries: this.#entries, games });
 	});
 
 	/**
@@ -142,6 +141,14 @@ export class TimelineView {
 		else if (this.#latest === name) this.#latest = undefined;
 	}
 
+	/** The year whose playlist is open, one at a time as they open over everything */
+	openYear = $state<string>();
+
+	setYear(year: string, open: boolean) {
+		if (open) this.openYear = year;
+		else if (this.openYear === year) this.openYear = undefined;
+	}
+
 	/** Closes any bar that's open over the rest of the timeline, unless it's back where it started */
 	#closeBars(except?: string) {
 		for (const [name, bar] of this.layout.bars) {
@@ -150,18 +157,21 @@ export class TimelineView {
 		}
 	}
 
-	/** Pressing anywhere else closes an open bar */
+	/** Pressing anywhere else closes an open bar or year */
 	pressAway = (event: PointerEvent) => {
-		const project = (event.target as Element).closest<HTMLElement>('[data-project]');
-		this.#closeBars(project?.dataset.project);
+		const target = event.target as Element;
+		this.#closeBars(target.closest<HTMLElement>('[data-project]')?.dataset.project);
+		const year = target.closest<HTMLElement>('[data-year]')?.dataset.year;
+		if (year !== this.openYear) this.openYear = undefined;
 	};
 
 	/** Escape does too, and keeps your place if it was in there */
 	escape = (event: KeyboardEvent) => {
 		if (event.key !== 'Escape') return;
-		const project = document.activeElement?.closest<HTMLElement>('[data-project]');
-		project?.querySelector('summary')?.focus();
+		const within = document.activeElement?.closest<HTMLElement>('[data-project], [data-year]');
+		within?.querySelector('summary')?.focus();
 		this.#closeBars();
+		this.openYear = undefined;
 	};
 
 	/** While editing, clicking something opens it in the editor, rather than its link */
@@ -189,6 +199,9 @@ export class TimelineView {
 	onSpine(itemWidth: number) {
 		return this.columns ? `calc(50% - ${itemWidth / 2}px)` : `${NARROW_SPINE - itemWidth / 2}px`;
 	}
+
+	/** How wide the gap is between the spine and what's right of it */
+	hookWidth = $derived(`${this.columns ? HALF_GUTTER : NARROW_CARDS_LEFT - NARROW_SPINE}px`);
 
 	/** Where the line between a card and the spine goes across, as wide as the gap between them */
 	hookLeft(kind?: TimelineEntry['kind']) {

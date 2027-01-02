@@ -6,9 +6,6 @@ export const NOW_Y = 24;
 export const CARDS_TOP = 64;
 /** What's shown of something until it's opened: its name, on one line */
 export const ROW = 44;
-/** A playlist's, with its cover */
-export const PLAYLIST_ROW = 56;
-export const COVER = 44;
 /** Inside a row, before what's in it */
 export const ROW_INSET = 14;
 /** Narrower than this, a row's dates go under its name, so it's taller */

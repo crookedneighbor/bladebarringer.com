@@ -33,19 +33,10 @@ import {
 	NOW_CLEAR,
 	NOW_Y,
 	PER_MONTH,
-	PLAYLIST_ROW,
 	ROW,
 	ROW_STACKS,
 	STACKED_ROW
 } from './measurements.js';
-
-export type Playlist = {
-	year: string;
-	title: string;
-	description: string;
-	image: string;
-	permalink: string;
-};
 
 /** The jam games from one year, which share a card */
 export type YearOfGames = {
@@ -58,22 +49,19 @@ export type YearOfGames = {
 };
 
 /**
- * Down the page in order: each card, each year's games and each year's playlist, newest first (in that order in the same month)
+ * Down the page in order: each card and each year's games, newest first (in that order in the same month)
  */
 export type Slot =
 	| { type: 'card'; name: string; start: Month; entry: TimelineEntry }
-	| { type: 'games'; name: string; start: Month; card: YearOfGames }
-	| { type: 'playlist'; name: string; start: Month; playlist: Playlist };
+	| { type: 'games'; name: string; start: Month; card: YearOfGames };
 
 export function buildSlots({
 	entries,
-	games,
-	playlists
+	games
 }: {
 	/** Newest first */
 	entries: TimelineEntry[];
 	games: Game[];
-	playlists: Playlist[];
 }): Slot[] {
 	return [
 		...entries.map((entry) => ({
@@ -87,13 +75,6 @@ export function buildSlots({
 			name: card.name,
 			start: card.start,
 			card
-		})),
-		...playlists.map((playlist) => ({
-			type: 'playlist' as const,
-			name: `Playlist ${playlist.year}`,
-			// Where its year starts, at the bottom of it, so it's level with its year on the spine
-			start: `${Number(playlist.year)}-01` as const,
-			playlist
 		}))
 	].sort((a, b) => monthIndex(b.start) - monthIndex(a.start));
 }
@@ -153,7 +134,7 @@ export function rowHeight(slot: Slot, { width, bar }: { width: number; bar: bool
 	// A project's bars stack up at the top of the window, so they're all the one height
 	if (bar) return BAR;
 	if (width < ROW_STACKS) return STACKED_ROW;
-	return slot.type === 'playlist' ? PLAYLIST_ROW : ROW;
+	return ROW;
 }
 
 const linesOf = (text: string | undefined, width: number) =>
@@ -168,7 +149,6 @@ export function guessJobHeight({ summary, roles, links }: TimelineEntry, width: 
 /** How tall what opens under something's row will be, until it's measured */
 export function guessBodyHeight(slot: Slot, width: number): number {
 	if (slot.type === 'games') return guessGamesHeight(slot.card, width);
-	if (slot.type === 'playlist') return 148;
 	return 90 + linesOf(slot.entry.summary, width) * 24;
 }
 
@@ -295,8 +275,8 @@ export function spineKind(
 	slot: Slot,
 	{ now, columns }: { now: Month; columns: boolean }
 ): SpineItem['kind'] {
-	// A playlist and a year's games are always from the one year
-	if (!columns || slot.type === 'playlist' || slot.type === 'games') return 'point';
+	// A year's games are always from the one year
+	if (!columns || slot.type === 'games') return 'point';
 	if (isJob(slot)) return 'track';
 	const end = lastMonth(slot) ?? now;
 	return monthIndex(end) - monthIndex(slot.start) >= LONG ? 'bar' : 'point';
@@ -353,8 +333,6 @@ function clearOfYears(y: number, years: SpinePoint[]): number {
 /** The last month of something, if it's over */
 function lastMonth(slot: Slot): Month | undefined {
 	switch (slot.type) {
-		case 'playlist':
-			return `${Number(slot.playlist.year)}-12`;
 		case 'games':
 			return slot.card.end;
 		case 'card':

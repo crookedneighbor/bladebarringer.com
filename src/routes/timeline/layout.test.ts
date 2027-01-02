@@ -26,13 +26,6 @@ const entry = (fields: Partial<TimelineEntry> & { start: Month; end?: Month }): 
 	const { start, end, ...rest } = fields;
 	return { kind: 'open-source', name: 'Project', roles: [{ title: '', start, end }], ...rest };
 };
-const playlist = (year: string) => ({
-	year,
-	title: '',
-	description: '',
-	image: '',
-	permalink: `/playlists/${year}`
-});
 const fix = entry({ name: 'Fix', start: '2022-06', milestone: true });
 const game = (name: string, month: Month, hidden?: boolean): Game => {
 	return { name, href: '', month, blurb: '', jam: { name: '', href: '' }, hidden };
@@ -44,14 +37,10 @@ const ongoing = entry({ name: 'Ongoing', start: '2019-10' });
 const short = entry({ name: 'Short', start: '2022-01', end: '2022-04' });
 const album = entry({ kind: 'music', name: 'Album', start: '2018-11', milestone: true });
 
-function layOut(
-	entries: TimelineEntry[],
-	{ columns = true, playlists = ['2024', '2023'], height = 200 } = {}
-) {
+function layOut(entries: TimelineEntry[], { columns = true, height = 200 } = {}) {
 	const slots = buildSlots({
 		entries,
-		games: [game('First', '2025-05'), game('Second', '2025-11')],
-		playlists: playlists.map(playlist)
+		games: [game('First', '2025-05'), game('Second', '2025-11')]
 	});
 	return layoutTimeline({
 		slots,
@@ -66,8 +55,6 @@ describe('buildSlots', () => {
 	it('puts everything in one list, newest start first', () => {
 		expect(layOut([job, long, fix]).slots.map(({ name }) => name)).toEqual([
 			'2025 games',
-			'Playlist 2024',
-			'Playlist 2023',
 			'Fix',
 			'Job',
 			'Long'
@@ -133,7 +120,8 @@ describe('layoutTimeline', () => {
 	});
 
 	it('moves only what’s older down when something opens', () => {
-		const [closed, open] = [ROW, 300].map((height) => layOut([short], { height }));
+		const older = entry({ name: 'Older', start: '2021-12', milestone: true });
+		const [closed, open] = [ROW, 300].map((height) => layOut([short, older], { height }));
 		expect(open.placed[0]).toMatchObject({
 			top: closed.placed[0].top,
 			start: closed.placed[0].start
@@ -164,24 +152,21 @@ describe('litLine', () => {
 		expect(litLine(layout, 'Long')).toEqual({ left: false, start, end, lane, toCard: false });
 	});
 
-	it.each(['Short', '2025 games', 'Playlist 2023'])(
-		'gives %s a line from its card up to when it ended',
-		(name) => {
-			const line = litLine(layout, name)!;
-			expect(line).toMatchObject({ start: placeOf(name).start, lane: LIT_LANE, toCard: true });
-			expect(line.end).toBeLessThan(line.start);
-		}
-	);
-
-	it('keeps the end of a playlist’s year out from behind the next year’s label', () => {
-		const { end } = litLine(layout, 'Playlist 2023')!;
-		const next = layout.years.find(({ month }) => month === '2024-01')!;
-		expect(end).toBeGreaterThanOrEqual(next.y + LIT_CLEAR);
+	it.each(['Short', '2025 games'])('gives %s a line from its card up to when it ended', (name) => {
+		const line = litLine(layout, name)!;
+		expect(line).toMatchObject({ start: placeOf(name).start, lane: LIT_LANE, toCard: true });
+		expect(line.end).toBeLessThan(line.start);
 	});
 
-	it('runs up to Now for a playlist’s year that’s still going', () => {
-		const layout = layOut([], { playlists: ['2026'] });
-		expect(litLine(layout, 'Playlist 2026')?.end).toBe(NOW_Y);
+	it('keeps an end in December out from behind the next year’s label', () => {
+		const layout = layOut([entry({ name: 'Autumn', start: '2023-08', end: '2023-12' })]);
+		const next = layout.years.find(({ month }) => month === '2024-01')!;
+		expect(litLine(layout, 'Autumn')!.end).toBeGreaterThanOrEqual(next.y + LIT_CLEAR);
+	});
+
+	it('runs up to Now for something short that’s still going', () => {
+		const layout = layOut([entry({ name: 'New', start: '2025-10' })]);
+		expect(litLine(layout, 'New')?.end).toBe(NOW_Y);
 	});
 
 	it.each(['Album', 'Fix'])('only marks when %s was, as it’s all in one month', (name) => {
