@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
 	import type { Game } from '#lib/games.js';
-	import { formatMonth, formatPlacing, shortMonth } from '#lib/timeline-helpers.js';
+	import { formatPlacing, shortMonth } from '#lib/timeline-helpers.js';
 	import Disclosure from './Disclosure.svelte';
 	import { editing } from './editing.svelte.js';
 	import { gamesByMonth, narrowMonths, type YearOfGames } from './layout.js';
@@ -31,9 +31,9 @@
 	const view = getView();
 	let { name, games, start, end } = $derived(card);
 	let months = $derived(gamesByMonth(card));
-	/** `May – Dec 2026`, or just `May 2026` when they're all from the one month */
+	/** `May – Dec`, or just `May` when they're all from the one month. The year's in the title. */
 	let span = $derived(
-		start === end ? formatMonth(end) : `${shortMonth(start)} – ${formatMonth(end)}`
+		start === end ? shortMonth(end) : `${shortMonth(start)} – ${shortMonth(end)}`
 	);
 
 	/** The last game clicked */
@@ -48,7 +48,7 @@
 
 <Disclosure
 	{name}
-	title="{games.length} {games.length === 1 ? 'game' : 'games'}"
+	title="{games.length} {games.length === 1 ? 'game' : 'games'} · {start.slice(0, 4)}"
 	dates={span}
 	{height}
 	outlined

@@ -92,12 +92,10 @@ export class TimelineView {
 
 	/** The timeline itself, to measure how far down it the window is */
 	element = $state<HTMLElement>();
-	/** What's been opened or closed, by name. The rest are as they start out. */
+	/** What's been opened or closed, by name. The rest are closed. */
 	#toggled = $state<Record<string, boolean>>({});
 	/** The last thing opened, which has the time it covers lit up on the spine */
 	#latest = $state<string>();
-	/** The newest games start out open: their covers say the most about them */
-	#newestGames = $derived(this.slots.find(({ type }) => type === 'games')?.name);
 
 	/** While editing, the item open in the editor, or the card it's on for a game */
 	picked = $derived.by(() => {
@@ -111,7 +109,7 @@ export class TimelineView {
 	isOpen(name: string) {
 		// What's being edited stays open, to see the edits in
 		if (this.picked === name) return true;
-		return this.#toggled[name] ?? name === this.#newestGames;
+		return this.#toggled[name] ?? false;
 	}
 
 	setOpen(name: string, open: boolean) {
