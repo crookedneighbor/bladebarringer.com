@@ -92,11 +92,11 @@ export const timeline: TimelineEntry[] = [
 	{
 		kind: 'open-source',
 		name: 'Habitica',
-		href: 'https://github.com/HabitRPG/habitica',
+		href: 'https://github.com/HabitRPG/habitica/pulls?q=is%3Apr+state%3Aclosed+author%3Acrookedneighbor',
 		logo: '/timeline-logos/habitica.png',
-		roles: [{ title: 'Repo admin', start: '2014-07', end: '2017-11' }],
+		roles: [{ title: 'Maintainer', start: '2014-07', end: '2017-11' }],
 		summary:
-			'Made nearly 3,000 commits to the open source habit tracker that plays like an RPG, and became a repo admin in 2014.'
+			'Made nearly 3,000 commits to the open source habit tracker that plays like an RPG. Bolstered the test infrastructure and became an app admin and maintainer from 2015-2017.'
 	},
 	{
 		kind: 'music',
