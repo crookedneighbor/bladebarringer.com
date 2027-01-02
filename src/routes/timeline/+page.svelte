@@ -161,8 +161,12 @@
 	/** From this wide, jobs go left of the spine and open source right; narrower, one column */
 	const COLUMNS_FROM = 640;
 
-	/** Measured once the page is up; until then, as wide as the page gets */
-	let width = $state(1100);
+	/**
+	 * Measured once the page is up. Until then it's laid out as wide as the page gets, and the
+	 * styles at the bottom make that one column on a phone.
+	 */
+	let measuredWidth = $state<number>();
+	let width = $derived(measuredWidth ?? 1100);
 	let columns = $derived(width >= COLUMNS_FROM);
 	let cardWidth = $derived(columns ? (width - HALF_GUTTER * 2) / 2 : width - NARROW_CARDS_LEFT);
 
@@ -593,7 +597,7 @@
 	<!-- From where it ended down to where it started. While it's a bar it's in front of everything,
 	     which all scrolls by behind it. -->
 	<div
-		class={['pointer-events-none absolute right-0', !landed && (open ? 'z-[52]' : 'z-50')]}
+		class={['place pointer-events-none absolute right-0', !landed && (open ? 'z-[52]' : 'z-50')]}
 		style:top="{bar.top}px"
 		style:height="{bar.start + BAR - bar.top}px"
 		style:left={cardStyle(entry).left}
@@ -601,14 +605,14 @@
 	>
 		<!-- Always a bar's height, so it stays put as the card opens out of the bottom of it -->
 		<div
-			class={landed ? 'absolute inset-x-0 bottom-0' : 'sticky'}
+			class={['place', landed ? 'absolute inset-x-0 bottom-0' : 'sticky']}
 			style:top={landed ? undefined : `${stickAt(bar)}px`}
 			style:height="{BAR}px"
 		>
 			<!-- Joins it to its line, wherever it is along it -->
 			<span
 				aria-hidden="true"
-				class={['absolute right-full h-0.5', FADE, markEmphasis[emphasis(entry)]]}
+				class={['extra absolute right-full h-0.5', FADE, markEmphasis[emphasis(entry)]]}
 				style:top="{(landed ? CARD_MIDDLE : BAR / 2) - 1}px"
 				style:width="{HALF_GUTTER - laneAt(bar)}px"
 			></span>
@@ -637,7 +641,7 @@
 				<div
 					aria-hidden="true"
 					class={[
-						'absolute inset-x-0 top-0 flex items-center gap-3 border-2 bg-dream-navy px-3',
+						'extra absolute inset-x-0 top-0 flex items-center gap-3 border-2 bg-dream-navy px-3',
 						FADE,
 						barEmphasis[emphasis(entry)],
 						open && 'pointer-events-none opacity-0'
@@ -735,366 +739,376 @@
 		</div>
 	{/snippet}
 
-	{#if columns}
-		<div aria-hidden="true" class="mb-8 grid grid-cols-[1fr_6rem_1fr] text-lg font-semibold">
-			<span class="text-right">Day jobs</span>
-			<span></span>
-			<span>After hours</span>
-		</div>
-	{/if}
+	<div class={{ unmeasured: measuredWidth === undefined }}>
+		{#if columns}
+			<div
+				aria-hidden="true"
+				class="extra mb-8 grid grid-cols-[1fr_6rem_1fr] text-lg font-semibold"
+			>
+				<span class="text-right">Day jobs</span>
+				<span></span>
+				<span>After hours</span>
+			</div>
+		{/if}
 
-	<!-- Jobs down the left of the spine and open source down the right. Each card hooks onto the
+		<!-- Jobs down the left of the spine and open source down the right. Each card hooks onto the
 	     spine when it started, between the years. A job's card rides down from where it ended, and a long
 	     project does as a bar. Pointing at a card dims everything else and marks where it
 	     ended. On a phone it's all one column, with each card where it started. -->
-	<div class="relative" style:height="{height}px" bind:clientWidth={width} bind:this={spine}>
-		<span
-			aria-hidden="true"
-			class="absolute bottom-0 w-0.5 bg-dream-teal"
-			style:top="{NOW_Y}px"
-			style:left={onSpine(2)}
-		></span>
-
-		<!-- Where each year starts, whatever else is going on. In front of a card's hook, for one
-		     that started or ended that January. -->
-		{#each years as { month, y } (month)}
+		<div
+			class="timeline relative"
+			style:height="{height}px"
+			bind:clientWidth={measuredWidth}
+			bind:this={spine}
+		>
 			<span
 				aria-hidden="true"
-				class="absolute z-[25] flex justify-center"
-				style:top="{y - HALF_LABEL}px"
+				class="spine absolute bottom-0 w-0.5 bg-dream-teal"
+				style:top="{NOW_Y}px"
+				style:left={onSpine(2)}
+			></span>
+
+			<!-- Where each year starts, whatever else is going on. In front of a card's hook, for one
+		     that started or ended that January. -->
+			{#each years as { month, y } (month)}
+				<span
+					aria-hidden="true"
+					class="extra absolute z-[25] flex justify-center"
+					style:top="{y - HALF_LABEL}px"
+					style:left={onSpine(MARKER_WIDTH)}
+					style:width="{MARKER_WIDTH}px"
+				>
+					<span class="bg-dream-navy px-1 text-[13px] leading-5 font-semibold text-dream-cream/70">
+						{month.slice(0, 4)}
+					</span>
+				</span>
+			{/each}
+
+			{#if litLine}
+				{#each litLine.ends as { y, to, reach, label }, i (i)}
+					<span
+						aria-hidden="true"
+						class="absolute z-20 border-l-2 border-dotted border-dream-cream"
+						style:left="calc(50% + {(litLine.left ? -reach : reach) - 1}px)"
+						style:top="{Math.min(y, to)}px"
+						style:height="{Math.abs(to - y)}px"
+					></span>
+					<span
+						aria-hidden="true"
+						class="absolute z-20 border-t-2 border-dotted border-dream-cream"
+						style:left={litLine.left ? `calc(50% - ${reach}px)` : '50%'}
+						style:width="{reach}px"
+						style:top="{y - 1}px"
+					></span>
+					<!-- When it is. Up to its own card but not over it, and in front of what's dimmed on the
+				     other side. One still going ends at the Now marker instead. -->
+					{#if label}
+						<span
+							aria-hidden="true"
+							class="absolute z-[51] bg-dream-cream px-2 py-1 text-[15px] font-semibold whitespace-nowrap text-dream-navy"
+							style:top="{y - 15}px"
+							style:left={litLine.left ? `calc(50% - ${LABEL_REACH}px)` : undefined}
+							style:right={litLine.left ? undefined : `calc(50% - ${LABEL_REACH}px)`}
+						>
+							{label}
+						</span>
+					{/if}
+				{/each}
+			{/if}
+
+			<!-- Game jam games, down the top of the After hours column, joined by a dotted trail.
+		     Pointing at one shows what it's about and how it placed in its jam. -->
+			<div
+				class="games absolute top-0 z-40"
+				style:left={columns ? `calc(50% + ${HALF_GUTTER}px)` : `${NARROW_CARDS_LEFT}px`}
+				style:right="0"
+				style:height="{CARDS_TOP}px"
+			>
+				<svg aria-hidden="true" class="absolute inset-0 size-full overflow-visible">
+					{#each gameRows.slice(1) as row, i (row.game.name)}
+						<line
+							x1={gameRows[i].centre.x}
+							y1={gameRows[i].centre.y}
+							x2={row.centre.x}
+							y2={row.centre.y}
+							class={['stroke-dream-teal', FADE, focused && 'opacity-30']}
+							stroke-width="1.5"
+							stroke-dasharray="2 4"
+						/>
+					{/each}
+				</svg>
+
+				<ul aria-label="Games made for game jams">
+					{#each gameRows as { game, x, y } (game.name)}
+						<!-- The one pointed at goes in front, so its popover covers the rows below -->
+						<li
+							class={['absolute right-0', focused === game.name && 'z-10']}
+							style:left="{x}px"
+							style:top="{y}px"
+							onpointerenter={() => (hovered = game.name)}
+							onpointerleave={() => hovered === game.name && (hovered = undefined)}
+							onfocusin={() => (hovered = game.name)}
+							onfocusout={(event) => leaveLine(event, game.name)}
+							onclickcapture={(event) => pick(event, 'games', game.name)}
+						>
+							<a
+								href={game.href}
+								target="_blank"
+								rel="noreferrer"
+								class={[
+									'group flex items-center gap-2.5 outline-dream-cream focus-visible:outline-2',
+									FADE,
+									lineClasses[lineEmphasis(game.name)]
+								]}
+								style:height="{GAME_ROW}px"
+							>
+								<!-- A game controller -->
+								<svg
+									viewBox="0 0 24 24"
+									class="shrink-0 transition-transform duration-150 group-hover:scale-125 group-focus-visible:scale-125 motion-reduce:transition-none"
+									style:width="{GAME_ICON}px"
+									style:height="{GAME_ICON}px"
+									aria-hidden="true"
+								>
+									<path
+										fill="currentColor"
+										fill-rule="evenodd"
+										d="M7 6h10a5 5 0 0 1 4.9 4l1 5.2a3 3 0 0 1-5.2 2.6L15.5 16h-7l-2.2 1.8a3 3 0 0 1-5.2-2.6l1-5.2A5 5 0 0 1 7 6zM7 9v1.5H5.5V12H7v1.5h1.5V12H10v-1.5H8.5V9zm9 .5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm2.2 2.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"
+									/>
+								</svg>
+								<span class="truncate text-lg font-medium">{game.name}</span>
+								<span class="shrink-0 text-[15px] opacity-70">{formatMonth(game.month)}</span>
+								<span class="sr-only">
+									, for {game.jam.name}{#if game.rank}: placed {ordinal(game.rank.overall)} of {game
+											.rank.of}{/if}
+								</span>
+							</a>
+
+							<!-- What it's about and how it placed, under its title -->
+							{#if focused === game.name}
+								<div
+									class="absolute left-8 flex w-80 max-w-[calc(100%-2rem)] flex-col gap-1.5 border-2 border-dream-navy bg-dream-cream px-4 py-3 text-dream-navy shadow-[0_8px_24px_rgb(0_0_0/0.5)]"
+									style:top="{GAME_ROW - 2}px"
+								>
+									<p class={['leading-snug', MARKDOWN]}>
+										<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, rendered at build -->
+										{@html gameBlurb(game)}
+									</p>
+									<!-- The jam, what it was about, and how the game placed in it -->
+									<div class="flex flex-col gap-0.5 border-t border-current/30 pt-1.5 text-[15px]">
+										<a
+											href={game.jam.href}
+											target="_blank"
+											rel="noreferrer"
+											class="self-start text-[13px] font-semibold tracking-wider uppercase underline decoration-dream-navy/40 decoration-2 underline-offset-4 hover:decoration-dream-navy"
+										>
+											{game.jam.name}
+										</a>
+										{#if game.jam.theme}
+											<p class="leading-snug">Theme: “{game.jam.theme}”</p>
+										{/if}
+										{#if game.rank}
+											<p class="leading-snug">
+												<strong>{ordinal(game.rank.overall)}</strong> of {game.rank.of} overall
+												{#if game.best}
+													· <strong>{ordinal(game.best.rank)}</strong> in {game.best.category}
+												{/if}
+											</p>
+										{/if}
+									</div>
+								</div>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</div>
+
+			<ol class="slots">
+				{#each slots as slot, i (`${slot.type}:${slot.name}`)}
+					{#if slot.type === 'card'}
+						{@const entry = slot.entry}
+						{@const onTrack = columns && entry.kind === 'work'}
+						{@const bar = bars.get(entry.name)}
+						<li>
+							{#if bar}
+								{@render project(entry, bar)}
+							{:else}
+								<!-- A job's card starts at the top of this, where the job ended, and sticks to the
+						     window on the way down to the bottom, where it started -->
+								<div
+									class="place absolute"
+									style:top="{placed[i].top}px"
+									style:height={onTrack ? `${placed[i].bottom - placed[i].top}px` : undefined}
+									style:left={cardStyle(entry).left}
+									style:right={cardStyle(entry).right}
+								>
+									<article
+										class={[
+											CARD,
+											onTrack && 'sticky',
+											cardClasses[entry.kind],
+											FADE,
+											cardEmphasis[emphasis(entry)],
+											editing.on && 'cursor-pointer'
+										]}
+										style:top={onTrack ? `${STICK}px` : undefined}
+										bind:offsetHeight={heights[entry.name]}
+										onpointerenter={() => focus(entry)}
+										onpointerleave={() => blur(entry)}
+										onfocusin={() => focus(entry)}
+										onfocusout={() => blur(entry)}
+										onclickcapture={(event) => pick(event, 'timeline', entry.name)}
+									>
+										{@render card(entry)}
+									</article>
+								</div>
+							{/if}
+
+							<!-- The line from when it ended to when it started, hooked onto the spine at both -->
+							{#if onTrack || bar}
+								{@const reach = bar ? laneAt(bar) : HALF_GUTTER}
+								{@const end = placed[i].end ?? NOW_Y}
+								<span
+									aria-hidden="true"
+									class={['extra absolute w-0.5', FADE, markEmphasis[emphasis(entry)]]}
+									style:top="{end}px"
+									style:height="{placed[i].start - end}px"
+									style:left="calc(50% + {bar ? reach - 2 : -reach}px)"
+								></span>
+								<span
+									aria-hidden="true"
+									class={['extra absolute h-0.5', FADE, markEmphasis[emphasis(entry)]]}
+									style:top="{end}px"
+									style:left={bar ? '50%' : `calc(50% - ${reach}px)`}
+									style:width="{reach}px"
+								></span>
+							{/if}
+
+							<!-- A job's start is along the bottom of its card, once it's ridden down -->
+							<span
+								aria-hidden="true"
+								class={['extra absolute h-0.5', FADE, markEmphasis[emphasis(entry)]]}
+								style:top="{placed[i].start - (onTrack ? 2 : 1)}px"
+								style:left={hookLeft(entry)}
+								style:width="{bar ? laneAt(bar) : HALF_GUTTER}px"
+							></span>
+						</li>
+					{:else if slot.type === 'playlist'}
+						{@const { year, title, image, permalink } = slot.playlist}
+						<!-- The year's playlist: a line with its cover -->
+						<li
+							class="absolute"
+							style:top="{placed[i].top}px"
+							style:left={cardStyle({ kind: 'music' }).left}
+							style:right="0"
+							onpointerenter={() => (hovered = slot.name)}
+							onpointerleave={() => hovered === slot.name && (hovered = undefined)}
+							onfocusin={() => (hovered = slot.name)}
+							onfocusout={(event) => leaveLine(event, slot.name)}
+						>
+							<a
+								href={permalink}
+								class={[
+									'group flex items-center gap-3 outline-dream-cream focus-visible:outline-2',
+									FADE,
+									lineClasses[lineEmphasis(slot.name)]
+								]}
+								style:height="{PLAYLIST_ROW}px"
+							>
+								<img
+									src={image}
+									alt=""
+									width={COVER}
+									height={COVER}
+									loading="lazy"
+									class="size-11 shrink-0 object-cover transition-transform duration-150 group-hover:scale-110 group-focus-visible:scale-110 motion-reduce:transition-none"
+								/>
+								<!-- Its year goes under its title where there's no room beside it -->
+								<span
+									class={[
+										'flex min-w-0',
+										columns ? 'items-center gap-2.5' : 'flex-col leading-tight'
+									]}
+								>
+									<span class="truncate text-lg font-medium">{title}</span>
+									<span class="shrink-0 text-[15px] opacity-70">{year} playlist</span>
+								</span>
+							</a>
+						</li>
+					{:else}
+						{@const contribution = slot.contribution}
+						<!-- A smaller contribution: a line with a GitHub mark, saying what it was when pointed at -->
+						<li
+							class={['absolute', focused === contribution.name && 'z-40']}
+							style:top="{placed[i].top}px"
+							style:left={cardStyle({ kind: 'open-source' }).left}
+							style:right="0"
+							onpointerenter={() => (hovered = contribution.name)}
+							onpointerleave={() => hovered === contribution.name && (hovered = undefined)}
+							onfocusin={() => (hovered = contribution.name)}
+							onfocusout={(event) => leaveLine(event, contribution.name)}
+							onclickcapture={(event) => pick(event, 'contributions', contribution.name)}
+						>
+							<a
+								href={contribution.href}
+								target="_blank"
+								rel="noreferrer"
+								class={[
+									'group flex items-center gap-2.5 outline-dream-cream focus-visible:outline-2',
+									FADE,
+									lineClasses[lineEmphasis(contribution.name)]
+								]}
+								style:height="{CONTRIBUTION_ROW}px"
+							>
+								<svg
+									viewBox="0 0 16 16"
+									class="shrink-0 transition-transform duration-150 group-hover:scale-125 group-focus-visible:scale-125 motion-reduce:transition-none"
+									style:width="{GAME_ICON - 2}px"
+									style:height="{GAME_ICON - 2}px"
+									aria-hidden="true"
+								>
+									<path
+										fill="currentColor"
+										d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+									/>
+								</svg>
+								<span class="truncate text-lg font-medium">{contribution.name}</span>
+								<span class="shrink-0 text-[15px] opacity-70">
+									{formatContribution(contribution)}
+								</span>
+								<span class="sr-only">: {contributionSummary(contribution).text}</span>
+							</a>
+
+							{#if focused === contribution.name}
+								<p
+									aria-hidden="true"
+									class="{MARKDOWN} absolute left-8 w-80 max-w-[calc(100%-2rem)] border-2 border-dream-navy bg-dream-cream px-4 py-3 leading-snug text-dream-navy shadow-[0_8px_24px_rgb(0_0_0/0.5)]"
+									style:top="{CONTRIBUTION_ROW - 2}px"
+								>
+									<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, rendered at build -->
+									{@html contributionSummary(contribution).html}
+								</p>
+							{/if}
+						</li>
+					{/if}
+				{/each}
+			</ol>
+
+			<!-- In front of the rest, even a lit line, which ends under it -->
+			<span
+				aria-hidden="true"
+				class={[
+					'now absolute z-30 border-2 py-1 text-center text-[15px] font-semibold',
+					FADE,
+					nowEmphasis[nowState]
+				]}
+				style:top="{NOW_Y - 16}px"
 				style:left={onSpine(MARKER_WIDTH)}
 				style:width="{MARKER_WIDTH}px"
 			>
-				<span class="bg-dream-navy px-1 text-[13px] leading-5 font-semibold text-dream-teal">
-					{month.slice(0, 4)}
-				</span>
+				Now
 			</span>
-		{/each}
-
-		{#if litLine}
-			{#each litLine.ends as { y, to, reach, label }, i (i)}
-				<span
-					aria-hidden="true"
-					class="absolute z-20 border-l-2 border-dotted border-dream-cream"
-					style:left="calc(50% + {(litLine.left ? -reach : reach) - 1}px)"
-					style:top="{Math.min(y, to)}px"
-					style:height="{Math.abs(to - y)}px"
-				></span>
-				<span
-					aria-hidden="true"
-					class="absolute z-20 border-t-2 border-dotted border-dream-cream"
-					style:left={litLine.left ? `calc(50% - ${reach}px)` : '50%'}
-					style:width="{reach}px"
-					style:top="{y - 1}px"
-				></span>
-				<!-- When it is. Up to its own card but not over it, and in front of what's dimmed on the
-				     other side. One still going ends at the Now marker instead. -->
-				{#if label}
-					<span
-						aria-hidden="true"
-						class="absolute z-[51] bg-dream-cream px-2 py-1 text-[15px] font-semibold whitespace-nowrap text-dream-navy"
-						style:top="{y - 15}px"
-						style:left={litLine.left ? `calc(50% - ${LABEL_REACH}px)` : undefined}
-						style:right={litLine.left ? undefined : `calc(50% - ${LABEL_REACH}px)`}
-					>
-						{label}
-					</span>
-				{/if}
-			{/each}
-		{/if}
-
-		<!-- Game jam games, down the top of the After hours column, joined by a dotted trail.
-		     Pointing at one shows what it's about and how it placed in its jam. -->
-		<div
-			class="absolute top-0 z-40"
-			style:left={columns ? `calc(50% + ${HALF_GUTTER}px)` : `${NARROW_CARDS_LEFT}px`}
-			style:right="0"
-			style:height="{CARDS_TOP}px"
-		>
-			<svg aria-hidden="true" class="absolute inset-0 size-full overflow-visible">
-				{#each gameRows.slice(1) as row, i (row.game.name)}
-					<line
-						x1={gameRows[i].centre.x}
-						y1={gameRows[i].centre.y}
-						x2={row.centre.x}
-						y2={row.centre.y}
-						class={['stroke-dream-teal', FADE, focused && 'opacity-30']}
-						stroke-width="1.5"
-						stroke-dasharray="2 4"
-					/>
-				{/each}
-			</svg>
-
-			<ul aria-label="Games made for game jams">
-				{#each gameRows as { game, x, y } (game.name)}
-					<!-- The one pointed at goes in front, so its popover covers the rows below -->
-					<li
-						class={['absolute right-0', focused === game.name && 'z-10']}
-						style:left="{x}px"
-						style:top="{y}px"
-						onpointerenter={() => (hovered = game.name)}
-						onpointerleave={() => hovered === game.name && (hovered = undefined)}
-						onfocusin={() => (hovered = game.name)}
-						onfocusout={(event) => leaveLine(event, game.name)}
-						onclickcapture={(event) => pick(event, 'games', game.name)}
-					>
-						<a
-							href={game.href}
-							target="_blank"
-							rel="noreferrer"
-							class={[
-								'group flex items-center gap-2.5 outline-dream-cream focus-visible:outline-2',
-								FADE,
-								lineClasses[lineEmphasis(game.name)]
-							]}
-							style:height="{GAME_ROW}px"
-						>
-							<!-- A game controller -->
-							<svg
-								viewBox="0 0 24 24"
-								class="shrink-0 transition-transform duration-150 group-hover:scale-125 group-focus-visible:scale-125 motion-reduce:transition-none"
-								style:width="{GAME_ICON}px"
-								style:height="{GAME_ICON}px"
-								aria-hidden="true"
-							>
-								<path
-									fill="currentColor"
-									fill-rule="evenodd"
-									d="M7 6h10a5 5 0 0 1 4.9 4l1 5.2a3 3 0 0 1-5.2 2.6L15.5 16h-7l-2.2 1.8a3 3 0 0 1-5.2-2.6l1-5.2A5 5 0 0 1 7 6zM7 9v1.5H5.5V12H7v1.5h1.5V12H10v-1.5H8.5V9zm9 .5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm2.2 2.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"
-								/>
-							</svg>
-							<span class="truncate text-lg font-medium">{game.name}</span>
-							<span class="shrink-0 text-[15px] opacity-70">{formatMonth(game.month)}</span>
-							<span class="sr-only">
-								, for {game.jam.name}{#if game.rank}: placed {ordinal(game.rank.overall)} of {game
-										.rank.of}{/if}
-							</span>
-						</a>
-
-						<!-- What it's about and how it placed, under its title -->
-						{#if focused === game.name}
-							<div
-								class="absolute left-8 flex w-80 max-w-[calc(100%-2rem)] flex-col gap-1.5 border-2 border-dream-navy bg-dream-cream px-4 py-3 text-dream-navy shadow-[0_8px_24px_rgb(0_0_0/0.5)]"
-								style:top="{GAME_ROW - 2}px"
-							>
-								<p class={['leading-snug', MARKDOWN]}>
-									<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, rendered at build -->
-									{@html gameBlurb(game)}
-								</p>
-								<!-- The jam, what it was about, and how the game placed in it -->
-								<div class="flex flex-col gap-0.5 border-t border-current/30 pt-1.5 text-[15px]">
-									<a
-										href={game.jam.href}
-										target="_blank"
-										rel="noreferrer"
-										class="self-start text-[13px] font-semibold tracking-wider uppercase underline decoration-dream-navy/40 decoration-2 underline-offset-4 hover:decoration-dream-navy"
-									>
-										{game.jam.name}
-									</a>
-									{#if game.jam.theme}
-										<p class="leading-snug">Theme: “{game.jam.theme}”</p>
-									{/if}
-									{#if game.rank}
-										<p class="leading-snug">
-											<strong>{ordinal(game.rank.overall)}</strong> of {game.rank.of} overall
-											{#if game.best}
-												· <strong>{ordinal(game.best.rank)}</strong> in {game.best.category}
-											{/if}
-										</p>
-									{/if}
-								</div>
-							</div>
-						{/if}
-					</li>
-				{/each}
-			</ul>
 		</div>
-
-		<ol>
-			{#each slots as slot, i (`${slot.type}:${slot.name}`)}
-				{#if slot.type === 'card'}
-					{@const entry = slot.entry}
-					{@const onTrack = columns && entry.kind === 'work'}
-					{@const bar = bars.get(entry.name)}
-					<li>
-						{#if bar}
-							{@render project(entry, bar)}
-						{:else}
-							<!-- A job's card starts at the top of this, where the job ended, and sticks to the
-						     window on the way down to the bottom, where it started -->
-							<div
-								class="absolute"
-								style:top="{placed[i].top}px"
-								style:height={onTrack ? `${placed[i].bottom - placed[i].top}px` : undefined}
-								style:left={cardStyle(entry).left}
-								style:right={cardStyle(entry).right}
-							>
-								<article
-									class={[
-										CARD,
-										onTrack && 'sticky',
-										cardClasses[entry.kind],
-										FADE,
-										cardEmphasis[emphasis(entry)],
-										editing.on && 'cursor-pointer'
-									]}
-									style:top={onTrack ? `${STICK}px` : undefined}
-									bind:offsetHeight={heights[entry.name]}
-									onpointerenter={() => focus(entry)}
-									onpointerleave={() => blur(entry)}
-									onfocusin={() => focus(entry)}
-									onfocusout={() => blur(entry)}
-									onclickcapture={(event) => pick(event, 'timeline', entry.name)}
-								>
-									{@render card(entry)}
-								</article>
-							</div>
-						{/if}
-
-						<!-- The line from when it ended to when it started, hooked onto the spine at both -->
-						{#if onTrack || bar}
-							{@const reach = bar ? laneAt(bar) : HALF_GUTTER}
-							{@const end = placed[i].end ?? NOW_Y}
-							<span
-								aria-hidden="true"
-								class={['absolute w-0.5', FADE, markEmphasis[emphasis(entry)]]}
-								style:top="{end}px"
-								style:height="{placed[i].start - end}px"
-								style:left="calc(50% + {bar ? reach - 2 : -reach}px)"
-							></span>
-							<span
-								aria-hidden="true"
-								class={['absolute h-0.5', FADE, markEmphasis[emphasis(entry)]]}
-								style:top="{end}px"
-								style:left={bar ? '50%' : `calc(50% - ${reach}px)`}
-								style:width="{reach}px"
-							></span>
-						{/if}
-
-						<!-- A job's start is along the bottom of its card, once it's ridden down -->
-						<span
-							aria-hidden="true"
-							class={['absolute h-0.5', FADE, markEmphasis[emphasis(entry)]]}
-							style:top="{placed[i].start - (onTrack ? 2 : 1)}px"
-							style:left={hookLeft(entry)}
-							style:width="{bar ? laneAt(bar) : HALF_GUTTER}px"
-						></span>
-					</li>
-				{:else if slot.type === 'playlist'}
-					{@const { year, title, image, permalink } = slot.playlist}
-					<!-- The year's playlist: a line with its cover -->
-					<li
-						class="absolute"
-						style:top="{placed[i].top}px"
-						style:left={cardStyle({ kind: 'music' }).left}
-						style:right="0"
-						onpointerenter={() => (hovered = slot.name)}
-						onpointerleave={() => hovered === slot.name && (hovered = undefined)}
-						onfocusin={() => (hovered = slot.name)}
-						onfocusout={(event) => leaveLine(event, slot.name)}
-					>
-						<a
-							href={permalink}
-							class={[
-								'group flex items-center gap-3 outline-dream-cream focus-visible:outline-2',
-								FADE,
-								lineClasses[lineEmphasis(slot.name)]
-							]}
-							style:height="{PLAYLIST_ROW}px"
-						>
-							<img
-								src={image}
-								alt=""
-								width={COVER}
-								height={COVER}
-								loading="lazy"
-								class="size-11 shrink-0 object-cover transition-transform duration-150 group-hover:scale-110 group-focus-visible:scale-110 motion-reduce:transition-none"
-							/>
-							<!-- Its year goes under its title where there's no room beside it -->
-							<span
-								class={[
-									'flex min-w-0',
-									columns ? 'items-center gap-2.5' : 'flex-col leading-tight'
-								]}
-							>
-								<span class="truncate text-lg font-medium">{title}</span>
-								<span class="shrink-0 text-[15px] opacity-70">{year} playlist</span>
-							</span>
-						</a>
-					</li>
-				{:else}
-					{@const contribution = slot.contribution}
-					<!-- A smaller contribution: a line with a GitHub mark, saying what it was when pointed at -->
-					<li
-						class={['absolute', focused === contribution.name && 'z-40']}
-						style:top="{placed[i].top}px"
-						style:left={cardStyle({ kind: 'open-source' }).left}
-						style:right="0"
-						onpointerenter={() => (hovered = contribution.name)}
-						onpointerleave={() => hovered === contribution.name && (hovered = undefined)}
-						onfocusin={() => (hovered = contribution.name)}
-						onfocusout={(event) => leaveLine(event, contribution.name)}
-						onclickcapture={(event) => pick(event, 'contributions', contribution.name)}
-					>
-						<a
-							href={contribution.href}
-							target="_blank"
-							rel="noreferrer"
-							class={[
-								'group flex items-center gap-2.5 outline-dream-cream focus-visible:outline-2',
-								FADE,
-								lineClasses[lineEmphasis(contribution.name)]
-							]}
-							style:height="{CONTRIBUTION_ROW}px"
-						>
-							<svg
-								viewBox="0 0 16 16"
-								class="shrink-0 transition-transform duration-150 group-hover:scale-125 group-focus-visible:scale-125 motion-reduce:transition-none"
-								style:width="{GAME_ICON - 2}px"
-								style:height="{GAME_ICON - 2}px"
-								aria-hidden="true"
-							>
-								<path
-									fill="currentColor"
-									d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
-								/>
-							</svg>
-							<span class="truncate text-lg font-medium">{contribution.name}</span>
-							<span class="shrink-0 text-[15px] opacity-70">
-								{formatContribution(contribution)}
-							</span>
-							<span class="sr-only">: {contributionSummary(contribution).text}</span>
-						</a>
-
-						{#if focused === contribution.name}
-							<p
-								aria-hidden="true"
-								class="{MARKDOWN} absolute left-8 w-80 max-w-[calc(100%-2rem)] border-2 border-dream-navy bg-dream-cream px-4 py-3 leading-snug text-dream-navy shadow-[0_8px_24px_rgb(0_0_0/0.5)]"
-								style:top="{CONTRIBUTION_ROW - 2}px"
-							>
-								<!-- eslint-disable-next-line svelte/no-at-html-tags -- my own Markdown, rendered at build -->
-								{@html contributionSummary(contribution).html}
-							</p>
-						{/if}
-					</li>
-				{/if}
-			{/each}
-		</ol>
-
-		<!-- In front of the rest, even a lit line, which ends under it -->
-		<span
-			aria-hidden="true"
-			class={[
-				'absolute z-30 border-2 py-1 text-center text-[15px] font-semibold',
-				FADE,
-				nowEmphasis[nowState]
-			]}
-			style:top="{NOW_Y - 16}px"
-			style:left={onSpine(MARKER_WIDTH)}
-			style:width="{MARKER_WIDTH}px"
-		>
-			Now
-		</span>
 	</div>
 </SiteShell>
 
@@ -1103,3 +1117,57 @@
 		<TimelineEditor {files} />
 	{/await}
 {/if}
+
+<style>
+	/*
+	 * The page is built with the two columns' layout, as there's no telling how wide the window
+	 * will be. On a phone, that would show until the page is up and has measured itself, so until
+	 * then it's one plain column here instead: everything in order, without the dates on the
+	 * spine. Its measurements match the script's, so what's at the top doesn't move. `!important`
+	 * is for getting past the positions in `style` attributes.
+	 */
+	.unmeasured {
+		container-type: inline-size;
+	}
+
+	/* COLUMNS_FROM */
+	@container (width < 640px) {
+		.unmeasured .extra {
+			display: none;
+		}
+
+		.unmeasured .timeline {
+			height: auto !important;
+		}
+
+		/* NARROW_SPINE, and the Now marker in the middle of it */
+		.unmeasured .spine {
+			left: 27px !important;
+		}
+
+		.unmeasured .now {
+			left: 0 !important;
+		}
+
+		/* NARROW_CARDS_LEFT */
+		.unmeasured .games {
+			position: relative;
+			left: 0 !important;
+			margin-left: 76px;
+		}
+
+		.unmeasured .slots {
+			display: flex;
+			flex-direction: column;
+			gap: 20px;
+			margin-left: 76px;
+		}
+
+		.unmeasured .slots > li,
+		.unmeasured .place,
+		.unmeasured article {
+			position: static;
+			height: auto !important;
+		}
+	}
+</style>
