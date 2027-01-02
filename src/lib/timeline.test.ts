@@ -4,9 +4,9 @@ import {
 	formatEntrySpan,
 	formatPlacing,
 	formatSpan,
-	hasLanded,
 	januaries,
 	layoutSpans,
+	linkLabel,
 	ordinal,
 	positionOnSpine,
 	sortTimeline,
@@ -15,6 +15,17 @@ import {
 	type SpineItem,
 	type TimelineEntry
 } from './timeline.js';
+
+describe('linkLabel', () => {
+	it('says where a link goes', () => {
+		expect(linkLabel('https://github.com/sveltejs/svelte/pull/15577')).toBe('See it on GitHub');
+		expect(linkLabel('https://www.example.com/page')).toBe('Visit example.com');
+	});
+
+	it('manages with one that’s half typed', () => {
+		expect(linkLabel('exam')).toBe('See more');
+	});
+});
 
 describe('formatPlacing', () => {
 	const jam = { name: 'Trijam #401', href: '' };
@@ -219,23 +230,5 @@ describe('stackRows', () => {
 				{ top: 600, bottom: 700 }
 			])
 		).toEqual([0, 1, 1, 0]);
-	});
-});
-
-describe('hasLanded', () => {
-	const bar = { start: 1000, stick: 12 };
-
-	it('lands once it’s near where it started', () => {
-		expect(hasLanded(bar, { scrolled: 837, last: 2000, near: 150 })).toBe(false);
-		expect(hasLanded(bar, { scrolled: 838, last: 2000, near: 150 })).toBe(true);
-	});
-
-	it('lands near the end of a page that ends before it gets there', () => {
-		expect(hasLanded(bar, { scrolled: 349, last: 500, near: 150 })).toBe(false);
-		expect(hasLanded(bar, { scrolled: 350, last: 500, near: 150 })).toBe(true);
-	});
-
-	it('has already landed when there’s nowhere to scroll', () => {
-		expect(hasLanded(bar, { scrolled: -300, last: -300, near: 150 })).toBe(true);
 	});
 });

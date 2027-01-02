@@ -4,11 +4,16 @@
 export const NOW_Y = 24;
 /** Where the After hours side starts, below a bar that's level with Now */
 export const CARDS_TOP = 64;
-/** A contribution's line, between the cards */
-export const CONTRIBUTION_ROW = 40;
+/** What's shown of something until it's opened: its name, on one line */
+export const ROW = 44;
 /** A playlist's, with its cover */
 export const PLAYLIST_ROW = 56;
 export const COVER = 44;
+/** Inside a row, before what's in it */
+export const ROW_INSET = 14;
+/** Narrower than this, a row's dates go under its name, so it's taller */
+export const ROW_STACKS = 420;
+export const STACKED_ROW = 64;
 /** The widest a game's cover gets in its month, and how wide its card is inside to fit a year across */
 export const GAME_TILE = 60;
 export const GAMES_WIDE = 384;
@@ -23,13 +28,11 @@ export const HALF_LABEL = 10;
 /** How far below the top of the window a job's card sticks, and the first project's bar */
 export const STICK = 24;
 export const BAR_STICK = 12;
-/** A project's bar, and the space between two that are stuck */
-export const BAR = 44;
+/** A project's bar, which is its row, and the space between two that are stuck */
+export const BAR = ROW;
 export const BAR_GAP = 6;
 /** Between a project's line and its card, or the line of another going at the same time */
 export const LANE = 8;
-/** How near a project's bar gets to where it started before it drops there, leaving time to read it */
-export const NEAR = 300;
 /** A project going for at least this many months gets a bar */
 export const LONG = 12;
 /** Each side of the spine, between it and the cards; the years sit in it */
@@ -48,6 +51,3 @@ export const LABEL_REACH = 38;
 export const LINE_INSET = 32;
 /** From this wide, jobs go left of the spine and open source right; narrower, one column */
 export const COLUMNS_FROM = 640;
-
-/** How long a project takes to drop to where it started, in ms */
-export const DROP = 350;

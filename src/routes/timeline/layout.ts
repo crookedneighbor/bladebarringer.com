@@ -22,7 +22,6 @@ import {
 	CARD_GAP,
 	CARD_MIDDLE,
 	CARDS_TOP,
-	CONTRIBUTION_ROW,
 	COVER,
 	GAME_TILE,
 	GAMES_WIDE,
@@ -35,10 +34,20 @@ import {
 	NOW_CLEAR,
 	NOW_Y,
 	PER_MONTH,
-	PLAYLIST_ROW
+	PLAYLIST_ROW,
+	ROW,
+	ROW_INSET,
+	ROW_STACKS,
+	STACKED_ROW
 } from './measurements.js';
 
-export type Playlist = { year: string; title: string; image: string; permalink: string };
+export type Playlist = {
+	year: string;
+	title: string;
+	description: string;
+	image: string;
+	permalink: string;
+};
 
 /** The jam games from one year, which share a card */
 export type YearOfGames = {
@@ -51,8 +60,8 @@ export type YearOfGames = {
 };
 
 /**
- * Down the page in order: each card, each year's games, and each smaller contribution and year's playlist as a
- * line of its own on the After hours side, newest first (in that order in the same month)
+ * Down the page in order: each card, each year's games, and each smaller contribution and each year's
+ * playlist, newest first (in that order in the same month)
  */
 export type Slot =
 	| { type: 'card'; name: string; start: Month; entry: TimelineEntry }
@@ -131,14 +140,14 @@ export function narrowMonths(months: number): number {
 	return months > 6 ? Math.ceil(months / 2) : months;
 }
 
-/** How tall a year of games will be, which goes by the month with the most in it in each row */
+/** How tall a year of games will be once it's open, which goes by the month with the most in it in each row */
 function guessGamesHeight(card: YearOfGames, width: number) {
 	const months = gamesByMonth(card);
-	const inside = width - 52;
+	const inside = width - 48;
 	const wide = inside >= GAMES_WIDE;
 	const across = wide ? months.length : narrowMonths(months.length);
 	const tile = Math.min(GAME_TILE, inside / across);
-	let height = wide ? 220 : 320;
+	let height = wide ? 130 : 260;
 	for (let i = 0; i < months.length; i += across) {
 		const most = Math.max(...months.slice(i, i + across).map(({ games }) => games.length));
 		height += most * tile + 32;
@@ -146,28 +155,39 @@ function guessGamesHeight(card: YearOfGames, width: number) {
 	return height;
 }
 
-/** How tall a card will be, from how many lines its text will wrap to, until it's measured */
-export function guessHeight(card: TimelineEntry | YearOfGames, width: number) {
-	if ('games' in card) return guessGamesHeight(card, width);
-	const lettersPerLine = (width - 52) / 7.6;
-	const summaryLines = Math.ceil((card.summary?.length ?? 0) / lettersPerLine);
-	const roleLines = card.roles.length > 1 ? card.roles.length : 0;
-	const linkLines = card.links ? 1 : 0;
-	return 144 + summaryLines * 24 + roleLines * 37 + linkLines * 30;
+/** Whether it's a job, which is always open */
+export function isJob(slot: Slot) {
+	return slot.type === 'card' && slot.entry.kind === 'work';
 }
 
-type CardHeight = (card: TimelineEntry | YearOfGames) => number;
+/** How tall the row with something's name on is, given how wide the cards are */
+export function rowHeight(slot: Slot, { width, bar }: { width: number; bar: boolean }) {
+	// A project's bars stack up at the top of the window, so they're all the one height
+	if (bar) return BAR;
+	if (width < ROW_STACKS) return STACKED_ROW;
+	return slot.type === 'playlist' ? PLAYLIST_ROW : ROW;
+}
 
-function slotHeight(slot: Slot, cardHeight: CardHeight) {
-	if (slot.type === 'card') return cardHeight(slot.entry);
-	if (slot.type === 'games') return cardHeight(slot.card);
-	return slot.type === 'playlist' ? PLAYLIST_ROW : CONTRIBUTION_ROW;
+const linesOf = (text: string | undefined, width: number) =>
+	Math.ceil((text?.length ?? 0) / ((width - 48) / 7.6));
+
+/** How tall a job's card will be, from how many lines its text will wrap to, until it's measured */
+export function guessJobHeight({ summary, roles, links }: TimelineEntry, width: number) {
+	const roleLines = roles.length > 1 ? roles.length : 0;
+	return 144 + linesOf(summary, width) * 24 + roleLines * 37 + (links ? 30 : 0);
+}
+
+/** How tall what opens under something's row will be, until it's measured */
+export function guessBodyHeight(slot: Slot, width: number): number {
+	if (slot.type === 'games') return guessGamesHeight(slot.card, width);
+	if (slot.type === 'playlist') return 148;
+	if (slot.type === 'contribution') return 56 + linesOf(slot.contribution.summary, width) * 24;
+	return 90 + linesOf(slot.entry.summary, width) * 24;
 }
 
 /**
  * A long project: a slim bar that sticks to the top of the window from where the project ended,
- * stacked with any others going at the time. Once it's near where the project started, it
- * drops down to there and opens into its card.
+ * stacked with any others going at the time, until it gets to where the project started.
  */
 export type Bar = {
 	name: string;
@@ -175,7 +195,7 @@ export type Bar = {
 	top: number;
 	/** Where it's out of the way of another bar */
 	bottom: number;
-	/** The top of its card, where it lands */
+	/** Where it stops, level with when the project started */
 	start: number;
 	/** Which it is of the ones stuck at once, from the top */
 	row: number;
@@ -212,25 +232,28 @@ export function layoutTimeline({
 	slots,
 	now,
 	columns,
-	cardHeight
+	slotHeight,
+	rowHeight
 }: {
 	slots: Slot[];
 	now: Month;
 	/** Whether there's a column each side of the spine, rather than just the one */
 	columns: boolean;
-	cardHeight: CardHeight;
+	/** How tall each is: a job's card, or a row with what's open under it */
+	slotHeight: (slot: Slot) => number;
+	/** How tall just its row is */
+	rowHeight: (slot: Slot) => number;
 }): TimelineLayout {
 	const items = slots.map((slot): SpineItem => {
 		const kind = spineKind(slot, { now, columns });
-		const height = slotHeight(slot, cardHeight);
-		const isCard = slot.type === 'card' || slot.type === 'games';
-		const middle = isCard ? CARD_MIDDLE : height / 2;
+		// It meets the spine level with its name, open or not
+		const middle = isJob(slot) ? CARD_MIDDLE : rowHeight(slot) / 2;
 		return {
 			kind,
-			side: columns && slot.type === 'card' && slot.entry.kind === 'work' ? 0 : 1,
+			side: columns && isJob(slot) ? 0 : 1,
 			start: slot.start,
 			end: slot.type === 'card' ? entrySpan(slot.entry).end : undefined,
-			height,
+			height: slotHeight(slot),
 			// A job's card has its top where it ended, and its bottom where it started
 			middle: kind === 'track' ? 0 : middle
 		};
@@ -267,7 +290,7 @@ export function layoutTimeline({
 }
 
 /** How a slot goes down the spine. On a phone, everything's in one column where it started. */
-function spineKind(
+export function spineKind(
 	slot: Slot,
 	{ now, columns }: { now: Month; columns: boolean }
 ): SpineItem['kind'] {
@@ -295,21 +318,21 @@ export type LitLine = { left: boolean; ends: LineEnd[] };
  * What's lit, lined up with the time it covers. A job or a long project has its own line, so
  * only needs its start and end marked. A shorter project's goes from behind its card's top up
  * its column to where it ended, then into the spine. A playlist's goes from its cover to the
- * beginning and the end of its year. A year's games go
- * like a shorter project, from the first of them to the last. In front of the cards it passes, so it can be followed
+ * beginning and the end of its year. A year's games and a
+ * contribution go like a shorter project, from first to last. In front of the cards it passes, so it can be followed
  * all the way. Only for a column each side; on a phone the cards are one column, with no room
  * beside them for it.
  */
 export function litLine(layout: TimelineLayout, name: string | undefined): LitLine | undefined {
 	const { slots, placed, bars, markers } = layout;
-	const i = slots.findIndex((slot) => slot.type !== 'contribution' && slot.name === name);
+	const i = slots.findIndex((slot) => slot.name === name);
 	const slot = slots[i];
 	if (!slot) return undefined;
 	if (slot.type === 'playlist') {
 		return { left: false, ends: yearEnds(slot.playlist, placed[i].top, layout) };
 	}
-	if (slot.type === 'games') {
-		const { start, end } = slot.card;
+	if (slot.type !== 'card') {
+		const { start, end = start } = slot.type === 'games' ? slot.card : slot.contribution;
 		const { start: from, top } = placed[i];
 		const first = { y: from, to: from, reach: HALF_GUTTER, label: formatMonth(start) };
 		if (start === end) return { left: false, ends: [first] };
@@ -317,7 +340,6 @@ export function litLine(layout: TimelineLayout, name: string | undefined): LitLi
 		const last = { y, to: top + INSIDE, reach: HALF_GUTTER + LINE_INSET, label: formatMonth(end) };
 		return { left: false, ends: [first, last] };
 	}
-	if (slot.type !== 'card') return undefined;
 
 	const { entry } = slot;
 	const left = entry.kind === 'work';
@@ -363,13 +385,13 @@ function yearEnds(
 	const above = slots.findLastIndex(
 		(slot, i) => slot.type === 'playlist' && placed[i].top < rowTop
 	);
-	const y = above === -1 ? end : Math.max(end, placed[above].top + PLAYLIST_ROW);
+	const y = above === -1 ? end : Math.max(end, placed[above].bottom);
 	const middle = rowTop + PLAYLIST_ROW / 2;
 	return [
 		{
 			y,
 			to: rowTop + (PLAYLIST_ROW - COVER) / 2,
-			reach: HALF_GUTTER + COVER / 2,
+			reach: HALF_GUTTER + ROW_INSET + COVER / 2,
 			// A year that's still going runs up to Now, which labels it
 			label: y === NOW_Y ? undefined : `Dec ${year}`
 		},

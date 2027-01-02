@@ -311,7 +311,7 @@
 					<label class="flex flex-col gap-1">
 						{@render field(
 							'Summary',
-							'A line, shown when it’s pointed at. Markdown for links, **bold**, *italics* and `code`'
+							'A line, shown once it’s opened. Markdown for links, **bold**, *italics* and `code`'
 						)}
 						<textarea
 							class="{fieldClass} min-h-24 leading-relaxed"

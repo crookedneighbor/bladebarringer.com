@@ -54,6 +54,13 @@ export function formatPlacing({ jam, rank, best }: Pick<Game, 'jam' | 'rank' | '
 	return places.length > 0 ? places.join(', ') : jam.name;
 }
 
+/** What to call a link to something, from where it goes */
+export function linkLabel(href: string): string {
+	const host = URL.parse(href)?.hostname.replace(/^www\./, '');
+	if (!host) return 'See more';
+	return host === 'github.com' ? 'See it on GitHub' : `Visit ${host}`;
+}
+
 /** `May` for `2026-05` */
 export function shortMonth(month: Month): string {
 	return formatMonth(month).slice(0, 3);
@@ -270,16 +277,4 @@ export function stackRows(spans: { top: number; bottom: number }[]): number[] {
 		ends[row] = bottom;
 		return row;
 	});
-}
-
-/**
- * Whether a bar has landed where it started, as its card: once it's `near` enough to there, or
- * that near the end of the page, for one the page ends before it gets to
- */
-export function hasLanded(
-	{ start, stick }: { start: number; stick: number },
-	/** How far down the timeline the top of the window is, and the furthest it can get */
-	{ scrolled, last, near }: { scrolled: number; last: number; near: number }
-): boolean {
-	return scrolled >= Math.min(start - stick, last) - near;
 }

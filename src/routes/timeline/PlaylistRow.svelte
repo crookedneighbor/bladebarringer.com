@@ -1,49 +1,50 @@
 <!--
 	@component
-	A year's playlist: a line with its cover
+	A year's playlist: a line with its cover, which opens to show it bigger
 -->
 <script lang="ts">
+	import Disclosure from './Disclosure.svelte';
 	import type { Playlist } from './layout.js';
-	import { COVER, PLAYLIST_ROW } from './measurements.js';
-	import { FADE, lineClasses } from './styles.js';
-	import { getView } from './view.svelte.js';
+	import { COVER } from './measurements.js';
+	import { LINK } from './styles.js';
 
-	let { name, playlist, top }: { name: string; playlist: Playlist; top: number } = $props();
+	let {
+		name,
+		playlist,
+		height
+	}: {
+		name: string;
+		playlist: Playlist;
+		/** Its row's */
+		height: number;
+	} = $props();
 
-	const view = getView();
-	let { year, title, image, permalink } = $derived(playlist);
+	let { year, title, description, image, permalink } = $derived(playlist);
 </script>
 
-<li
-	class="absolute"
-	style:top="{top}px"
-	style:left={view.across().left}
-	style:right="0"
-	{...view.pointing(name)}
->
-	<a
-		href={permalink}
-		class={[
-			'group flex items-center gap-3 outline-dream-cream focus-visible:outline-2',
-			FADE,
-			lineClasses[view.lineEmphasis(name)]
-		]}
-		style:height="{PLAYLIST_ROW}px"
-	>
+<Disclosure {name} {title} dates="{year} playlist" {height}>
+	{#snippet icon()}
 		<img
 			src={image}
 			alt=""
 			width={COVER}
 			height={COVER}
 			loading="lazy"
-			class="size-11 shrink-0 object-cover transition-transform duration-150 group-hover:scale-110 group-focus-visible:scale-110 motion-reduce:transition-none"
+			class="size-11 shrink-0 object-cover"
 		/>
-		<!-- Its year goes under its title where there's no room beside it -->
-		<span
-			class={['flex min-w-0', view.columns ? 'items-center gap-2.5' : 'flex-col leading-tight']}
-		>
-			<span class="truncate text-lg font-medium">{title}</span>
-			<span class="shrink-0 text-[15px] opacity-70">{year} playlist</span>
-		</span>
-	</a>
-</li>
+	{/snippet}
+	<div class="flex items-center gap-4">
+		<img
+			src={image}
+			alt=""
+			width="120"
+			height="120"
+			loading="lazy"
+			class="size-30 shrink-0 object-cover"
+		/>
+		<div class="flex flex-col gap-1.5 leading-normal">
+			<p>{description}</p>
+			<p class="font-medium"><a href={permalink} class={LINK}>Open the playlist</a></p>
+		</div>
+	</div>
+</Disclosure>

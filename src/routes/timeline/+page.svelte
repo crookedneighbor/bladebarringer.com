@@ -4,14 +4,15 @@
 	import { contributions, timeline, type Contribution, type TimelineEntry } from '#lib/timeline.js';
 	import ContributionRow from './ContributionRow.svelte';
 	import { editing } from './editing.svelte.js';
-	import EntryCard from './EntryCard.svelte';
+	import EntryDisclosure from './EntryDisclosure.svelte';
 	import GamesCard from './GamesCard.svelte';
+	import JobCard from './JobCard.svelte';
 	import LitLine from './LitLine.svelte';
 	import { HALF_LABEL, MARKER_WIDTH, NOW_Y } from './measurements.js';
 	import PlaylistRow from './PlaylistRow.svelte';
 	import ProjectCard from './ProjectCard.svelte';
 	import SpineHooks from './SpineHooks.svelte';
-	import { FADE, type Emphasis } from './styles.js';
+	import { isJob, type Slot } from './layout.js';
 	import { setView, TimelineView } from './view.svelte.js';
 
 	let { data } = $props();
@@ -31,44 +32,41 @@
 		new TimelineView(() => ({ source, playlists: data.playlists, now: data.now }))
 	);
 
-	// To begin with, and whenever the page gets longer or shorter
-	$effect(() => {
-		void view.layout.height;
-		view.measureScroll();
-	});
-
 	/** Each card's summary, rendered as it's typed while editing */
 	function summary(entry: TimelineEntry) {
 		if (!render) return data.summaries[entry.name];
 		return entry.summary && render.markdown(entry.summary);
 	}
 
-	/** A contribution's summary, as HTML for its popover and as text for a screen reader */
-	function contributionSummary(contribution: Contribution) {
-		if (!render) return data.contributionSummaries[contribution.name];
-		return {
-			html: render.inlineMarkdown(contribution.summary),
-			text: render.plainMarkdown(contribution.summary)
-		};
+	/** A contribution's, which is only a line */
+	function contributionSummary({ name, summary }: Contribution) {
+		return render ? render.inlineMarkdown(summary) : data.contributionSummaries[name];
 	}
 
 	/** What a game's about, as HTML */
 	function blurb(game: Game) {
 		return render ? render.inlineMarkdown(game.blurb) : data.blurbs[game.name];
 	}
-
-	const nowClasses: Record<Emphasis, string> = {
-		rest: 'border-dream-cream bg-dream-cream text-dream-navy',
-		lit: 'border-dream-cream bg-dream-cream text-dream-navy outline-2 outline-offset-2 outline-dream-cream',
-		dim: 'border-dream-teal bg-dream-navy text-dream-cream/40'
-	};
 </script>
 
-<svelte:window
-	onscroll={view.measureScroll}
-	onresize={view.measureScroll}
-	onpointerdown={view.tapAway}
-/>
+<svelte:window onpointerdown={view.pressAway} onkeydown={view.escape} />
+
+{#snippet row(slot: Slot)}
+	{@const height = view.rowHeight(slot)}
+	{#if slot.type === 'card'}
+		<EntryDisclosure entry={slot.entry} summary={summary(slot.entry)} {height} />
+	{:else if slot.type === 'games'}
+		<GamesCard card={slot.card} {blurb} {height} />
+	{:else if slot.type === 'playlist'}
+		<PlaylistRow name={slot.name} playlist={slot.playlist} {height} />
+	{:else}
+		<ContributionRow
+			contribution={slot.contribution}
+			summary={contributionSummary(slot.contribution)}
+			{height}
+		/>
+	{/if}
+{/snippet}
 
 <SiteShell>
 	{#snippet hero()}
@@ -96,8 +94,8 @@
 
 		<!-- Jobs down the left of the spine and everything else down the right. Each card hooks onto
 		     the spine when it started, between the years. A job's card rides down from where it
-		     ended, and a long project does as a bar. Pointing at a card dims everything else and
-		     marks where it ended. On a phone it's all one column, with each card where it
+		     ended, and a long project does as a bar. Everything but the jobs opens in place,
+		     moving what's below it down, and marks its dates on the spine. On a phone it's all one column, with each card where it
 		     started. -->
 		<div
 			class="timeline relative"
@@ -133,43 +131,38 @@
 			<ol class="slots" style:--top="{view.layout.placed[0]?.top}px">
 				{#each view.slots as slot, i (`${slot.type}:${slot.name}`)}
 					{@const place = view.layout.placed[i]}
-					{#if slot.type === 'card'}
-						{@const { entry } = slot}
-						{@const bar = view.layout.bars.get(slot.name)}
-						<li>
-							{#if bar}
-								<ProjectCard {entry} {bar} summary={summary(entry)} />
-							{:else}
-								<EntryCard {entry} {place} summary={summary(entry)} />
-							{/if}
-							<SpineHooks name={entry.name} kind={entry.kind} {place} {bar} />
-						</li>
-					{:else if slot.type === 'games'}
-						<li>
-							<GamesCard card={slot.card} {blurb} top={place.top} />
-							<SpineHooks name={slot.name} {place} />
-						</li>
-					{:else if slot.type === 'playlist'}
-						<PlaylistRow name={slot.name} playlist={slot.playlist} top={place.top} />
-					{:else}
-						{@const { contribution } = slot}
-						<ContributionRow
-							{contribution}
-							summary={contributionSummary(contribution)}
-							top={place.top}
-						/>
-					{/if}
+					{@const bar = view.layout.bars.get(slot.name)}
+					<li>
+						{#if slot.type === 'card' && isJob(slot)}
+							<JobCard entry={slot.entry} summary={summary(slot.entry)} {place} />
+						{:else if slot.type === 'card' && bar}
+							<ProjectCard
+								entry={slot.entry}
+								summary={summary(slot.entry)}
+								{bar}
+								height={view.openHeight(slot)}
+							/>
+						{:else}
+							<div
+								class="place absolute"
+								style:top="{place.top}px"
+								style:left={view.across().left}
+								style:right={view.across().right}
+							>
+								{@render row(slot)}
+							</div>
+						{/if}
+						{#if slot.type === 'card' || slot.type === 'games'}
+							<SpineHooks kind={slot.type === 'card' ? slot.entry.kind : undefined} {place} {bar} />
+						{/if}
+					</li>
 				{/each}
 			</ol>
 
 			<!-- In front of the rest, even a lit line, which ends under it -->
 			<span
 				aria-hidden="true"
-				class={[
-					'now absolute z-30 border-2 py-1 text-center text-[15px] font-semibold',
-					FADE,
-					nowClasses[view.nowEmphasis]
-				]}
+				class="now absolute z-30 border-2 border-dream-cream bg-dream-cream py-1 text-center text-[15px] font-semibold text-dream-navy"
 				style:top="{NOW_Y - 16}px"
 				style:left={view.onSpine(MARKER_WIDTH)}
 				style:width="{MARKER_WIDTH}px"
@@ -228,6 +221,7 @@
 
 		.unmeasured .slots > :global(li),
 		.unmeasured :global(.place),
+		.unmeasured :global(.project),
 		.unmeasured :global(article) {
 			position: static;
 			height: auto !important;

@@ -10,7 +10,7 @@ import {
 	litLine,
 	stickAt
 } from './layout.js';
-import { CARDS_TOP, HALF_GUTTER, NOW_Y, PLAYLIST_ROW } from './measurements.js';
+import { CARDS_TOP, HALF_GUTTER, NOW_Y, ROW } from './measurements.js';
 
 const entry = (fields: Partial<TimelineEntry> & { start: Month; end?: Month }): TimelineEntry => {
 	const { start, end, ...rest } = fields;
@@ -19,6 +19,7 @@ const entry = (fields: Partial<TimelineEntry> & { start: Month; end?: Month }): 
 const playlist = (year: string) => ({
 	year,
 	title: '',
+	description: '',
 	image: '',
 	permalink: `/playlists/${year}`
 });
@@ -33,14 +34,23 @@ const ongoing = entry({ name: 'Ongoing', start: '2019-10' });
 const short = entry({ name: 'Short', start: '2022-01', end: '2022-04' });
 const album = entry({ kind: 'music', name: 'Album', start: '2018-11', milestone: true });
 
-function layOut(entries: TimelineEntry[], { columns = true, playlists = ['2024', '2023'] } = {}) {
+function layOut(
+	entries: TimelineEntry[],
+	{ columns = true, playlists = ['2024', '2023'], height = 200 } = {}
+) {
 	const slots = buildSlots({
 		entries,
 		games: [game('First', '2025-05'), game('Second', '2025-11')],
 		contributions: [contribution],
 		playlists: playlists.map(playlist)
 	});
-	return layoutTimeline({ slots, now: '2026-01', columns, cardHeight: () => 200 });
+	return layoutTimeline({
+		slots,
+		now: '2026-01',
+		columns,
+		slotHeight: () => height,
+		rowHeight: () => ROW
+	});
 }
 
 describe('buildSlots', () => {
@@ -102,6 +112,15 @@ describe('layoutTimeline', () => {
 		expect(laneAt(second)).toBeLessThan(laneAt(first));
 	});
 
+	it('moves only what’s older down when something opens', () => {
+		const [closed, open] = [ROW, 300].map((height) => layOut([short], { height }));
+		expect(open.placed[0]).toMatchObject({
+			top: closed.placed[0].top,
+			start: closed.placed[0].start
+		});
+		expect(open.placed.at(-1)!.top).toBeGreaterThan(closed.placed.at(-1)!.top);
+	});
+
 	it('has no bars on a phone, just cards one under another', () => {
 		const { bars, placed } = layOut([job, long, ongoing], { columns: false });
 		expect(bars.size).toBe(0);
@@ -144,13 +163,14 @@ describe('litLine', () => {
 	it('marks a playlist’s whole year, clear of the next year’s playlist', () => {
 		expect(labels('Playlist 2023')).toEqual(['Dec 2023', 'Jan 2023']);
 		const above = layout.placed[layout.slots.findIndex(({ name }) => name === 'Playlist 2024')];
-		expect(litLine(layout, 'Playlist 2023')!.ends[0].y).toBeGreaterThanOrEqual(
-			above.top + PLAYLIST_ROW
-		);
+		expect(litLine(layout, 'Playlist 2023')!.ends[0].y).toBeGreaterThanOrEqual(above.bottom);
 	});
 
-	it('has nothing for a contribution, or when nothing’s pointed at', () => {
-		expect(litLine(layout, 'Fix')).toBeUndefined();
+	it('says when a contribution was', () => {
+		expect(labels('Fix')).toEqual(['Jun 2022']);
+	});
+
+	it('has nothing when nothing’s been opened', () => {
 		expect(litLine(layout, undefined)).toBeUndefined();
 	});
 });

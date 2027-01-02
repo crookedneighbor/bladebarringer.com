@@ -1,6 +1,6 @@
 <!--
 	@component
-	Marks the start and end of what's pointed at on the spine, in front of the cards it passes
+	Marks the start and end of the last thing opened on the spine, in front of the cards it passes
 -->
 <script lang="ts">
 	import { LABEL_REACH, LABEL_TOP } from './measurements.js';
@@ -26,7 +26,7 @@
 			style:width="{reach}px"
 			style:top="{y - 1}px"
 		></span>
-		<!-- When it is. Up to its own card but not over it, and in front of what's dimmed on the
+		<!-- When it is. Up to its own card but not over it, and in front of what's on the
 		     other side. One still going ends at the Now marker instead. -->
 		{#if label}
 			<span
