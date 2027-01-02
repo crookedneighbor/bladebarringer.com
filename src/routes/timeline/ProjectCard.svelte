@@ -7,7 +7,7 @@
 	import type { TimelineEntry } from '#lib/timeline.js';
 	import EntryDisclosure from './EntryDisclosure.svelte';
 	import { laneAt, stickAt, type Bar } from './layout.js';
-	import { BAR, BAR_GAP, BAR_STICK, HALF_GUTTER } from './measurements.js';
+	import { BAR, BAR_GAP, BAR_STICK, HALF_GUTTER, LIT } from './measurements.js';
 	import { getView } from './view.svelte.js';
 
 	let {
@@ -23,6 +23,9 @@
 
 	const view = getView();
 	let open = $derived(view.isOpen(entry.name));
+	let lit = $derived(view.lit === entry.name);
+	/** How thick what joins it to its line is */
+	let join = $derived(lit ? LIT : 2);
 	let shadow = $derived.by(() => {
 		// Hides what's going by in the gap above it
 		const above = `0 -${bar.row === 0 ? BAR_STICK : BAR_GAP}px var(--color-dream-navy)`;
@@ -45,8 +48,9 @@
 		<!-- Joins it to its line, wherever it is along it -->
 		<span
 			aria-hidden="true"
-			class="extra absolute right-full h-0.5 bg-dream-mint"
-			style:top="{BAR / 2 - 1}px"
+			class={['extra absolute right-full', lit ? 'bg-dream-cream' : 'bg-dream-mint']}
+			style:top="{(BAR - join) / 2}px"
+			style:height="{join}px"
 			style:width="{HALF_GUTTER - laneAt(bar)}px"
 		></span>
 		<div

@@ -5,7 +5,6 @@
 import type { Game } from '#lib/games.js';
 import {
 	entrySpan,
-	formatMonth,
 	layoutSpans,
 	monthIndex,
 	positionOnSpine,
@@ -22,21 +21,20 @@ import {
 	CARD_GAP,
 	CARD_MIDDLE,
 	CARDS_TOP,
-	COVER,
 	GAME_TILE,
 	GAMES_WIDE,
 	HALF_GUTTER,
 	HALF_LABEL,
 	JOB_GAP,
 	LANE,
-	LINE_INSET,
+	LIT_CLEAR,
+	LIT_LANE,
 	LONG,
 	NOW_CLEAR,
 	NOW_Y,
 	PER_MONTH,
 	PLAYLIST_ROW,
 	ROW,
-	ROW_INSET,
 	ROW_STACKS,
 	STACKED_ROW
 } from './measurements.js';
@@ -300,101 +298,65 @@ export function spineKind(
 	return monthIndex(end) - monthIndex(start) >= LONG ? 'bar' : 'point';
 }
 
-/** One end of a lit line: where it meets the spine, and where it runs up or down to beside it */
-export type LineEnd = {
-	y: number;
-	to: number;
-	/** How far from the spine it runs along to */
-	reach: number;
-	label?: string;
+/** The time something covers, lit up beside the spine */
+export type LitLine = {
+	/** Which side of the spine it's on */
+	left: boolean;
+	/** Where it started, and where it ended, unless that was the same month */
+	start: number;
+	end?: number;
+	/** How far from the spine it goes up and down */
+	lane: number;
+	/** Whether it's joined to its card where it started. A long project's bar has its own join. */
+	toCard: boolean;
 };
 
-/** A line from a card starts this far inside it, so it comes out from behind its top edge */
-const INSIDE = 10;
-
-export type LitLine = { left: boolean; ends: LineEnd[] };
-
 /**
- * What's lit, lined up with the time it covers. A job or a long project has its own line, so
- * only needs its start and end marked. A shorter project's goes from behind its card's top up
- * its column to where it ended, then into the spine. A playlist's goes from its cover to the
- * beginning and the end of its year. A year's games and a
- * contribution go like a shorter project, from first to last. In front of the cards it passes, so it can be followed
- * all the way. Only for a column each side; on a phone the cards are one column, with no room
- * beside them for it.
+ * What's lit, lined up with the time it covers. A job or a long project already has a line, so
+ * that's where its goes. The rest get one between the years and the projects' lines. Only for a
+ * column each side; on a phone there's no room beside the spine for it.
  */
 export function litLine(layout: TimelineLayout, name: string | undefined): LitLine | undefined {
-	const { slots, placed, bars, markers } = layout;
+	const { slots, placed, bars, markers, years } = layout;
 	const i = slots.findIndex((slot) => slot.name === name);
 	const slot = slots[i];
 	if (!slot) return undefined;
-	if (slot.type === 'playlist') {
-		return { left: false, ends: yearEnds(slot.playlist, placed[i].top, layout) };
-	}
-	if (slot.type !== 'card') {
-		const { start, end = start } = slot.type === 'games' ? slot.card : slot.contribution;
-		const { start: from, top } = placed[i];
-		const first = { y: from, to: from, reach: HALF_GUTTER, label: formatMonth(start) };
-		if (start === end) return { left: false, ends: [first] };
-		const y = positionOnSpine(markers, monthIndex(end));
-		const last = { y, to: top + INSIDE, reach: HALF_GUTTER + LINE_INSET, label: formatMonth(end) };
-		return { left: false, ends: [first, last] };
-	}
 
-	const { entry } = slot;
-	const left = entry.kind === 'work';
-	const { start, end } = entrySpan(entry);
-	const from = placed[i].start;
-	const started = { y: from, to: from, reach: HALF_GUTTER };
-	// A one-off happened at its start, so has nowhere to run to
-	if (entry.milestone) return { left, ends: [{ ...started, label: formatMonth(start) }] };
-
-	const y = placed[i].end ?? (end ? positionOnSpine(markers, monthIndex(end)) : NOW_Y);
-	const ended = { y, label: end && `Ended ${formatMonth(end)}` };
-	const bar = bars.get(entry.name);
-	// One with a line of its own only needs its ends marked
-	if (left || bar) {
-		const reach = bar ? laneAt(bar) : HALF_GUTTER;
-		const ends = [
-			{ ...started, reach, label: `Started ${formatMonth(start)}` },
-			{ ...ended, to: y, reach }
-		];
-		return { left, ends };
+	const { start } = placed[i];
+	const bar = bars.get(slot.name);
+	if (isJob(slot) || bar) {
+		const lane = bar ? laneAt(bar) : HALF_GUTTER;
+		return { left: !bar, start, end: placed[i].end ?? NOW_Y, lane, toCard: false };
 	}
-	const to = placed[i].top + INSIDE;
+	const last = lastMonth(slot);
+	const end = last ? clearOfYears(positionOnSpine(markers, monthIndex(last)), years) : NOW_Y;
 	return {
-		left,
-		ends: [
-			{ ...started, label: `Started ${formatMonth(start)}` },
-			{ ...ended, to, reach: HALF_GUTTER + LINE_INSET }
-		]
+		left: false,
+		start,
+		end: last === slot.start ? undefined : Math.min(end, start),
+		lane: LIT_LANE,
+		toCard: true
 	};
 }
 
-/**
- * The end and the beginning of a playlist's year. It's at the beginning itself, so that goes
- * straight across from its cover, and the end goes up from the top of it.
- */
-function yearEnds(
-	{ year }: Playlist,
-	rowTop: number,
-	{ slots, placed, markers }: TimelineLayout
-): LineEnd[] {
-	const end = positionOnSpine(markers, monthIndex(`${Number(year)}-12`));
-	// Clear of the next year's playlist, when that's right above
-	const above = slots.findLastIndex(
-		(slot, i) => slot.type === 'playlist' && placed[i].top < rowTop
-	);
-	const y = above === -1 ? end : Math.max(end, placed[above].bottom);
-	const middle = rowTop + PLAYLIST_ROW / 2;
-	return [
-		{
-			y,
-			to: rowTop + (PLAYLIST_ROW - COVER) / 2,
-			reach: HALF_GUTTER + ROW_INSET + COVER / 2,
-			// A year that's still going runs up to Now, which labels it
-			label: y === NOW_Y ? undefined : `Dec ${year}`
-		},
-		{ y: middle, to: middle, reach: HALF_GUTTER, label: `Jan ${year}` }
-	];
+/** Moves an end that's just above or below a year's label out from behind it, like a December's */
+function clearOfYears(y: number, years: SpinePoint[]): number {
+	const year = years.find((year) => y !== year.y && Math.abs(y - year.y) < LIT_CLEAR);
+	if (!year) return y;
+	return y > year.y ? year.y + LIT_CLEAR : year.y - LIT_CLEAR;
+}
+
+/** The last month of something, if it's over */
+function lastMonth(slot: Slot): Month | undefined {
+	switch (slot.type) {
+		case 'playlist':
+			return `${Number(slot.playlist.year)}-12`;
+		case 'games':
+			return slot.card.end;
+		case 'contribution':
+			return slot.contribution.end ?? slot.start;
+		case 'card':
+			// A one-off happened at its start
+			return slot.entry.milestone ? slot.start : entrySpan(slot.entry).end;
+	}
 }

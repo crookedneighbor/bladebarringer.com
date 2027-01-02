@@ -95,8 +95,8 @@
 		<!-- Jobs down the left of the spine and everything else down the right. Each card hooks onto
 		     the spine when it started, between the years. A job's card rides down from where it
 		     ended, and a long project does as a bar. Everything but the jobs opens in place,
-		     moving what's below it down, and marks its dates on the spine. On a phone it's all one column, with each card where it
-		     started. -->
+		     moving what's below it down, and lights up the time it covers on the spine. On a phone it's
+		     all one column, with each card where it started. -->
 		<div
 			class="timeline relative"
 			style:height="{view.layout.height}px"

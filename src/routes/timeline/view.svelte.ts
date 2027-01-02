@@ -94,7 +94,7 @@ export class TimelineView {
 	element = $state<HTMLElement>();
 	/** What's been opened or closed, by name. The rest are as they start out. */
 	#toggled = $state<Record<string, boolean>>({});
-	/** The last thing opened, which has its dates marked on the spine */
+	/** The last thing opened, which has the time it covers lit up on the spine */
 	#latest = $state<string>();
 	/** The newest games start out open: their covers say the most about them */
 	#newestGames = $derived(this.slots.find(({ type }) => type === 'games')?.name);
@@ -155,8 +155,9 @@ export class TimelineView {
 		};
 	}
 
-	/** What's marked on the spine: what's being edited, or else the last thing opened */
-	litLine = $derived(this.columns ? litLine(this.layout, this.picked ?? this.#latest) : undefined);
+	/** What's lit on the spine: what's being edited, or else the last thing opened */
+	lit = $derived(this.columns ? (this.picked ?? this.#latest) : undefined);
+	litLine = $derived(litLine(this.layout, this.lit));
 
 	/** Where something goes across: a job left of the spine and the rest right, or the one column */
 	across(kind?: TimelineEntry['kind']) {

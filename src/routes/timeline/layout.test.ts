@@ -10,7 +10,7 @@ import {
 	litLine,
 	stickAt
 } from './layout.js';
-import { CARDS_TOP, HALF_GUTTER, NOW_Y, ROW } from './measurements.js';
+import { CARDS_TOP, HALF_GUTTER, LIT_CLEAR, LIT_LANE, NOW_Y, ROW } from './measurements.js';
 
 const entry = (fields: Partial<TimelineEntry> & { start: Month; end?: Month }): TimelineEntry => {
 	const { start, end, ...rest } = fields;
@@ -130,44 +130,42 @@ describe('layoutTimeline', () => {
 
 describe('litLine', () => {
 	const layout = layOut([job, long, short, album]);
-	const labels = (name: string) => litLine(layout, name)?.ends.map(({ label }) => label);
+	const placeOf = (name: string) => layout.placed[layout.slots.findIndex((s) => s.name === name)];
 
-	it('marks when a job started, and leaves the end of one still going to Now', () => {
-		expect(labels('Job')).toEqual(['Started Mar 2021', undefined]);
-		expect(litLine(layout, 'Job')).toMatchObject({ left: true, ends: [{}, { y: NOW_Y }] });
+	it('goes along a job’s own line, up to Now for one still going', () => {
+		const { start } = placeOf('Job');
+		const line = { left: true, start, end: NOW_Y, lane: HALF_GUTTER, toCard: false };
+		expect(litLine(layout, 'Job')).toEqual(line);
 	});
 
-	it('marks both ends of a long project, as far as its line', () => {
-		expect(labels('Long')).toEqual(['Started May 2020', 'Ended Mar 2023']);
-		const reach = laneAt(layout.bars.get('Long')!);
-		expect(litLine(layout, 'Long')?.ends.map((end) => end.reach)).toEqual([reach, reach]);
+	it('goes along a long project’s own line', () => {
+		const { start, end } = placeOf('Long');
+		const lane = laneAt(layout.bars.get('Long')!);
+		expect(litLine(layout, 'Long')).toEqual({ left: false, start, end, lane, toCard: false });
 	});
 
-	it('runs a line up to where a short project ended, as it has none of its own', () => {
-		const [started, ended] = litLine(layout, 'Short')!.ends;
-		expect(started.to).toBe(started.y);
-		expect(ended.y).toBeLessThan(ended.to);
-		expect(ended.reach).toBeGreaterThan(HALF_GUTTER);
+	it.each(['Short', '2025 games', 'Playlist 2023'])(
+		'gives %s a line from its card up to when it ended',
+		(name) => {
+			const line = litLine(layout, name)!;
+			expect(line).toMatchObject({ start: placeOf(name).start, lane: LIT_LANE, toCard: true });
+			expect(line.end).toBeLessThan(line.start);
+		}
+	);
+
+	it('keeps the end of a playlist’s year out from behind the next year’s label', () => {
+		const { end } = litLine(layout, 'Playlist 2023')!;
+		const next = layout.years.find(({ month }) => month === '2024-01')!;
+		expect(end).toBeGreaterThanOrEqual(next.y + LIT_CLEAR);
 	});
 
-	it('only says when a one-off was', () => {
-		expect(labels('Album')).toEqual(['Nov 2018']);
+	it('runs up to Now for a playlist’s year that’s still going', () => {
+		const layout = layOut([], { playlists: ['2026'] });
+		expect(litLine(layout, 'Playlist 2026')?.end).toBe(NOW_Y);
 	});
 
-	it('marks the first and last of a year’s games', () => {
-		expect(labels('2025 games')).toEqual(['May 2025', 'Nov 2025']);
-		const [first, last] = litLine(layout, '2025 games')!.ends;
-		expect(last.y).toBeLessThan(first.y);
-	});
-
-	it('marks a playlist’s whole year, clear of the next year’s playlist', () => {
-		expect(labels('Playlist 2023')).toEqual(['Dec 2023', 'Jan 2023']);
-		const above = layout.placed[layout.slots.findIndex(({ name }) => name === 'Playlist 2024')];
-		expect(litLine(layout, 'Playlist 2023')!.ends[0].y).toBeGreaterThanOrEqual(above.bottom);
-	});
-
-	it('says when a contribution was', () => {
-		expect(labels('Fix')).toEqual(['Jun 2022']);
+	it.each(['Album', 'Fix'])('only marks when %s was, as it’s all in one month', (name) => {
+		expect(litLine(layout, name)).toMatchObject({ start: placeOf(name).start, end: undefined });
 	});
 
 	it('has nothing when nothing’s been opened', () => {

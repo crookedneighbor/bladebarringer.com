@@ -43,13 +43,14 @@ export const CARD_MIDDLE = 29;
 /** Narrow, the spine runs down the left with the cards to its right */
 export const NARROW_SPINE = MARKER_WIDTH / 2;
 export const NARROW_CARDS_LEFT = NARROW_SPINE + HALF_GUTTER;
-/** As far up as a lit line's label goes, so one for just before Now is below its marker */
-export const LABEL_TOP = NOW_Y + 20;
-/** How far from the spine a lit line's label can get to its card, to be clear of its outline */
-export const LABEL_REACH = 38;
+/** How thick the line is for what's been opened, and the dot where each end of it meets the spine */
+export const LIT = 4;
+export const LIT_DOT = 16;
+/** How far that dot has to be from the middle of a year's label, which would cover it */
+export const LIT_CLEAR = HALF_LABEL + LIT_DOT / 2 + 2;
+/** How far from the spine it is for what has no line of its own: past the years, short of the projects' lines */
+export const LIT_LANE = 26;
 /** How long something takes to open or close, in ms */
 export const OPENING = 220;
-/** How far into a card's column its finishing line runs */
-export const LINE_INSET = 32;
 /** From this wide, jobs go left of the spine and open source right; narrower, one column */
 export const COLUMNS_FROM = 640;
